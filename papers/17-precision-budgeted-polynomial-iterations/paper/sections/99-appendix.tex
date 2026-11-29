@@ -16,7 +16,8 @@ they were run, not after the paper's sections.
 (matrix, precision, step count) measurements the script performs, which is the
 number the text quotes.}
 \label{tab:scripts}
-\footnotesize
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}
@@ -1626,7 +1627,7 @@ Table~\ref{tab:transformerfull}.
 
 \begin{table}[h]
 \centering
-\caption{The window census (\texttt{pilot28 --stage window}): estimated $\sigma_{\max}$ over
+\caption{The window census (\texttt{pilot28 -\,-stage window}): estimated $\sigma_{\max}$ over
 the certified upper edge of each round, $120$ steps, all $28$ matrices, one seed.}
 \label{tab:windowcensus}
 \footnotesize

@@ -2175,11 +2175,10 @@ with different coefficients.
 $XX^\top = U\Sigma^2U^\top$, so $(XX^\top)X = U\Sigma^3V^\top$ and
 $(XX^\top)^2X = U\Sigma^5V^\top$; summing gives $U(a\Sigma+b\Sigma^3+c\Sigma^5)V^\top =
 Up(\Sigma)V^\top$, whose polar factor is $UV^\top$ whenever all $p(\sigma_i)$ are positive.
-Induct over the composition.  \qed
+Induct over the composition.
 \end{proof}
 
-The sign condition does work: if $p(\sigma_i)<0$ the polar factor is $U$ with that column
-reversed (Appendix~\ref{app:proofs}).
+If $p(\sigma_i)<0$ the polar factor reverses that column of $U$ (Appendix~\ref{app:proofs}).
 
 \begin{corollary}[What the exact part cannot do, and what the roundings do]
 \label{cor:flat}
@@ -2205,13 +2204,12 @@ $\sigma_{\min}(\hat M) = \ell$, let $E$ be a perturbation and $F = U^\top E V$. 
 \begin{aligned}
 \polar(\hat M + E) - \polar(\hat M)
 =\;& \underbrace{U\left[\tfrac{F_{ij}-F_{ji}}{\sigma_i+\sigma_j}\right]_{ij} V^\top}_{\text{\scriptsize inside } \operatorname{range}(U)}
-\,+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize of } \operatorname{range}(U)}
+\,+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize $\operatorname{range}(U)^\perp$}}
 \,+\, O(\norm{E}^2).
 \end{aligned}
 \label{eq:firstorder}
 \end{equation}
-For square $\hat M$ the second term vanishes, and for $m<n$ the statement holds with $U$ and
-$V$ exchanged.
+For square $\hat M$ the second term vanishes; for $m<n$, exchange $U$ and $V$.
 \end{theorem}
 
 Three consequences matter (proof in Appendix~\ref{app:proofs}).  The \emph{symmetric part does
@@ -2242,9 +2240,8 @@ proved: $C(\ell)$ follows \eqref{eq:firstorder} over four decades, but its log--
 a power law (Appendix~\ref{app:proofs}).
 \end{corollary}
 
-Saturation, the loose matrix-free bound (Appendix~\ref{app:bound}), the empty design axis
-(Appendix~\ref{sec:design}) and a loss that is not a meter (\S\ref{sec:realtrain}) are the
-account's four failures.
+Saturation, the loose bound (Appendix~\ref{app:bound}), the empty design axis
+(Appendix~\ref{sec:design}) and a flat loss (\S\ref{sec:realtrain}) are the four failures.
 
 \label{sec:consequences}
 \label{sec:failures}
@@ -2590,7 +2587,7 @@ The frontier is (E5M2, $K=4$), (E4M3, $K=4$--$5$), (bf16, $K=4$--$5$).
   ymode=log,
   xlabel={bits (input cast $+$ one width per step)},
   ylabel={window error, median over 80 matrices},
-  xmin=8, xmax=62, ymin=8e-3, ymax=1.1,
+  xmin=8, xmax=62, ymin=4e-3, ymax=1.1,
   xtick={10,20,30,40,50,60},
 ]
 \addplot[black, thick, mark=square*, mark size=1.6pt]
@@ -2602,8 +2599,10 @@ The frontier is (E5M2, $K=4$), (E4M3, $K=4$--$5$), (bf16, $K=4$--$5$).
 \addplot[gray, thick, mark=diamond*, mark size=2.2pt, only marks]
   table[x=bits, y=err] {figures/data/fig3-ladder.dat};
 \addplot[gray!60, very thick] table[x=bits, y=err] {figures/data/fig3-frontier.dat};
-\node[font=\scriptsize, anchor=south west] at (axis cs:25,0.128) {E4M3, $K=4$};
-\node[font=\scriptsize, anchor=south west] at (axis cs:40,0.023) {bf16, $K=4$};
+\node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:25,0.048) {E4M3, $K=4$};
+\draw[->, thin, black!70] (axis cs:25,0.052) -- (axis cs:25,0.118);
+\node[font=\scriptsize, anchor=north, fill=white, inner sep=1pt] at (axis cs:42,0.0125) {bf16, $K=4$};
+\draw[->, thin, black!70] (axis cs:41.5,0.0135) -- (axis cs:40.2,0.0225);
 \legend{bf16, E4M3, E5M2, mixed rule, measured frontier}
 \end{axis}
 \end{tikzpicture}
@@ -2700,11 +2699,11 @@ hazard rises with step count, and tensor-core kernels and the $10^{9}$-token los
 \section{Conclusion}
 \label{sec:conclusion}
 
-The coefficients of a minimax polynomial iteration are chosen for exact arithmetic, and the
-iteration does not run in it: in $p$ bits it adds a floor $c\,u\,S_{\mathrm{pert}}(K)$ that the
-coefficients alone predict, a subspace error no step count or design removes.  The safety
-factor is margin and not immunity, the fifth step is the plateau, and only inside a window does
-mixing precision pay.  A tight matrix-free certificate and a GPU-scale demonstration remain.
+Minimax polynomial coefficients assume exact arithmetic, whereas a $p$-bit run adds a floor
+$c\,u\,S_{\mathrm{pert}}(K)$ predicted from the coefficients alone, a subspace error no step
+count or design removes.  The safety factor is margin rather than immunity, the fifth step is
+the plateau, and mixing precision pays only inside a window.  A tight matrix-free certificate
+and a GPU-scale demonstration remain.
 % --- END sections/09-conclusion.tex ---
 % --- BEGIN sections/99-appendix.tex ---
 \clearpage
@@ -2725,7 +2724,8 @@ they were run, not after the paper's sections.
 (matrix, precision, step count) measurements the script performs, which is the
 number the text quotes.}
 \label{tab:scripts}
-\footnotesize
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}
@@ -4382,7 +4382,7 @@ Table~\ref{tab:transformerfull}.
 
 \begin{table}[h]
 \centering
-\caption{The window census (\texttt{pilot28 --stage window}): estimated $\sigma_{\max}$ over
+\caption{The window census (\texttt{pilot28 -\,-stage window}): estimated $\sigma_{\max}$ over
 the certified upper edge of each round, $120$ steps, all $28$ matrices, one seed.}
 \label{tab:windowcensus}
 \footnotesize
