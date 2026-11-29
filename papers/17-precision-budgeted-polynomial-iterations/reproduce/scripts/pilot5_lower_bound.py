@@ -21,9 +21,12 @@ The LP solution is re-checked on a 20x finer grid (the reported eps/S are the
 verified values, not the LP's internal ones).
 """
 import json
+import os
 import numpy as np
 from scipy.optimize import linprog
 import scipy.sparse as sp
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 R = {"note": "eps/S values are re-verified on a 20x finer grid than the LP grid"}
 BOUND = 2.0
@@ -194,7 +197,7 @@ def main():
                     f"d={d}:S={v['S_min']:.2e}" for d, v in vals.items()))
     R["cross_d"] = cross
 
-    with open("work/iclr-research/data/pilot5_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot5_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

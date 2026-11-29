@@ -8,7 +8,10 @@ This measures the error for every (p_X, p_B) pair at K=6, i.e. a small
 bit-allocation table for the 2-operand case.
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(2)
 L = 1e-3
@@ -118,7 +121,7 @@ def main():
             R.setdefault("equal_cost", {})[str(tot)] = [
                 {"pX": pX, "pB": pB, "err": e} for e, pX, pB in best]
 
-    with open("work/iclr-research/data/pilot4_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot4_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

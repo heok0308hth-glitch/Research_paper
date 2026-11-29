@@ -17,7 +17,10 @@ injection, the max reading is supported.
 Model: d=64, spectrum in [L,1], X and B stored in p bits, products in float64.
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(4)
 R = {}
@@ -140,7 +143,7 @@ def main():
                 "row8_8to16": row8[1] / row8[4], "col8_8to16": col8[1] / col8[4],
                 "meas_over_pred": [float(np.min(ratio)), float(np.median(ratio)), float(np.max(ratio))]}
 
-    with open("work/iclr-research/data/pilot4b_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot4b_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

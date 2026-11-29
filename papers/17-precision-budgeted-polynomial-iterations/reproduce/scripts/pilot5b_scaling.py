@@ -13,7 +13,10 @@ C is only meaningful where the design has not yet converged (E_K << 2^-p S_K is
 the regime where the law is known to fail), so the ratio is reported per K.
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(7)
 R = {}
@@ -151,7 +154,7 @@ def main():
                 R.setdefault("floor", {})[f"d{d}|L{L}|p{p}"] = {
                     "err": row, "C": Crow, "K": Ks}
 
-    with open("work/iclr-research/data/pilot5b_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot5b_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

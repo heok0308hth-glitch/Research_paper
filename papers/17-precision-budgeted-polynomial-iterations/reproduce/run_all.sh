@@ -109,6 +109,14 @@ OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage analyse >> pilot2
 # writes results/pilot29_results.json and pilot29_ratios.npz.
 echo "== pilot29_census_multiseed (the census on five seeds)"
 OMP_NUM_THREADS=1 python3 pilot29_census_multiseed.py --workers 2 > pilot29_run.log 2>&1
+# The same census over the whole training run and past it (Appendix L, Table 35):
+# 600 steps on three seeds, then 1,000 and 1,200 on one, about half an hour on two
+# workers.  Both legs are resumable; --resummarize rebuilds the summary from the
+# per-call ratios in pilot30_ratios.npz without retraining.
+echo "== pilot30_long_horizon_census (the census past 120 steps)"
+OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --steps 600 --seeds 0-2 --workers 2 > pilot30_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --steps 1000 --seeds 0 --workers 2 >> pilot30_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --steps 1200 --seeds 0 --workers 1 >> pilot30_run.log 2>&1
 echo "== make_figure_data (the coordinates of Figs. 1-3)"
 python3 make_figure_data.py > make_figure_data_run.log 2>&1
 

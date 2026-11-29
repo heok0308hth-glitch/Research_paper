@@ -13,7 +13,10 @@ Measured: stationary loss (mean over the last 500 of 3000 steps, 5 restarts).
 Question: how does the floor depend on eta, b and beta?
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 R = {}
@@ -126,7 +129,7 @@ def main():
         R.setdefault("sched", {})[name] = {"loss": v, "mean_bits": tot / T}
         print(f"{name:30s} {v:12.3e} {tot / T:10.2f}")
 
-    with open("work/iclr-research/data/pilot3_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot3_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

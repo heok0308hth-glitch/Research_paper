@@ -15,7 +15,10 @@ Model: d=64, spectrum logspace(0,-3), X and B stored in p bits, products in
 float64 (identical to pilot1c / pilot4).
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(1)
 L = 1e-3
@@ -192,7 +195,7 @@ def main():
             print(f"     c={r['cushion']:<6g} s={r['safety']:<6g} eps={r['eps']:.2e}"
                   f" S={r['S']:.2e} pred8={r['pred8']:.2e} err8={r['err8']:.2e}")
 
-    with open("work/iclr-research/data/pilot5c_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot5c_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

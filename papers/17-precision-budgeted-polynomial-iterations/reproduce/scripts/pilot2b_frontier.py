@@ -13,9 +13,12 @@ and the selection fidelity is the separate 2-D integral
         H(y,s) = P(y' < y, s' < s)   (bivariate normal CDF, correlation rho_m).
 """
 import json
+import os
 import numpy as np
 from scipy.special import ndtr
 from scipy.stats import norm
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 R = {}
@@ -128,7 +131,7 @@ def main():
                     str(rho), {})[str(B)] = row[-1]
             print(f"{rho:5.2f} " + "".join(f"{v:+9.1f}%" for v in row))
 
-    with open("work/iclr-research/data/pilot2b_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot2b_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 
