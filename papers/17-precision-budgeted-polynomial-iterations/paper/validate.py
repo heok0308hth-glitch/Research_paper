@@ -148,6 +148,69 @@ def col_count(spec):
     return n
 
 
+def split_top(s, sep):
+    """Split on `sep` only where it is not inside a brace group.
+
+    A cell of the k=1 table carries a \\shortstack{...\\...} with a row break of its own, and
+    the table's rows must not be cut there.
+    """
+    out, buf, depth, i = [], [], 0, 0
+    while i < len(s):
+        if s[i] == "\\" and depth == 0 and s.startswith(sep, i):
+            out.append("".join(buf))
+            buf = []
+            i += len(sep)
+            continue
+        if s[i] == "\\" and i + 1 < len(s) and s[i + 1] in "{}%":
+            buf.append(s[i:i + 2])
+            i += 2
+            continue
+        if s[i] == "{":
+            depth += 1
+        elif s[i] == "}":
+            depth -= 1
+        buf.append(s[i])
+        i += 1
+    out.append("".join(buf))
+    return out
+
+
+def cells_of(line):
+    """Count columns in a row: unescaped & outside braces, plus one."""
+    n, depth, i = 1, 0, 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\" and i + 1 < len(line):
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == "&" and depth == 0:
+            n += 1
+        i += 1
+    return n
+
+
+def balanced(s, i):
+    """At s[i] == '{', return (contents, index just past the closing brace)."""
+    assert s[i] == "{"
+    depth, j = 0, i
+    while j < len(s):
+        if s[j] == "\\":
+            j += 2
+            continue
+        if s[j] == "{":
+            depth += 1
+        elif s[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return s[i + 1:j], j + 1
+        j += 1
+    raise ValueError("unbalanced brace")
+
+
 for p, s in texts.items():
     for m in re.finditer(r"\\begin\{table\}(.*?)\\end\{table\}", s, flags=re.S):
         body = m.group(1)
@@ -155,16 +218,34 @@ for p, s in texts.items():
             fails.append(f"{os.path.basename(p)}: table without caption")
         if "\\label" not in body:
             fails.append(f"{os.path.basename(p)}: table without label")
-    for m in re.finditer(r"\\begin\{tabular\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*?)\\end\{tabular\}", s, flags=re.S):
-        ncol = col_count(m.group(1))
-        body = m.group(2)
-        for raw in body.split("\\\\"):
+    for m in re.finditer(r"\\begin\{(tabular\*?)\}", s):
+        i = m.end()
+        opt = ""
+        if s[i] == "{":
+            first, i = balanced(s, i)
+            if first.strip() == "\\linewidth":      # tabular* width argument
+                opt = first
+                if s[i] != "{":
+                    continue
+                spec, i = balanced(s, i)
+            else:
+                spec = first
+        else:
+            continue
+        endtag = "\\end{%s}" % m.group(1)
+        j = s.find(endtag, i)
+        if j < 0:
+            fails.append(f"{os.path.basename(p)}: {m.group(1)} without end")
+            continue
+        ncol = col_count(spec)
+        body = s[i:j]
+        for raw in split_top(body, "\\\\"):
             line = re.sub(r"\\(toprule|midrule|bottomrule|hline|cmidrule(\([^)]*\))?\{[^}]*\})", "", raw).strip()
             if not line or line.startswith("\\"):
                 continue
             if "\\multicolumn" in line:
                 continue
-            cells = line.count("&") + 1
+            cells = cells_of(line)
             if cells != ncol:
                 fails.append(f"{os.path.basename(p)}: tabular row has {cells} cells, spec declares {ncol}: "
                              f"{line[:70]}")

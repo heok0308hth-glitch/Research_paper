@@ -1,8 +1,8 @@
 # 정밀도 예산이 걸린 다항 반복 — 감도 인증서와 부분공간 오차 바닥
 
-> *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-28)
+> *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-30)
 
-📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 3장 · 표 33개 · 34쪽(본문 9쪽 + 부록) · 학회 9쪽 양식(단일 열 5.5in×9in, 10pt)
+📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 3장 · 표 34개 · 34쪽(본문 9쪽 + 부록) · 학회 9쪽 양식(단일 열 5.5in×9in, 10pt)
 
 ## 한 줄 요약
 
@@ -76,9 +76,12 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
    fp32로 돌린 것과의 차이 $\delta$는 $7.3	imes10^{-3}$(fp16) → $5.8	imes10^{-2}$(bf16) →
    $2.7	imes10^{-1}$(E4M3) → $4.9	imes10^{-1}$(E5M2) → $0.98$(E2M1)로 $u$ 순서 그대로
    벌어지고, 법칙 $c\,u\,S_{\mathrm{pert}}$가 7조건 중 6개를 0.72–1.37배 안에 맞힙니다.
-   **4비트(E2M1)에서는 창 클램프가 결정적입니다**: 3라운드가 창 상단을 중앙값 17% 넘고,
-   클램프가 없으면 5/5 시드가 3.414±0.022로 붕괴하며(클램프 시 2.199±0.037), bf16 이상에서는
-   클램프가 수렴 경계의 동점만 고칩니다. 같은 포맷에서 $K=5$는 $K=4$보다 $\delta$를
+   **4비트(E2M1)에서는 창 클램프가 결정적입니다**: 서로 다른 학습 시드 5개, 클램프 호출
+   302,400회의 센서스에서 3라운드가 창 상단을 중앙값 17.0% 넘고(1.1698±0.0013), 그 초과가
+   시드별로 99.58–99.97%(평균 99.74±0.14%)의 호출에서 일어납니다. bf16과 E4M3는 168,000회 중
+   0회(95% 상한 2.3×10⁻⁵), E5M2는 3라운드만 0.51±0.14%입니다. 클램프가 없으면 5/5 시드가
+   3.414±0.022로 붕괴하며(클램프 시 2.199±0.037), bf16 이상에서는 클램프가 수렴 경계의
+   동점만 고칩니다. 같은 포맷에서 $K=5$는 $K=4$보다 $\delta$를
    1.1–1.2배 올립니다 — 절단 이득이 이미 반올림 바닥 아래이기 때문입니다.
 5. **추론 단위는 호출이 아니라 시드입니다.** 같은 1,200스텝·25시드 센서스를 시드 단위로
    다시 읽었습니다. 1.035에서 `digits`는 25/25→17/25(Fisher $p=4.0\times10^{-3}$, 런 비율

@@ -22,6 +22,7 @@
 \usepgfplotslibrary{groupplots}
 \usepackage{microtype}
 \usepackage{array}
+\usepackage{float}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
 \newif\ifanonym
@@ -67,6 +68,10 @@ Sensitivity Certificates and Subspace Error Floors}
 \input{sections/08-limitations}
 \input{sections/09-conclusion}
 \input{sections/99-appendix}
+
+% Flush pending tables before the bibliography, so an appendix table is never placed on a
+% page inside the reference list.
+\clearpage
 
 \bibliographystyle{style/conference2027}
 \bibliography{references}
