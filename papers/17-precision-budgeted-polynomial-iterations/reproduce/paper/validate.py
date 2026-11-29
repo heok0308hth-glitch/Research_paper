@@ -14,6 +14,7 @@ Checks
   9. word count of the body
 Exit code is non-zero if any check fails.
 r"""
+import hashlib
 import os
 import re
 import sys
@@ -170,12 +171,45 @@ for p, s in texts.items():
 
 
 # ---------------------------------------------------------------- 7b. packages
+# natbib is loaded by the style file, so the author-year commands are available;
+# \bm and \textcite are still unavailable.
 for p_, s_ in texts.items():
-    for cmd in ("\\citet", "\\citep", "\\bm{", "\\textcite"):
+    for cmd in ("\\bm{", "\\textcite"):
         if cmd in s_:
-            fails.append(f"{os.path.basename(p_)}: {cmd} needs a package that main.tex does not load")
+            fails.append(f"{os.path.basename(p_)}: {cmd} needs a package that the preamble does not load")
 
-# ---------------------------------------------------------------- 8. fingerprints
+# ---------------------------------------------------------------- 8. the official style
+STYLE = os.path.join(HERE, "style")
+STY = os.path.join(STYLE, "iclr2027_conference.sty")
+BST = os.path.join(STYLE, "iclr2027_conference.bst")
+READ_ME = os.path.join(STYLE, "README.md")
+PINNED = {}
+if os.path.exists(READ_ME):
+    for m in re.finditer(r"\| `([^`]+)` \| `([0-9a-f]{64})` \|", read(READ_ME)):
+        PINNED[m.group(1)] = m.group(2)
+for name in ("iclr2027_conference.sty", "iclr2027_conference.bst"):
+    path = os.path.join(STYLE, name)
+    if not os.path.exists(path):
+        fails.append(f"style/{name} is missing: the paper must be measured in the official style")
+        continue
+    if not PINNED:
+        fails.append("style/README.md carries no pinned hash, so the vendored style is unverified")
+        break
+    h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    if name in PINNED and h != PINNED[name]:
+        fails.append(f"style/{name} was modified (sha256 {h[:12]} against {PINNED[name][:12]})")
+main_src = texts[MAIN]
+if "\\usepackage{style/iclr2027_conference}" not in main_src:
+    fails.append("main.tex does not load style/iclr2027_conference")
+for bad in ("\\usepackage[margin", "\\usepackage{geometry}", "twocolumn"):
+    if bad in main_src:
+        fails.append(f"main.tex overrides the official layout: {bad}")
+if "\\bibliographystyle{style/iclr2027_conference}" not in main_src:
+    fails.append("main.tex does not use the official bibliography style")
+if os.path.exists(STY) and "natbib" not in read(STY):
+    fails.append("style/iclr2027_conference.sty does not load natbib, so \\citet/\\citep are undefined")
+
+# ---------------------------------------------------------------- 9. fingerprints
 # Vendor names and machine-written stock phrases are written with a character class
 # so this guard does not itself carry the strings it bans; the patterns still match.
 BANNED = (r"(Cl[a]ude|Chat[G]PT|GP[T.-]?[4]|Gem[i]ni|Anthro[p]ic|Open[A]I"

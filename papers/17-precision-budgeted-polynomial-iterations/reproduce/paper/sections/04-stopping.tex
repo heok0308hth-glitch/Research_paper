@@ -1,15 +1,12 @@
 \section{Stopping: from a Crossing to a Target}
 \label{sec:stopping}
 
-The law \eqref{eq:cert} estimates the error at a given $K$; a practitioner needs a decision,
-and there are two ways to read it as a rule.  The first asks where the precision term overtakes the exact term,
-\begin{equation}
-K_{\mathrm{cross}}(u) \;=\; \min\{K:\ E_K \le u\,S_{\mathrm{pert}}(K)\},
-\label{eq:cross}
-\end{equation}
-the reading the two-term structure invites; as a stopping time it is wrong by up to three
-orders of magnitude in error (Table~\ref{tab:cross}, appendix).  The second asks which $K$
-first meets a stated accuracy,
+The law \eqref{eq:cert} estimates the error at a given $K$; a rule needs a decision, and there
+are two readings of it.  The first asks where the precision term overtakes the exact term,
+$K_{\mathrm{cross}}(u) = \min\{K:\ E_K \le u\,S_{\mathrm{pert}}(K)\}$ --- the reading the
+two-term structure invites, and as a stopping time wrong by up to three orders of magnitude in
+error (Table~\ref{tab:cross}, appendix).  The second asks which $K$ first meets a stated
+accuracy,
 \begin{equation}
 K(\varepsilon) \;=\; \min\{K:\ J(K) \le \varepsilon\},
 \qquad J(K) = E_K + c\,u\,S_{\mathrm{pert}}(K),
@@ -28,16 +25,17 @@ $0.45\,\varepsilon$), and it is below $\varepsilon$ in 60 of 62.
 \end{theorem}
 
 Existence is immediate; the content is the last sentence, measured over $d\in\{64,128\}$, three
-$\ell$, four $p$ and eight targets from $0.3$ to $10^{-4}$ (Table~\ref{tab:stop}, appendix); at
-$\ell=10^{-3}$, $p=10$ the predicted floor $0.0845$ takes the refusal branch.  The rule is not monotone in $\varepsilon$ (it moves in the expected direction 26 times over
-44 consecutive target pairs), but both members of an inverted pair still meet their own
-targets (Appendix~\ref{app:proofs}).
+$\ell$, four $p$ and eight targets from $0.3$ to $10^{-4}$ (Table~\ref{tab:stop}, appendix) ---
+at $\ell=10^{-3}$, $p=10$ the predicted floor $0.0845$ takes the refusal branch.  The rule is
+not monotone in $\varepsilon$ (it moves the expected way 26 times over 44 consecutive
+target pairs), but both members of an inverted pair still meet their targets
+(Appendix~\ref{app:proofs}).
 
 \paragraph{Why the crossing rule is the wrong stopping time.}
-Equation~\eqref{eq:cross} does describe where the floor takes over, but not the argmin: on the
-frozen real momentum spectra it stops one to three steps early --- at $p=8$ where the error is
-$9.1\times$ its value at $K=6$ --- because it asks where the terms are equal rather than where
-their \emph{slopes} are; stopping late is cheap (Appendix~\ref{app:proofs}).
+$K_{\mathrm{cross}}$ describes where the floor takes over, not the argmin: on frozen real
+momentum spectra it stops one to three steps early --- at $p=8$ where the error is $9.1\times$
+its value at $K=6$ --- because it asks where the terms are equal, not where their \emph{slopes}
+are (Appendix~\ref{app:proofs}).
 
 \paragraph{A lower bound on the dynamic range.}
 \label{sec:ellsens}

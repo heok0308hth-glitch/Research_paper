@@ -1,3 +1,4 @@
+\clearpage
 \appendix
 
 \section{Reproduction}
@@ -17,6 +18,7 @@ number the text quotes.}
 \label{tab:scripts}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}
                 >{\raggedright\arraybackslash}p{6.3cm}
                 >{\raggedright\arraybackslash}p{3.4cm}}
@@ -63,7 +65,7 @@ script & what it measures & used in \\
 \texttt{pilot28\_transformer\_train} & a 0.805M-parameter character-level Transformer: 16 conditions $\times$ 5 seeds, precision-only update error, per-matrix $\ell$, the window census & \S\ref{sec:transformer}, Appendix~\ref{app:transformer} \\
 \texttt{make\_figure\_data} & every plotted coordinate, read from the JSON files above & Figs.~\ref{fig:ratchet}--\ref{fig:pareto} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{Determinism.}
@@ -85,7 +87,10 @@ $5\times10^{-2}$ there.
 \paragraph{Archive.}
 The scripts, their JSON results and logs, and the validation script are distributed as
 \path{iclr-2028-artifact.tar.gz}; \texttt{MANIFEST.sha256} pins each experiment file
-and hashes to \texttt{be82eead969343bc}\allowbreak\texttt{1a1bba45b01784b8}\allowbreak\texttt{de902d2204480a6d}\allowbreak\texttt{07808646a42ce495}, so the numbers in the tables can be checked
+and hashes to \texttt{ee99834306ce3cbf}\allowbreak
+\texttt{144d9572cca1af0c}\allowbreak
+\texttt{3eef3a0ccb23d2b9}\allowbreak
+\texttt{129731b7cd7b9a8d}, so the numbers in the tables can be checked
 against the code that produced them without re-running it.
 
 \section{The Negative Results in Full}
@@ -328,17 +333,6 @@ enables takes $0.47$\,ms against $2.3$\,ms for the iteration.
 
 \section{The Floor Constant across Families and Dimensions}
 
-\begin{figure}[t]
-\centering
-\input{figures/fig1-ratchet-and-floor}
-\caption{The ratchet against the terminal sensitivity (\texttt{pilot24}, \texttt{pilot5c}).
-(a) The sensitivity of every prefix of the shipped $K=7$ design at $\ell=10^{-3}$: it peaks
-at $610$ at $t=5$, and the sixth step returns it to $2.5\times10^{-3}$.  (b) The measured
-floor at $d=64$ against $0.142\,u\,S_{\mathrm{pert}}(K)$, which is flat, and
-$0.142\,u\,S(K)$, which collapses.}
-\label{fig:ratchet}
-\end{figure}
-
 \label{app:constant}
 
 \paragraph{The cast factor.}  Measured against the assumed $\rho=u/\sqrt3$ of the input
@@ -556,6 +550,7 @@ at 1,200 steps contributes all of its calls and no event (right censoring).  ``c
 E5M2 at $s=1.01$ with the state rescaled into its window whenever a step would leave it
 (\S\ref{sec:escape}).}
 \label{tab:census}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
 task & condition & div/runs & calls & hazard & 95\% CI & $1$ in \\
@@ -567,7 +562,7 @@ task & condition & div/runs & calls & hazard & 95\% CI & $1$ in \\
         & E5M2, $s=1.035$ & $0/25$  & $90\,000$  & $0$ & $[0,\,4.27]\cdot10^{-5}$ & --- \\
         & clamp           & $0/25$  & $90\,000$  & $0$ & $[0,\,4.27]\cdot10^{-5}$ & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -577,6 +572,7 @@ run rate with an exact Clopper--Pearson interval, the pooled call hazard with a 
 that resamples \emph{seeds}, and the design effect --- that bootstrap's standard error
 divided by the binomial standard error the Wilson interval uses.}
 \label{tab:seedlevel}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
 task & condition & div/runs & run rate [95\%] & hazard & seed-boot 95\% & DEFF \\
@@ -588,7 +584,7 @@ task & condition & div/runs & run rate [95\%] & hazard & seed-boot 95\% & DEFF \
                 & $s=1.035$ & $0/25$  & $0\ [0,0.14]$      & $0$ & $0$ & --- \\
                 & clamp     & $0/25$  & $0\ [0,0.14]$      & $0$ & $0$ & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{The seed as the unit of inference.}  Calls within a run share weights and
@@ -726,6 +722,7 @@ which the estimate exceeded the window's edge, and ``trim'' the mean factor by w
 state was then rescaled.  With the bound as the estimate the clamp fires on every rounding:
 the bounds are safe and useless.}
 \label{tab:clampcensus}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llcccccc}
 \toprule
 task & clamp & div/runs & calls [95\% upper] & binds & trim & loss & $1$ in \\
@@ -743,7 +740,7 @@ task & clamp & div/runs & calls [95\% upper] & binds & trim & loss & $1$ in \\
            & Gershgorin  & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $99.1\%$ & $2.22$ & $1.88\cdot10^{-3}$ & --- \\
            & Frobenius   & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $99.9\%$ & $2.27$ & $2.00\cdot10^{-3}$ & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \section{Additional Tables}
@@ -790,6 +787,7 @@ $\norm{\Delta_{\mathrm{pred}}-\Delta_{\mathrm{true}}}_2/\norm{\Delta_{\mathrm{tr
 ($128\times32$, $K=8$, window $0.150$).  ``in-subspace'' uses only the first term of
 \eqref{eq:firstorder}; ``two-term'' adds $(I-UU^\top)E(\hat M^\top\hat M)^{-1/2}$.}
 \label{tab:real500}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{rcccccc}
 \toprule
 $p$ & in-subspace & two-term & within $10\%$ & direction error & $\norm{\text{term}_2}/\norm{\text{term}_1}$ & median $C\ell$ \\
@@ -798,7 +796,7 @@ $p$ & in-subspace & two-term & within $10\%$ & direction error & $\norm{\text{te
 11 & $0.352$ & $1.000\ [0.999,1.001]$ & $500/500$ & $0.001$ & $2.77$ & $0.350$ \\
 16 & $0.353$ & $1.000\ [1.000,1.000]$ & $500/500$ & $0.000$ & $2.75$ & $0.348$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{The stopping rule, a table of cells.}
@@ -950,6 +948,7 @@ $p_X$ (rows) and of the intermediate $p_B$ (columns); shipping design, $\ell=10^
 $d=64$, $K=6$.  Each row and column is flat over a wide range and then falls
 steeply --- the signature of a bottleneck that moves.}
 \label{tab:twochannel}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{r|ccccccc}
 \toprule
 $p_X \backslash p_B$ & 6 & 8 & 10 & 11 & 13 & 16 & 24 \\
@@ -962,7 +961,7 @@ $p_X \backslash p_B$ & 6 & 8 & 10 & 11 & 13 & 16 & 24 \\
 16 & \e{1.52}{-1} & \e{2.87}{-2} & \e{8.33}{-3} & \e{4.83}{-3} & \e{2.37}{-3} & \e{2.14}{-3} & \e{2.12}{-3} \\
 24 & \e{1.56}{-1} & \e{2.90}{-2} & \e{8.62}{-3} & \e{4.81}{-3} & \e{1.90}{-3} & \e{1.64}{-3} & \e{1.62}{-3} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -1034,12 +1033,13 @@ $10^{-4}$ & $5.63\times10^{3}$ & 6 & $-1.81$ & -- & -- & -- \\
 
 \begin{table}[h]
 \centering
-\caption{The crossing rule \eqref{eq:cross} and the target rule \eqref{eq:target} on
+\caption{The crossing rule and the target rule \eqref{eq:target} on
 frozen real momentum spectra (500 matrices, design window $\ell=10^{-3}$; $K$ swept to
 10).  Costs are the measured error at the selected $K$ over the smallest measured error
 in $K$.  At $p=24$ the crossing lands on the argmin while the target rule stops three
 steps later, at the plateau.}
 \label{tab:cross}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{rrc rrrc rr}
 \toprule
 $p$ & plateau (u) & $K_{\arg\min}$ & $K_{\mathrm{cross}}$ & cost & $K_{\mathrm{target}}$ & cost & $K_{\mathrm{target}}$, calibrated $c$ & cost \\
@@ -1050,7 +1050,7 @@ $p$ & plateau (u) & $K_{\arg\min}$ & $K_{\mathrm{cross}}$ & cost & $K_{\mathrm{t
 16 & 16.0 & 7 & 6 & $6.68\times$ & 10 & $1.001\times$ & 7 & $1.000\times$ \\
 24 & 16.1 & 7 & 7 & $1.00\times$ & 10 & $1.006\times$ & 7 & $1.000\times$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -1062,6 +1062,7 @@ $K=8$.  ``asymmetry'' is the ratio of the two off-diagonal entries.}
 \label{tab:k1}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.25cm}
                 >{\raggedright\arraybackslash}p{2.0cm}
                 ccccc}
@@ -1074,7 +1075,7 @@ quintic, $K=2$, 16 bits & 0.3, 64 & $(8,8)$: \e{1.09}{-2} & $(6,10)$: \e{3.79}{-
 quintic, $K=6$, 16 bits & 0.3, 64 & $(8,8)$: \e{1.21}{-2} & $(6,10)$: \e{4.04}{-2} & $(10,6)$: \e{1.78}{-2} & 3.33, 1.47 & $2.27\times$ \\
 real spectra, $K=8$, 32 bits & 0.15, $128\times32$ & $(16,16)$: \e{2.44}{-4} & $(8,24)$: \e{2.82}{-2} & $(24,8)$: \e{5.74}{-2} & 116, 236 & $2.03\times$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -1113,6 +1114,7 @@ operator by $\sigma_i\sigma_j/(\sigma_i+\sigma_j)$ instead spreads $65\times$
 ($2.6\times$ worse out of sample) and normalising by its stable rank $136\times$
 ($2.9\times$).}
 \label{tab:dsinv}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccccccc}
 \toprule
 family & $d=32$ & $d=48$ & $d=64$ & $d=128$ & $d=256$ & $d=384$ & $d=512$ & held out \\
@@ -1122,7 +1124,7 @@ two-plateau & 4.85 & 5.14 & 5.63 & 5.89 & 5.96 & 6.04 & 6.13 & 5.37 \\
 gap & 5.44 & 5.56 & 5.85 & 6.11 & 6.27 & 6.40 & 6.40 & 5.96 \\
 power & 5.30 & 6.00 & 6.50 & 7.35 & 7.25 & 7.49 & 7.74 & 6.26 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -1167,6 +1169,7 @@ error at the last probe, median over seeds; ``div'' counts weight blow-up
 step.  All rows are $400$ steps; the $1{,}200$-step census is Table~\ref{tab:census}.
 The E5M2 row at safety $1.01$ has no diabetes loss: all three runs stop.}
 \label{tab:realtrain}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
 condition & bits & upd.\ err & \texttt{digits} train & acc & div & \texttt{diabetes} train & div \\
@@ -1179,7 +1182,7 @@ E5M2, $s=1.035$   & 28  & $2.5\cdot10^{-1}$  & $6.22\cdot10^{-5}$ & $0.980$ & $0
 hybrid, E5M2 body & 40  & $1.4\cdot10^{-1}$  & $5.77\cdot10^{-5}$ & $0.980$ & $0/5$ & $1.44\cdot10^{-3}$ & $0/3$ \\
 hybrid, E4M3 body & 44  & $7.3\cdot10^{-2}$  & $5.83\cdot10^{-5}$ & $0.977$ & $0/5$ & $1.42\cdot10^{-3}$ & $0/3$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -1224,6 +1227,7 @@ hybrid, E4M3 body & 6 & 44 & $7.36\cdot10^{-2}$ & \\
 ``bits'' is the width of the input cast plus one stored width per step; a named dynamic
 range means the logspace ladder at $d=64$, four seeds.}
 \label{tab:rules}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{p{3.2cm}p{4.6cm}p{2.5cm}p{3.2cm}}
 \toprule
 decision & measurement & window error & cost \\
@@ -1233,7 +1237,7 @@ buy steps, not precision & $40$-bit hybrid $1.45\cdot10^{-1}$ against bf16 $K=4$
 $p=4$ only with $s\ge1.035$ & blow-up $12/12\to0/12$ at $10^{-3}$; real data $6/11\to0/11$ at $400$ steps, $17/25$ at $1{,}200$ & cap $2.00$ in both & $+1.9\%$ at $10^{-1}$, $-4.1\%$ at $10^{-2}$ \\
 $\hat\ell\le\ell$ (halve $\sigma_{\min}$) & error $\le1.07\times$, $\le1$ extra step & --- & one extra step \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]

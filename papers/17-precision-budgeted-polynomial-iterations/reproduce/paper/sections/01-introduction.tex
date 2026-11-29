@@ -2,61 +2,53 @@
 
 \paragraph{Motivation.}
 Muon and its descendants replace the momentum matrix $M = U\Sigma V^\top$ by its polar
-factor $UV^\top$; an SVD per step is unaffordable, so the factor is computed by a fixed
-polynomial iteration
+factor $UV^\top$; an SVD per step is unaffordable, so the factor comes from a fixed polynomial
+iteration
 \begin{equation}
 X_{t} \;=\; p_t(X_{t-1}), \qquad
 p_t(x) \;=\; a_t x + b_t x^3 + c_t x^5 , \qquad X_0 = M/\norm{M}_2 ,
 \label{eq:iter}
 \end{equation}
-on $XX^\top$, with coefficients minimising $\max_{\sigma\in[\ell,1]} |1 - p(\sigma)|$ for a
-given number of steps~\cite{amsel2025polar}.  That optimality is a statement about exact
-arithmetic; in $p$ significant bits the shipped designs compensate empirically with a safety
-factor $\approx1.01$, a cushion $\approx0.02$ and a damped first step, and no account of the
-floor that compensation leaves.
+on $XX^\top$, whose coefficients minimise $\max_{\sigma\in[\ell,1]} |1 - p(\sigma)|$ for a
+given number of steps~\citep{amsel2025polar}.  That optimality is exact-arithmetic; in $p$
+significant bits the shipped designs compensate empirically --- a safety factor $\approx1.01$,
+a cushion $\approx0.02$, a damped first step --- and give no account of the floor the
+compensation leaves.
 
 \paragraph{What to change in the next Muon step.}
-Three prescriptions are wrong at four bits, each with its measured price.
-\begin{enumerate}
-\item \textbf{Safety $1.01 \to \ge 1.035$.}  At E5M2 and $K=6$ the shipped $1.01$ loses 6 of
-  11 seed-runs within $400$ steps, $1.035$ none, and the hazard of one call falls
-  $4$--$200\times$ over $1{,}200$ steps for $0.4\%$ of the update's norm.  That is margin,
-  not immunity (\S\ref{sec:escape}).
-\item \textbf{$K=6 \to 4$--$5$.}  The sixth step spends eight bits for under $1.5\%$ of the
-  window error, and $69$ of $80$ real momentum matrices want $K=5$ (\S\ref{sec:steps}).
-\item \textbf{Mix precision only inside the window.}  The bf16-cast, two-bf16-step hybrid is
-  Pareto dominated outside a $\sigma_{\max}$-anchored window with $\ell\le10^{-2}$
-  (\S\ref{sec:steps}).
-\end{enumerate}
+Three prescriptions are wrong at four bits, each with its measured price: raise the safety
+factor from $1.01$ to at least $1.035$, where at E5M2 and $K=6$ the shipped value loses 6 of
+11 seed-runs within $400$ steps and $1.035$ none (\S\ref{sec:escape}); stop at $K=4$--$5$,
+since the sixth step spends eight bits for under $1.5\%$ of the window error and $69$ of $80$
+real momenta want $K=5$ (\S\ref{sec:steps}); and mix precision only inside a
+$\sigma_{\max}$-anchored window with $\ell\le10^{-2}$, outside of which the bf16-cast hybrid
+is Pareto dominated (\S\ref{sec:steps}).
 
 \paragraph{Contributions.}
 \begin{enumerate}
 \item \textbf{A computable indicator and its calibration} (Proposition~\ref{thm:cert}).
-$S_{\mathrm{pert}}$ is a \emph{prefix ratchet} of the coefficients' orbit sensitivity: $O(K)$
-arithmetic, no matrix.  The terminal sensitivity alone puts the law $470\times$ low where the
-last step is of Newton type; with one constant $c=0.142$ the law's median ratio is $1.10$
-over 90 cells.
+$S_{\mathrm{pert}}$ is a \emph{prefix ratchet} of the coefficients' orbit sensitivity ---
+$O(K)$ arithmetic, no matrix.  The terminal sensitivity alone puts the law $470\times$ low
+where the last step is of Newton type; with $c=0.142$ its median ratio is $1.10$ over 90 cells.
 \item \textbf{The floor is a subspace error, and it is invariant} (Theorems
 \ref{thm:invariance}, \ref{thm:firstorder}).  The exact iteration preserves the polar factor,
-so the roundings create all of it and no step count or design removes it; a first-order
-formula predicts it to $10\%$ in 52 of 54 square cells and $0.6\%$ on 500 real momentum
-matrices, and $O(u/\ell)$ bounds it --- measured, not proved.
+so the roundings create all of it and no step count removes it; one first-order formula
+predicts it to $10\%$ in 52 of 54 square cells and $0.6\%$ on 500 real momenta, and
+$O(u/\ell)$ bounds it --- measured, not proved.
 \item \textbf{The constant closes} (\S\ref{sec:profile}).
 $6.07=1.471\times2\sqrt2\times1.46$: the cast's rms factor, a derived $2\sqrt2$, and
 $1.46=g\,m$, with $g=1.31$ a profile factor the spectrum's own operator reproduces to $1.2\%$
 and $m=1.11$ counted.  $g$ follows the decades a spectrum spans, not $d$.
 \item \textbf{Two budget decisions, and where the arithmetic ends}
 (\S\ref{sec:stopping}--\S\ref{sec:fp8}).  The target rule holds on 62 cells; the graded
-schedule gains a median $3.06\times$ where the premium exceeds two bits and is neutral on
-real momentum; with the significand matched, the fp8 floor equals the unlimited-exponent
-kernel's to $1$--$3\%$.
-\item \textbf{What real training breaks} (\S\ref{sec:realtrain}, \S\ref{sec:escape},
-\S\ref{sec:transformer}).  The loss is flat across four formats and update errors to $0.73$;
-what fails is survival inside one call --- the state's top leaves its certified window, the
-quintic amplifies it and the update reaches $10^{44}$.  Clamping removes it where a $10\%$
-learning-rate cut does not, and in a $0.8$M-parameter Transformer the same clamp is the
-difference between $2.20$ and $3.41$ at a two-bit significand, while every condition from
-$10$ to $77$ bits ends within $2\%$ of the fp32 kernel.
+schedule gains a median $3.06\times$ where the premium exceeds two bits and nothing on real
+momentum; with the significand matched, the fp8 floor equals the unlimited-exponent kernel's
+to $1$--$3\%$.
+\item \textbf{What real training breaks} (\S\ref{sec:realtrain}, \S\ref{sec:transformer}).  The loss is flat across four formats at update errors down to
+$0.73$; what fails is survival inside one call --- the state's top leaves its certified
+window, the quintic amplifies it, the update reaches $10^{44}$.  Clamping removes it where a
+$10\%$ learning-rate cut does not: in a $0.8$M-parameter Transformer the clamp is the
+difference between $2.20$ and $3.41$ at a two-bit significand.
 \item \textbf{Three negative results.}  Accuracy does not require sensitivity; the law does not
 design (its argmin is $1.58\times$ worse than the shipped point at bf16); and no spectrum-free
 sensor predicts which matrices gain ($\rho\le0.33$).

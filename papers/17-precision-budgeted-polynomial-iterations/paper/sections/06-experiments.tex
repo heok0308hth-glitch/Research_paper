@@ -1,22 +1,32 @@
 \section{Experiments}
 \label{sec:exp}
 
-Every number here and in \S\ref{sec:cert}--\S\ref{sec:alloc} is a field of a JSON file
-written by a script of Appendix~\ref{app:repro}.  The synthetic family is
+Every number here is a field of a JSON file written by a script of Appendix~\ref{app:repro}.  The synthetic family is
 $M = U\Sigma V^\top$ with random orthogonal $U,V$ and $\Sigma$ logspace from $1$ to $\ell$:
 $d\in\{32,64,128\}$, $\ell\in[3\cdot10^{-5},3\cdot10^{-1}]$, $p\in\{4,\dots,24\}$, the
 shipped quintic unless stated.  Two sets leave it, a real Muon loop and training itself
-(\S\ref{sec:loop}--\S\ref{sec:transformer}), where the error is read on the design window,
-the directions with $\sigma\ge0.05\norm{M}_F$, because the full-spectrum error is truncation.
+(\S\ref{sec:loop}--\S\ref{sec:transformer}), where the error is read on the design window ---
+the directions with $\sigma\ge0.05\norm{M}_F$ --- because the full-spectrum error is truncation.
 
 \subsection{The floor, the certificate, and their scaling}
+\label{sec:floor}
 
 The floor is nearly flat in $K$ ($1.5\times$ from five to seven) and linear in $u$
 ($3.75\times$ for a $4\times$ fall at $\ell=10^{-2}$).  The indicator's terminal value is not
-usable (Fig.~\ref{fig:ratchet}, appendix): at $\ell=10^{-3}$ the Newton-type last step of the $K=7$
-design has $p'(1)=0$, $S(7)=2.5\times10^{-3}$ puts the law $470\times$ low, and the ratchet
-stays at $610$ and puts it at $0.34$ where $0.258$ is measured.
+usable: at $\ell=10^{-3}$ the Newton-type last step of the $K=7$ design has $p'(1)=0$,
+$S(7)=2.5\times10^{-3}$ puts the law $470\times$ low, and the ratchet stays at $610$ and puts
+it at $0.34$ where $0.258$ is measured.
 
+\begin{figure}[t]
+\centering
+\input{figures/fig1-ratchet-and-floor}
+\caption{The ratchet against the terminal sensitivity (\texttt{pilot24}, \texttt{pilot5c}).
+(a) Sensitivity of every prefix of the shipped $K=7$ design at $\ell=10^{-3}$: it peaks at
+$610$ at $t=5$ and the sixth step cuts it to $2.5\times10^{-3}$.  (b) The measured floor at
+$d=64$, $p=8$ (squares) and $p=11$ (circles), against $0.142\,u\,S_{\mathrm{pert}}(K)$ (dashed)
+and $0.142\,u\,S(K)$ (dotted): flat against collapsing.}
+\label{fig:ratchet}
+\end{figure}
 
 \subsection{Inside the loop, and on real momenta}
 \label{sec:realmomentum}
@@ -27,33 +37,24 @@ weight, and all 500 momentum matrices ($128\times32$, median dynamic range $0.15
 replayed in exact arithmetic.  With both terms of \eqref{eq:firstorder} the prediction is
 within $0.6\%$ in all 500 cells at $p=8$ and $0.1\%$ at $p=16$; with the in-subspace term
 alone it is $0.35\times$ the measurement, the residual scaling as $u^{2.04}$
-(Table~\ref{tab:real500}).  Over 108 coupled training runs none diverged, and
-$\mathrm{Spearman}(\log\text{pred},\log\text{orth}) = +0.93$ against $-0.05$ for best
-validation loss (Appendix~\ref{app:proofs}).
+(Table~\ref{tab:real500}).
 
-The constant is a calibration: on logspace spectra the ratio of \eqref{eq:cert} to measurement
-is $0.43$--$0.97$, and on a two-plateau spectrum it under-states the error by $4$--$5\times$
-(\S\ref{sec:limitations}).  Dividing the spectrum-only proxy $\hat v\norm{W}_F$
-($W=[1/(\sigma_i+\sigma_j)]$, $\hat v=\norm{\hat M}_F/(\sqrt3 d)$) by $\sqrt d$ leaves
-$6.07\,u\,\hat v\norm{W}_F/\sqrt d$ at the median over 240 cells (CI $[5.98,6.14]$), $89\%$
-inside $\pm25\%$ and $6.04$ on 64 held-out cells (Table~\ref{tab:dsinv}).
+The spectrum-only proxy $\hat v\norm{W}_F$
+($W=[1/(\sigma_i+\sigma_j)]$, $\hat v=\norm{\hat M}_F/(\sqrt3 d)$), divided by $\sqrt d$,
+leaves a median ratio of $6.07\,u$ over 240 cells (CI $[5.98,6.14]$), $89\%$ of them inside
+$\pm25\%$, and $6.04$ on 64 held-out cells (Table~\ref{tab:dsinv}).
 
-\subsection{The participation factor, closed}
 \label{sec:profile}
-
 The constant closes as $6.07=1.471\times2\sqrt2\times1.46$: the cast's rms factor, a derived
-$2\sqrt2$, and $1.46=g\,m$ with $g=1.31$ (median over 180 cells: four families, three
-$\ell$, $d=64$--$1024$, three seeds) a profile factor that the spectrum's own four-block
+$2\sqrt2$, and $1.46=g\,m$ with $g=1.31$ (median over 180 cells) a profile factor that the spectrum's own four-block
 variance operator reproduces to $1.2\%$ ($97\%$ of 120 cells inside $\pm10\%$;
 Appendix~\ref{app:constant}), and $m=1.11$ a counted multiplicity.  Its continuum limit
 $g_\infty=\sqrt{\mu/2A}$, $\mu$ the top eigenvalue of the pair kernel
 $f\mapsto\int2\rho(t)(s+t)^{-2}f(t)\,dt$, returns $1.23$, $1.66$, $2.03$ for logspace's one,
 two and three decades against $1.30$, $1.77$, $2.16$ at $d=2048$, and $\sqrt2$ for a two-atom
-spectrum: it follows the decades a spectrum spans, not $d$.  It does not follow the loop: the
-one-step law over-predicts the floor of the $13$ injections by $1.27$--$2.36\times$, while
-their quadrature matches it to $0.92$--$1.12$.
+spectrum: it follows the decades a spectrum spans, not $d$.
 
-\subsection{Real training: a flat loss and a sharp boundary}
+\subsection{Real training: a flat loss, a sharp boundary, and the escape}
 \label{sec:realtrain}
 
 We run the kernel inside training on \texttt{digits} (a five-layer MLP $64\to128^4\to10$ and
@@ -65,6 +66,30 @@ within $400$ steps, E4M3 once, and over $1{,}200$ steps and $25$ seeds every E5M
 fails (Table~\ref{tab:census}); the format is not quantising badly
 (Appendix~\ref{app:census}) --- the mode is dynamical.
 
+\label{sec:escape}
+\emph{Why a run escapes: one call, one window edge.}  The failure is not a training
+instability: the weights move by $1$--$2\%$ per step and then,
+inside one call, the norm jumps by twenty orders of magnitude.  The state's top within that
+call traces the escape (Fig.~\ref{fig:escape}a, appendix): the exact orbit lands on the
+certified edge of each of the six steps, the E5M2 orbit leaves it at step 2, and a rounding of
+a tenth of a percent at step 1 lands the state past the quintic's extremum, so step 2 returns
+it $14\%$ above its edge instead of below.
+
+Rescaling the state into its window whenever a step would leave it makes all $50$ long runs
+finish, while a $10\%$ learning-rate cut leaves $7$ of $11$ failing: the mode is the escape,
+not the step size (Appendix~\ref{app:census}).
+What the safety buys is the excess a window tolerates, $0.0075$ at $1.01$ and $0.048$ at
+$1.035$ for four bits --- the critical safety $1+c\,u$ of \S\ref{sec:fp8} with
+$c\approx0.5$ --- for $0.4\%$ of the update's Frobenius norm.
+
+\emph{The risk is per call, and it grows.}  Over $1{,}200$ steps and $25$ seeds one call at
+the shipped safety fails at $1$ in $1{,}600$ on \texttt{digits} and $1$ in $109$ on
+\texttt{diabetes}; at $1.035$ it falls to $1$ in $5{,}900$ and to none in $90{,}000$, and the
+clamp leaves none in $210{,}000$ calls, for $3.98\%$ of the FLOPs and $6.0\%$ of step time at
+$128\times128$ (Appendix~\ref{app:clamp}).  One power iteration is enough for the clamp, at
+$0.99\%$ of the FLOPs; the two tasks differ in \emph{when} they fail (median $396$ against
+$35$ steps; Appendix~\ref{app:census}).
+
 \subsection{A character-level Transformer: the law, and where the clamp is the difference}
 \label{sec:transformer}
 
@@ -75,14 +100,14 @@ matrices and AdamW elsewhere, $600$ steps of $512$ tokens, five seeds and sixtee
 (Appendix~\ref{app:transformer}).
 
 \emph{The loss is blind to the precision.}  Fifteen of the sixteen conditions end between
-$2.19$ and $2.28$, the fp32 kernel at $2.2197\pm0.024$; no run diverges.  The order does not follow the bits spent: over the twelve conditions that differ
-in budget the rank correlation between budget and loss is $+0.68$, i.e.\ the cheaper kernels
-end nominally better, and the seed spread ($\pm0.02$--$0.05$) cannot separate that from zero
-(Table~\ref{tab:transformer}).
+$2.19$ and $2.28$, the fp32 kernel at $2.2197\pm0.024$; no run diverges.  The order does not
+follow the bits spent: over the twelve conditions that differ in budget the rank correlation
+between budget and loss is $+0.68$ (the cheaper kernels end nominally better) with a seed
+spread of $\pm0.02$--$0.05$ (Table~\ref{tab:transformer}).
 
 \emph{The inexactness is not blind.}  Per sampled call we measure the precision-only error
-$\delta = \norm{X_{\mathrm{mode}}-X_{\mathrm{fp32,\,same}\,K}}_F/\norm{X_{\mathrm{fp32,\,same}\,K}}_F$,
-the same design and step count in fp32, which isolates rounding from truncation:
+$\delta = \norm{X_{\mathrm{mode}}-X_{\mathrm{fp32,\,same}\,K}}_F/\norm{X_{\mathrm{fp32,\,same}\,K}}_F$
+against the same design and step count in fp32, which isolates rounding:
 $7.3\cdot10^{-3}$ at fp16, $5.8\cdot10^{-2}$ at bf16, $2.7\cdot10^{-1}$ at E4M3,
 $4.9\cdot10^{-1}$ at E5M2 and $0.98$ at E2M1 --- the $u$ ordering exactly.  With the design's
 $S_{\mathrm{pert}}=76.9$ the law \eqref{eq:cert} predicts these to within $0.72$--$1.37\times$
@@ -91,34 +116,27 @@ at one.
 
 \emph{The clamp is the difference at four bits.}  At E2M1 round three exceeds its certified
 edge by a median $17\%$ on $99.8\%$ of the clamps of one censused run; with the clamp the five
-seeds end at
-$2.199\pm0.037$, without it all five fail at $3.414\pm0.022$, the state error running from
-$2.6\cdot10^{8}$ to $1.5\cdot10^{15}$.  At bf16 and above the clamp only repairs ties at
-the converged edge --- a median $1.00008$ of the edge, never above $1.0019$ --- so it changes
-no loss there.
-
+seeds end at $2.199\pm0.037$, without it all five fail at $3.414\pm0.022$.  At bf16 and above the clamp only repairs
+ties at the converged edge (a median $1.00008$ of it), so it changes no loss there.
 \emph{One step too many costs inexactness.}  At a fixed format $K=5$ raises $\delta$ by
 $1.1$--$1.2\times$ over $K=4$ ($0.330$ against $0.268$ at E4M3): the truncation the extra step
 removes, $E_4=1.5\cdot10^{-2}$ against $E_5=3.6\cdot10^{-6}$, is already below the floor.
 
-\emph{Where the window is.}  The momentum's $\ell$ is far below the design's: $5.9\cdot10^{-9}$
-for the down-projection, $2.1\cdot10^{-9}$ for $W_O$, $7.8\cdot10^{-6}$--$1.3\cdot10^{-5}$ for
-the attention projections and $4.0\cdot10^{-4}$ for up and gate; $9$--$62\%$ of directions
-fall below $\ell_0=10^{-2}$ and only $17$--$53\%$ inside the design window, so the certificate
-describes the part of the update that is kept.  Window errors differ $1.5\times$ between the
-classes and follow neither $\ell$ nor the class order, and an $\ell$-based step allocation at
-matched bits does not beat uniform precision ($2.235$ against $2.217$), as in
-\S\ref{sec:online}.
+\emph{Where the window is.}  The momentum's $\ell$ runs from $2.1\cdot10^{-9}$ ($W_O$) to
+$4.0\cdot10^{-4}$ (up and gate), far below the design's: $9$--$62\%$ of directions fall below
+$\ell_0=10^{-2}$ and only $17$--$53\%$ inside the design window, so the certificate describes
+the part of the update that is kept.  An $\ell$-based step allocation at matched bits does not
+beat uniform precision ($2.235$ against $2.217$), as in \S\ref{sec:online}.
 
 \begin{table}[t]
 \centering
-\caption{A Transformer trained character-level (\texttt{pilot28}): five seeds per condition, $600$
-steps of $512$ tokens, $0.805$M parameters.  Bits per slot counts the cast and every step.
-$\delta$ is the precision-only error of the update against the same design in fp32, median
-over $240$ sampled calls per condition; predicted is $c\,u\,S_{\mathrm{pert}}$ of
-\eqref{eq:cert} with $c=0.142$ and $S_{\mathrm{pert}}=76.9$.  The last row is the row above it
-with the clamp removed.}
+\caption{Character-level Transformer (\texttt{pilot28}): five seeds per condition, $600$ steps
+of $512$ tokens, $0.805$M parameters; bits per slot counts the cast and every step.  $\delta$
+is the update's precision-only error against the same design in fp32, median over $240$ calls;
+predicted is $c\,u\,S_{\mathrm{pert}}$ of \eqref{eq:cert} with $c=0.142$,
+$S_{\mathrm{pert}}=76.9$.  Last row: the row above without the clamp.}
 \label{tab:transformer}
+\footnotesize
 \begin{tabular}{lrrrrr}
 \toprule
 condition & bits & validation loss & ppl & $\delta$ & $\delta/$pred. \\
@@ -133,55 +151,25 @@ E2M1, $K=4$, no clamp   & 10  & $3.4136\pm0.022$ & $30.4$ & \e{3.1}{13} & --- \\
 \end{tabular}
 \end{table}
 
-\subsection{Why a run escapes: one call, one window edge}
-\label{sec:escape}
-
-The failure is not a training instability: the weights move by $1$--$2\%$ per step and then,
-inside one call, the norm jumps by twenty orders of magnitude.  The state's top within that
-call traces the escape
-(Fig.~\ref{fig:escape}a, appendix): the exact orbit lands on the certified edge of each of the
-six steps, the E5M2 orbit leaves it at step 2, and a rounding of a tenth of a percent at step
-1 lands the state past the quintic's extremum, so step 2 returns it $14\%$ above its edge
-instead of below.
-
-Rescaling the state into its window whenever a step would leave it makes all $50$ long runs
-finish, while a $10\%$ learning-rate cut leaves $7$ of $11$ failing: the mode is the escape, not
-the step size, and the curvature loop is excluded directly (Appendix~\ref{app:census}).  What
-the safety buys is the excess a window tolerates, $0.0075$ at $1.01$ and $0.048$ at $1.035$ for
-four bits --- the critical safety $1+c\,u$ of \S\ref{sec:fp8} with $c\approx0.5$ --- for $0.4\%$
-of the update's Frobenius norm.
-
-\emph{The risk is per call, and it grows.}  Over $1{,}200$ steps and $25$ seeds one call at
-the shipped safety fails at $1$ in $1{,}600$ on \texttt{digits} and $1$ in $109$ on
-\texttt{diabetes}, while both fail $25$ of $25$ runs.  At $1.035$ it falls to $1$ in $5{,}900$
-and to none in $90{,}000$; the clamp leaves none in
-$210{,}000$ calls, for $3.98\%$ of the FLOPs and $6.0\%$ of step time at $128\times128$
-(Appendix~\ref{app:clamp}).  One power iteration is enough for it: the census cannot separate
-one from four ($0$ of $25$ in each), and at one the price falls to $0.99\%$ of the FLOPs.
-Read per seed, \texttt{digits} goes from $25/25$ to $17/25$ (Fisher $p=4.0\cdot10^{-3}$) and
-\texttt{diabetes} from $25/25$ to $0/25$ ($p=1.6\cdot10^{-14}$), with the two tasks differing
-in \emph{when} they fail (median $396$ against $35$ steps; Appendix~\ref{app:census}).
-
 \subsection{The step budget, fp8, and where precision pays}
 \label{sec:steps}
 
 Table~\ref{tab:steps} (appendix) sweeps the step count on 80 momentum matrices of a
-five-layer \texttt{digits} run in the design window $\ell_0=10^{-2}$, and Fig.~\ref{fig:pareto}
-reads the same sweep against the budget.  In every format the window error stops falling at
+five-layer \texttt{digits} run at $\ell_0=10^{-2}$, and Fig.~\ref{fig:pareto} reads the same
+sweep against the budget.  In every format the window error stops falling at
 $K=5$: the sixth step spends eight bits for under $1.5\%$, and the smallest count within
 $1.15\times$ of its best error is $K=5$ for $69$ of $80$ matrices and $K=4$ for the rest.
-Mixing precision is dominated outside the window: the $40$-bit hybrid errs by
-$1.45\times10^{-1}$, six times worse than bf16 at four steps for the same bits
-($2.43\times10^{-2}$).  The frontier is (E5M2, $K=4$), (E4M3, $K=4$--$5$), (bf16, $K=4$--$5$).
+The $40$-bit hybrid errs by $1.45\times10^{-1}$, six times worse than bf16 at four steps
+for the same bits ($2.43\times10^{-2}$): outside the window mixing precision is dominated.
+The frontier is (E5M2, $K=4$), (E4M3, $K=4$--$5$), (bf16, $K=4$--$5$).
 
 \begin{figure}[t]
 \centering
 \input{figures/fig3-pareto-frontier}
 \caption{The bit budget against the window error on the 80 momentum matrices of
-Table~\ref{tab:steps} (\texttt{pilot21}).  Lines are the three formats at $K=2$--$6$,
-diamonds the mixed rule at $K=6$, the grey staircase the frontier of every measured point.
-It bends at (E4M3, $25$ bits) and (bf16, $40$) and is almost flat between them; every split
-that mixes the body's format lies above it.}
+Table~\ref{tab:steps} (\texttt{pilot21}): the three formats at $K=2$--$6$, the mixed rule at
+$K=6$ (diamonds), and the frontier of every measured point (grey).  It bends at (E4M3, $25$
+bits) and (bf16, $40$) and is nearly flat between them.}
 \label{fig:pareto}
 \end{figure}
 
@@ -200,5 +188,4 @@ stops it, $1.0313$, still leaves the floor at the cap in 12 of 12.  Spending the
 works: cast and step one at bf16 with the other five at $p=4$ takes $\ell=10^{-2}$ from $4$ to
 $0$ blow-ups and the floor from $0.877$ to $0.243$ ($3.6\times$), and two bf16 steps give
 $0.146$ ($6.0\times$) at $5.33$ bits per slot against $0.411$ for all-E4M3 at five
-(Table~\ref{tab:e5m2}).  This is the one regime where the hybrid wins, and
-Table~\ref{tab:rules} prices the four decisions the section supports.
+(Table~\ref{tab:e5m2}).  Table~\ref{tab:rules} prices the four decisions the section supports.

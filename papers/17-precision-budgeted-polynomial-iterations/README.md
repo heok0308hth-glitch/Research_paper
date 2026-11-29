@@ -2,7 +2,7 @@
 
 > *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-28)
 
-📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 3장 · 표 33개 · 33쪽
+📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 3장 · 표 33개 · 34쪽(본문 9쪽 + 부록) · ICLR 공식 스타일
 
 ## 한 줄 요약
 
@@ -117,11 +117,17 @@ TeX Live 로 빌드할 때는 그림 데이터를 쓸 디렉터리를 먼저 만
 `paper/` 는 편집용 원본입니다. `main.tex` 가 `sections/*.tex` 를, 각 절이
 `figures/*.tex`(pgfplots)를 읽고, 그림 좌표는 `figures/data/*.dat` 에 있습니다.
 
+조판은 **ICLR 공식 학회 스타일**(`paper/style/iclr2027_conference.sty`, 단일 컬럼 5.5in×9in,
+10pt Times, natbib author-year, 공식 `.bst`)로 합니다. 그 파일들은 원본 그대로이며 출처·커밋·
+sha256은 `paper/style/README.md` 에, 검증은 `validate.py` 의 해시 고정 검사에 있습니다.
+본문은 ICLR 규정 9쪽 안에서 끝나고(부록은 `\clearpage` 뒤 10쪽부터), `pagebudget.py` 가 그
+쪽수를 컴파일된 PDF에서 실측합니다.
+
     cd paper && tectonic -X compile main.tex     # 또는 latexmk -pdf main.tex (bibtex 포함)
 
-정적 검사 세 개는 TeX 없이 돕니다. 환경·중괄호 균형, `\ref`/`\label` 일치, 표 열 수,
-금지 문구, 단어 수(`validate.py`), 그림과 데이터 표의 열 대조(`validate_figures.py`),
-본문 쪽수 추정(`pagebudget.py`):
+정적 검사 두 개는 TeX 없이 돌고, 쪽수 검사는 컴파일된 PDF를 읽습니다. 환경·중괄호 균형,
+`\ref`/`\label` 일치, 표 열 수, 금지 문구, 단어 수, 스타일 파일 미수정(`validate.py`),
+그림과 데이터 표의 열 대조(`validate_figures.py`), 본문 쪽수(`pagebudget.py`):
 
     cd paper && python3 validate.py && python3 validate_figures.py && python3 pagebudget.py
 

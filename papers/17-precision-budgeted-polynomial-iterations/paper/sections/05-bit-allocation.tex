@@ -1,9 +1,8 @@
 \section{Allocation: the Floor Is a Maximum, Not a Sum}
 \label{sec:alloc}
 
-Given $K$ steps and $B$ bits for the state and the intermediate, which slot deserves them?
-Each rounding contributes an independent response, and the responses combine as a maximum
-rather than a sum.
+Given $K$ steps and $B$ bits, which slot deserves them?  Each rounding's response is
+independent, and the responses combine as a maximum rather than a sum.
 
 \begin{proposition}[Max form]
 \label{prop:max}
@@ -29,33 +28,30 @@ against $0.11$ on real ones (Appendix~\ref{app:allocdetail}).
 \paragraph{Across the steps, and across the two operands.}
 Table~\ref{tab:profile} (appendix) shows the per-slot gains falling by $\approx2.2$ per slot to
 a $1.1u$ plateau, a first-slot premium of $3.35$ bits at $\ell=10^{-2}$ and $5.77$ at
-$10^{-3}$, while across the state and the intermediate the bottleneck is whichever operand is
-coarser ($236\times$ for a $16$-bit imbalance).  The mechanism is the spectrum, not the step
-index: on the real momenta the per-slot responses at $p=8$, $K=6$ are $2.36u$, $1.57u$, $1.37u$
-and a $1.27u$ plateau, a premium of $0.90$ bits rather than $5.8$.
+$10^{-3}$, while across the two operands the bottleneck is whichever is coarser ($236\times$
+for a $16$-bit imbalance).  The mechanism is the spectrum, not the step index: on the real
+momenta the per-slot responses at $p=8$, $K=6$ are $2.36u$, $1.57u$, $1.37u$ and a $1.27u$
+plateau, a premium of $0.90$ bits rather than $5.8$.
 
 The solution is inverse waterfilling~\eqref{eq:maxform}: fitting
 $\kappa_t \approx \max\{(\kappa/\ell)\rho^t, 1.1\}$ with $\kappa\approx0.06$,
-$\rho\approx0.45$ gives a rule with no matrix --- the first slot takes
+$\rho\approx0.45$ gives a matrix-free rule --- the first slot takes
 $\log_2(1/\ell)-4.2$ bits more than the tail and each later slot $1.2$ less.  Over 48 cells
 (synthetic logspace, $K\in\{6,8\}$, four budgets) it gains a median $3.06\times$ (CI
 $[2.24,4.76]$) and its rounding is exactly optimal in 44 of the 48 (Table~\ref{tab:schedule}).
 
 \paragraph{Where the grading pays.}
 \label{sec:premium}
-On the 500 real momentum matrices the graded schedule buys nothing (median gain $1.000$),
-because one bit moved from a tail slot to the first pays only if the premium clears two bits,
-and at the real range it is $0.9$ (Table~\ref{tab:premium}).  Allocation is a remedy for
-dynamic range and nothing at the range Muon produces on a small hidden layer, which needs one
-fewer step instead (\S\ref{sec:steps}).
+On the 500 real momentum matrices the graded schedule buys nothing (median gain $1.000$):
+one bit moved from a tail slot to the first pays only if the premium clears two bits, and at
+the real range it is $0.9$ (Table~\ref{tab:premium}).
 
 \paragraph{Online adaptation does not see the plateau (negative).}
 \label{sec:online}
-Four sensors that cost no extra matrix product --- the state's progress, the noise the last
-step injected, the defect $\norm{X_tX_t^\top-I}_F/\norm{X_tX_t^\top}_F$, and a two-iteration
-$\lambda_{\max}$ with a Hutchinson trace --- plus an exit rule that widens a slot while the
-progress exceeds its own noise change nothing: all three settings keep the bits of the format
-they start from and land on its error (Appendix~\ref{app:allocdetail}).  Nor is there anything
-for a per-matrix rule to allocate: every one of the 80 matrices is within $1.15\times$ of its
-best error at $K=4$ or $5$, and giving the wider format to the best quarter by any feature
-recovers $26$--$27\%$ of the E4M3-over-E5M2 gain, as a random quarter does.
+Four matrix-free sensors --- progress, injected noise, the defect
+$\norm{X_tX_t^\top-I}_F/\norm{X_tX_t^\top}_F$, and a two-iteration $\lambda_{\max}$ from a
+Hutchinson trace --- with an exit rule that widens a slot while progress exceeds its noise
+change nothing: each lands on the error of the format it starts from
+(Appendix~\ref{app:allocdetail}).  Nor has a per-matrix rule anything to allocate: every one of
+the 80 matrices is within $1.15\times$ of its best error at $K=4$ or $5$, and the best quarter
+by any feature recovers $26$--$27\%$ of the E4M3-over-E5M2 gain, as a random quarter does.

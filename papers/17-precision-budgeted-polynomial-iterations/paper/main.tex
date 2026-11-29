@@ -1,12 +1,22 @@
 % ---------------------------------------------------------------------------
-% Draft. The camera-ready must use the official ICLR 2028 style file
-% (iclr2028_conference.sty); this file uses a neutral article layout so the
-% text, tables and numbers can be reviewed before the style is applied.
+% ICLR official conference style.
+%
+% The style files live in style/ and are vendored unmodified from the official
+% template repository, https://github.com/ICLR/Master-Template (iclr2027
+% release, fetched 2026-11-29; see style/README.md for the file hashes).  It is
+% the latest official release: ICLR publishes the .sty of a given edition with
+% that edition's call, so the 2028 file will appear with the 2028 call.  Page
+% geometry, fonts, heading, header and bibliography style are therefore exactly
+% the official ones.
+%
+% Two modes.
+%   preprint (default): the author is printed and the header says Preprint.
+%   submission: uncomment \anonymoustrue below; the style then prints the
+%   anonymous block with line numbers, as a double-blind submission requires.
 % ---------------------------------------------------------------------------
-\documentclass[10pt]{article}
-\usepackage[T1]{fontenc}
+\documentclass{article}
+\usepackage{style/iclr2027_conference}
 \usepackage{times}
-\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -15,16 +25,12 @@
 \usepgfplotslibrary{groupplots}
 \usepackage{microtype}
 \usepackage{array}
-\setlength{\emergencystretch}{6em}
-% Tight but standard float and display spacing: the body has a hard nine-page limit.
-\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
-\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
-\setlength{\abovedisplayshortskip}{2pt plus 1pt}
-\setlength{\belowdisplayshortskip}{3pt plus 1pt}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newif\ifanonym
+% \anonymtrue            % <- double-blind submission mode
+
+\ifanonym\else\iclrfinalcopy\fi
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -48,6 +54,10 @@ Sensitivity Certificates and Subspace Error Floors}
 
 \begin{document}
 \maketitle
+\ifanonym\else
+  \fancyhead{}
+  \lhead{Preprint. Prepared for submission to ICLR 2028}
+\fi
 
 \input{sections/00-abstract}
 \input{sections/01-introduction}
@@ -61,7 +71,7 @@ Sensitivity Certificates and Subspace Error Floors}
 \input{sections/09-conclusion}
 \input{sections/99-appendix}
 
-\bibliographystyle{plain}
+\bibliographystyle{style/iclr2027_conference}
 \bibliography{references}
 
 \end{document}

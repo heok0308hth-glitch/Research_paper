@@ -2,46 +2,36 @@
 \label{sec:prelim}
 
 \paragraph{Setting.}
-Let $M \in \R^{m\times n}$ have full column rank, $m\ge n$, and let
-$X_0 = M/\norm{M}_2$ with $\sigma(X_0) \subset [\ell,1]$; the target is the polar factor
-$\polar(M) = UV^\top$.  A Muon update has this shape with $m = H$, $n = D_{\mathrm{in}}$;
-$d=m=n$ in the square experiments and \S\ref{sec:realmomentum}, \S\ref{sec:transformer}
-report the rectangular case.
-A step with coefficients $(a,b,c)$ is
-\begin{equation}
-X \mapsto aX + b\,(XX^\top)X + c\,(XX^\top)^2 X ,
-\label{eq:step}
-\end{equation}
-$P_K$ is the composition of $K$ steps, a design is $(a_t,b_t,c_t)_{t\le K}$, and the shipped
-family is the minimax quintic sequence of~\cite{amsel2025polar} with cushion $0.02$ and safety
-$1.01$ unless stated.  $E_K =
-\max_{\sigma\in[\ell,1]}|p_K(\cdots p_1(\sigma)) - 1|$ is the exact-arithmetic error, a
-scalar because the exact iteration can be simulated on $[\ell,1]$ alone.
+Let $M \in \R^{m\times n}$ have full column rank, $m\ge n$, and $X_0 = M/\norm{M}_2$ with
+$\sigma(X_0) \subset [\ell,1]$; the target is the polar factor $\polar(M) = UV^\top$.  A Muon
+update has this shape with $m = H$, $n = D_{\mathrm{in}}$; $d=m=n$ in the square experiments,
+and \S\ref{sec:realmomentum}, \S\ref{sec:transformer} report the rectangular case.  A step
+with coefficients $(a,b,c)$ is $X\mapsto aX+b\,(XX^\top)X+c\,(XX^\top)^2X$, and $P_K$ is
+its composition over $K$ steps, a design is $(a_t,b_t,c_t)_{t\le K}$, and the shipped
+family is the minimax quintic sequence of~\citep{amsel2025polar} with cushion $0.02$ and safety
+$1.01$ unless stated.  $E_K = \max_{\sigma\in[\ell,1]}|p_K(\cdots p_1(\sigma)) - 1|$ is the
+exact-arithmetic error, a scalar because the exact iteration can be simulated on $[\ell,1]$
+alone.
 
 \paragraph{Kernel model.}
 We model storage, not the arithmetic: $x$ is stored in $p$ significant binary digits,
 $q(x,p) = \mathrm{ldexp}(\mathrm{round}(\mathrm{mant}(x)2^{p-1})2^{1-p},\allowbreak
 \mathrm{exp}(x))$, with relative rounding error at most $2^{1-p}$ and rms $u/\sqrt3$ for
-$u = 2^{-p}$, and one step is
-\begin{equation}
-A = XX^\top, \qquad B = q\bigl(bA + cA^2,\, p\bigr), \qquad
-X \leftarrow q\bigl(aX + BX,\, p\bigr),
-\label{eq:kernel}
-\end{equation}
-with products accumulated in float64: the standard picture of a low-precision kernel, which
-reproduces what matters (a floor $\propto u$, saturation in $K$, divergence).  A schedule
+$u = 2^{-p}$.  One step is $A = XX^\top$, $B = q(bA + cA^2, p)$, $X \leftarrow q(aX + BX, p)$,
+with products accumulated in float64 --- the standard low-precision kernel picture, which
+reproduces a floor $\propto u$, saturation in $K$ and divergence.  A schedule
 $(p_0,\dots,p_K)$ gives the precision of the input cast and of each step.
 
 \paragraph{Orbit sensitivity and its ratchet.}
-For a design $(p_t)_{t\le K}$ and $\sigma\in[\ell,1]$ let $x_0=\sigma$ and\begin{equation}
+For a design $(p_t)_{t\le K}$ and $\sigma\in[\ell,1]$ let $x_0=\sigma$ and
+\begin{equation}
 S_K(\sigma) = \max_{1\le j \le K}\ \prod_{l=j}^{K} \bigl|p_l'(x_{l-1})\bigr|,
 \qquad S(K) = \max_{\sigma\in[\ell,1]} S_K(\sigma).
 \label{eq:S}
 \end{equation}
 $S_K(\sigma)$ is the largest amplification a rounding injected at step $j$ suffers on its way
-to the output; the product is exact because each $p_l$ is differentiable and the orbit is
-one-dimensional, and the empty product counts as $1$.  $S(K)$ needs no matrix and no SVD:
-$O(K)$ arithmetic per point of a 400-point grid.
+out; the product is exact because each $p_l$ is differentiable and the orbit one-dimensional.  $S(K)$ needs no matrix and no SVD: $O(K)$ arithmetic on
+a 400-point grid of $\sigma$.
 
 \begin{definition}[Prefix ratchet sensitivity indicator]
 \label{def:ratchet}
