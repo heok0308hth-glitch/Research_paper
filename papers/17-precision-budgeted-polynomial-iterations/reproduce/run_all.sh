@@ -104,6 +104,11 @@ OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage train --workers 2
 OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage stats >> pilot28_run.log 2>&1
 OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage window --steps 120 >> pilot28_run.log 2>&1
 OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage analyse >> pilot28_run.log 2>&1
+# The window census of Appendix L on five training seeds (120 steps each).  It imports
+# pilot28 for the model and the kernel, so this step is four minutes on two workers and
+# writes results/pilot29_results.json and pilot29_ratios.npz.
+echo "== pilot29_census_multiseed (the census on five seeds)"
+OMP_NUM_THREADS=1 python3 pilot29_census_multiseed.py --workers 2 > pilot29_run.log 2>&1
 echo "== make_figure_data (the coordinates of Figs. 1-3)"
 python3 make_figure_data.py > make_figure_data_run.log 2>&1
 

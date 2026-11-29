@@ -23,6 +23,9 @@ Sources, measurement scripts and the JSON results of the paper
 | `scripts/pilot28_corpus.txt` | the training text: Tiny Shakespeare, 1,115,394 bytes, public domain, sha256 `86c4e6aa…2dc565ed`; shipped so that no download is needed |
 | `results/pilot28_results.json` | every field of Table 1 and Appendix L: the 80 runs, the per-call precision-only update error, the summary, the paired statistics and the window census |
 | `results/pilot28_profile.json` | the per-matrix spectra of Appendix L (two checkpoints $\times$ 28 matrices, 13 conditions replayed on each) |
+| `scripts/pilot29_census_multiseed.py` | the window census of Appendix L repeated on five disjoint training seeds: per-seed fractions above the certified edge, per-seed medians, pooled medians and Wilson intervals. Reuses `pilot28_transformer_train` for the model, the kernel and the run, so a seed reproduces its `pilot28` numbers exactly (`--resummarize` rebuilds the summary from the ratios in the `.npz` without retraining) |
+| `results/pilot29_results.json` | the census per run and per seed, the summary the two Appendix L tables quote, and a check that seed 0 reproduces `pilot28`'s single-seed census |
+| `results/pilot29_ratios.npz` | every per-call ratio of the five seeds ($36$ run-round blocks), so a pooled median or interval can be recomputed without retraining |
 | `requirements.txt` | the exact versions the packaged results were produced with |
 | `scripts/make_figure_data.py` | writes `paper/figures/data/*.dat` from the result JSONs; this is the only place a plotted coordinate is produced |
 | `paper/validate.py` | static check of the text: environments, braces, references, labels, table cells, word count |
@@ -45,7 +48,8 @@ core, with `OMP_NUM_THREADS=1`: the whole sequence is about four hours. Of that 
 about 40 minutes and `pilot28` about two (80 runs of 600 steps at 1.3--2.0 minutes each); both
 take `--workers`, and `run_all.sh` gives them two. `pilot19` takes 52 seconds, `pilot20` 108,
 `pilot21` about 100.  `pilot25b` runs no new training: it reads
-`pilot25`'s runs and takes a few seconds.
+`pilot25`'s runs and takes a few seconds, and `pilot29` adds twenty 120-step runs, about
+four minutes with two workers.
 
 `pilot25_long_census.py` is the long census of §6.6: 1,200 training steps × 25 seeds ×
 three conditions × two tasks is 150 runs and about 4.5 million Muon calls.  It is
@@ -117,7 +121,7 @@ compile is `tectonic`, above.
 | §6.2 floor constant | `pilot6b`, `pilot10`, `pilot17`, `pilot18` (part A), `pilot19`, `pilot20` |
 | §6.3 training, §6.5 step budget, §5 online sensors | `pilot21`; §6.5 per-matrix counts `pilot21b_kmin` |
 | §6.2 profile factor and multiplicity, Appendix E | `pilot22`, `pilot24` (to d = 512) |
-| §6.4 Transformer, Table 1, Appendix L | `pilot28` (`--stage check`, `profile`, `train`, `stats`, `window`, `analyse`) |
+| §6.4 Transformer, Table 1, Appendix L | `pilot28` (`--stage check`, `profile`, `train`, `stats`, `window`, `analyse`), `pilot29` |
 | §6.3 escape, Appendices F and G | `pilot23`, `pilot25`, `pilot25b`, `pilot27` |
 | Figs. 1–3 | `make_figure_data` from `pilot24`, `pilot5c`, `pilot23`, `pilot21` |
 | Appendix B–E tables | `pilot3*`, `pilot5c`, `pilot7`, `pilot9`, `pilot16`, `pilot18b`, `pilot24` |
