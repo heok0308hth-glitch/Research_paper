@@ -1,0 +1,11 @@
+# The exact environment the packaged results were produced in.
+# Pure CPU; no GPU and no network access is needed by any script.
+numpy==2.5.4
+scipy==1.18.1
+scikit-learn==1.9.1
+# Python 3.12.16
+#
+# pilot28_transformer_train.py also uses only numpy; its corpus
+# (scripts/pilot28_corpus.txt, 1,115,394 bytes, sha256
+# 86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed) is the public-domain
+# Tiny Shakespeare file, redistributed here so that no download is required.

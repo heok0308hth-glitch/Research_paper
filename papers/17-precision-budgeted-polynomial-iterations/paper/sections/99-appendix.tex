@@ -5,7 +5,8 @@
 
 Each experiment is one script that writes one JSON file; the text quotes the JSON.
 All scripts are pure \texttt{numpy}/\texttt{scipy}, run on a CPU, and the whole
-sequence takes about 70 minutes.  The scripts are named after the order in which
+sequence takes about four hours on one core, two of them the Transformer of
+Appendix~\ref{app:transformer}.  The scripts are named after the order in which
 they were run, not after the paper's sections.
 
 \begin{table}[h]
@@ -57,6 +58,9 @@ script & what it measures & used in \\
 \texttt{pilot24\_large\_d\_multiplicity} & the multiplicity to $d=512$; per-injection quartiles; the ratchet's bound & \S\ref{sec:profile}, Appendix~\ref{app:bound} \\
 \texttt{pilot25\_long\_census} & 1,200 steps $\times$ 25 seeds: the hazard of a call, with intervals and tests & \S\ref{sec:realtrain}, \S\ref{sec:escape}, Table~\ref{tab:census} \\
 \texttt{pilot25b\_seed\_level} & the same runs read per seed: run rates, seed bootstrap, seed-level tests & \S\ref{sec:escape}, Table~\ref{tab:seedlevel} \\
+\texttt{pilot26\_participation\_factor} & the factor as a pair-kernel integral ($g_\infty$ on twelve cells to $d=2048$), the two-atom closed form, the row-energy moment ratio, the composite $1.46=g_\infty m$ & \S\ref{sec:profile}, Appendix~\ref{app:constant}, Table~\ref{tab:ginf} \\
+\texttt{pilot27\_clamp\_cost} & the clamp priced: estimate against the true $\sigma_{\max}$ on $1{,}680$ intermediates, a 400-step $\times$ 25-seed census in six modes, FLOPs and wall-clock & \S\ref{sec:escape}, Appendix~\ref{app:clamp} \\
+\texttt{pilot28\_transformer\_train} & a 0.805M-parameter character-level Transformer: 16 conditions $\times$ 5 seeds, precision-only update error, per-matrix $\ell$, the window census & \S\ref{sec:transformer}, Appendix~\ref{app:transformer} \\
 \texttt{make\_figure\_data} & every plotted coordinate, read from the JSON files above & Figs.~\ref{fig:ratchet}--\ref{fig:pareto} \\
 \bottomrule
 \end{tabular}
@@ -81,7 +85,7 @@ $5\times10^{-2}$ there.
 \paragraph{Archive.}
 The scripts, their JSON results and logs, and the validation script are distributed as
 \path{iclr-2028-artifact.tar.gz}; \texttt{MANIFEST.sha256} pins each experiment file
-and hashes to \texttt{05ab9d2132ab4f46}\allowbreak\texttt{39dfb44366811d45}\allowbreak\texttt{5f228d2b2a4e38d3}\allowbreak\texttt{fd48a389544bd567}, so the numbers in the tables can be checked
+and hashes to \texttt{be82eead969343bc}\allowbreak\texttt{1a1bba45b01784b8}\allowbreak\texttt{de902d2204480a6d}\allowbreak\texttt{07808646a42ce495}, so the numbers in the tables can be checked
 against the code that produced them without re-running it.
 
 \section{The Negative Results in Full}
@@ -323,6 +327,18 @@ $0.58$--$1.19$ (median $0.85$, CI $[0.64,1.12]$), for the cost of 8 runs; the pl
 enables takes $0.47$\,ms against $2.3$\,ms for the iteration.
 
 \section{The Floor Constant across Families and Dimensions}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig1-ratchet-and-floor}
+\caption{The ratchet against the terminal sensitivity (\texttt{pilot24}, \texttt{pilot5c}).
+(a) The sensitivity of every prefix of the shipped $K=7$ design at $\ell=10^{-3}$: it peaks
+at $610$ at $t=5$, and the sixth step returns it to $2.5\times10^{-3}$.  (b) The measured
+floor at $d=64$ against $0.142\,u\,S_{\mathrm{pert}}(K)$, which is flat, and
+$0.142\,u\,S(K)$, which collapses.}
+\label{fig:ratchet}
+\end{figure}
+
 \label{app:constant}
 
 \paragraph{The cast factor.}  Measured against the assumed $\rho=u/\sqrt3$ of the input
@@ -362,6 +378,80 @@ $\lambda_{\max}$ is $11$--$23\times$ too large and a row degree $76$--$1657\time
 of which are this operator with the normalisation misplaced.  The loop is not a second
 factor: the one-step formula and the full $K$-step propagation of the same error agree to
 $0.95$--$1.07$ (median $0.998$).
+
+\paragraph{The same factor as an integral of the spectrum.}  The one-step response is the
+edge of the skew matrix $(F-F^\top)\circ D$, whose variance profile is $V=2D^2$; for a
+spectrum with density $\rho$ on its support that edge is $2\sqrt{d\mu}$, where $\mu$ is the
+top eigenvalue of the pair-kernel operator $(Tf)(s)=\int 2\rho(t)(s+t)^{-2}f(t)\,dt$ and the
+normalisation $2\sqrt2\norm{D}_F/\sqrt d$ is $2\sqrt{2dA}$ with
+$A=\int\!\!\int\rho(s)\rho(t)(s+t)^{-2}$; so
+\begin{equation}
+  g_\infty=\sqrt{\mu/(2A)}
+  \label{eq:ginf}
+\end{equation}
+depends on the spectrum and on the pair kernel $1/(\sigma_i+\sigma_j)$ and on nothing else
+(\texttt{pilot26}).  A two-atom spectrum makes this a $2\times2$ problem with the closed form
+$g_\infty=\sqrt2$ as $\ell\to0$ ($1.41421$ at $\ell=10^{-12}$), which is what the plateau
+family measures ($0.97$--$1.00$ of it for $d\ge256$); logspace's one, two and three decades
+give $1.23$, $1.66$ and $2.03$, and the clipped power family sits at $1.00$ because its clip
+turns the tail into a point mass.  Table~\ref{tab:ginf} puts the integral against the
+measured $g$ on the twelve (family, $\ell$) cells: at $d=2048$ the ratio is $0.99$--$1.07$
+(median $1.00$), and for the two families whose shape does not move with $d$ it is
+$0.99$--$1.01$.  What does not close is the continuous spectrum: against the integral,
+logspace's measured $g$ climbs from $0.81$--$0.93$ to $1.06$--$1.07$ between $d=64$ and
+$d=2048$, whereas the atomic families climb from $0.91$--$0.94$ to $0.99$--$1.00$ and stop,
+and twelve seeds at $d=1024$ move a cell by $3$--$4\%$ (range), so most of the remaining
+$6$--$7\%$ is not sampling error.  It is the top eigenvector of a continuous
+profile localising on a band where the local edge is above the global operator's eigenvalue;
+that is also why the block operator of the previous paragraph, not the integral, is what the
+paper quotes as the closure.  Without an eigensolve the same number is a moment ratio: with
+$\phi(s)=\int V(s,t)\rho(t)\,dt$ and $\langle\cdot\rangle$ under $\rho$,
+$\sqrt{\langle\phi^2\rangle}/\langle\phi\rangle$, the participation of the pair kernel's own
+row energy, is within $2.6\%$ of $g_\infty$ on all twelve cells (median $0.3\%$), while the
+rank-one value $1$ and the row maximum ($0.71$--$0.92$ of $g_\infty$) are not.
+
+\begin{table}[h]
+\centering
+\caption{The profile factor as an integral of the spectrum (\texttt{pilot26}).  $g_\infty$ is
+\eqref{eq:ginf} evaluated as Nystr{\"o}m quadrature that keeps every singular value; the next
+four columns are the measured $g$ of a skew Gaussian realisation (median of four seeds) at
+that $d$.  The power family's shape moves with $d$ (its clip holds $1-1/(\ell d)$ of the
+index count), so its row is not a convergence test.}
+\label{tab:ginf}
+\begin{tabular}{llcccccc}
+\toprule
+family & $\ell$ & $g_\infty$ & $d=64$ & $d=256$ & $d=1024$ & $d=2048$ & ratio \\
+\midrule
+logspace & $10^{-1}$ & $1.225$ & $1.135$ & $1.242$ & $1.291$ & $1.301$ & $1.06$ \\
+         & $10^{-2}$ & $1.656$ & $1.411$ & $1.662$ & $1.744$ & $1.769$ & $1.07$ \\
+         & $10^{-3}$ & $2.026$ & $1.636$ & $2.001$ & $2.112$ & $2.160$ & $1.07$ \\
+two-plateau & $10^{-1}$ & $1.364$ & $1.260$ & $1.335$ & $1.357$ & $1.365$ & $1.00$ \\
+         & $10^{-2}$ & $1.414$ & $1.291$ & $1.372$ & $1.395$ & $1.403$ & $0.99$ \\
+         & $10^{-3}$ & $1.414$ & $1.291$ & $1.373$ & $1.395$ & $1.404$ & $0.99$ \\
+gap      & $10^{-1}$ & $1.278$ & $1.203$ & $1.266$ & $1.288$ & $1.295$ & $1.01$ \\
+         & $10^{-2}$ & $1.403$ & $1.285$ & $1.364$ & $1.387$ & $1.395$ & $0.99$ \\
+         & $10^{-3}$ & $1.413$ & $1.291$ & $1.372$ & $1.394$ & $1.403$ & $0.99$ \\
+power    & $10^{-1}$ & $1.001$ & $0.973$ & $0.982$ & $0.993$ & $0.995$ & $0.99$ \\
+         & $10^{-2}$ & $1.010$ & $1.123$ & $1.057$ & $1.011$ & $1.004$ & $0.99$ \\
+         & $10^{-3}$ & $1.104$ & $1.123$ & $1.184$ & $1.216$ & $1.114$ & $1.01$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The composite, on one set of cells.}  The decomposition holds at the median and
+not cell by cell.  On the sixteen loop cells of \texttt{pilot22}'s per-injection pass
+($d=64,96$, four families, two windows) the measured floor in units of the cast's own rms is
+$1.46$ at the median (range $1.26$--$1.86$); $g_\infty$ on the same cells is $1.32$ and what
+remains is $m=1.11$ (range $0.89$--$1.86$, a quarter of the median).  The product of the
+medians is $1.465$ and the median of the products $1.463$, so $1.46=1.32\times1.11$ is an
+identity at the median; the factors are not independent cell by cell, because $m$ is defined
+as the residual, and $1.46$ is then the median of a coefficient whose cells span $1.26$--$1.86$
+--- which is the $\pm25\%$ band the paper already quotes for the 240-cell fit.  $m$ does not
+close as a functional of the spectrum either: against the trajectory's mean squared scale
+ratio $\sum_t(\mathrm{scale}_t/\mathrm{scale}_0)^2/K$, a quantity computable from the design
+and the spectrum alone, a regression of $m^2-1$ gives $R^2=0.06$ over the sixteen cells.  The
+multiplicity is counted, not modelled, and that is where the reduction stops.
+
 
 \paragraph{What the loop does add, counted.}  The kernel injects one cast and two errors
 per step, and their first-order responses add in quadrature to $0.92$--$1.12$ of the
@@ -443,6 +533,18 @@ analytic gradient) every 25 steps, exceeds one on no trajectory (median $\le0.26
 $0.83$ in five of six; one $7.3$ spike in the sixth).
 
 \section{The Census at 1,200 Steps}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig2-escape-phase}
+\caption{Why a call escapes, and what damping buys (\texttt{pilot23}).
+(a) \texttt{diabetes}, seed $0$, step $24$: the exact largest singular value follows the
+certified upper edge of each step, the E5M2 orbit leaves it at step $2$ and climbs $44$
+decades in four steps.  (b) The largest start excess $1+\delta^\star$ a window tolerates per
+step: $0.0075$ at $s=1.01$ for four bits and $0.048$ at $1.035$.}
+\label{fig:escape}
+\end{figure}
+
 \label{app:census}
 
 \begin{table}[h]
@@ -537,12 +639,221 @@ JSON is a function of the seeds and reruns byte for byte.
 \paragraph{Two caveats on the estimate.}  The Wilson interval treats each call as an
 independent Bernoulli trial; within a run the calls are correlated through the weights, so
 the interval describes the exposure rather than upper-bounding a dependent process, and
-Table~\ref{tab:seedlevel} prices that gap with the seed bootstrap.  The
-clamp is not free: the implementation costs a four-iteration power estimate per step, which
-this paper does not price --- doing so at scale is the one measurement we would add to it.
+Table~\ref{tab:seedlevel} prices that gap with the seed bootstrap.  The clamp's own price is
+measured in Appendix~\ref{app:clamp}.
+
+\section{The Price of the Clamp}
+\label{app:clamp}
+
+The clamp of \S\ref{sec:escape} rescales the state into its window whenever an estimate of
+$\sigma_{\max}(X)$ exceeds the window's upper edge, and it does so after every Newton--Schulz
+round, six times per call.  Nothing in the earlier pilots priced that, and nothing said how
+accurate the estimate has to be.  \texttt{pilot27} measures both, on the same kernel, data,
+models and seeds as Table~\ref{tab:census} and with the same divergence definition.
+
+\emph{The estimate is always low.}  On 960 intermediates of the \texttt{digits} run
+($128\times128$, $128\times64$) and 720 of \texttt{diabetes} a warm-started power iteration,
+carrying its vector per layer across rounds and steps, is compared with the true
+$\sigma_{\max}$ (Table~\ref{tab:clampacc}).  One iteration returns $0.925$ of it at the median
+and $0.429$ at worst, two $0.945$ ($0.495$), four $0.963$ ($0.815$), and none of the three
+ever exceeds the truth: the iterate's spectrum is nearly isotropic, so the gap the iteration
+can exploit is small and it converges from below.  The two free bounds err the other way and
+by more, which is why they are not a cheap clamp: the maximum row sum of $|X|$ is $5.6\times$
+the truth at the median and the Frobenius norm $6.8\times$, so they bind on $99$--$100\%$ of
+roundings and rescale the state by $2.2$--$2.7\times$ every time --- in effect a
+smaller-step optimizer rather than a clamp that fires when something is wrong.
+
+\emph{A coarse estimate is enough at this horizon.}  Table~\ref{tab:clampcensus} is the
+400-step, 25-seed census of Table~\ref{tab:census}'s design at the shipped safety.  Without
+the clamp \texttt{digits} loses $13$ of $25$ runs and \texttt{diabetes} $25$ of $25$; every
+clamped variant loses none, over $40\,000$ and $30\,000$ calls respectively, and the three
+iterated estimators are indistinguishable there, which bounds each of them below $1$ in
+$10\,400$ calls on \texttt{digits} and $1$ in $7\,800$ on \texttt{diabetes}.  What does
+differ is how often the clamp fires: $29\%$ of roundings at one iteration, $39\%$ at two,
+$48\%$ at four, each with a mean trim of $1$--$2\%$ when it does.  The census cannot therefore
+recommend four iterations on grounds of stability; it can only report that one is not
+resolved as worse.  We keep four for the reason the accuracy table gives: a one-iteration
+estimate $57\%$ low misses precisely the call that lands twice past the window, which is the
+call the clamp exists for, and the fourth iteration costs $4\%$ of the body's FLOPs.
+
+\emph{The price.}  One power iteration is $2mn$ multiply--adds; the body's six rounds are
+$6(4m^2n+2m^3)$.  A four-iteration estimate at each of the six rounds is $3.98\%$ of the
+body's FLOPs at $128\times128$, two iterations $1.99\%$, one $0.99\%$, and the two free bounds
+$0.50\%$; at the $64\times64$ layer of \texttt{diabetes} the same four numbers are $7.37$,
+$3.69$, $1.84$ and $0.92\%$.  In wall-clock the share is larger than in FLOPs because the
+estimate is a chain of matrix--vector products, not a product of matrices: one estimate is
+$6.4\%$ of a round at $128\times128$, $14.8\%$ at $64\times64$ and $17.9\%$ at the
+\texttt{diabetes} readout $64\times10$, and per training step the estimator takes $1.68$\,ms
+of $27.5$\,ms on \texttt{digits} ($6.0\%$) and $0.78$\,ms of $6.0$\,ms on \texttt{diabetes}
+($12.5\%$), against $0.71$/$0.29$\,ms at one iteration.  The step-time comparison is made
+against clamped runs only: at the shipped safety all $25$ unclamped \texttt{diabetes}
+runs fail at step $24$, and a diverging run's products slow down, so its step time is not a
+baseline.  Wall-clock is the one number here that belongs to this machine rather than to the
+algorithm; it was taken single-threaded, 200 steps and three seeds per mode, and it is
+written to \texttt{pilot27\_timing.json}, apart from the deterministic results file.
+
+\begin{table}[h]
+\centering
+\caption{The clamp's estimate against the true $\sigma_{\max}$ (\texttt{pilot27}): 960
+intermediates of a \texttt{digits} run and 720 of \texttt{diabetes}, warm-started power
+iteration and the two free bounds, each divided by the exact norm of the same matrix.  A
+value below $1$ under-clamps; the last column is the share of intermediates within $5\%$ of
+the truth.  How often each estimator makes the clamp fire is in Table~\ref{tab:clampcensus}.}
+\label{tab:clampacc}
+\begin{tabular}{llccc}
+\toprule
+task & estimate & median & range & within $5\%$ \\
+\midrule
+\texttt{digits} & power, $1$ iter & $0.925$ & $[0.429,0.988]$ & $14.3\%$ \\
+           & power, $2$ iters & $0.945$ & $[0.724,0.999]$ & $39.5\%$ \\
+           & power, $4$ iters & $0.963$ & $[0.815,1.000]$ & $74.5\%$ \\
+           & Gershgorin & $5.598$ & $[2.332,8.844]$ & $0$ \\
+           & Frobenius & $6.825$ & $[2.152,9.758]$ & $0$ \\
+\texttt{diabetes} & power, $1$ iter & $0.929$ & $[0.335,1.000]$ & $29.7\%$ \\
+           & power, $2$ iters & $0.956$ & $[0.495,1.000]$ & $55.8\%$ \\
+           & power, $4$ iters & $0.977$ & $[0.829,1.000]$ & $84.6\%$ \\
+           & Gershgorin & $4.367$ & $[0.993,6.553]$ & $0.7\%$ \\
+           & Frobenius & $3.083$ & $[1.231,6.627]$ & $0$ \\
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The clamp at four hundred steps and twenty-five seeds at $s=1.01$ (\texttt{pilot27}),
+the design of Table~\ref{tab:census} shortened to the horizon of \texttt{pilot23}.  ``binds''
+is the share of the $240\,000$ (\texttt{digits}) or $180\,000$ (\texttt{diabetes}) roundings in
+which the estimate exceeded the window's edge, and ``trim'' the mean factor by which the
+state was then rescaled.  With the bound as the estimate the clamp fires on every rounding:
+the bounds are safe and useless.}
+\label{tab:clampcensus}
+\begin{tabular}{llcccccc}
+\toprule
+task & clamp & div/runs & calls [95\% upper] & binds & trim & loss & $1$ in \\
+\midrule
+\texttt{digits} & none        & $13/25$ & $35\,013$ & --- & --- & $7.3\cdot10^{-5}$ & $2\,700$ \\
+           & power, $1$  & $0/25$  & $40\,000\ [9.6\cdot10^{-5}]$ & $28.6\%$ & $1.01$ & $6.4\cdot10^{-5}$ & --- \\
+           & power, $2$  & $0/25$  & $40\,000\ [9.6\cdot10^{-5}]$ & $39.2\%$ & $1.01$ & $6.2\cdot10^{-5}$ & --- \\
+           & power, $4$  & $0/25$  & $40\,000\ [9.6\cdot10^{-5}]$ & $48.1\%$ & $1.02$ & $6.4\cdot10^{-5}$ & --- \\
+           & Gershgorin  & $0/25$  & $40\,000\ [9.6\cdot10^{-5}]$ & $100.0\%$ & $2.73$ & $2.1\cdot10^{-5}$ & --- \\
+           & Frobenius   & $0/25$  & $40\,000\ [9.6\cdot10^{-5}]$ & $100.0\%$ & $2.61$ & $2.5\cdot10^{-5}$ & --- \\
+\texttt{diabetes} & none      & $25/25$ & $2\,730$ & --- & --- & $2.9\cdot10^{-1}$ & $109$ \\
+           & power, $1$  & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $27.4\%$ & $1.02$ & $1.65\cdot10^{-3}$ & --- \\
+           & power, $2$  & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $34.6\%$ & $1.02$ & $1.66\cdot10^{-3}$ & --- \\
+           & power, $4$  & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $42.9\%$ & $1.02$ & $1.63\cdot10^{-3}$ & --- \\
+           & Gershgorin  & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $99.1\%$ & $2.22$ & $1.88\cdot10^{-3}$ & --- \\
+           & Frobenius   & $0/25$  & $30\,000\ [1.3\cdot10^{-4}]$ & $99.9\%$ & $2.27$ & $2.00\cdot10^{-3}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Additional Tables}
+
+\paragraph{The certificate against measurement, in full.}
+\begin{table}[t]
+\centering
+\caption{Certificate against measurement.  Shipped design, $\ell=10^{-3}$, $d=64$, $K=6$,
+$E_6 = 1.623\times10^{-3}$, $S_{\mathrm{pert}}(6) = 609.6$; $q$ is the input cast and both
+intermediate roundings.  Ratio $=$ predicted/measured.}
+\label{tab:cert}
+\begin{tabular}{rrrr}
+\toprule
+$p$ & measured & predicted & ratio \\
+\midrule
+6  & 1.66          & 1.35          & 0.82 \\
+7  & \e{6.15}{-1}  & \e{6.78}{-1}  & 1.10 \\
+8  & \e{2.63}{-1}  & \e{3.40}{-1}  & 1.29 \\
+9  & \e{1.98}{-1}  & \e{1.71}{-1}  & 0.86 \\
+10 & \e{8.36}{-2}  & \e{8.62}{-2}  & 1.03 \\
+11 & \e{3.39}{-2}  & \e{4.39}{-2}  & 1.29 \\
+12 & \e{1.89}{-2}  & \e{2.28}{-2}  & 1.20 \\
+14 & \e{5.14}{-3}  & \e{6.91}{-3}  & 1.34 \\
+16 & \e{2.31}{-3}  & \e{2.94}{-3}  & 1.28 \\
+20 & \e{1.64}{-3}  & \e{1.71}{-3}  & 1.04 \\
+24 & \e{1.62}{-3}  & \e{1.63}{-3}  & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
 \label{app:tables}
+
+\paragraph{The two-term formula on the real momenta, a table of cells.}
+Table~\ref{tab:real500} is Theorem~\ref{thm:firstorder} on the 500 momentum matrices of a
+Muon loop ($128\times32$, $K=8$, window $0.150$); ``two-term'' adds
+$(I-UU^\top)E(\hat M^\top\hat M)^{-1/2}$, and direction error is
+$\norm{\Delta_{\mathrm{pred}}-\Delta_{\mathrm{true}}}_2/\norm{\Delta_{\mathrm{true}}}_2$.
+
+\begin{table}[h]
+\centering
+\caption{Theorem~\ref{thm:firstorder} on the 500 momentum matrices of a Muon loop
+($128\times32$, $K=8$, window $0.150$).  ``in-subspace'' uses only the first term of
+\eqref{eq:firstorder}; ``two-term'' adds $(I-UU^\top)E(\hat M^\top\hat M)^{-1/2}$.}
+\label{tab:real500}
+\begin{tabular}{rcccccc}
+\toprule
+$p$ & in-subspace & two-term & within $10\%$ & direction error & $\norm{\text{term}_2}/\norm{\text{term}_1}$ & median $C\ell$ \\
+\midrule
+8  & $0.352$ & $1.000\ [0.994,1.006]$ & $500/500$ & $0.011$ & $2.77$ & $0.351$ \\
+11 & $0.352$ & $1.000\ [0.999,1.001]$ & $500/500$ & $0.001$ & $2.77$ & $0.350$ \\
+16 & $0.353$ & $1.000\ [1.000,1.000]$ & $500/500$ & $0.000$ & $2.75$ & $0.348$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The stopping rule, a table of cells.}
+Table~\ref{tab:stop} is the target rule \eqref{eq:target} on eight representative rows of
+the 62 defined cells; the refusal branch is taken exactly when the target is below the
+predicted floor $\min_K J(K)$.
+
+\begin{table}[h]
+\centering
+\caption{Target-accuracy stopping rule \eqref{eq:target} against measurement.  Eight
+representative rows of the 62 defined cells.  Ratio $=$ measured error / target.}
+\label{tab:stop}
+\begin{tabular}{rrrr rc}
+\toprule
+$\ell$ & $p$ & $\varepsilon$ & $K(\varepsilon)$ & measured & ratio \\
+\midrule
+$10^{-2}$ & 12 & $0.3$  & 3 & \e{2.80}{-1} & 0.93 \\
+$10^{-2}$ & 12 & $0.1$  & 4 & \e{1.67}{-2} & 0.17 \\
+$10^{-2}$ & 12 & $0.01$ & 5 & \e{3.46}{-3} & 0.35 \\
+$10^{-3}$ & 12 & $0.3$  & 5 & \e{1.36}{-1} & 0.45 \\
+$10^{-3}$ & 12 & $0.1$  & 6 & \e{1.89}{-2} & 0.19 \\
+$10^{-3}$ & 16 & $0.003$& 6 & \e{2.21}{-3} & 0.74 \\
+$10^{-4}$ & 16 & $0.3$  & 7 & \e{4.50}{-2} & 0.15 \\
+$10^{-4}$ & 16 & $0.03$ & 8 & \e{9.55}{-3} & 0.32 \\
+\midrule
+\multicolumn{3}{r}{summary, 62 cells} & \multicolumn{2}{c}{ratio $= 0.020$--$1.153$, median $0.451$} \\
+\multicolumn{3}{r}{within $1.5\times$} & \multicolumn{2}{c}{62/62} \\
+\multicolumn{3}{r}{below the target} & \multicolumn{2}{c}{60/62} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The graded schedule, a table of cells.}
+Table~\ref{tab:schedule} is the allocation rule \eqref{eq:maxform} against uniform
+precision at equal total bits ($d=64$), with the closed form of Table~\ref{tab:profile};
+entries are $(p_0,p_1,\dots,p_K)$ and the gain is uniform error over graded error.  The
+last row is the budget at which the exact error, not the floor, sets the total.
+
+\begin{table}[h]
+\centering
+\caption{Equal total bits, uniform versus the graded schedule \eqref{eq:maxform}
+($d=64$).}
+\label{tab:schedule}
+\begin{tabular}{rrrrccc}
+\toprule
+$\ell$ & $K$ & $B$ & uniform $p$ & schedule $(p_0,\dots,p_K)$ & error & gain \\
+\midrule
+$10^{-2}$ & 6 & 56 & 8 & $(10,9,9,7,7,7,7)$ & \e{2.54}{-2} & $2.02$ \\
+$10^{-3}$ & 6 & 70 & 10 & $(14,12,11,10,8,8,7)$ & \e{2.03}{-2} & $4.12$ \\
+$10^{-3}$ & 8 & 90 & 10 & $(14,13,11,10,9,8,8,8,8)$ & \e{1.32}{-2} & $6.29$ \\
+$10^{-4}$ & 8 & 90 & 10 & $(16,14,12,11,9,8,7,7,6)$ & \e{4.30}{-2} & $15.8$ \\
+$10^{-4}$ & 6 & 84 & 12 & $(17,15,13,12,10,9,8)$ & \e{3.99}{-1} & $1.22$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Table~\ref{tab:firstorder} is the square-grid test of
 Theorem~\ref{thm:firstorder}; Table~\ref{tab:twochannel} is the two-operand precision
@@ -992,3 +1303,351 @@ $\ell=1.3\times10^{-2}$ downward the smallest stored directions are subnormal (5
 there, 14 at $4.8\times10^{-3}$), and below $\ell\approx6\times10^{-4}$ directions are
 flushed and the error sits at the cap in every format, including the unlimited-exponent
 one, because four significant bits are not enough for a dynamic range of $10^{3}$.
+
+\section{Deferred Proofs and Derivations}
+\label{app:proofs}
+
+\paragraph{Why the ratchet, and what the terminal value cannot do.}
+The ratchet is a predictor's device, not part of a bound: the envelope holds with the
+terminal $\max\{1,S(K)\}$, which the ratchet only loosens.  What the terminal value cannot
+do is index a law across $K$, because a Newton-type final step has $p'(1)=0$ and multiplies
+every suffix product: at $\ell=10^{-3}$ the prefixes give $S(t)=609$, $60$,
+$2.5\times10^{-3}$ for $t=5,6,7$, so the envelope is $1$ at $K=7$ and puts the law at
+$5.5\times10^{-4}$ where $2.58\times10^{-1}$ is measured, while the ratchet stays at $610$
+and predicts $0.34$ (Fig.~\ref{fig:ratchet}).  The pair envelope over the same three counts
+is $737$, $735$, $735$: $\gamma(1,1)=1/2$ where $p'(1)=0$, which is why the subspace floor
+survives a Newton final step.
+
+\paragraph{The calibration, against the bound of the same shape.}
+$(2K+1)\,u\,S_{\mathrm{pert}}$ is what the singular-value channel gives with no
+calibration, and the subspace channel gives the same shape with the off-diagonal gain in
+place of $p'$ (Proposition~\ref{prop:ratchet}).  The gap between the two is the
+calibration: the off-diagonal gain is not dominated by the derivative, so $c=0.142$
+compresses a bound by two orders of magnitude, and this is why the law is stated as a
+proposition with a measured factor $1.6$ rather than as a theorem with a controlled
+remainder.  The same gap is what the three alternative kernels of
+Appendix~\ref{sec:variants} probe: they keep the $u$-scale and the $K$-dependence and move
+$c$ by up to $2.2\times$.
+
+\paragraph{Proof of Theorem~\ref{thm:firstorder}.}
+Perturb $\Sigma \to \Sigma + tF$ and write the first-order SVD as
+$(I+t\Omega_u)(\Sigma+tD)(I+t\Omega_v)^\top$ with $\Omega_u,\Omega_v$ skew.  Matching
+off-diagonal entries gives $(\Omega_u-\Omega_v)_{ij} = (F_{ij}-F_{ji})/(\sigma_i+\sigma_j)$,
+and the polar factor is $(I+t\Omega_u)(I+t\Omega_v)^\top$; this covers the part of $E$
+inside $\operatorname{range}(U)\times\R^n$.  For the complement, the differential of
+$\polar(A) = A(A^\top A)^{-1/2}$ has a summand inside $\operatorname{range}(U)$ and a
+first that contributes $(I_m-UU^\top)E(\hat M^\top\hat M)^{-1/2}$.  \qed
+
+Two details of the estimate are worth recording.  The in-subspace gain peaks at
+$1/(2\ell)$ because $\sigma_i+\sigma_j\ge2\ell$, and the first term is the fixed operator
+$T(e_{ij})=(\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$: for an exchangeable perturbation of
+unit entry rms its norm is answered by $2\sqrt2\,\rho\norm{W}_F/\sqrt d$
+(Appendix~\ref{app:constant}).  The projected term is not damped pair by pair, which is
+why it is written out separately: it is absent from every square test in the paper and is
+the larger of the two by a median $2.77$ on the rectangular momenta of the Muon loop.
+
+\paragraph{The exact iteration, and the transported rotation.}
+In exact arithmetic the polar factor stays fixed to $4\times10^{-14}$ at $\ell=10^{-3}$
+over the whole orbit, and a known rotation between the two trailing singular directions is
+transported unchanged through six steps: the earlier contraction--reinjection picture
+bounds the singular-value part only, and Theorem~\ref{thm:invariance} is the statement it
+misses.  The subspace error of the $p$-bit orbit is therefore not a residue of a
+contraction balance but the sum of the $2K+1$ rounding responses, each carried by the gain
+of the spectrum the state has when it happens.
+
+\paragraph{The measured $C(\ell)$, and why $-0.73$ is a chord.}
+The measured $C(\ell)$ follows \eqref{eq:firstorder} over four decades: predicted over
+measured is $0.49$--$1.06$ at $d=64$, $p=12$.  Its log--log fit is not a power law --- the
+local slope rises from $0.2$ to $1.17$ across the four decades --- so the exponent $-0.73$
+quoted for the scaling is the chord of that crossover and not a local exponent.  The
+statement the paper makes is $O(u/\ell)$ with no condition, and a measured drift that is
+weaker than $1/\ell$ over the range tested.
+
+\paragraph{The wrong dynamic range, in numbers.}
+With the design and the rule given $\hat\ell=\alpha\ell$ over 36 cells
+($d\in\{64,128\}$, three $\ell$, $p\in\{8,12\}$) at three targets each
+($\varepsilon=r\min_K J(K)$, $r\in\{1.2,3,10\}$; Table~\ref{tab:ell}), under-estimating is
+safe: at $\alpha\le0.5$ no target is missed, the error stays below $0.99\,\varepsilon$, and
+the rule either returns a step count within three steps of the right one or refuses a
+target it could have met (8 to 16 of 36 cells, all at $r=1.2$).  Over-estimating is
+neither safe nor visible: at $\alpha=10$, 24 targets are missed with errors up to
+$244\,\varepsilon$, and the caller's own prediction under-states the measurement by up to
+$1275\times$ ($\e{6.1}{-4}$ against $0.782$ at $\ell=10^{-2}$, $p=12$).
+
+\paragraph{The sign in Theorem~\ref{thm:invariance}.}
+If $p(\sigma_i)<0$ the singular value flips,
+$\polar(P(X)) = U\operatorname{diag}(\operatorname{sgn}p(\sigma_i))V^\top$, so the polar
+factor is $U$ with that column reversed.  The hypothesis is therefore doing work in both
+theorems that follow it, and it is why the exact iteration's invariance is a statement about
+the sign of the polynomial on the window and not about its monotonicity.
+
+\paragraph{The four failures, in numbers.}
+Saturation: at $\mathrm{sub}_{\mathrm{err}}=2$, \eqref{eq:firstorder} over-predicts the
+measured subspace error by $2.9\times$.  The bound: the matrix-free bound of
+Appendix~\ref{app:bound} is $2.1$--$14\times$ loose against the measurement over the grid.
+The design axis: empty (Appendix~\ref{sec:design}).  The meter: the training loss moves by
+$1.65\times$ while the update error spans $1.6\times10^{-2}$ to $0.73$
+(\S\ref{sec:realtrain}).
+
+\paragraph{The stopping rule's small print.}
+A $3.5\times$ over-estimate of $c$ changes no selected $K$; only the refusal branch moves.
+Stopping late is cheap: $6.237\times10^{-2}$ at $K=10$ against $6.229\times10^{-2}$ at $K=6$
+on the frozen real momentum spectra, which is why the crossing rule's early stop costs three
+orders of magnitude while a lenient target costs almost nothing.
+
+\paragraph{Intervals, and the unit of inference.}
+The per-call intervals are Wilson intervals that treat the calls of a run as independent
+Bernoulli trials, which understates the correlation inside a run; Table~\ref{tab:seedlevel}
+recomputes everything at the seed level, where the runs are the independent units, and the
+hazard statements are read there.  The 108 coupled runs of \S\ref{sec:loop} span six
+precisions, three stopping policies, three seeds and two windows, and the first-order formula
+transfers to the held-out spectra at $0.51$--$0.98$ of measurement (median $0.89$) where the
+constant does not.
+
+\paragraph{The clamp on the small shape, and the window's edges.}
+On $64\times64$ the clamp costs seven percent of the composite's FLOPs (against $3.98\%$ at
+$128\times128$ and $6.0\%$ of step time), because the estimator's matvec chain is not
+amortised by a larger gemm.  The certified upper edges of the six steps in Fig.~\ref{fig:escape}a
+are $1.00$, $1.92$, $1.71$, $1.29$, $1.02$, $1.00$, and the escape leaves the second of them;
+the same trace repeats in all four instrumented runs.
+
+\paragraph{The graded schedule on real momenta.}
+Over 60 of the 500 real momentum matrices ($K\in\{4,6,8\}$, four budgets) the gain of the
+graded schedule is $1.000$ at the median with $p_{10}$--$p_{90}$ $0.887$--$1.309$, and its
+largest-remainder rounding is optimal in the same 44 of 48 synthetic cells reported in the
+body.  The schedule therefore has a domain --- synthetic logspace windows with a premium above
+two bits --- and the paper states it as such.
+
+\paragraph{The block operator.}
+Coarse-grain $V=2D^2$ into $K$ contiguous blocks of equal count and read
+$2\sqrt{\lambda_{\max}(B)}$ with $B_{kl}=\overline{V}_{kl}\sqrt{m_km_l}$; at $K=4$ this lands
+within $1.2\%$ of $g$ at the median, with $97\%$ of 120 cells inside $\pm10\%$.  The
+multiplier's quadrature matches the measured floor to $0.92$--$1.12$ over 96 cells to
+$d=512$, with $84\%$ of the sum on the input cast.
+
+\section{Allocation: Protocol and Detours}
+\label{app:allocdetail}
+
+\paragraph{The schedule where the range is wide.}
+The 48 cells of Table~\ref{tab:schedule} are synthetic logspace spectra at
+$\ell\in\{10^{-2},10^{-3},10^{-4}\}$; the graded schedule's gain there tracks the first-slot
+premium, and a sweep of the same $128\times32$ shape (Table~\ref{tab:premium}) gives
+$1.05$--$1.19\times$ at a premium of $1.6$ bits, $3.2$--$4.9\times$ at $4.4$ and
+$6.4$--$15\times$ at $7.4$.  The exception in the last row of Table~\ref{tab:schedule},
+gain $1.22$ at $B=84$ and $\ell=10^{-4}$, is the budget at which the exact error, not the
+floor, sets the total: allocation moves bits between floor channels and cannot buy back a
+step.
+
+\paragraph{The online protocol, in full.}
+The four sensors are the progress of the state $\norm{X_t-X_{t-1}}_F$, the noise the last
+step injected, the defect $\norm{X_tX_t^\top-I}_F/\norm{X_tX_t^\top}_F$, and a
+two-iteration $\lambda_{\max}$ with a Hutchinson trace; the exit rule widens the widest
+slot by one bit while the progress exceeds the change its own noise explains, and narrows
+the narrowest otherwise.  All three settings (aggressive, balanced, conservative) keep the
+bits of the uniform format they start from: the schedule they produce is the uniform one
+for every matrix in the sweep, and the error lands on the uniform error.  The reason is
+structural rather than a tuning failure.  On the full spectrum every design errs by
+$1.00$--$1.65$ at every precision from $24$ to $168$ bits, because the median dynamic
+range is $2\cdot10^{-10}$ and the tail is unreachable in six steps; a global statistic such
+as the defect or the progress is then dominated by modes the design never moves, and the
+signal that would tell the slots apart is below the noise the sensors can see.  This is the
+one negative result of the paper that a better sensor could in principle overturn; the
+per-matrix bound below says it cannot be turned into a rule over matrices.
+
+\paragraph{Per matrix, there is nothing to allocate.}
+Every one of the 80 matrices is within $1.15\times$ of its best error at $K=4$ or $5$; the
+best Spearman of a measurable feature with the E4M3-over-E5M2 gain is $0.33$; and giving
+the wider format to the best quarter by any feature recovers $26$--$27\%$ of the gain, as a
+random quarter does.  The graded schedule is therefore a closed form for synthetic windows,
+not an online algorithm, and the decision it competes with at the real range is one fewer
+step.
+
+\section{Step Budget and fp8: the Sweep in Full}
+\label{app:stepsdetail}
+
+\paragraph{What the kernel decides first.}
+The decisions of \S\ref{sec:alloc} are about where bits go; the one a kernel makes first is
+how many steps to run.  Table~\ref{tab:steps} sweeps the count on 80 momentum matrices of a
+five-layer \texttt{digits} run ($128\times128$ and $128\times64$, sampled every 20 steps) in
+the design window $\ell_0=10^{-2}$, with bits counted as the input cast plus one stored
+width per step, and in every format the window error stops falling at $K=5$: the sixth step
+spends eight bits for under $1.5\%$, and the sixth step of a six-step bf16 run saves eight
+bits for nothing at all.  Downgrading a single slot is never the cheaper trade: E5M2 on one
+slot of a six-step bf16 run multiplies the error by $5.5$ at the first step and $12.6$ at
+the second, which is the max form of \eqref{eq:maxform} read backwards.
+
+\paragraph{The frontier, point by point.}
+Fig.~\ref{fig:pareto} carries the sweep against the budget for the three formats at
+$K=2$--$6$ and for the mixed rule at $K=6$ (seven E5M2-body and seven E4M3-body splits,
+with the all-bf16 end shared).  The staircase bends at two knees --- (E4M3, $25$ bits) and
+(bf16, $40$) --- where the error falls more than fivefold for eight bits, and between them
+it is almost flat: (E4M3, $K=5$) at $30$ bits and the all-E4M3 end of the ladder at $38$
+are on it for under $3\%$ each, while the $35$-bit E4M3 point sits above the $30$-bit one
+and the ladder's $41$- and $44$-bit points are dominated by (bf16, $40$).  Every split that
+mixes the body's format lies above the staircase, which is the dominance claim of
+\S\ref{sec:steps} in one picture.
+
+The figure now sits in \S\ref{sec:steps}, beside the frontier it draws.
+
+\paragraph{The fp8 experiment in full.}
+The census of Table~\ref{tab:e5m2} is twelve spectra at $K=6$ and the shipped design, with
+$p=4$ for the body; the repairs are the damped designs and the first-slot spend.  The
+benign-range statement (E4M3 to $q(\cdot,5)$ on $4000$ of $4000$ window points) is checked
+pointwise on the stored grid, not statistically: in the normal range the format and the
+kernel agree by construction, and everything the format adds is the exponent range, which
+Table~\ref{tab:fp8} prices separately at four dynamic ranges and five seeds.
+
+\section{The Transformer Experiment in Full}
+\label{app:transformer}
+
+\paragraph{The model.}
+Pre-norm decoder-only Transformer trained character-level, $d_{\mathrm{model}}=128$, four layers, four heads
+(head width $32$), SwiGLU feed-forward of width $344$, tied input and output embedding,
+learned position embedding, no dropout, LayerNorm ($\varepsilon=10^{-5}$).  Parameters
+$805{,}000$, of which the $28$ body matrices ($W_Q,W_K,W_V,W_O$ and the three feed-forward
+matrices per layer, $791{,}000$) are updated by Muon and everything else by AdamW.  The
+feed-forward matrices have shape $128\times344$ and $344\times128$; the kernel is run on the
+smaller Gram by transposing, so every iteration is on a $128\times128$ square and no
+conclusion depends on the rectangular case.
+
+\paragraph{The run.}
+Character-level Tiny Shakespeare (1{,}115{,}394 characters, $65$ symbols, $90/10$ split by
+position), batch $16$ sequences of $32$ tokens, $600$ steps ($307{,}200$ tokens), momentum
+$0.95$ with the Nesterov form $g+0.95\,m$, Muon learning rate $0.02$ with the standard
+$0.2\sqrt{\max(m,n)}$ scaling, AdamW $6\cdot10^{-3}$ ($\beta_2=0.99$).  No learning-rate
+schedule and no gradient clipping, so the low-precision conditions cannot be rescued by a
+tuning that the others do not get.  Five seeds per condition, sixteen conditions, $80$ runs;
+validation loss on six held-out batches every $50$ steps; a run fails when its training loss
+exceeds $50$ or a weight stops being finite, and, separately, \emph{collapses} when its final
+validation loss is at least $3.0$.  One run takes $1.3$--$2.0$ minutes on one core of the
+machine used for every other pilot; the whole stage about two hours.
+
+\paragraph{The conditions, in full.}
+Table~\ref{tab:transformerfull} is the same measurement as Table~\ref{tab:transformer},
+unabridged.  The exact SVD row is the ceiling of the kernel: its $\delta$ is not a precision
+effect and is left out, since it differs from the fp32 kernel by the very truncation the
+kernel performs.  The adaptive row spends $30$ bits on the higher-$\ell$ class and $20$ on the
+lower one, an average of $24.3$ against the $25$ of uniform E4M3.
+
+\begin{table}[h]
+\centering
+\caption{All sixteen conditions, five seeds each.  $\delta$ is the median over $240$ sampled
+calls of the precision-only update error; pred.\ is $c\,u\,S_{\mathrm{pert}}$ with
+$c=0.142$, $S_{\mathrm{pert}}=76.9$, at the condition's cast format (for the hybrid, at its
+E5M2 body).  ``coll.''\ counts runs whose final validation loss exceeds $3.0$.}
+\label{tab:transformerfull}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+condition & bits & validation loss & coll. & $\delta$ & $\delta/$pred. \\
+\midrule
+fp32 kernel, $K=6$      & 168 & $2.2197\pm0.023$ & 0 & $0$          & --- \\
+exact SVD               & --- & $2.1945\pm0.028$ & 0 & (truncation) & --- \\
+fp16, $K=6$             & 77  & $2.2383\pm0.047$ & 0 & \e{7.3}{-3}  & 1.36 \\
+bf16, $K=6$, $s=1.01$   & 56  & $2.2384\pm0.022$ & 0 & \e{5.8}{-2}  & 1.35 \\
+bf16, $K=6$, $s=1.035$  & 56  & $2.2331\pm0.046$ & 0 & \e{5.6}{-2}  & 1.32 \\
+bf16, $K=6$, clamp      & 56  & $2.2217\pm0.025$ & 0 & \e{5.7}{-2}  & 1.34 \\
+E4M3, $K=4$             & 25  & $2.2165\pm0.017$ & 0 & \e{2.7}{-1}  & 0.79 \\
+E4M3, $K=4$, clamp      & 25  & $2.2144\pm0.037$ & 0 & \e{2.7}{-1}  & 0.79 \\
+E4M3, $K=5$             & 30  & $2.2185\pm0.023$ & 0 & \e{3.3}{-1}  & 0.97 \\
+E5M2, $K=4$             & 20  & $2.2122\pm0.019$ & 0 & \e{4.9}{-1}  & 0.72 \\
+E5M2, $K=4$, clamp      & 20  & $2.2126\pm0.013$ & 0 & \e{4.9}{-1}  & 0.72 \\
+E5M2, $K=5$             & 24  & $2.2763\pm0.137$ & 0 & \e{5.6}{-1}  & 0.81 \\
+E2M1, $K=4$, no clamp   & 10  & $3.4136\pm0.022$ & 5 & \e{3.1}{13}  & --- \\
+E2M1, $K=4$, clamp      & 10  & $2.1994\pm0.037$ & 0 & \e{9.8}{-1}  & 0.36 \\
+hybrid, $K=4$           & 28  & $2.2378\pm0.021$ & 0 & \e{1.7}{-1}  & 0.26 \\
+$\ell$-based allocation & 24.3& $2.2353\pm0.019$ & 0 & \e{4.1}{-1}  & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two anomalies, reported as they are.}
+(i) E5M2 at $K=5$ has one seed of five end at $2.54$ where its siblings end at $2.17$--$2.26$;
+it never crosses the failure threshold, but it is the only run in the eighty that shows any
+sign of the escape of \S\ref{sec:escape}, and it is why that row's spread is five times the
+others'.  With five seeds the difference from the fp32 kernel is $+0.057\pm0.144$: not
+evidence of harm, and not evidence of safety either.
+(ii) The exact polar factor is not better than the six-round fp32 kernel here: the paired
+difference is $-0.025\pm0.056$ over five seeds, and adding seeds 3 and 4 moved it from
+$-0.062$ to $-0.025$, so the apparent advantage of the first three seeds was seed noise.  We
+report the number because it bounds how much of the kernel's truncation matters at this scale:
+less than the seed spread.
+
+\paragraph{Per-matrix spectra.}
+Table~\ref{tab:elltransformer} reads the $\ell=\sigma_{\min}/\sigma_{\max}$ of the normalized
+momentum, and the window statistics, over the $28$ matrices at two checkpoints (steps $150$ and
+$300$) of one fp32-kernel run.
+
+\begin{table}[h]
+\centering
+\caption{The momentum's spectrum in the Transformer, by matrix (eight values each: four
+layers, two checkpoints).  $<\ell_0$ is the fraction of directions below the design window's
+lower edge $10^{-2}$; in-window is the fraction with $\sigma\ge0.05$; the last two columns are
+the median window error (\S\ref{sec:cert}) of the fp32 kernel and of E4M3 at $K=4$.}
+\label{tab:elltransformer}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+matrix & median $\ell$ & range & $<\ell_0$ & in-window & err fp32 & err E4M3 \\
+\midrule
+$W_Q$ & \e{1.1}{-5} & \e{2.3}{-6}--\e{4.7}{-5} & $0.34$--$0.55$ & $0.23$--$0.37$ & \e{4.4}{-7} & \e{6.1}{-2} \\
+$W_K$ & \e{1.3}{-5} & \e{1.5}{-6}--\e{4.2}{-5} & $0.36$--$0.57$ & $0.20$--$0.37$ & \e{4.4}{-7} & \e{5.9}{-2} \\
+$W_V$ & \e{7.8}{-6} & \e{8.0}{-7}--\e{2.7}{-5} & $0.33$--$0.55$ & $0.19$--$0.41$ & \e{4.3}{-7} & \e{6.0}{-2} \\
+$W_O$ & \e{2.1}{-9} & \e{3.5}{-10}--\e{4.1}{-9}& $0.27$--$0.62$ & $0.17$--$0.46$ & \e{3.9}{-7} & \e{5.4}{-2} \\
+$W_{\mathrm{up}}$   & \e{4.0}{-4} & \e{2.6}{-4}--\e{8.7}{-4} & $0.10$--$0.30$ & $0.38$--$0.53$ & \e{7.2}{-7} & \e{8.3}{-2} \\
+$W_{\mathrm{gate}}$ & \e{4.1}{-4} & \e{2.1}{-4}--\e{7.9}{-4} & $0.09$--$0.30$ & $0.33$--$0.51$ & \e{6.9}{-7} & \e{8.4}{-2} \\
+$W_{\mathrm{down}}$ & \e{5.9}{-9} & \e{2.9}{-9}--\e{9.9}{-9} & $0.16$--$0.49$ & $0.27$--$0.50$ & \e{5.8}{-7} & \e{6.2}{-2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two readings.  The design window is a \emph{minority} of a Transformer momentum: only
+$17$--$53\%$ of directions sit above $0.05$ and $9$--$62\%$ below $10^{-2}$, so the
+certificate of \S\ref{sec:cert} describes the part of the update that is kept and says
+nothing about the part the polynomial truncates.  And the ordering across matrices is not the
+ordering $\ell$ suggests: the two matrices with the largest $\ell$ (up and gate, $4\cdot10^{-4}$)
+carry the largest window error ($8.3\cdot10^{-2}$ at E4M3 against $5.4$--$6.1\cdot10^{-2}$ for
+attention), a factor $1.5$ explained by where their spectra sit inside the window, not by
+their condition number.  That is also why the $\ell$-based allocation does not pay
+(Table~\ref{tab:transformerfull}).
+
+\paragraph{The window census.}
+For each clamp we record the ratio of the estimated $\sigma_{\max}$ to the certified upper
+edge of that round, over $120$ steps and all $28$ matrices
+(Table~\ref{tab:windowcensus}).  At bf16 and E4M3 the state is inside its window at every
+round but the last, where it is at the edge to four decimal places: the binds are ties, and
+the clamp's shrink is $1.0000$.  At E2M1 the third round is outside by a median $17\%$ on
+$99.8\%$ of calls, and that is the state whose escape accumulates into the $10^{13}$ of
+Table~\ref{tab:transformerfull}.
+
+\begin{table}[h]
+\centering
+\caption{The window census (\texttt{pilot28 --stage window}): estimated $\sigma_{\max}$ over
+the certified upper edge of each round, $120$ steps, all $28$ matrices, one seed.}
+\label{tab:windowcensus}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{6}{c}{median of $\sigma_{\max}/$edge, by round} \\
+condition & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+bf16, $K=6$, clamp     & $0.975$ & $0.836$ & $0.741$ & $0.975$ & $1.00004$ & $1.00008$ \\
+E4M3, $K=4$, clamp     & $0.970$ & $0.857$ & $0.893$ & $0.777$ & --- & --- \\
+E5M2, $K=4$, clamp     & $0.965$ & $0.870$ & $0.926$ & $0.796$ & --- & --- \\
+E2M1, $K=4$, clamp     & $0.964$ & $0.975$ & $1.171$ & $0.975$ & --- & --- \\
+\midrule
+\multicolumn{7}{l}{fraction of clamps above $1.01$: E2M1 round $3$, $99.8\%$; every other cell, $0.0$--$0.5\%$.}\\
+\multicolumn{7}{l}{largest ratio seen: $1.002$ (bf16, rounds 5--6); E2M1 round $3$, $1.19$ median.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What this experiment does not claim.}
+It is one architecture at $0.8$M parameters and $307$k tokens on a CPU; the loss is flat here,
+and flatness is exactly what a small model and a short run produce.  Nothing above is a GPU
+result: the tensor-core kernels, the $10^{9}$-token loss transfer and the real fp8
+implementation (E1--E3 of the roadmap) are not measured, and the kernel here is the paper's
+storage model, not a hardware instruction.  What the experiment does establish is that the
+law's prediction of the realized precision error survives a sequence model with rectangular
+feed-forward matrices and largely sub-window spectra, and that the clamp's role changes
+qualitatively between eight bits and four --- which no single matrix could show.
