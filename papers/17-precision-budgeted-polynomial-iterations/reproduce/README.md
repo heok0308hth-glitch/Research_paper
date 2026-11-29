@@ -26,6 +26,9 @@ Sources, measurement scripts and the JSON results of the paper
 | `scripts/pilot29_census_multiseed.py` | the window census of Appendix L repeated on five disjoint training seeds: per-seed fractions above the certified edge, per-seed medians, pooled medians and Wilson intervals. Reuses `pilot28_transformer_train` for the model, the kernel and the run, so a seed reproduces its `pilot28` numbers exactly (`--resummarize` rebuilds the summary from the ratios in the `.npz` without retraining) |
 | `results/pilot29_results.json` | the census per run and per seed, the summary the two Appendix L tables quote, and a check that seed 0 reproduces `pilot28`'s single-seed census |
 | `results/pilot29_ratios.npz` | every per-call ratio of the five seeds ($36$ run-round blocks), so a pooled median or interval can be recomputed without retraining |
+| `scripts/pilot30_long_horizon_census.py` | the same census over the whole training run and past it: $600$ steps $\times$ three seeds, then $1{,}000$ and $1{,}200$ steps $\times$ one seed, summarised per round and per step range; it checks its own first $120$ steps call for call against `pilot29` and each shorter leg against the longer one. Reuses `pilot28_transformer_train`, resumable per leg and seed, `--resummarize` rebuilds the summary from the `.npz` |
+| `results/pilot30_results.json` | the census by step range (Table 35), per round and per seed, with the three consistency checks |
+| `results/pilot30_ratios.npz` | every per-call ratio of the fourteen runs, stored as float32 (a thousand times finer than the four decimals any statistic is quoted to), one array per run and round in step order, so a step range is a slice |
 | `requirements.txt` | the exact versions the packaged results were produced with |
 | `scripts/make_figure_data.py` | writes `paper/figures/data/*.dat` from the result JSONs; this is the only place a plotted coordinate is produced |
 | `paper/validate.py` | static check of the text: environments, braces, references, labels, table cells, word count |
@@ -49,7 +52,9 @@ about 40 minutes and `pilot28` about two (80 runs of 600 steps at 1.3--2.0 minut
 take `--workers`, and `run_all.sh` gives them two. `pilot19` takes 52 seconds, `pilot20` 108,
 `pilot21` about 100.  `pilot25b` runs no new training: it reads
 `pilot25`'s runs and takes a few seconds, and `pilot29` adds twenty 120-step runs, about
-four minutes with two workers.
+four minutes with two workers.  `pilot30` adds eighteen more runs of the census — twelve of
+600 steps, four of 1,000 and two of 1,200 — about half an hour with two workers; a single
+1,200-step run takes four to five minutes on one core.
 
 `pilot25_long_census.py` is the long census of §6.6: 1,200 training steps × 25 seeds ×
 three conditions × two tasks is 150 runs and about 4.5 million Muon calls.  It is

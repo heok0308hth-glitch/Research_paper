@@ -12,11 +12,14 @@ The map is the general odd polynomial of a matrix,
 with the two stored intermediates being X (p_X bits) and A = X X^T (p_A bits).
 """
 import json
+import os
 import sys
 import numpy as np
 
-sys.path.insert(0, "work/iclr-research/data")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pilot5_lower_bound as p5
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(11)
 R = {}
@@ -90,7 +93,7 @@ def main():
     R["table"] = tab
     R["row8_8to16"] = row8[1] / row8[4]
     R["col8_8to16"] = col8[1] / col8[4]
-    with open("work/iclr-research/data/pilot4c_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot4c_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

@@ -7,7 +7,10 @@ d=64 random matrix with logspace(0,-3) spectrum. Kernel model: X and B are
 stored in p significant bits, products accumulated in float64, A not stored.
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(1)
 L = 1e-3
@@ -100,7 +103,7 @@ def main():
               + f"  K*={int(np.argmin(errs)) + 2}")
     R["kstar"] = {str(k): v for k, v in kstar.items()}
 
-    with open("work/iclr-research/data/pilot1c_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot1c_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

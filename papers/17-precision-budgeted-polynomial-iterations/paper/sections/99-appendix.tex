@@ -7,14 +7,45 @@
 Each experiment is one script that writes one JSON file; the text quotes the JSON.
 All scripts are pure \texttt{numpy}/\texttt{scipy}, run on a CPU, and the whole
 sequence takes about four hours on one core, two of them the Transformer of
-Appendix~\ref{app:transformer}.  The scripts are named after the order in which
+Appendix~\ref{app:transformer} and half an hour more its census over the run.  The scripts are named after the order in which
 they were run, not after the paper's sections.
 
-\begin{table}[ht]
+
+\paragraph{Determinism.}
+The momentum sequence used in \S\ref{sec:realmomentum} is reproduced bit for bit
+by rerunning the exact-arithmetic trajectory with the same seed; the replay was
+checked against the sequence of the run that produced \S\ref{sec:loop} (median
+dynamic range $0.1499$, best validation loss $0.6534$, accuracy $0.762$, all
+identical).  The matrix of \S\ref{sec:alloc} is reproduced by seeding
+\texttt{numpy} as in the single-step script; its exact error $E_1$ matches to
+seven digits.
+
+\paragraph{Design generator.}
+The coefficient generator (a Newton iteration on the fifth-degree equioscillation point)
+returns non-finite coefficients at five of three hundred grid values of $\ell$, from
+$3.2\times10^{-2}$ to $0.46$.  The held-out grid that would have used $3\times10^{-2}$
+tests the design and raises instead of running the kernel with a non-finite one, and uses
+$5\times10^{-2}$ there.
+
+\paragraph{Archive.}
+The scripts, their JSON results and logs, and the paper's sources are distributed as
+\path{precision-budgeted-artifact.tar.gz}; \texttt{MANIFEST.sha256} pins each experiment file
+and hashes to \texttt{2f0d1ec08104c383}\allowbreak
+\texttt{3f1cbfd00f862818}\allowbreak
+\texttt{4692b2761bb2876f}\allowbreak
+\texttt{fd8be5d98910e982},
+and \texttt{MANIFEST-paper.sha256} pins the sources, the validation script among them, so the
+numbers in the tables can be checked against the code that produced them without re-running
+it.
+
+\clearpage
+\begin{table}[H]
 \centering
 \caption{Measurement scripts.  ``cell'' counts are the number of distinct
 (matrix, precision, step count) measurements the script performs, which is the
-number the text quotes.}
+number the text quotes.  This one table is set a size smaller than the others because its
+script names are single unbreakable words: a box scaled to the column would shrink the
+numbers with them, so the columns are fixed fractions of the text width instead.}
 % The one table set at \scriptsize: fifty rows of script names, whose \texttt words cannot
 % break, so the columns are fixed fractions of the text width instead of a scaled box.
 \label{tab:scripts}
@@ -66,37 +97,11 @@ script & what it measures & used in \\
 \texttt{pilot27\_clamp\_cost} & the clamp priced: estimate against the true $\sigma_{\max}$ on $1{,}680$ intermediates, a 400-step $\times$ 25-seed census in six modes, FLOPs and wall-clock & \S\ref{sec:escape}, Appendix~\ref{app:clamp} \\
 \texttt{pilot28\_transformer\_train} & a 0.805M-parameter character-level Transformer: 16 conditions $\times$ 5 seeds, precision-only update error, per-matrix $\ell$, the window census & \S\ref{sec:transformer}, Appendix~\ref{app:transformer} \\
 \texttt{pilot29\_census\_multiseed} & the same window census on five training seeds: per-seed fractions and medians with intervals & Appendix~\ref{app:transformer} \\
+\texttt{pilot30\_long\_horizon\_census} & the same census over the whole run and past it, by step range (600 steps $\times$ 3 seeds, 1,000 and 1,200 $\times$ 1), with its first 120 steps checked call for call against \texttt{pilot29} & Appendix~\ref{app:transformer}, Table~\ref{tab:windowhorizon} \\
 \texttt{make\_figure\_data} & every plotted coordinate, read from the JSON files above & Figs.~\ref{fig:ratchet}--\ref{fig:pareto} \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\paragraph{Determinism.}
-The momentum sequence used in \S\ref{sec:realmomentum} is reproduced bit for bit
-by rerunning the exact-arithmetic trajectory with the same seed; the replay was
-checked against the sequence of the run that produced \S\ref{sec:loop} (median
-dynamic range $0.1499$, best validation loss $0.6534$, accuracy $0.762$, all
-identical).  The matrix of \S\ref{sec:alloc} is reproduced by seeding
-\texttt{numpy} as in the single-step script; its exact error $E_1$ matches to
-seven digits.
-
-\paragraph{Design generator.}
-The coefficient generator (a Newton iteration on the fifth-degree equioscillation point)
-returns non-finite coefficients at five of three hundred grid values of $\ell$, from
-$3.2\times10^{-2}$ to $0.46$.  The held-out grid that would have used $3\times10^{-2}$
-tests the design and raises instead of running the kernel with a non-finite one, and uses
-$5\times10^{-2}$ there.
-
-\paragraph{Archive.}
-The scripts, their JSON results and logs, and the paper's sources are distributed as
-\path{precision-budgeted-artifact.tar.gz}; \texttt{MANIFEST.sha256} pins each experiment file
-and hashes to \texttt{3c0efaa3e4723df3}\allowbreak
-\texttt{4410f04828c127d8}\allowbreak
-\texttt{b17aa9e4a843ebb6}\allowbreak
-\texttt{fd2e09ebbc601bf8},
-and \texttt{MANIFEST-paper.sha256} pins the sources, the validation script among them, so the
-numbers in the tables can be checked against the code that produced them without re-running
-it.
 
 \section{The Negative Results in Full}
 \label{app:refute}
@@ -1663,7 +1668,12 @@ The seed spread answers the objection that the previous version's $99.8\%$ was o
 initialization's.  It was not: across the five seeds the per-round median moves by at most
 $0.011$ (bf16, round 3) and $0.008$ (E2M1, round 2), and by less than $0.005$ in every other
 round; the fraction above $1.01$ at E2M1 round 3 moves by $0.14$ points, which is what
-$3{,}360$ calls per seed buy.  Seed 0 reproduces the earlier single-seed census exactly ---
+$3{,}360$ calls per seed buy.  The $0.011$ is a seed standard deviation, not a range, and it is
+largest at bf16 round 3 because that is the round where the design leaves the state furthest
+inside its edge --- a median $0.749$ of it, against $0.832$ at round two and $0.976$ at round
+four --- so a seed's own placement of the spectrum shows uncut, while rounds five and six sit
+on the edge at $1.0001$ and scatter by less than $10^{-4}$.  Seed 0 reproduces the earlier
+single-seed census exactly ---
 medians, fractions and bind counts alike --- so the two data sets are one experiment, and the
 conclusion is a property of the condition rather than of one draw.
 
@@ -1711,6 +1721,64 @@ E5M2 round 3, calls above $1.01$ (\%) & $0.48$ & $0.60$ & $0.33$ & $0.45$ & $0.6
 \end{tabular*}
 \end{table}
 
+\paragraph{The horizon.}
+The census above stops at $120$ steps, a quarter of the training run, which leaves open
+whether the excess belongs to the first hundred steps or to the run.  We therefore repeat it
+over the whole run and past it (\texttt{pilot30}): $600$ steps on seeds $0$--$2$, $1{,}000$
+steps on seed $0$, and $1{,}200$ steps on seed $0$ for the two conditions at the ends of the
+scale, $1{,}747{,}200$ clamp calls in all.  The excess does not fade; it moves.
+
+The third E2M1 round stays where the first census put it and drifts slowly outwards: a median
+$1.169$ over steps $1$--$120$, $1.186$ over $121$--$300$, $1.191$ over $301$--$600$ and
+$1.204$ over $601$--$1{,}200$, with $99.7$--$100.0\%$ of calls above $1.01$ in every range
+(Table~\ref{tab:windowhorizon}).  What grows is the number of rounds that are outside: the
+second E2M1 round, inside its edge at $120$ steps ($0.98$), passes it between steps $121$ and
+$300$ ($1.12$) and is at $1.15$ on $80\%$ of calls after step $600$, and the first round
+climbs from $17$ to $49\%$ of calls above $1.01$ over the same range while the fourth stays
+at $22$--$26\%$.  Pooled over all four rounds, $45.7\%$ of E2M1 calls are above $1.01$ in the
+first $120$ steps, $57.0\%$ over $600$ and $59.7\%$ over $1{,}200$: a $120$-step census
+understates the exposure by a factor $1.3$, and the growth stops well before the run does.
+
+bf16 and E4M3 do not move: $0$ of $302{,}400$ bf16 calls and $0$ of $201{,}600$ E4M3 calls
+exceed $1.01$ over $600$ steps on three seeds, $0$ of $168{,}000$ and $112{,}000$ over
+$1{,}000$, and bf16 stays at $0$ of $201{,}600$ when carried to $1{,}200$, where its third
+round is still a quarter of the way inside the edge ($0.761$).  The largest ratio either
+format reaches anywhere in the three legs is $1.003$ (E4M3).  E5M2 is between them and
+grows: its third round is above $1.01$ on $0.47\%$ of calls over steps $1$--$120$, $0.87\%$
+over $121$--$300$, $2.49\%$ over $301$--$600$ and $4.51\%$ over $601$--$1{,}000$, so the
+hazard rises through the run instead of being fixed by it.
+
+\begin{table}[H]
+\centering
+\caption{The census past $120$ steps (\texttt{pilot30}): the median of $\sigma_{\max}$ over
+the certified edge of the round, and after the slash the percentage of calls above $1.01$, by
+step range.  Steps $1$--$600$ are three training seeds, $601$--$1{,}000$ and $601$--$1{,}200$
+one seed, the last only for bf16 and E2M1 (its values are under the rule).  Each range holds
+$10{,}080$, $15{,}120$, $25{,}200$ and $11{,}200$ calls per round in the columns, $16{,}800$ in
+the row under them.}
+\label{tab:windowhorizon}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+condition, round & $1$--$120$ & $121$--$300$ & $301$--$600$ & $601$--$1{,}000$ \\
+\midrule
+bf16, $3$      & $0.736$ / $0$     & $0.742$ / $0$     & $0.755$ / $0$     & $0.759$ / $0$ \\
+E4M3, $3$      & $0.892$ / $0$     & $0.897$ / $0$     & $0.901$ / $0$     & $0.904$ / $0$ \\
+E5M2, $2$      & $0.869$ / $0.05$  & $0.871$ / $0.09$  & $0.878$ / $0.04$  & $0.880$ / $0.04$ \\
+E5M2, $3$      & $0.925$ / $0.47$  & $0.933$ / $0.87$  & $0.940$ / $2.49$  & $0.945$ / $4.51$ \\
+E2M1, $1$      & $0.966$ / $17.4$  & $0.989$ / $34.0$  & $1.001$ / $43.6$  & $1.008$ / $48.6$ \\
+E2M1, $2$      & $0.981$ / $43.8$  & $1.116$ / $70.0$  & $1.134$ / $76.4$  & $1.148$ / $79.9$ \\
+E2M1, $3$      & $1.169$ / $99.7$  & $1.186$ / $100.0$ & $1.191$ / $99.9$  & $1.201$ / $100.0$ \\
+E2M1, $4$      & $0.974$ / $21.9$  & $0.983$ / $26.1$  & $0.981$ / $24.9$  & $0.976$ / $22.2$ \\
+\midrule
+\multicolumn{5}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{Steps $601$--$1{,}200$, one
+seed: E2M1 round $3$, $1.204$ / $99.9$; round $2$, $1.146$ / $79.3$; round $1$, $1.008$ /
+$48.6$; round $4$, $0.975$ / $22.1$; bf16 round $3$, $0.761$ / $0$, all $16{,}800$ calls of
+that round inside the edge.}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
 \paragraph{What this experiment does not claim.}
 It is one architecture at $0.8$M parameters and $307$k tokens on a CPU; the loss is flat here,
 and flatness is exactly what a small model and a short run produce.  Nothing above is a GPU
@@ -1719,4 +1787,6 @@ implementation (E1--E3 of the roadmap) are not measured, and the kernel here is 
 storage model, not a hardware instruction.  What the experiment does establish is that the
 law's prediction of the realized precision error survives a sequence model with rectangular
 feed-forward matrices and largely sub-window spectra, and that the clamp's role changes
-qualitatively between eight bits and four --- which no single matrix could show.
+qualitatively between eight bits and four --- which no single matrix could show.  The census
+now covers the whole run and twice its length, but the far end of it is one seed and still a
+$0.8$M-parameter model: it bounds how fast the excess grows, not where it stops.

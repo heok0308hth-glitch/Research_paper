@@ -18,7 +18,7 @@
       gersh    4.367   0.993-   6.553          0.1%       0.7%
        frob    3.083   1.231-   6.627          0.0%       0.0%
 
-wrote /workspace/work/iclr-research/data/pilot27_results.json
+wrote pilot27_results.json
 
   runs to do: 0 (workers 2)
 
@@ -38,7 +38,7 @@ the clamp census: 400 steps, 25 seeds, s = 1.01, divergence per run and per call
         digits_pi2:  0/25 runs  calls  40000  hazard 0.0000%  binds  94060/240000 ( 39.2%)  shrink x1.01  loss 6.218e-05
         digits_pi4:  0/25 runs  calls  40000  hazard 0.0000%  binds 115347/240000 ( 48.1%)  shrink x1.02  loss 6.446e-05
 
-wrote /workspace/work/iclr-research/data/pilot27_results.json
+wrote pilot27_results.json
 
 ================================================================================================================
 [cost] FLOPs per Muon call, and wall-clock per training step
@@ -95,4 +95,4 @@ wrote /workspace/work/iclr-research/data/pilot27_results.json
      64x64 : round  0.202 ms  pi1 0.013 ms (  6.4% of a round)  pi2 0.019 ms (  9.6% of a round)  pi4 0.031 ms ( 15.6% of a round)  gersh 0.005 ms (  2.7% of a round)  frob 0.003 ms (  1.6% of a round)
      64x10 : round  0.152 ms  pi1 0.012 ms (  7.7% of a round)  pi2 0.019 ms ( 12.8% of a round)  pi4 0.029 ms ( 19.4% of a round)  gersh 0.004 ms (  2.4% of a round)  frob 0.002 ms (  1.1% of a round)
 
-wrote /workspace/work/iclr-research/data/pilot27_timing.json
+wrote pilot27_timing.json

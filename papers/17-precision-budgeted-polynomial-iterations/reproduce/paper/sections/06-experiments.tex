@@ -48,11 +48,9 @@ $\pm25\%$, and $6.04$ on 64 held-out cells (Table~\ref{tab:dsinv}).
 The constant closes as $6.07=1.471\times2\sqrt2\times1.46$: the cast's rms factor, a derived
 $2\sqrt2$, and $1.46=g\,m$ with $g=1.31$ (median over 180 cells) a profile factor that the spectrum's own four-block
 variance operator reproduces to $1.2\%$ ($97\%$ of 120 cells inside $\pm10\%$;
-Appendix~\ref{app:constant}), and $m=1.11$ a counted multiplicity.  Its continuum limit
-$g_\infty=\sqrt{\mu/2A}$, $\mu$ the top eigenvalue of the pair kernel
-$f\mapsto\int2\rho(t)(s+t)^{-2}f(t)\,dt$, returns $1.23$, $1.66$, $2.03$ for logspace's one,
-two and three decades against $1.30$, $1.77$, $2.16$ at $d=2048$, and $\sqrt2$ for a two-atom
-spectrum: it follows the decades a spectrum spans, not $d$.
+Appendix~\ref{app:constant}), and $m=1.11$ a counted multiplicity.  Its continuum limit returns $1.23$, $1.66$, $2.03$ for
+logspace's one, two and three decades against $1.30$, $1.77$, $2.16$ at $d=2048$, and
+$\sqrt2$ for a two-atom spectrum: it follows the decades a spectrum spans, not $d$.
 
 \subsection{Real training: a flat loss, a sharp boundary, and the escape}
 \label{sec:realtrain}
@@ -87,8 +85,7 @@ the shipped safety fails at $1$ in $1{,}600$ on \texttt{digits} and $1$ in $109$
 \texttt{diabetes}; at $1.035$ it falls to $1$ in $5{,}900$ and to none in $90{,}000$, and the
 clamp leaves none in $210{,}000$ calls, for $3.98\%$ of the FLOPs and $6.0\%$ of step time at
 $128\times128$ (Appendix~\ref{app:clamp}).  One power iteration is enough for the clamp, at
-$0.99\%$ of the FLOPs; the two tasks differ in \emph{when} they fail (median $396$ against
-$35$ steps; Appendix~\ref{app:census}).
+$0.99\%$ of the FLOPs (Appendix~\ref{app:census}).
 
 \subsection{A character-level Transformer: the law, and where the clamp is the difference}
 \label{sec:transformer}
@@ -117,17 +114,21 @@ at one.
 \emph{The clamp is the difference at four bits.}  At E2M1 round three exceeds its certified
 edge by a median $17\%$ on $99.7\%$ of the clamps of five censused seeds (seed by seed
 $99.6$--$100.0\%$, five-seed spread $0.14$ points); with the clamp the five
-seeds end at $2.199\pm0.037$, without it all five fail at $3.414\pm0.022$.  At bf16 and above the clamp only repairs
+seeds end at $2.199\pm0.037$, without it all five fail at $3.414\pm0.022$.  Over the whole
+$600$-step run, and to $1{,}000$ steps, the excess does not fade but spreads: E2M1 round two,
+inside its edge at $120$ steps, is $15\%$ outside it on $80\%$ of calls after step $600$, and
+the share of E2M1 calls above $1.01$ rises from $46$ to $60\%$, while bf16 and E4M3 stay at
+$0$ of $302{,}400$ and $201{,}600$.  At bf16 and above the clamp only repairs
 ties at the converged edge (a median $1.00008$ of it), so it changes no loss there.
 \emph{One step too many costs inexactness.}  At a fixed format $K=5$ raises $\delta$ by
-$1.1$--$1.2\times$ over $K=4$ ($0.330$ against $0.268$ at E4M3): the truncation the extra step
+$1.1$--$1.2\times$ over $K=4$: the truncation the extra step
 removes, $E_4=1.5\cdot10^{-2}$ against $E_5=3.6\cdot10^{-6}$, is already below the floor.
 
 \emph{Where the window is.}  The momentum's $\ell$ runs from $2.1\cdot10^{-9}$ ($W_O$) to
 $4.0\cdot10^{-4}$ (up and gate), far below the design's: $9$--$62\%$ of directions fall below
 $\ell_0=10^{-2}$ and only $17$--$53\%$ inside the design window, so the certificate describes
 the part of the update that is kept.  An $\ell$-based step allocation at matched bits does not
-beat uniform precision ($2.235$ against $2.217$), as in \S\ref{sec:online}.
+beat uniform precision, as in \S\ref{sec:online}.
 
 \begin{table}[t]
 \centering

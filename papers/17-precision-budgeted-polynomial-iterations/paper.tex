@@ -2018,7 +2018,7 @@ Sensitivity Certificates and Subspace Error Floors}
 
 % --- BEGIN sections/00-abstract.tex ---
 \begin{abstract}
-Muon's polar factor is computed by polynomial iterations (Newton--Schulz and minimax variants) that run in bf16 and fp8, and the shipped designs carry hand-tuned prescriptions with no account of what they cost there.  We give the account and spend it on the three decisions that are wrong at four bits. The account rests on a computable indicator $S_{\mathrm{pert}}(K)$ --- a prefix ratchet of the coefficients' orbit sensitivity, $O(K)$ arithmetic and no matrix --- which with one constant forms the law $\mathrm{err}\approx E_K+c\,u\,S_{\mathrm{pert}}(K)$, $u=2^{-p}$, at a median predicted/measured ratio of $1.10$.  The floor is a \emph{subspace} error: the exact iteration preserves the polar factor, so the $2K+1$ roundings create all of it, $84$--$86\%$ at the first cast, and no step count removes it.  A first-order formula predicts it within $10\%$ in 52 of 54 square cells and $0.6\%$ on 500 real momenta, and $O(u/\ell)$ bounds it --- measured, not proved. The prescriptions are to raise the safety factor from $1.01$ to at least $1.035$ (the hazard of one call falls $4$--$200\times$; margin, not immunity), to stop at $K=4$--$5$ (the sixth step spends eight bits for under $1.5\%$), and to mix precision only inside a $\sigma_{\max}$-anchored window with $\ell\le10^{-2}$. In a $0.805$M-parameter Transformer trained character-level on Tiny Shakespeare, five seeds, the validation loss stays at $2.19$--$2.24$ from $10$ to $77$ bits per slot: the loss cannot see the precision, though the law predicts the update's realized inexactness to within $1.4\times$.  What the loss sees is survival: at a two-bit significand the state leaves its certified window by a median $17\%$ on $99.7\%$ of its calls (five seeds), and without the clamp all five runs fail, at $3.41$ against $2.20$.
+Muon's polar factor is computed by polynomial iterations (Newton--Schulz and minimax variants) that run in bf16 and fp8, and the shipped designs carry hand-tuned prescriptions with no account of what they cost there.  We give the account and spend it on the three decisions that are wrong at four bits. The account rests on a computable indicator $S_{\mathrm{pert}}(K)$ --- a prefix ratchet of the coefficients' orbit sensitivity, $O(K)$ arithmetic and no matrix --- which with one constant forms the law $\mathrm{err}\approx E_K+c\,u\,S_{\mathrm{pert}}(K)$, $u=2^{-p}$, at a median predicted/measured ratio of $1.10$.  The floor is a \emph{subspace} error: the exact iteration preserves the polar factor, so the $2K+1$ roundings create all of it, $84$--$86\%$ at the first cast, and no step count removes it.  A first-order formula predicts it within $10\%$ in 52 of 54 square cells and $0.6\%$ on 500 real momenta, and $O(u/\ell)$ bounds it --- measured, not proved. The prescriptions are to raise the safety factor from $1.01$ to at least $1.035$ (the hazard of one call falls $4$--$200\times$; margin, not immunity), to stop at $K=4$--$5$ (the sixth step spends eight bits for under $1.5\%$), and to mix precision only inside a $\sigma_{\max}$-anchored window with $\ell\le10^{-2}$. In a $0.805$M-parameter Transformer on Tiny Shakespeare, five seeds, the validation loss stays at $2.19$--$2.24$ from $10$ to $77$ bits per slot: the loss cannot see the precision, though the law predicts the update's inexactness to within $1.4\times$.  What it sees is survival: at a two-bit significand the state leaves its certified window by a median $17\%$ on $99.7\%$ of its calls, and without the clamp all five runs fail, at $3.41$ against $2.20$.
 \end{abstract}
 % --- END sections/00-abstract.tex ---
 % --- BEGIN sections/01-introduction.tex ---
@@ -2201,15 +2201,14 @@ $E = q(\hat M,p) - \hat M$ of the start, at the spectrum the state has when it h
 \label{thm:firstorder}
 Let $\hat M = U\Sigma V^\top \in \R^{m\times n}$ have full column rank, $m\ge n$,
 $\sigma_{\min}(\hat M) = \ell$, let $E$ be a perturbation and $F = U^\top E V$.  Then
-\begin{equation}
-\begin{aligned}
+\begin{align}
 \polar(\hat M + E) - \polar(\hat M)
 =\;& \underbrace{U\left[\tfrac{F_{ij}-F_{ji}}{\sigma_i+\sigma_j}\right]_{ij} V^\top}_{\text{\scriptsize inside } \operatorname{range}(U)}
-\,+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize $\operatorname{range}(U)^\perp$}}
+\notag\\
+&+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize $\operatorname{range}(U)^\perp$}}
 \,+\, O(\norm{E}^2).
-\end{aligned}
 \label{eq:firstorder}
-\end{equation}
+\end{align}
 For square $\hat M$ the second term vanishes; for $m<n$, exchange $U$ and $V$.
 \end{theorem}
 
@@ -2455,11 +2454,9 @@ $\pm25\%$, and $6.04$ on 64 held-out cells (Table~\ref{tab:dsinv}).
 The constant closes as $6.07=1.471\times2\sqrt2\times1.46$: the cast's rms factor, a derived
 $2\sqrt2$, and $1.46=g\,m$ with $g=1.31$ (median over 180 cells) a profile factor that the spectrum's own four-block
 variance operator reproduces to $1.2\%$ ($97\%$ of 120 cells inside $\pm10\%$;
-Appendix~\ref{app:constant}), and $m=1.11$ a counted multiplicity.  Its continuum limit
-$g_\infty=\sqrt{\mu/2A}$, $\mu$ the top eigenvalue of the pair kernel
-$f\mapsto\int2\rho(t)(s+t)^{-2}f(t)\,dt$, returns $1.23$, $1.66$, $2.03$ for logspace's one,
-two and three decades against $1.30$, $1.77$, $2.16$ at $d=2048$, and $\sqrt2$ for a two-atom
-spectrum: it follows the decades a spectrum spans, not $d$.
+Appendix~\ref{app:constant}), and $m=1.11$ a counted multiplicity.  Its continuum limit returns $1.23$, $1.66$, $2.03$ for
+logspace's one, two and three decades against $1.30$, $1.77$, $2.16$ at $d=2048$, and
+$\sqrt2$ for a two-atom spectrum: it follows the decades a spectrum spans, not $d$.
 
 \subsection{Real training: a flat loss, a sharp boundary, and the escape}
 \label{sec:realtrain}
@@ -2494,8 +2491,7 @@ the shipped safety fails at $1$ in $1{,}600$ on \texttt{digits} and $1$ in $109$
 \texttt{diabetes}; at $1.035$ it falls to $1$ in $5{,}900$ and to none in $90{,}000$, and the
 clamp leaves none in $210{,}000$ calls, for $3.98\%$ of the FLOPs and $6.0\%$ of step time at
 $128\times128$ (Appendix~\ref{app:clamp}).  One power iteration is enough for the clamp, at
-$0.99\%$ of the FLOPs; the two tasks differ in \emph{when} they fail (median $396$ against
-$35$ steps; Appendix~\ref{app:census}).
+$0.99\%$ of the FLOPs (Appendix~\ref{app:census}).
 
 \subsection{A character-level Transformer: the law, and where the clamp is the difference}
 \label{sec:transformer}
@@ -2524,17 +2520,21 @@ at one.
 \emph{The clamp is the difference at four bits.}  At E2M1 round three exceeds its certified
 edge by a median $17\%$ on $99.7\%$ of the clamps of five censused seeds (seed by seed
 $99.6$--$100.0\%$, five-seed spread $0.14$ points); with the clamp the five
-seeds end at $2.199\pm0.037$, without it all five fail at $3.414\pm0.022$.  At bf16 and above the clamp only repairs
+seeds end at $2.199\pm0.037$, without it all five fail at $3.414\pm0.022$.  Over the whole
+$600$-step run, and to $1{,}000$ steps, the excess does not fade but spreads: E2M1 round two,
+inside its edge at $120$ steps, is $15\%$ outside it on $80\%$ of calls after step $600$, and
+the share of E2M1 calls above $1.01$ rises from $46$ to $60\%$, while bf16 and E4M3 stay at
+$0$ of $302{,}400$ and $201{,}600$.  At bf16 and above the clamp only repairs
 ties at the converged edge (a median $1.00008$ of it), so it changes no loss there.
 \emph{One step too many costs inexactness.}  At a fixed format $K=5$ raises $\delta$ by
-$1.1$--$1.2\times$ over $K=4$ ($0.330$ against $0.268$ at E4M3): the truncation the extra step
+$1.1$--$1.2\times$ over $K=4$: the truncation the extra step
 removes, $E_4=1.5\cdot10^{-2}$ against $E_5=3.6\cdot10^{-6}$, is already below the floor.
 
 \emph{Where the window is.}  The momentum's $\ell$ runs from $2.1\cdot10^{-9}$ ($W_O$) to
 $4.0\cdot10^{-4}$ (up and gate), far below the design's: $9$--$62\%$ of directions fall below
 $\ell_0=10^{-2}$ and only $17$--$53\%$ inside the design window, so the certificate describes
 the part of the update that is kept.  An $\ell$-based step allocation at matched bits does not
-beat uniform precision ($2.235$ against $2.217$), as in \S\ref{sec:online}.
+beat uniform precision, as in \S\ref{sec:online}.
 
 \begin{table}[t]
 \centering
@@ -2640,8 +2640,8 @@ $0.146$ ($6.0\times$) at $5.33$ bits per slot against $0.411$ for all-E4M3 at fi
 \paragraph{Orthogonalized updates and their classical base.}
 Muon replaces the momentum matrix by its polar factor~\citep{liu2025muon}, computed by a fixed
 Newton--Schulz iteration whose convergence theory is
-classical~\citep{higham1986polar,higham2008functions,golub2013matrix}; Shampoo is the other line
-of preconditioned tensor optimization~\citep{gupta2018shampoo}.  \citet{amsel2025polar} derive
+classical~\citep{higham1986polar,higham2008functions,golub2013matrix}; Shampoo is the other
+preconditioned line~\citep{gupta2018shampoo}.  \citet{amsel2025polar} derive
 minimax coefficients for exact arithmetic and add the prescriptions this paper takes as its
 object.  \citet{shulgin2025inexact} lift the approximation error into an LMO inexactness
 $\delta$ and derive the step size it demands --- $\delta$ is what Table~\ref{tab:transformer}
@@ -2653,8 +2653,7 @@ arithmetic.
 The polar factor's perturbation theory and the Newton and scaled Newton iterations are
 classical~\citep{higham1986polar,higham2008functions}; \citet{byers2008} prove a scaled Newton
 step backward stable, and \citet{nakatsukasa2016} reach $O(u)$ in two rational iterations.  That
-line assumes many iterations at a fixed unit roundoff, a known spectrum and a map monotone near
-the solution; here $K=4$--$6$ non-monotone quintics are re-rounded at \emph{every} slot and can
+line assumes a fixed unit roundoff, a known spectrum and a map monotone near the solution; here $K=4$--$6$ non-monotone quintics are re-rounded at \emph{every} slot and can
 leave the fitted interval, so what orders the error is the sensitivity of the \emph{orbit}.
 \citet{du2026polarswitch} trade the chain for circuits of degree up to $65$ under a FLOP budget,
 $15.5$--$18.7\%$ less runtime at comparable accuracy: a circuit buys FLOPs at a fixed
@@ -2664,38 +2663,34 @@ singular-value error, whereas the subspace error is no functional of the singula
 between orthogonalization accuracy and training quality, which the law explains in shape if not
 in constant.  First-order perturbation of the SVD is
 classical~\citep{stewart1990perturbation,golub2013matrix}, but not the two-term form
-\eqref{eq:firstorder} as a working estimate for a rounded momentum matrix; early-exit rules test
-a residual the algorithm can see.
+\eqref{eq:firstorder} as a working estimate for a rounded momentum matrix.
 
 \paragraph{Low precision: states against slots.}
 The formats are standardized~\citep{micikevicius2022fp8}, mixed-precision training is
-standard~\citep{micikevicius2018mixed}, and \citet{higham2019lowprec} show how to simulate such
-arithmetics; we take their storage-versus-accumulation picture and ask what one
+standard~\citep{micikevicius2018mixed}, and \citet{higham2019lowprec} show how to simulate them; we take their storage-versus-accumulation picture and ask what one
 \emph{iteration} needs.  \citet{celente2026} keep Muon's optimizer \emph{state} in 8-bit
 blocks to 2.7B parameters, DMuon~\citep{dmuon2026} runs the iteration in fp16 at equal cost, and
 bits are spread blockwise or across layers
-elsewhere~\citep{dettmers2022optimizers,gupta2015limited,hariri2025quantize}: state precision
-is a memory question, working precision an iteration one, and the allocation here is inside one
-step, across $K+1$ slots, as a maximum rather than a sum.
+elsewhere~\citep{dettmers2022optimizers,gupta2015limited,hariri2025quantize}: the allocation
+here is inside one step, across $K+1$ slots, as a maximum rather than a sum.
 % --- END sections/07-related.tex ---
 % --- BEGIN sections/08-limitations.tex ---
 \section{Limitations}
 \label{sec:limitations}
 
 \emph{The kernel is a model and its constant is a calibration.}  State and intermediate are
-rounded to $p$ bits and accumulated in float64; fp8's exponent range is priced separately
+rounded to $p$ bits and accumulated in float64; fp8's range is priced separately
 (\S\ref{sec:fp8}), and three alternative kernels keep the $u$-scale and $K$-dependence but
 move $c$ by up to $2.2\times$ (Appendix~\ref{sec:variants}).
 
 \emph{The constant moves with the spectrum family}: $0.43$--$0.97$ of the measurement on
-logspace spectra, $4$--$5\times$ optimistic on a two-plateau one, and a median $2.9\times$
-under-stated on the rectangular loop momenta, whose projected term the proxy omits.
+logspace spectra, $4$--$5\times$ optimistic on a two-plateau spectrum, and $2.9\times$ under-stated on
+rectangular loop momenta.
 \emph{The safety factor is a margin, not a convergence knob}: $0.008$ at $s=1.01$ and $0.048$
 at $1.035$ for four bits, $22$--$55\times$ the margin bf16 needs, and four bits stay at the cap at $\ell=10^{-3}$.  \emph{One scale of model, a flat loss, and no online rule}: the
-frontier comes from $128\times128$ and $128\times64$ momenta at $\ell_0=10^{-2}$, and with a
-median dynamic range of $2\cdot10^{-10}$ no precision repairs the truncated tail; the per-call
-hazard rises with step count, and tensor-core kernels and the $10^{9}$-token loss transfer
-(E1--E3) are measured nowhere here.
+frontier comes from $128\times128$ and $128\times64$ momenta at $\ell_0=10^{-2}$, a median
+dynamic range of $2\cdot10^{-10}$ leaves the truncated tail unreachable by any precision, and
+tensor-core kernels and the $10^{9}$-token loss transfer (E1--E3) are nowhere measured.
 % --- END sections/08-limitations.tex ---
 % --- BEGIN sections/09-conclusion.tex ---
 \section{Conclusion}
@@ -2703,9 +2698,9 @@ hazard rises with step count, and tensor-core kernels and the $10^{9}$-token los
 
 Minimax polynomial coefficients assume exact arithmetic, whereas a $p$-bit run adds a floor
 $c\,u\,S_{\mathrm{pert}}(K)$ predicted from the coefficients alone, a subspace error no step
-count or design removes.  The safety factor is margin rather than immunity, the fifth step is
-the plateau, and mixing precision pays only inside a window.  A tight matrix-free certificate
-and a GPU-scale demonstration remain.
+count or design removes.  The safety factor is margin, not immunity, the fifth step the
+plateau, and mixing precision pays only inside a window; a tight certificate and a GPU-scale
+demonstration remain.
 % --- END sections/09-conclusion.tex ---
 % --- BEGIN sections/99-appendix.tex ---
 \clearpage
@@ -2717,14 +2712,45 @@ and a GPU-scale demonstration remain.
 Each experiment is one script that writes one JSON file; the text quotes the JSON.
 All scripts are pure \texttt{numpy}/\texttt{scipy}, run on a CPU, and the whole
 sequence takes about four hours on one core, two of them the Transformer of
-Appendix~\ref{app:transformer}.  The scripts are named after the order in which
+Appendix~\ref{app:transformer} and half an hour more its census over the run.  The scripts are named after the order in which
 they were run, not after the paper's sections.
 
-\begin{table}[ht]
+
+\paragraph{Determinism.}
+The momentum sequence used in \S\ref{sec:realmomentum} is reproduced bit for bit
+by rerunning the exact-arithmetic trajectory with the same seed; the replay was
+checked against the sequence of the run that produced \S\ref{sec:loop} (median
+dynamic range $0.1499$, best validation loss $0.6534$, accuracy $0.762$, all
+identical).  The matrix of \S\ref{sec:alloc} is reproduced by seeding
+\texttt{numpy} as in the single-step script; its exact error $E_1$ matches to
+seven digits.
+
+\paragraph{Design generator.}
+The coefficient generator (a Newton iteration on the fifth-degree equioscillation point)
+returns non-finite coefficients at five of three hundred grid values of $\ell$, from
+$3.2\times10^{-2}$ to $0.46$.  The held-out grid that would have used $3\times10^{-2}$
+tests the design and raises instead of running the kernel with a non-finite one, and uses
+$5\times10^{-2}$ there.
+
+\paragraph{Archive.}
+The scripts, their JSON results and logs, and the paper's sources are distributed as
+\path{precision-budgeted-artifact.tar.gz}; \texttt{MANIFEST.sha256} pins each experiment file
+and hashes to \texttt{2f0d1ec08104c383}\allowbreak
+\texttt{3f1cbfd00f862818}\allowbreak
+\texttt{4692b2761bb2876f}\allowbreak
+\texttt{fd8be5d98910e982},
+and \texttt{MANIFEST-paper.sha256} pins the sources, the validation script among them, so the
+numbers in the tables can be checked against the code that produced them without re-running
+it.
+
+\clearpage
+\begin{table}[H]
 \centering
 \caption{Measurement scripts.  ``cell'' counts are the number of distinct
 (matrix, precision, step count) measurements the script performs, which is the
-number the text quotes.}
+number the text quotes.  This one table is set a size smaller than the others because its
+script names are single unbreakable words: a box scaled to the column would shrink the
+numbers with them, so the columns are fixed fractions of the text width instead.}
 % The one table set at \scriptsize: fifty rows of script names, whose \texttt words cannot
 % break, so the columns are fixed fractions of the text width instead of a scaled box.
 \label{tab:scripts}
@@ -2776,37 +2802,11 @@ script & what it measures & used in \\
 \texttt{pilot27\_clamp\_cost} & the clamp priced: estimate against the true $\sigma_{\max}$ on $1{,}680$ intermediates, a 400-step $\times$ 25-seed census in six modes, FLOPs and wall-clock & \S\ref{sec:escape}, Appendix~\ref{app:clamp} \\
 \texttt{pilot28\_transformer\_train} & a 0.805M-parameter character-level Transformer: 16 conditions $\times$ 5 seeds, precision-only update error, per-matrix $\ell$, the window census & \S\ref{sec:transformer}, Appendix~\ref{app:transformer} \\
 \texttt{pilot29\_census\_multiseed} & the same window census on five training seeds: per-seed fractions and medians with intervals & Appendix~\ref{app:transformer} \\
+\texttt{pilot30\_long\_horizon\_census} & the same census over the whole run and past it, by step range (600 steps $\times$ 3 seeds, 1,000 and 1,200 $\times$ 1), with its first 120 steps checked call for call against \texttt{pilot29} & Appendix~\ref{app:transformer}, Table~\ref{tab:windowhorizon} \\
 \texttt{make\_figure\_data} & every plotted coordinate, read from the JSON files above & Figs.~\ref{fig:ratchet}--\ref{fig:pareto} \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\paragraph{Determinism.}
-The momentum sequence used in \S\ref{sec:realmomentum} is reproduced bit for bit
-by rerunning the exact-arithmetic trajectory with the same seed; the replay was
-checked against the sequence of the run that produced \S\ref{sec:loop} (median
-dynamic range $0.1499$, best validation loss $0.6534$, accuracy $0.762$, all
-identical).  The matrix of \S\ref{sec:alloc} is reproduced by seeding
-\texttt{numpy} as in the single-step script; its exact error $E_1$ matches to
-seven digits.
-
-\paragraph{Design generator.}
-The coefficient generator (a Newton iteration on the fifth-degree equioscillation point)
-returns non-finite coefficients at five of three hundred grid values of $\ell$, from
-$3.2\times10^{-2}$ to $0.46$.  The held-out grid that would have used $3\times10^{-2}$
-tests the design and raises instead of running the kernel with a non-finite one, and uses
-$5\times10^{-2}$ there.
-
-\paragraph{Archive.}
-The scripts, their JSON results and logs, and the paper's sources are distributed as
-\path{precision-budgeted-artifact.tar.gz}; \texttt{MANIFEST.sha256} pins each experiment file
-and hashes to \texttt{3c0efaa3e4723df3}\allowbreak
-\texttt{4410f04828c127d8}\allowbreak
-\texttt{b17aa9e4a843ebb6}\allowbreak
-\texttt{fd2e09ebbc601bf8},
-and \texttt{MANIFEST-paper.sha256} pins the sources, the validation script among them, so the
-numbers in the tables can be checked against the code that produced them without re-running
-it.
 
 \section{The Negative Results in Full}
 \label{app:refute}
@@ -4420,7 +4420,12 @@ The seed spread answers the objection that the previous version's $99.8\%$ was o
 initialization's.  It was not: across the five seeds the per-round median moves by at most
 $0.011$ (bf16, round 3) and $0.008$ (E2M1, round 2), and by less than $0.005$ in every other
 round; the fraction above $1.01$ at E2M1 round 3 moves by $0.14$ points, which is what
-$3{,}360$ calls per seed buy.  Seed 0 reproduces the earlier single-seed census exactly ---
+$3{,}360$ calls per seed buy.  The $0.011$ is a seed standard deviation, not a range, and it is
+largest at bf16 round 3 because that is the round where the design leaves the state furthest
+inside its edge --- a median $0.749$ of it, against $0.832$ at round two and $0.976$ at round
+four --- so a seed's own placement of the spectrum shows uncut, while rounds five and six sit
+on the edge at $1.0001$ and scatter by less than $10^{-4}$.  Seed 0 reproduces the earlier
+single-seed census exactly ---
 medians, fractions and bind counts alike --- so the two data sets are one experiment, and the
 conclusion is a property of the condition rather than of one draw.
 
@@ -4468,6 +4473,64 @@ E5M2 round 3, calls above $1.01$ (\%) & $0.48$ & $0.60$ & $0.33$ & $0.45$ & $0.6
 \end{tabular*}
 \end{table}
 
+\paragraph{The horizon.}
+The census above stops at $120$ steps, a quarter of the training run, which leaves open
+whether the excess belongs to the first hundred steps or to the run.  We therefore repeat it
+over the whole run and past it (\texttt{pilot30}): $600$ steps on seeds $0$--$2$, $1{,}000$
+steps on seed $0$, and $1{,}200$ steps on seed $0$ for the two conditions at the ends of the
+scale, $1{,}747{,}200$ clamp calls in all.  The excess does not fade; it moves.
+
+The third E2M1 round stays where the first census put it and drifts slowly outwards: a median
+$1.169$ over steps $1$--$120$, $1.186$ over $121$--$300$, $1.191$ over $301$--$600$ and
+$1.204$ over $601$--$1{,}200$, with $99.7$--$100.0\%$ of calls above $1.01$ in every range
+(Table~\ref{tab:windowhorizon}).  What grows is the number of rounds that are outside: the
+second E2M1 round, inside its edge at $120$ steps ($0.98$), passes it between steps $121$ and
+$300$ ($1.12$) and is at $1.15$ on $80\%$ of calls after step $600$, and the first round
+climbs from $17$ to $49\%$ of calls above $1.01$ over the same range while the fourth stays
+at $22$--$26\%$.  Pooled over all four rounds, $45.7\%$ of E2M1 calls are above $1.01$ in the
+first $120$ steps, $57.0\%$ over $600$ and $59.7\%$ over $1{,}200$: a $120$-step census
+understates the exposure by a factor $1.3$, and the growth stops well before the run does.
+
+bf16 and E4M3 do not move: $0$ of $302{,}400$ bf16 calls and $0$ of $201{,}600$ E4M3 calls
+exceed $1.01$ over $600$ steps on three seeds, $0$ of $168{,}000$ and $112{,}000$ over
+$1{,}000$, and bf16 stays at $0$ of $201{,}600$ when carried to $1{,}200$, where its third
+round is still a quarter of the way inside the edge ($0.761$).  The largest ratio either
+format reaches anywhere in the three legs is $1.003$ (E4M3).  E5M2 is between them and
+grows: its third round is above $1.01$ on $0.47\%$ of calls over steps $1$--$120$, $0.87\%$
+over $121$--$300$, $2.49\%$ over $301$--$600$ and $4.51\%$ over $601$--$1{,}000$, so the
+hazard rises through the run instead of being fixed by it.
+
+\begin{table}[H]
+\centering
+\caption{The census past $120$ steps (\texttt{pilot30}): the median of $\sigma_{\max}$ over
+the certified edge of the round, and after the slash the percentage of calls above $1.01$, by
+step range.  Steps $1$--$600$ are three training seeds, $601$--$1{,}000$ and $601$--$1{,}200$
+one seed, the last only for bf16 and E2M1 (its values are under the rule).  Each range holds
+$10{,}080$, $15{,}120$, $25{,}200$ and $11{,}200$ calls per round in the columns, $16{,}800$ in
+the row under them.}
+\label{tab:windowhorizon}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+condition, round & $1$--$120$ & $121$--$300$ & $301$--$600$ & $601$--$1{,}000$ \\
+\midrule
+bf16, $3$      & $0.736$ / $0$     & $0.742$ / $0$     & $0.755$ / $0$     & $0.759$ / $0$ \\
+E4M3, $3$      & $0.892$ / $0$     & $0.897$ / $0$     & $0.901$ / $0$     & $0.904$ / $0$ \\
+E5M2, $2$      & $0.869$ / $0.05$  & $0.871$ / $0.09$  & $0.878$ / $0.04$  & $0.880$ / $0.04$ \\
+E5M2, $3$      & $0.925$ / $0.47$  & $0.933$ / $0.87$  & $0.940$ / $2.49$  & $0.945$ / $4.51$ \\
+E2M1, $1$      & $0.966$ / $17.4$  & $0.989$ / $34.0$  & $1.001$ / $43.6$  & $1.008$ / $48.6$ \\
+E2M1, $2$      & $0.981$ / $43.8$  & $1.116$ / $70.0$  & $1.134$ / $76.4$  & $1.148$ / $79.9$ \\
+E2M1, $3$      & $1.169$ / $99.7$  & $1.186$ / $100.0$ & $1.191$ / $99.9$  & $1.201$ / $100.0$ \\
+E2M1, $4$      & $0.974$ / $21.9$  & $0.983$ / $26.1$  & $0.981$ / $24.9$  & $0.976$ / $22.2$ \\
+\midrule
+\multicolumn{5}{@{}>{\raggedright\arraybackslash}p{\linewidth}@{}}{Steps $601$--$1{,}200$, one
+seed: E2M1 round $3$, $1.204$ / $99.9$; round $2$, $1.146$ / $79.3$; round $1$, $1.008$ /
+$48.6$; round $4$, $0.975$ / $22.1$; bf16 round $3$, $0.761$ / $0$, all $16{,}800$ calls of
+that round inside the edge.}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
 \paragraph{What this experiment does not claim.}
 It is one architecture at $0.8$M parameters and $307$k tokens on a CPU; the loss is flat here,
 and flatness is exactly what a small model and a short run produce.  Nothing above is a GPU
@@ -4476,7 +4539,9 @@ implementation (E1--E3 of the roadmap) are not measured, and the kernel here is 
 storage model, not a hardware instruction.  What the experiment does establish is that the
 law's prediction of the realized precision error survives a sequence model with rectangular
 feed-forward matrices and largely sub-window spectra, and that the clamp's role changes
-qualitatively between eight bits and four --- which no single matrix could show.
+qualitatively between eight bits and four --- which no single matrix could show.  The census
+now covers the whole run and twice its length, but the far end of it is one seed and still a
+$0.8$M-parameter model: it bounds how fast the excess grows, not where it stops.
 % --- END sections/99-appendix.tex ---
 
 % Flush pending tables before the bibliography, so an appendix table is never placed on a

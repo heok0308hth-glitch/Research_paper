@@ -10,7 +10,10 @@ Rounds: det = round-to-nearest, sr = stochastic rounding (unbiased),
         sr_ef = stochastic rounding with error feedback (residual carried).
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 R = {}
@@ -86,7 +89,7 @@ def main():
               f"{(np.log10(v[0]) - np.log10(v[2])) if np.isfinite(v[0]) and np.isfinite(v[2]) else float('nan'):.1f})")
         R.setdefault("corner", {})[f"{beta}_{b}"] = v
 
-    with open("work/iclr-research/data/pilot3c_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot3c_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

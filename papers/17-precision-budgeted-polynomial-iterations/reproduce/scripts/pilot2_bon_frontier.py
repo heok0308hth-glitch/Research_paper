@@ -16,10 +16,13 @@ Computed exactly (quadrature over the bivariate normal):
 Budget: B = N*(c_s + m*c_v).  Reported: the optimal (N,m) and the frontier.
 """
 import json
+import os
 import numpy as np
 from math import sqrt
 from scipy.special import ndtr as Phi_s
 from scipy.stats import norm
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 R = {}
@@ -126,7 +129,7 @@ def main():
               f"Q(1)={qs[0]:.3f} Q(4096)={qs[-1]:.3f}  "
               f"F(1)={R['F'][str(rho)]['1']:.3f} F(4096)={R['F'][str(rho)]['4096']:.2e}")
 
-    with open("work/iclr-research/data/pilot2_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot2_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

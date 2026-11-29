@@ -16,7 +16,10 @@ Metrics
   pred_b(K)      eps_exact(K) + 2^-b * S(K)
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 L = 1e-3
@@ -161,7 +164,7 @@ def main():
             print(f"{'':12s}" + "".join(f"{v:8.1e}" for v in pred))
             out.setdefault("floor", {}).setdefault(pname, {})[nm] = {
                 "meas": meas, "pred": pred, "kstar": kst}
-    with open("work/iclr-research/data/pilot1b_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot1b_results.json"), "w") as f:
         json.dump(out, f, indent=1)
 
 

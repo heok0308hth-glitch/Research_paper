@@ -12,7 +12,10 @@ This script measures that boundary: eta_max(b, beta) = largest eta whose final
 loss stays below 1e-2 after 3000 steps.
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 R = {}
@@ -123,7 +126,7 @@ def main():
         R.setdefault("abs_floor", {})[str(b)] = row
         print(f"{b:3d} " + "".join(f"{v:<13.2e}" for v in row))
 
-    with open("work/iclr-research/data/pilot3b_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot3b_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

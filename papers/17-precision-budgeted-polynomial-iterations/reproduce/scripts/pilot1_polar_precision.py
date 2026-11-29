@@ -10,7 +10,10 @@ Faithful kernel model (matches the public Polar Express / Muon loop
   (B and X).  A is never materialised, so it is not rounded.
 """
 import json
+import os
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 np.random.seed(0)
 R = {}
@@ -207,13 +210,21 @@ def main():
     for nm in ("PE", "PE_safety1.01", "LSQ5", "NS5"):
         X = mat_orbit(designs[nm][:8], M, 8)
         XtX = X.T @ X
+        if not np.all(np.isfinite(XtX)):
+            # PE without a safety factor leaves the bf16 range by round eight
+            # (|X| ~ 1e169), so X^T X has no finite eigenvalues; report that
+            # instead of failing inside the eigensolver.
+            band[nm] = {"diverged": True, "max_abs": float(np.max(np.abs(X)))}
+            print(f"{nm:15s} orbit left the format (max |X| {np.max(np.abs(X)):.1e}); "
+                  f"no finite spectrum")
+            continue
         d2 = np.sort(np.linalg.eigvalsh(XtX))
         band[nm] = {"min_eig": float(d2[0]), "max_eig": float(d2[-1])}
         print(f"{nm:15s} eig(X^T X) range [{d2[0]:.3e}, {d2[-1]:.3e}] "
               f"(ideal 1.0)")
     R["band"] = band
 
-    with open("work/iclr-research/data/pilot1_results.json", "w") as f:
+    with open(os.path.join(HERE, "pilot1_results.json"), "w") as f:
         json.dump(R, f, indent=1)
 
 

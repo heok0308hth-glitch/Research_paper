@@ -69,15 +69,14 @@ $E = q(\hat M,p) - \hat M$ of the start, at the spectrum the state has when it h
 \label{thm:firstorder}
 Let $\hat M = U\Sigma V^\top \in \R^{m\times n}$ have full column rank, $m\ge n$,
 $\sigma_{\min}(\hat M) = \ell$, let $E$ be a perturbation and $F = U^\top E V$.  Then
-\begin{equation}
-\begin{aligned}
+\begin{align}
 \polar(\hat M + E) - \polar(\hat M)
 =\;& \underbrace{U\left[\tfrac{F_{ij}-F_{ji}}{\sigma_i+\sigma_j}\right]_{ij} V^\top}_{\text{\scriptsize inside } \operatorname{range}(U)}
-\,+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize $\operatorname{range}(U)^\perp$}}
+\notag\\
+&+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize $\operatorname{range}(U)^\perp$}}
 \,+\, O(\norm{E}^2).
-\end{aligned}
 \label{eq:firstorder}
-\end{equation}
+\end{align}
 For square $\hat M$ the second term vanishes; for $m<n$, exchange $U$ and $V$.
 \end{theorem}
 
