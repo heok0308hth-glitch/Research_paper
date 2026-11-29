@@ -178,19 +178,19 @@ for p_, s_ in texts.items():
         if cmd in s_:
             fails.append(f"{os.path.basename(p_)}: {cmd} needs a package that the preamble does not load")
 
-# ---------------------------------------------------------------- 8. the official style
+# ---------------------------------------------------------------- 8. the vendored style
 STYLE = os.path.join(HERE, "style")
-STY = os.path.join(STYLE, "iclr2027_conference.sty")
-BST = os.path.join(STYLE, "iclr2027_conference.bst")
+STY = os.path.join(STYLE, "conference2027.sty")
+BST = os.path.join(STYLE, "conference2027.bst")
 READ_ME = os.path.join(STYLE, "README.md")
 PINNED = {}
 if os.path.exists(READ_ME):
     for m in re.finditer(r"\| `([^`]+)` \| `([0-9a-f]{64})` \|", read(READ_ME)):
         PINNED[m.group(1)] = m.group(2)
-for name in ("iclr2027_conference.sty", "iclr2027_conference.bst"):
+for name in ("conference2027.sty", "conference2027.bst"):
     path = os.path.join(STYLE, name)
     if not os.path.exists(path):
-        fails.append(f"style/{name} is missing: the paper must be measured in the official style")
+        fails.append(f"style/{name} is missing: the paper must be measured in the vendored style")
         continue
     if not PINNED:
         fails.append("style/README.md carries no pinned hash, so the vendored style is unverified")
@@ -199,15 +199,15 @@ for name in ("iclr2027_conference.sty", "iclr2027_conference.bst"):
     if name in PINNED and h != PINNED[name]:
         fails.append(f"style/{name} was modified (sha256 {h[:12]} against {PINNED[name][:12]})")
 main_src = texts[MAIN]
-if "\\usepackage{style/iclr2027_conference}" not in main_src:
-    fails.append("main.tex does not load style/iclr2027_conference")
+if "\\usepackage{style/conference2027}" not in main_src:
+    fails.append("main.tex does not load style/conference2027")
 for bad in ("\\usepackage[margin", "\\usepackage{geometry}", "twocolumn"):
     if bad in main_src:
-        fails.append(f"main.tex overrides the official layout: {bad}")
-if "\\bibliographystyle{style/iclr2027_conference}" not in main_src:
-    fails.append("main.tex does not use the official bibliography style")
+        fails.append(f"main.tex overrides the vendored layout: {bad}")
+if "\\bibliographystyle{style/conference2027}" not in main_src:
+    fails.append("main.tex does not use the vendored bibliography style")
 if os.path.exists(STY) and "natbib" not in read(STY):
-    fails.append("style/iclr2027_conference.sty does not load natbib, so \\citet/\\citep are undefined")
+    fails.append("style/conference2027.sty does not load natbib, so \\citet/\\citep are undefined")
 
 # ---------------------------------------------------------------- 9. fingerprints
 # Vendor names and machine-written stock phrases are written with a character class

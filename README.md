@@ -379,7 +379,7 @@ $p \equiv 1 \pmod 8$ 소수와 $D \mid (p-1)/2$에 대한 2-블록 사이클로�
 
 > *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-28)
 
-📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper.tex`](papers/17-precision-budgeted-polynomial-iterations/paper.tex) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 3장 · 표 33개 · 34쪽(본문 9쪽) · ICLR 공식 스타일
+📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper.tex`](papers/17-precision-budgeted-polynomial-iterations/paper.tex) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 3장 · 표 33개 · 34쪽(본문 9쪽) · 학회 9쪽 양식
 
 ### 문제
 
@@ -420,7 +420,7 @@ python3 ../../tools/build_pdf.py paper.md paper.pdf "<바닥글 제목>"
 
 ### 논문 17의 조판과 재현
 
-`papers/17-precision-budgeted-polynomial-iterations/paper.tex`는 그림 데이터까지 스스로 담은 단일 LaTeX 파일입니다(`tectonic -X compile paper.tex`, 또는 `mkdir -p figures/data` 뒤 `pdflatex` 두 번). `paper/`는 편집용 원본(`main.tex` + `sections/` + `figures/` + `references.bib`)과, ICLR 공식 스타일 원본(`paper/style/`) 및 정적 검사 셋입니다(쪽수 검사는 컴파일된 PDF를 읽습니다). `reproduce/run_all.sh`가 실험 스크립트 44개를 표가 만들어진 순서대로 돌려 `results/`·`logs/`의 JSON과 로그, 그림 좌표를 재생성하고(한 코어 약 70분, `pilot25`가 절반 이상), `sha256sum -c MANIFEST.sha256`·`sha256sum -c MANIFEST-paper.sha256`이 패키지와 원고 원본을 각각 검증합니다.
+`papers/17-precision-budgeted-polynomial-iterations/paper.tex`는 그림 데이터까지 스스로 담은 단일 LaTeX 파일입니다(`tectonic -X compile paper.tex`, 또는 `mkdir -p figures/data` 뒤 `pdflatex` 두 번). `paper/`는 편집용 원본(`main.tex` + `sections/` + `figures/` + `references.bib`)과, 조판용 학회 스타일 파일(`paper/style/`) 및 정적 검사 셋입니다(쪽수 검사는 컴파일된 PDF를 읽습니다). `reproduce/run_all.sh`가 실험 스크립트 44개를 표가 만들어진 순서대로 돌려 `results/`·`logs/`의 JSON과 로그, 그림 좌표를 재생성하고(한 코어 약 70분, `pilot25`가 절반 이상), `sha256sum -c MANIFEST.sha256`·`sha256sum -c MANIFEST-paper.sha256`이 패키지와 원고 원본을 각각 검증합니다.
 
 ### 논문 1·2의 실험 코드
 

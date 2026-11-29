@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 r"""
-Page budget of the body, measured in the official ICLR style.
+Page budget of the body, measured in the compiled PDF.
 
 Until 2026-11-29 this script estimated the page count from a word count, because there
 was no TeX installation on the machine.  The compile then showed the coefficient to be
 optimistic: the body holds dense text, equations, theorem environments and floats.
 
-Since 2026-11-29 the paper is set in the official ICLR conference style (style/, vendored
-unmodified), where the body is one column of 5.5 in by 9 in at 10 pt.  The ICLR limit is
-nine pages of main text; references and the appendix may follow.  The measurement is
-therefore taken from the compiled PDF, never from a word count:
+Since 2026-11-29 the paper is set in the vendored conference style (style/), where the
+body is one column of 5.5 in by 9 in at 10 pt.  The budget is nine pages of main text;
+references and the appendix may follow.  The measurement is therefore taken from the
+compiled PDF, never from a word count:
 
   * the body is every page before the page on which the appendix's first paragraph
     begins, plus that page itself when body text still runs above the appendix heading
@@ -19,7 +19,7 @@ therefore taken from the compiled PDF, never from a word count:
   * main.tex breaks the page before \appendix, so a compliant body ends on page 9 and
     the appendix begins on page 10.
 
-The compiled PDF is downloads/iclr-2028-paper-final.pdf, which make_standalone.py plus
+The compiled PDF is downloads/precision-budgeted-paper.pdf, which make_standalone.py plus
 tectonic produce.  Without it the script says so and exits non-zero rather than guessing.
 
 Exit code is non-zero when the body is over the nine-page budget or cannot be measured.
@@ -34,8 +34,8 @@ TREE = os.path.normpath(os.path.join(HERE, ".."))
 DOWNLOADS = os.path.normpath(os.path.join(TREE, "..", "..", "downloads"))
 # working tree: the review copy lives in downloads/; packaged archive: make_standalone.py
 # writes the standalone file beside these sources, so the compile lands there.
-CANDIDATES = [os.path.join(DOWNLOADS, "iclr-2028-paper-final.pdf"),
-              os.path.join(HERE, "iclr-2028-paper-final.pdf")]
+CANDIDATES = [os.path.join(DOWNLOADS, "precision-budgeted-paper.pdf"),
+              os.path.join(HERE, "precision-budgeted-paper.pdf")]
 BUDGET = 9
 APPENDIX_MARKER = "Each experiment is one script"
 SPILL_CHARS = 200          # body text on the appendix's page that counts as a spill

@@ -1,21 +1,18 @@
 % ---------------------------------------------------------------------------
-% ICLR official conference style.
+% Layout: a one-column conference format, 5.5 in by 9 in of text at 10 pt, with
+% the body held to nine pages and the references and appendix allowed to follow.
 %
-% The style files live in style/ and are vendored unmodified from the official
-% template repository, https://github.com/ICLR/Master-Template (iclr2027
-% release, fetched 2026-11-29; see style/README.md for the file hashes).  It is
-% the latest official release: ICLR publishes the .sty of a given edition with
-% that edition's call, so the 2028 file will appear with the 2028 call.  Page
-% geometry, fonts, heading, header and bibliography style are therefore exactly
-% the official ones.
+% The style files live in style/ (see style/README.md for their provenance and
+% hashes); they carry the page geometry, fonts, headings, running header and
+% bibliography style, so the layout is fixed by those files and not by this one.
 %
 % Two modes.
 %   preprint (default): the author is printed and the header says Preprint.
-%   submission: uncomment \anonymoustrue below; the style then prints the
-%   anonymous block with line numbers, as a double-blind submission requires.
+%   anonymous: uncomment \anonymtrue below; the style then prints the anonymous
+%   block with line numbers, as a double-blind review requires.
 % ---------------------------------------------------------------------------
 \documentclass{article}
-\usepackage{style/iclr2027_conference}
+\usepackage{style/conference2027}
 \usepackage{times}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
@@ -30,7 +27,7 @@
 \newif\ifanonym
 % \anonymtrue            % <- double-blind submission mode
 
-\ifanonym\else\iclrfinalcopy\fi
+\ifanonym\else\finalcopy\fi
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -56,7 +53,7 @@ Sensitivity Certificates and Subspace Error Floors}
 \maketitle
 \ifanonym\else
   \fancyhead{}
-  \lhead{Preprint. Prepared for submission to ICLR 2028}
+  \lhead{Preprint.}
 \fi
 
 \input{sections/00-abstract}
@@ -71,7 +68,7 @@ Sensitivity Certificates and Subspace Error Floors}
 \input{sections/09-conclusion}
 \input{sections/99-appendix}
 
-\bibliographystyle{style/iclr2027_conference}
+\bibliographystyle{style/conference2027}
 \bibliography{references}
 
 \end{document}
