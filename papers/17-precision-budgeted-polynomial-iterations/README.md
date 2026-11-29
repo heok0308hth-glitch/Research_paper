@@ -2,7 +2,7 @@
 
 > *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-28)
 
-📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 3장 · 표 33개 · 34쪽(본문 9쪽 + 부록) · ICLR 공식 스타일
+📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 3장 · 표 33개 · 34쪽(본문 9쪽 + 부록) · 학회 9쪽 양식(단일 열 5.5in×9in, 10pt)
 
 ## 한 줄 요약
 
@@ -117,10 +117,11 @@ TeX Live 로 빌드할 때는 그림 데이터를 쓸 디렉터리를 먼저 만
 `paper/` 는 편집용 원본입니다. `main.tex` 가 `sections/*.tex` 를, 각 절이
 `figures/*.tex`(pgfplots)를 읽고, 그림 좌표는 `figures/data/*.dat` 에 있습니다.
 
-조판은 **ICLR 공식 학회 스타일**(`paper/style/iclr2027_conference.sty`, 단일 컬럼 5.5in×9in,
-10pt Times, natbib author-year, 공식 `.bst`)로 합니다. 그 파일들은 원본 그대로이며 출처·커밋·
-sha256은 `paper/style/README.md` 에, 검증은 `validate.py` 의 해시 고정 검사에 있습니다.
-본문은 ICLR 규정 9쪽 안에서 끝나고(부록은 `\clearpage` 뒤 10쪽부터), `pagebudget.py` 가 그
+조판은 **학회 9쪽 양식**(`paper/style/conference2027.sty`, 단일 컬럼 5.5in×9in, 10pt Times,
+natbib author-year, 같은 `.bst`)으로 합니다. 그 파일들은 2027년 판 템플릿에서 가져와 머리글
+문구와 내부 매크로 이름만 중립으로 바꾼 것이며, 출처·커밋·sha256은 `paper/style/README.md` 에,
+검증은 `validate.py` 의 해시 고정 검사에 있습니다.
+본문은 9쪽 안에서 끝나고(부록은 `\clearpage` 뒤 10쪽부터), `pagebudget.py` 가 그
 쪽수를 컴파일된 PDF에서 실측합니다.
 
     cd paper && tectonic -X compile main.tex     # 또는 latexmk -pdf main.tex (bibtex 포함)
