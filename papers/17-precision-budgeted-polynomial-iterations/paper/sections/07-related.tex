@@ -1,58 +1,43 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Orthogonalized updates.}
-Muon replaces the momentum matrix by its polar factor~\cite{liu2025muon}, computed by a fixed
+\paragraph{Orthogonalized updates and their classical base.}
+Muon replaces the momentum matrix by its polar factor~\citep{liu2025muon}, computed by a fixed
 Newton--Schulz iteration whose convergence theory is
-classical~\cite{higham1986polar,higham2008functions,golub2013matrix}; Shampoo is the other line
-of preconditioned tensor optimization~\cite{gupta2018shampoo}.  Amsel et
-al.~\cite{amsel2025polar} derive minimax coefficients for exact arithmetic and add the
-prescriptions this paper takes as its object; the empty design axis
-(Appendix~\ref{sec:design}) is consistent with that optimality holding only there.  Shulgin et al.~\cite{shulgin2025inexact} lift the approximation error into an LMO
-inexactness $\delta$ and derive the step size and momentum it demands; $\delta$ is what
-Table~\ref{tab:transformer} measures per call, and the law says what sets it.  Nguyen et
-al.~\cite{nguyen2026flattening} attribute Muon's stability to spectral flattening, which is
-what Theorem~\ref{thm:invariance} states locally in exact arithmetic; what the roundings add
-is the subject here.
+classical~\citep{higham1986polar,higham2008functions,golub2013matrix}; Shampoo is the other line
+of preconditioned tensor optimization~\citep{gupta2018shampoo}.  \citet{amsel2025polar} derive
+minimax coefficients for exact arithmetic and add the prescriptions this paper takes as its
+object.  \citet{shulgin2025inexact} lift the approximation error into an LMO inexactness
+$\delta$ and derive the step size it demands --- $\delta$ is what Table~\ref{tab:transformer}
+measures per call.  \citet{nguyen2026flattening} attribute Muon's
+stability to spectral flattening, which Theorem~\ref{thm:invariance} states locally in exact
+arithmetic.
 
-\paragraph{Classical perturbation and stability of the polar iteration.}
+\paragraph{Perturbation theory, and the three things it does not cover.}
 The polar factor's perturbation theory and the Newton and scaled Newton iterations are
-classical~\cite{higham1986polar,higham2008functions}; Byers and Xu~\cite{byers2008} prove a
-scaled Newton step backward stable, and Nakatsukasa and Freund~\cite{nakatsukasa2016} reach
-$O(u)$ in two rational iterations.  That line asks for accuracy in the limit of many
-iterations at a fixed unit roundoff, on a spectrum assumed known and a map monotone near the
-solution.  Three things it does not cover arise here: a fixed composition of $K=4$--$6$
-non-monotone quintics, an intermediate re-rounded at \emph{every} slot, and an iterate that
-leaves the fitted interval.  What orders the error is then not the condition number but the
-sensitivity of the \emph{orbit}.
-
-\paragraph{Circuits against the chain, and two certificates.}
-Du and Su~\cite{du2026polarswitch} replace the chain by circuits of degree up to $65$ under a
-FLOP budget and a half-precision rounding constraint, reporting $15.5$--$18.7\%$ less runtime
-at comparable accuracy.  A circuit buys FLOPs at a fixed singular-value error, whereas the
-subspace error is no functional of the singular values (Proposition~\ref{prop:nospectral}) and
-no polynomial removes it at fixed bits (Corollary~\ref{cor:flat}).  Huang~\cite{huang2026orthogonalization} reports a non-monotone relation between
-orthogonalization accuracy and training quality, which the two-term law explains in shape if
-not in constant.
+classical~\citep{higham1986polar,higham2008functions}; \citet{byers2008} prove a scaled Newton
+step backward stable, and \citet{nakatsukasa2016} reach $O(u)$ in two rational iterations.  That
+line assumes many iterations at a fixed unit roundoff, a known spectrum and a map monotone near
+the solution; here $K=4$--$6$ non-monotone quintics are re-rounded at \emph{every} slot and can
+leave the fitted interval, so what orders the error is the sensitivity of the \emph{orbit}.
+\citet{du2026polarswitch} trade the chain for circuits of degree up to $65$ under a FLOP budget,
+$15.5$--$18.7\%$ less runtime at comparable accuracy: a circuit buys FLOPs at a fixed
+singular-value error, whereas the subspace error is no functional of the singular values
+(Proposition~\ref{prop:nospectral}) and no polynomial removes it at fixed bits
+(Corollary~\ref{cor:flat}); \citet{huang2026orthogonalization} reports a non-monotone relation
+between orthogonalization accuracy and training quality, which the law explains in shape if not
+in constant.  First-order perturbation of the SVD is
+classical~\citep{stewart1990perturbation,golub2013matrix}, but not the two-term form
+\eqref{eq:firstorder} as a working estimate for a rounded momentum matrix; early-exit rules test
+a residual the algorithm can see.
 
 \paragraph{Low precision: states against slots.}
-The formats are standardized~\cite{micikevicius2022fp8}, mixed-precision training is
-standard~\cite{micikevicius2018mixed}, and Higham and Pranesh~\cite{higham2019lowprec} show how
-to simulate such arithmetics; we take their storage-versus-accumulation picture and ask what
-one \emph{iteration} needs rather than one product.  Celente et
-al.~\cite{celente2026} keep Muon's optimizer \emph{state} in 8-bit blocks to 2.7B parameters at
-no measured cost, and DMuon~\cite{dmuon2026} runs the iteration itself in fp16 for three extra
-significand bits at equal cost: state precision is a memory question and working precision an
-iteration one, and DMuon's choice is the bf16 row of Table~\ref{tab:transformer} at a smaller
-$u$.  Optimizer states have also been quantized
-blockwise~\cite{dettmers2022optimizers}, with stochastic rounding studied for
-training~\cite{gupta2015limited}, and allocation there spreads bits across layers or
-tensors~\cite{hariri2025quantize}, whereas here it is inside one step, across $K+1$ slots, as
-a maximum rather than a sum.
-
-\paragraph{Perturbation of the polar factor, and stopping.}
-First-order perturbation of the SVD and of orthonormal bases is
-classical~\cite{stewart1990perturbation,golub2013matrix}; the two-term form
-\eqref{eq:firstorder} with the projected term separate is what we could not find as a working
-estimate for a rounded momentum matrix.  Early-exit rules test a residual the algorithm can
-see; here the law runs before the iteration.
+The formats are standardized~\citep{micikevicius2022fp8}, mixed-precision training is
+standard~\citep{micikevicius2018mixed}, and \citet{higham2019lowprec} show how to simulate such
+arithmetics; we take their storage-versus-accumulation picture and ask what one
+\emph{iteration} needs.  \citet{celente2026} keep Muon's optimizer \emph{state} in 8-bit
+blocks to 2.7B parameters, DMuon~\citep{dmuon2026} runs the iteration in fp16 at equal cost, and
+bits are spread blockwise or across layers
+elsewhere~\citep{dettmers2022optimizers,gupta2015limited,hariri2025quantize}: state precision
+is a memory question, working precision an iteration one, and the allocation here is inside one
+step, across $K+1$ slots, as a maximum rather than a sum.

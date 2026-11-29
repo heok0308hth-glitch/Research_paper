@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
 r"""
-Page budget of the body.
+Page budget of the body, measured in the official ICLR style.
 
-Until 2026-11-29 this script estimated the page count from a word count at 1,050 words
-per page, because there was no TeX installation on the machine.  The first real compile
-(tectonic, 17th cycle) showed that coefficient to be 1.5-1.6x optimistic: the body holds
-5,000-7,000 words of dense text, equations, theorem environments and floats, i.e. about
-600 words per page, and the estimate was replaced by a measurement.
+Until 2026-11-29 this script estimated the page count from a word count, because there
+was no TeX installation on the machine.  The compile then showed the coefficient to be
+optimistic: the body holds dense text, equations, theorem environments and floats.
 
-The measurement would rather understate than overstate the body, so it takes the page on
-which the appendix begins and counts the body as every page before it, plus that page
-itself whenever body text still runs above the appendix heading there (a spill).  The
-appendix's first paragraph ("Each experiment is one script that writes one JSON file") is
-the marker; the section title alone is not, because the appendix's later headings also
-contain the words used in old versions of this script.
+Since 2026-11-29 the paper is set in the official ICLR conference style (style/, vendored
+unmodified), where the body is one column of 5.5 in by 9 in at 10 pt.  The ICLR limit is
+nine pages of main text; references and the appendix may follow.  The measurement is
+therefore taken from the compiled PDF, never from a word count:
 
-  * If downloads/iclr-2028-paper-final.pdf exists, the body's page count is read from it.
-  * Otherwise the fallback estimate uses the measured 600 words per page and says so.
+  * the body is every page before the page on which the appendix's first paragraph
+    begins, plus that page itself when body text still runs above the appendix heading
+    there (a spill, which counts as a page of body);
+  * the appendix's first paragraph ("Each experiment is one script") is the marker: the
+    section title alone is not, because later appendix headings share wording;
+  * main.tex breaks the page before \appendix, so a compliant body ends on page 9 and
+    the appendix begins on page 10.
 
-The budget is nine pages, the ICLR limit.  Exit code is non-zero when the body is over it.
+The compiled PDF is downloads/iclr-2028-paper-final.pdf, which make_standalone.py plus
+tectonic produce.  Without it the script says so and exits non-zero rather than guessing.
+
+Exit code is non-zero when the body is over the nine-page budget or cannot be measured.
 """
 import os
 import re
@@ -26,9 +30,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECT = os.path.join(HERE, "sections")
-TREE = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-PDF = os.path.join(TREE, "downloads", "iclr-2028-paper-final.pdf")
-WORDS_PER_PAGE_MEASURED = 600.0
+TREE = os.path.normpath(os.path.join(HERE, ".."))
+DOWNLOADS = os.path.normpath(os.path.join(TREE, "..", "..", "downloads"))
+# working tree: the review copy lives in downloads/; packaged archive: make_standalone.py
+# writes the standalone file beside these sources, so the compile lands there.
+CANDIDATES = [os.path.join(DOWNLOADS, "iclr-2028-paper-final.pdf"),
+              os.path.join(HERE, "iclr-2028-paper-final.pdf")]
 BUDGET = 9
 APPENDIX_MARKER = "Each experiment is one script"
 SPILL_CHARS = 200          # body text on the appendix's page that counts as a spill
@@ -43,8 +50,7 @@ def words(path):
     return len([w for w in s.split() if any(c.isalpha() for c in w)])
 
 
-body = 0
-figs = tables = 0
+body = figs = tables = 0
 for f in sorted(os.listdir(SECT)):
     if not f.endswith(".tex") or f.startswith("99"):
         continue
@@ -60,38 +66,35 @@ for f in sorted(os.listdir(SECT)):
 
 print(f"\n  body words {body}  ({figs} figures, {tables} tables)")
 
-pages = None
-if os.path.exists(PDF):
-    try:
-        import pymupdf
+PDF = next((p for p in CANDIDATES if os.path.exists(p)), None)
+if PDF is None:
+    print("  no compiled PDF (looked for:\n    " + "\n    ".join(CANDIDATES) +
+          "):\n  run make_standalone.py and tectonic first")
+    sys.exit(1)
 
-        doc = pymupdf.open(PDF)
-        start, spill = None, 0
-        for i in range(doc.page_count):
-            t = doc[i].get_text()
-            k = t.find(APPENDIX_MARKER)
-            if k >= 0:
-                start = i + 1
-                spill = 1 if len(t[:k].strip()) >= SPILL_CHARS else 0
-                break
-        if start:
-            pages = start - 1 + spill
-            print(f"  compiled: {doc.page_count} pages; the appendix begins on page {start}"
-                  f"{' (with body text above it)' if spill else ''}")
-        else:
-            print(f"  compiled: {doc.page_count} pages, appendix marker not found")
-    except Exception as e:                                    # noqa: BLE001
-        print(f"  compiled: could not be read ({type(e).__name__})")
+try:
+    import pymupdf
+except ImportError:                                          # noqa: BLE001
+    import fitz as pymupdf
 
-if pages is not None:
-    print(f"  measured body {pages} pages of {BUDGET}")
-    ok = pages <= BUDGET
-else:
-    est = body / WORDS_PER_PAGE_MEASURED
-    print(f"  no usable PDF: estimate {est:.2f} pages of {BUDGET} at the measured "
-          f"{WORDS_PER_PAGE_MEASURED:.0f} words per page")
-    ok = est <= BUDGET
+doc = pymupdf.open(PDF)
+start = spill = None
+for i in range(doc.page_count):
+    t = doc[i].get_text()
+    k = t.find(APPENDIX_MARKER)
+    if k >= 0:
+        start = i + 1
+        spill = 1 if len(t[:k].strip()) >= SPILL_CHARS else 0
+        break
+if start is None:
+    print(f"  compiled: {doc.page_count} pages, appendix marker not found")
+    sys.exit(1)
+
+pages = start - 1 + spill
+print(f"  compiled: {doc.page_count} pages; the appendix begins on page {start}"
+      f"{' (with body text above it)' if spill else ' (at the top of the page)'}")
+print(f"  measured body {pages} pages of {BUDGET}")
+ok = pages <= BUDGET
 print("  within the page budget" if ok else
-      f"  OVER the page budget: the body is {pages if pages is not None else est:.1f} "
-      f"pages against a limit of {BUDGET}")
+      f"  OVER the page budget: the body is {pages} pages against a limit of {BUDGET}")
 sys.exit(0 if ok else 1)
