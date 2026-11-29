@@ -2,8 +2,8 @@
 # Run every measurement script in the order the paper's tables were produced.
 # Each script writes its JSON (and, for the scripts that print a report, a log)
 # next to itself; the copies in results/ and logs/ are the outputs quoted in the paper.
-# Total runtime is about 70 minutes on one CPU core (pilot25 is about 40 of them and
-# accepts --workers).  pilot11 writes
+# Total runtime is about four hours on one CPU core (pilot25 is about 40 minutes and
+# pilot28 about two hours; both accept --workers).  pilot11 writes
 # pilot11_momentum.npz, which pilot14, pilot17 and pilot20 read; pilot20 also
 # extends pilot19's grid and reads its JSON (../results/ in this layout).
 set -e
@@ -79,6 +79,31 @@ python3 pilot25_long_census.py --analyse >> pilot25_run.log 2>&1
 # census at the level of the seed (run rates, seed bootstrap, seed-level tests).
 echo "== pilot25b_seed_level (the same runs read per seed)"
 python3 pilot25b_seed_level.py > pilot25b_run.log 2>&1
+# pilot26 closes the profile factor as an integral of the spectrum (Appendix E) and
+# pilot27 prices the window clamp (Appendix G).  Both are deterministic: neither writes a
+# wall-clock field to its results JSON.  pilot27 keeps its timings in a separate file,
+# pilot27_timing.json, which is a property of the machine and is not expected to reproduce;
+# the census takes about 20 minutes with --workers 2 on a two-core machine (set
+# OMP_NUM_THREADS=1 so the two workers do not oversubscribe the BLAS threads).
+echo "== pilot26_participation_factor (the factor as a pair-kernel integral)"
+python3 pilot26_participation_factor.py > pilot26_run.log 2>&1
+echo "== pilot27_clamp_cost (accuracy, census, cost)"
+OMP_NUM_THREADS=1 python3 pilot27_clamp_cost.py --stage accuracy >> pilot27_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot27_clamp_cost.py --stage census --workers 2 >> pilot27_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot27_clamp_cost.py --stage cost >> pilot27_run.log 2>&1
+# pilot28 is the Transformer experiment of §6.5 and Appendix L: a numpy causal Transformer
+# trained character-level on scripts/pilot28_corpus.txt.  The profile stage (per-matrix ell,
+# S_pert and window errors) must run before the training stage, because the adaptive
+# condition reads its JSON to choose which matrix class gets the extra step; the stats and
+# window stages then summarise.  Sixteen conditions x five seeds is 80 runs of 600 steps,
+# about two hours on one core (set OMP_NUM_THREADS=1 and --workers 2 on a two-core machine
+# to halve that).  The corpus ships with the package, so nothing is downloaded.
+echo "== pilot28_transformer_train (profile, train, stats, window)"
+OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage profile --steps 300 >> pilot28_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage train --workers 2 --steps 600 >> pilot28_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage stats >> pilot28_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage window --steps 120 >> pilot28_run.log 2>&1
+OMP_NUM_THREADS=1 python3 pilot28_transformer_train.py --stage analyse >> pilot28_run.log 2>&1
 echo "== make_figure_data (the coordinates of Figs. 1-3)"
 python3 make_figure_data.py > make_figure_data_run.log 2>&1
 

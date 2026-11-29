@@ -21,7 +21,7 @@
 | 14 | **비추이적 메타게임에서의 내시 균형 붕괴와 브라에스 역설** — 강한 전략과 지름길 행동은 왜 균형을 옮기면서 후생을 낮추는가 | 게임이론 · 진화동역학 · 선형계획 | 16쪽 |
 | 15 | **유한 문맥 창의 비가역 기억 압축과 정보 붕괴 임계** — 요약은 왜 정보가 모자라서가 아니라 지출 단위 때문에 절반을 잃는가 | 정보이론 · AI 기억 · 마르코프 연쇄 | 16쪽 |
 | 16 | **유한 지연과 이산 틱 하에서의 반사적 오더북 상전이** — 마켓메이커 철수 연쇄와 서킷브레이커 자석 역설, 임계 이득의 닫힌 형태와 그 반례 | 시장 미시구조 · 상전이 · 정책 설계 | 18쪽 |
-| 17 | **정밀도 예산이 걸린 다항 반복** — 감도 인증서와 부분공간 오차 바닥, 그리고 4비트에서 틀린 세 가지 Muon 처방 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 26쪽 |
+| 17 | **정밀도 예산이 걸린 다항 반복** — 감도 인증서와 부분공간 오차 바닥, 그리고 4비트에서 틀린 세 가지 Muon 처방 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 33쪽 |
 
 열일곱 편의 공통된 방법론은 같습니다. **작은 규모에서 정확히 계산하고, 그 최적해마다 정의를 그대로 따르는 별도 검증기로 재확인하는 인증서를 붙이며, 계산이 뒤집은 주장은 스스로 철회해 기록한다.** 각 논문의 "한계"와 "철회한 주장" 절은 이 원칙의 결과물입니다.
 
@@ -379,7 +379,7 @@ $p \equiv 1 \pmod 8$ 소수와 $D \mid (p-1)/2$에 대한 2-블록 사이클로�
 
 > *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-28)
 
-📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper.tex`](papers/17-precision-budgeted-polynomial-iterations/paper.tex) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 3장 · 표 26개
+📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper.tex`](papers/17-precision-budgeted-polynomial-iterations/paper.tex) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 3장 · 표 33개
 
 ### 문제
 

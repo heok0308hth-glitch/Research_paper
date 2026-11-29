@@ -1,0 +1,98 @@
+================================================================================================================
+[accuracy] estimator / true sigma_max on intermediates of a real training run
+================================================================================================================
+
+  digits: 960 intermediates, estimator / true sigma_max
+  estimator   median             span  < 1 (unsafe)  within 5%
+        pi1    0.925   0.429-   0.988        100.0%      14.3%
+        pi2    0.945   0.724-   0.999        100.0%      39.5%
+        pi4    0.963   0.815-   1.000        100.0%      74.5%
+      gersh    5.598   2.332-   8.844          0.0%       0.0%
+       frob    6.825   2.152-   9.758          0.0%       0.0%
+
+  diabetes: 720 intermediates, estimator / true sigma_max
+  estimator   median             span  < 1 (unsafe)  within 5%
+        pi1    0.929   0.335-   1.000        100.0%      29.7%
+        pi2    0.956   0.495-   1.000        100.0%      55.8%
+        pi4    0.977   0.829-   1.000        100.0%      84.6%
+      gersh    4.367   0.993-   6.553          0.1%       0.7%
+       frob    3.083   1.231-   6.627          0.0%       0.0%
+
+wrote /workspace/work/iclr-research/data/pilot27_results.json
+
+  runs to do: 0 (workers 2)
+
+================================================================================================================
+the clamp census: 400 steps, 25 seeds, s = 1.01, divergence per run and per call
+================================================================================================================
+     diabetes_frob:  0/25 runs  calls  30000  hazard 0.0000%  binds 179868/180000 ( 99.9%)  shrink x2.27  loss 0.002
+    diabetes_gersh:  0/25 runs  calls  30000  hazard 0.0000%  binds 178304/180000 ( 99.1%)  shrink x2.22  loss 0.001881
+     diabetes_none: 25/25 runs  calls   2730  hazard 0.9158%  binds      0/     0 (  0.0%)  shrink x0.00  loss 0.289
+      diabetes_pi1:  0/25 runs  calls  30000  hazard 0.0000%  binds  49325/180000 ( 27.4%)  shrink x1.02  loss 0.001651
+      diabetes_pi2:  0/25 runs  calls  30000  hazard 0.0000%  binds  62349/180000 ( 34.6%)  shrink x1.02  loss 0.001659
+      diabetes_pi4:  0/25 runs  calls  30000  hazard 0.0000%  binds  77215/180000 ( 42.9%)  shrink x1.02  loss 0.001633
+       digits_frob:  0/25 runs  calls  40000  hazard 0.0000%  binds 239958/240000 (100.0%)  shrink x2.61  loss 2.452e-05
+      digits_gersh:  0/25 runs  calls  40000  hazard 0.0000%  binds 240000/240000 (100.0%)  shrink x2.73  loss 2.086e-05
+       digits_none: 13/25 runs  calls  35013  hazard 0.0371%  binds      0/     0 (  0.0%)  shrink x0.00  loss 7.286e-05
+        digits_pi1:  0/25 runs  calls  40000  hazard 0.0000%  binds  68639/240000 ( 28.6%)  shrink x1.01  loss 6.423e-05
+        digits_pi2:  0/25 runs  calls  40000  hazard 0.0000%  binds  94060/240000 ( 39.2%)  shrink x1.01  loss 6.218e-05
+        digits_pi4:  0/25 runs  calls  40000  hazard 0.0000%  binds 115347/240000 ( 48.1%)  shrink x1.02  loss 6.446e-05
+
+wrote /workspace/work/iclr-research/data/pilot27_results.json
+
+================================================================================================================
+[cost] FLOPs per Muon call, and wall-clock per training step
+================================================================================================================
+
+  digits: layers [(128, 64), (128, 128), (128, 128), (128, 128)]
+    Newton-Schulz body per call (6 rounds x (2m2n + 2m3 + 2m2n)): 276.82 MFLOP
+      pi1:   2.753 MFLOP  ( 0.99% of the body)
+      pi2:   5.505 MFLOP  ( 1.99% of the body)
+      pi4:  11.010 MFLOP  ( 3.98% of the body)
+    gersh:   1.376 MFLOP  ( 0.50% of the body)
+     frob:   1.376 MFLOP  ( 0.50% of the body)
+
+  diabetes: layers [(64, 10), (64, 64), (64, 64)]
+    Newton-Schulz body per call (6 rounds x (2m2n + 2m3 + 2m2n)): 23.00 MFLOP
+      pi1:   0.424 MFLOP  ( 1.84% of the body)
+      pi2:   0.848 MFLOP  ( 3.69% of the body)
+      pi4:   1.696 MFLOP  ( 7.37% of the body)
+    gersh:   0.212 MFLOP  ( 0.92% of the body)
+     frob:   0.212 MFLOP  ( 0.92% of the body)
+
+  end-to-end wall-clock per training step (200 steps, 3 seeds, steps actually run)
+      digits  none:   25.85 ms/step
+      digits   pi1:   26.88 ms/step
+      digits   pi2:   26.89 ms/step
+      digits   pi4:   27.17 ms/step
+      digits gersh:   26.50 ms/step
+      digits  frob:   26.08 ms/step
+    diabetes  none:    7.12 ms/step
+    diabetes   pi1:    6.01 ms/step
+    diabetes   pi2:    5.89 ms/step
+    diabetes   pi4:    6.28 ms/step
+    diabetes gersh:    5.74 ms/step
+    diabetes  frob:    5.55 ms/step
+
+    digits: pi1 +4.0%  pi2 +4.0%  pi4 +5.1%  gersh +2.5%  frob +0.9%
+    diabetes: pi1 -15.5%  pi2 -17.2%  pi4 -11.8%  gersh -19.4%  frob -22.1%
+
+  the estimator's own time per training step, measured in the loop
+      digits   pi1:  0.728 ms/step ( 2.7% of that mode's own step)
+      digits   pi2:  1.068 ms/step ( 4.0% of that mode's own step)
+      digits   pi4:  1.678 ms/step ( 6.2% of that mode's own step)
+      digits gersh:  0.481 ms/step ( 1.8% of that mode's own step)
+      digits  frob:  0.368 ms/step ( 1.4% of that mode's own step)
+    diabetes   pi1:  0.289 ms/step ( 4.8% of that mode's own step)
+    diabetes   pi2:  0.471 ms/step ( 8.0% of that mode's own step)
+    diabetes   pi4:  0.737 ms/step (11.7% of that mode's own step)
+    diabetes gersh:  0.132 ms/step ( 2.3% of that mode's own step)
+    diabetes  frob:  0.084 ms/step ( 1.5% of that mode's own step)
+
+  component wall-clock: one round of the body against one clamp (200 reps)
+    128x128: round  0.916 ms  pi1 0.017 ms (  1.9% of a round)  pi2 0.025 ms (  2.8% of a round)  pi4 0.043 ms (  4.7% of a round)  gersh 0.011 ms (  1.2% of a round)  frob 0.008 ms (  0.9% of a round)
+    128x64 : round  0.628 ms  pi1 0.019 ms (  3.0% of a round)  pi2 0.022 ms (  3.5% of a round)  pi4 0.037 ms (  5.8% of a round)  gersh 0.008 ms (  1.2% of a round)  frob 0.005 ms (  0.8% of a round)
+     64x64 : round  0.202 ms  pi1 0.013 ms (  6.4% of a round)  pi2 0.019 ms (  9.6% of a round)  pi4 0.031 ms ( 15.6% of a round)  gersh 0.005 ms (  2.7% of a round)  frob 0.003 ms (  1.6% of a round)
+     64x10 : round  0.152 ms  pi1 0.012 ms (  7.7% of a round)  pi2 0.019 ms ( 12.8% of a round)  pi4 0.029 ms ( 19.4% of a round)  gersh 0.004 ms (  2.4% of a round)  frob 0.002 ms (  1.1% of a round)
+
+wrote /workspace/work/iclr-research/data/pilot27_timing.json
