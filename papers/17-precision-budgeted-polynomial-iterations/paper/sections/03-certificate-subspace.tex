@@ -44,11 +44,10 @@ with different coefficients.
 $XX^\top = U\Sigma^2U^\top$, so $(XX^\top)X = U\Sigma^3V^\top$ and
 $(XX^\top)^2X = U\Sigma^5V^\top$; summing gives $U(a\Sigma+b\Sigma^3+c\Sigma^5)V^\top =
 Up(\Sigma)V^\top$, whose polar factor is $UV^\top$ whenever all $p(\sigma_i)$ are positive.
-Induct over the composition.  \qed
+Induct over the composition.
 \end{proof}
 
-The sign condition does work: if $p(\sigma_i)<0$ the polar factor is $U$ with that column
-reversed (Appendix~\ref{app:proofs}).
+If $p(\sigma_i)<0$ the polar factor reverses that column of $U$ (Appendix~\ref{app:proofs}).
 
 \begin{corollary}[What the exact part cannot do, and what the roundings do]
 \label{cor:flat}
@@ -74,13 +73,12 @@ $\sigma_{\min}(\hat M) = \ell$, let $E$ be a perturbation and $F = U^\top E V$. 
 \begin{aligned}
 \polar(\hat M + E) - \polar(\hat M)
 =\;& \underbrace{U\left[\tfrac{F_{ij}-F_{ji}}{\sigma_i+\sigma_j}\right]_{ij} V^\top}_{\text{\scriptsize inside } \operatorname{range}(U)}
-\,+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize of } \operatorname{range}(U)}
+\,+\, \underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{\scriptsize $\operatorname{range}(U)^\perp$}}
 \,+\, O(\norm{E}^2).
 \end{aligned}
 \label{eq:firstorder}
 \end{equation}
-For square $\hat M$ the second term vanishes, and for $m<n$ the statement holds with $U$ and
-$V$ exchanged.
+For square $\hat M$ the second term vanishes; for $m<n$, exchange $U$ and $V$.
 \end{theorem}
 
 Three consequences matter (proof in Appendix~\ref{app:proofs}).  The \emph{symmetric part does
@@ -111,9 +109,8 @@ proved: $C(\ell)$ follows \eqref{eq:firstorder} over four decades, but its log--
 a power law (Appendix~\ref{app:proofs}).
 \end{corollary}
 
-Saturation, the loose matrix-free bound (Appendix~\ref{app:bound}), the empty design axis
-(Appendix~\ref{sec:design}) and a loss that is not a meter (\S\ref{sec:realtrain}) are the
-account's four failures.
+Saturation, the loose bound (Appendix~\ref{app:bound}), the empty design axis
+(Appendix~\ref{sec:design}) and a flat loss (\S\ref{sec:realtrain}) are the four failures.
 
 \label{sec:consequences}
 \label{sec:failures}
