@@ -125,13 +125,15 @@ OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --resummarize >> pilot3
 echo "== pilot31_momentum_ablation (the same run at another momentum)"
 OMP_NUM_THREADS=1 python3 pilot31_momentum_ablation.py --seeds 0-2 --workers 2 > pilot31_run.log 2>&1
 OMP_NUM_THREADS=1 python3 pilot31_momentum_ablation.py --resummarize >> pilot31_run.log 2>&1
-echo "== make_figure_data (the coordinates of Figs. 1-3)"
-python3 make_figure_data.py > make_figure_data_run.log 2>&1
-
-echo "== static check of the paper sources"
-cd ../paper && python3 validate.py && python3 validate_figures.py && python3 pagebudget.py
-
-# The single self-contained review copy of the paper (the one that compiles with
-# nothing beside it) is built from the sources, so it is never edited by hand.
-echo "== make_standalone (the self-contained .tex)"
-python3 make_standalone.py
+# The manuscript's two figures are drawn by the independent re-implementation in
+# ../paper/checks (Figure 1) and from the step-budget table quoted from pilot21b (Figure 2);
+# the same folder holds the checks of Appendix J (format grids, perturbation formula,
+# rectangular counterexample, re-implemented design and floor). A few minutes on one core.
+echo "== independent checks and figures (Appendix J)"
+cd ../paper/checks
+python3 check_formats.py > /dev/null
+python3 check_theory.py > /dev/null
+python3 check_design.py > /dev/null
+python3 check_extra.py > /dev/null
+python3 make_figures.py > /dev/null
+echo "== done; build the manuscript with ../paper/build.sh"
