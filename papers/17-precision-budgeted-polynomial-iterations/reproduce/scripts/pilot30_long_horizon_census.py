@@ -12,7 +12,7 @@ that horizon as W24.
 This script runs the same census over the full training length and past it:
 
     600 steps  x seeds 0, 1, 2 x the four clamped conditions of pilot 28   (the training run)
-    1200 steps x seed 0        x the same four conditions                  (twice the training run)
+    1200 steps x seeds 0, 1, 2 x the same four conditions                  (twice the training run)
 
 Nothing about the model, the kernel, the conditions or the estimator changes: the script
 imports pilot28_transformer_train and calls its train_run, exactly as pilot29 does, so
@@ -39,7 +39,7 @@ of pilot30_results.json is a function of the seeds.
 
 Usage
     OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --steps 600 --seeds 0-2 --workers 2
-    OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --steps 1200 --seeds 0 --workers 1
+    OMP_NUM_THREADS=1 python3 pilot30_long_horizon_census.py --steps 1200 --seeds 0-2 --workers 2
     python3 pilot30_long_horizon_census.py --resummarize
 """
 import argparse
@@ -71,7 +71,7 @@ P29_RES = _find("pilot29_results.json")
 P29_NPZ = _find("pilot29_ratios.npz")
 CONDS = ("bf16_clamp", "e4m3_k4_clamp", "e5m2_k4_clamp", "fp4_k4_clamp")
 LEGS = (600, 1000, 1200)        # the legs run: the training length, and past it
-SEEDS = {600: (0, 1, 2), 1000: (0,), 1200: (0,)}
+SEEDS = {600: (0, 1, 2), 1000: (0,), 1200: (0, 1, 2)}
 THRESH = (1.01, 1.1)
 SEGMENTS = ((1, 120), (121, 300), (301, 600), (601, 1200))
 MATS_PER_STEP = 28          # four layers x (W_Q, W_K, W_V, W_O, W_up, W_gate, W_down)
@@ -153,7 +153,13 @@ def run_one(job):
 def load():
     if os.path.exists(OUT):
         with open(OUT) as f:
-            return json.load(f)
+            R = json.load(f)
+        # the design block is a statement of the experiment, so it follows the constants
+        # above rather than whatever the file was written with on an earlier pass
+        R.setdefault("design", {})["legs"] = list(LEGS)
+        R["design"]["seeds"] = {str(k): list(v) for k, v in SEEDS.items()}
+        R["design"]["conds"] = list(CONDS)
+        return R
     return {"runs": {}, "design": dict(
         legs=list(LEGS), seeds={str(k): list(v) for k, v in SEEDS.items()},
         conds=list(CONDS), thresh=list(THRESH), segments=[list(s) for s in SEGMENTS],
@@ -264,6 +270,33 @@ def summarize(R):
                             for r in rows for tt in r["rounds"]))
             n_tot = int(sum(r["rounds"][tt]["n"] for r in rows for tt in r["rounds"]))
             lo, hi = wilson(k_tot, n_tot)
+            # the deepest range, per seed as well as pooled: the one part of the table a
+            # reader checks against the seed count, so its spread is stored, not inferred
+            deep = {}
+            for a, b in SEGMENTS:
+                if a > steps:
+                    continue
+                b2 = min(b, steps)
+                for tt in per_round:
+                    md, fr = [], []
+                    for r in rows:
+                        v = np.array(r.get("ratios", {}).get(tt, []), float)
+                        if v.size == 0:
+                            continue
+                        per = v.size / max(r["steps_run"], 1)
+                        idx = np.arange(v.size) // per + 1
+                        m = (idx >= a) & (idx <= b2)
+                        if m.any():
+                            md.append(float(np.median(v[m])))
+                            fr.append(float(np.mean(v[m] > THRESH[0])))
+                    if md:
+                        deep.setdefault(f"{a}-{b2}", {})[tt] = dict(
+                            median_per_seed=[round(x, 6) for x in md],
+                            median_mean=float(np.mean(md)),
+                            median_sd=float(np.std(md, ddof=1)) if len(md) > 1 else 0.0,
+                            frac_per_seed=[round(x, 6) for x in fr],
+                            frac_mean=float(np.mean(fr)),
+                            frac_sd=float(np.std(fr, ddof=1)) if len(fr) > 1 else 0.0)
             leg[cond] = dict(steps=steps, seeds=[r["seed"] for r in rows],
                              calls=n_tot, clamps=sum(r["clamps"] for r in rows),
                              binds=sum(r["binds"] for r in rows),
@@ -272,6 +305,7 @@ def summarize(R):
                              final_val_loss=[r["final_val_loss"] for r in rows],
                              frac_above_all=k_tot / n_tot if n_tot else None,
                              frac_above_all_ci=[lo, hi],
+                             segments_seed=deep,
                              rounds=per_round, segments=segs)
         if leg:
             S[f"t{steps}"] = leg
@@ -284,9 +318,12 @@ def summarize(R):
         if os.path.exists(P29_NPZ):
             z29 = np.load(P29_NPZ)
         per_round, per_call = {}, {}
-        for cond in CONDS:
-            old = p29.get(f"{cond}_s0")
-            new = R["runs"].get(f"{cond}_s0_t600")
+        # every seed that both data sets hold, not just seed 0: the 600-step legs of seeds
+        # 1 and 2 are the same experiment as the five-seed census if their first 120 steps
+        # are pilot 29's runs for those seeds, call for call.
+        for key in [f"{c}_s{s}" for c in CONDS for s in range(5)]:
+            old = p29.get(key)
+            new = R["runs"].get(f"{key}_t600")
             if old is None or new is None or "1-120" not in new.get("segments", {}):
                 continue
             d, dm = [], []
@@ -301,7 +338,7 @@ def summarize(R):
             if z29 is not None and "ratios" in new:
                 diffs = []
                 for tt in old["rounds"]:
-                    o = np.array(z29[f"{cond}_s0_r{tt}"], float)
+                    o = np.array(z29[f"{key}_r{tt}"], float)
                     n = np.array(new["ratios"][tt], float)
                     per = n.size / new["steps_run"]
                     m = (np.arange(n.size) // per + 1) <= 120
@@ -312,21 +349,26 @@ def summarize(R):
                                                          - o.astype(np.float32))))
                                      if o.size else 0.0)
                 cd = max(diffs) if diffs else None
-            per_round[cond] = dict(max_abs_diff_rounds=float(max(d)) if d else None,
-                                   n_match=all(dm) if dm else None,
-                                   clamps_per_step_match=int(
-                                       new["clamps"] // new["steps_run"]
-                                       == old["clamps"] // old["steps_run"]))
-            per_call[cond] = dict(max_abs_diff_per_call=cd,
+            per_round[key] = dict(max_abs_diff_rounds=float(max(d)) if d else None,
+                                  n_match=all(dm) if dm else None,
+                                  clamps_per_step_match=int(
+                                      new["clamps"] // new["steps_run"]
+                                      == old["clamps"] // old["steps_run"]))
+            per_call[key] = dict(max_abs_diff_per_call=cd,
                                  calls_compared=int(sum(
-                                     len(z29[f"{cond}_s0_r{tt}"]) for tt in old["rounds"]
+                                     len(z29[f"{key}_r{tt}"]) for tt in old["rounds"]
                                      if z29 is not None)))
         checks["pilot29_first120"] = dict(per_round=per_round, per_call=per_call)
     # every pair of runs of one condition and seed where one is a prefix of the other:
     # the shorter run must appear inside the longer one, call for call and range for range.
     pref = {}
+    pairs = {}
     for cond in CONDS:
-        rs = sorted([r for r in runs if r["cond"] == cond and r["seed"] == 0],
+        for r in runs:
+            if r["cond"] == cond:
+                pairs.setdefault((cond, r["seed"]), True)
+    for cond, seed in sorted(pairs):
+        rs = sorted([r for r in runs if r["cond"] == cond and r["seed"] == seed],
                     key=lambda r: r["steps"])
         for i in range(len(rs)):
             for j in range(i + 1, len(rs)):
@@ -355,7 +397,7 @@ def summarize(R):
                     k = int(np.sum((np.arange(n.size) // per + 1) <= sa))
                     if k == m.size:
                         pc.append(float(np.max(np.abs(n[:k] - m))))
-                pref.setdefault(cond, {})[f"{a['steps']}_of_{b['steps']}"] = dict(
+                pref.setdefault(cond, {})[f"s{seed}:{a['steps']}_of_{b['steps']}"] = dict(
                     max_abs_diff_segments=float(max(dd)) if dd else None,
                     max_abs_diff_per_call=float(max(pc)) if pc else None,
                     calls_compared=int(sum(len(v) for v in a["ratios"].values())))
@@ -425,7 +467,7 @@ def main():
                     for a, b in SEGMENTS if f"{a}-{b}" in s["segments"]
                     and tt in s["segments"][f"{a}-{b}"]))
     print("\nchecks:", json.dumps(R["checks"], sort_keys=True)[:1200])
-    print("wrote", OUT, "and", os.path.basename(NPZ))
+    print("wrote", os.path.basename(OUT), "and", os.path.basename(NPZ))
 
 
 if __name__ == "__main__":

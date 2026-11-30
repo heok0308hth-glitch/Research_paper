@@ -1,0 +1,21 @@
+runs to do: 0 (momentum 0.9, workers 1)
+
+     condition  momentum             loss    delta                round 3
+    bf16_clamp      0.90    2.1567+-0.0898      0.0674     0.7590 / 0.00%
+                    0.95    2.2214+-0.0375              0.7486 / 0.00%   (baseline, pilot30 600-step leg)
+ e4m3_k4_clamp      0.90    2.1767+-0.0163      0.2996     0.8955 / 0.00%
+                    0.95    2.2250+-0.0444              0.8981 / 0.00%   (baseline, pilot30 600-step leg)
+ e5m2_k4_clamp      0.90    2.1472+-0.0236      0.5245     0.9312 / 1.14%
+                    0.95    2.2116+-0.0192              0.9349 / 1.60%   (baseline, pilot30 600-step leg)
+  fp4_k4_clamp      0.90    2.1022+-0.0235      0.9753     1.1854 /99.66%
+                    0.95    2.2147+-0.0302              1.1852 /99.89%   (baseline, pilot30 600-step leg)
+        fp4_k4      0.90    3.3698+-0.0297         ---         ---
+                    0.95    3.4037+-0.0282                 nan /  nan%   (baseline, pilot28)
+
+per round, pooled over all calls of the condition (momentum 0.9):
+      bf16_clamp r1: 0.967/0.00%  r2: 0.832/0.00%  r3: 0.759/0.00%  r4: 0.976/0.00%  r5: 1.000/0.00%  r6: 1.000/0.00%
+   e4m3_k4_clamp r1: 0.961/0.00%  r2: 0.851/0.00%  r3: 0.895/0.00%  r4: 0.777/0.00%
+   e5m2_k4_clamp r1: 0.957/0.00%  r2: 0.872/0.07%  r3: 0.931/1.14%  r4: 0.796/0.00%
+    fp4_k4_clamp r1: 0.982/29.85%  r2: 1.126/68.34%  r3: 1.185/99.66%  r4: 0.980/25.19%
+          fp4_k4 
+wrote pilot31_results.json

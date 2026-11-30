@@ -12,10 +12,9 @@ the directions with $\sigma\ge0.05\norm{M}_F$ --- because the full-spectrum erro
 \label{sec:floor}
 
 The floor is nearly flat in $K$ ($1.5\times$ from five to seven) and linear in $u$
-($3.75\times$ for a $4\times$ fall at $\ell=10^{-2}$).  The indicator's terminal value is not
-usable: at $\ell=10^{-3}$ the Newton-type last step of the $K=7$ design has $p'(1)=0$,
-$S(7)=2.5\times10^{-3}$ puts the law $470\times$ low, and the ratchet stays at $610$ and puts
-it at $0.34$ where $0.258$ is measured.
+($3.75\times$ for a $4\times$ fall at $\ell=10^{-2}$), while the indicator's terminal value is
+unusable: the last step of the $K=7$ design is of Newton type and $S(7)=2.5\times10^{-3}$ would
+put the law $470\times$ low (Fig.~\ref{fig:ratchet}a).
 
 \begin{figure}[t]
 \centering
@@ -45,12 +44,18 @@ leaves a median ratio of $6.07\,u$ over 240 cells (CI $[5.98,6.14]$), $89\%$ of 
 $\pm25\%$, and $6.04$ on 64 held-out cells (Table~\ref{tab:dsinv}).
 
 \label{sec:profile}
-The constant closes as $6.07=1.471\times2\sqrt2\times1.46$: the cast's rms factor, a derived
-$2\sqrt2$, and $1.46=g\,m$ with $g=1.31$ (median over 180 cells) a profile factor that the spectrum's own four-block
-variance operator reproduces to $1.2\%$ ($97\%$ of 120 cells inside $\pm10\%$;
-Appendix~\ref{app:constant}), and $m=1.11$ a counted multiplicity.  Its continuum limit returns $1.23$, $1.66$, $2.03$ for
-logspace's one, two and three decades against $1.30$, $1.77$, $2.16$ at $d=2048$, and
-$\sqrt2$ for a two-atom spectrum: it follows the decades a spectrum spans, not $d$.
+The constant closes as a product of three factors, each from a different place:
+$6.07=1.471\times2\sqrt2\times1.46$.  The first is arithmetic, the rms of the rounding the
+cast injects, $\sqrt{3/(2\ln2)}=1.471$.  The second is derived: the operator
+$T(e_{ij})=(\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$ of Theorem~\ref{thm:firstorder}, evaluated
+on an exchangeable perturbation, has norm $2\sqrt2$.  The third is counted, $1.46=g\,m$: $m=1.11$
+injections add up and the spectrum's own four-block variance operator boosts them by
+$g=1.31$ (median over 180 cells, reproduced to $1.2\%$), so it is a median over cells that
+span $1.26$--$1.86$ (Appendix~\ref{app:constant}).  The other constant in the body is a policy, not a
+measurement: the safety factor $s$ multiplies each round's certified edge, so it buys tolerance
+of a worse start rather than a smaller floor --- the largest excess $\delta^\star$ a six-step
+orbit absorbs is $0.0075$ at $s=1.01$ and $0.048$ at $1.035$ for four bits
+(\S\ref{sec:escape}).
 
 \subsection{Real training: a flat loss, a sharp boundary, and the escape}
 \label{sec:realtrain}
@@ -79,7 +84,6 @@ not the step size (Appendix~\ref{app:census}).
 What the safety buys is the excess a window tolerates, $0.0075$ at $1.01$ and $0.048$ at
 $1.035$ for four bits --- the critical safety $1+c\,u$ of \S\ref{sec:fp8} with
 $c\approx0.5$ --- for $0.4\%$ of the update's Frobenius norm.
-
 \emph{The risk is per call, and it grows.}  Over $1{,}200$ steps and $25$ seeds one call at
 the shipped safety fails at $1$ in $1{,}600$ on \texttt{digits} and $1$ in $109$ on
 \texttt{diabetes}; at $1.035$ it falls to $1$ in $5{,}900$ and to none in $90{,}000$, and the
@@ -103,9 +107,8 @@ between budget and loss is $+0.68$ (the cheaper kernels end nominally better) wi
 spread of $\pm0.02$--$0.05$ (Table~\ref{tab:transformer}).
 
 \emph{The inexactness is not blind.}  Per sampled call we measure the precision-only error
-$\delta = \norm{X_{\mathrm{mode}}-X_{\mathrm{fp32,\,same}\,K}}_F/\norm{X_{\mathrm{fp32,\,same}\,K}}_F$
-against the same design and step count in fp32, which isolates rounding:
-$7.3\cdot10^{-3}$ at fp16, $5.8\cdot10^{-2}$ at bf16, $2.7\cdot10^{-1}$ at E4M3,
+$\delta = \norm{X_{\mathrm{mode}}-X_{\mathrm{fp32,\,same}\,K}}_F/\norm{X_{\mathrm{fp32,\,same}\,K}}_F$,
+which isolates rounding: $7.3\cdot10^{-3}$ at fp16, $5.8\cdot10^{-2}$ at bf16, $2.7\cdot10^{-1}$ at E4M3,
 $4.9\cdot10^{-1}$ at E5M2 and $0.98$ at E2M1 --- the $u$ ordering exactly.  With the design's
 $S_{\mathrm{pert}}=76.9$ the law \eqref{eq:cert} predicts these to within $0.72$--$1.37\times$
 in six of seven; the seventh is E2M1, $2.8\times$ below, where the sub-window error saturates
@@ -115,10 +118,13 @@ at one.
 edge by a median $17\%$ on $99.7\%$ of the clamps of five censused seeds (seed by seed
 $99.6$--$100.0\%$, five-seed spread $0.14$ points); with the clamp the five
 seeds end at $2.199\pm0.037$, without it all five fail at $3.414\pm0.022$.  Over the whole
-$600$-step run, and to $1{,}000$ steps, the excess does not fade but spreads: E2M1 round two,
+$600$-step run, and to $1{,}200$ steps on the same three seeds, the excess does not fade but
+spreads: E2M1 round two,
 inside its edge at $120$ steps, is $15\%$ outside it on $80\%$ of calls after step $600$, and
 the share of E2M1 calls above $1.01$ rises from $46$ to $60\%$, while bf16 and E4M3 stay at
-$0$ of $302{,}400$ and $201{,}600$.  At bf16 and above the clamp only repairs
+$0$ of $302{,}400$ and $201{,}600$.  Nor is the boundary a property of the optimizer's
+hyperparameters: at momentum $0.90$ the four formats end within $0.08$ of each other and the
+split is where it was (Appendix~\ref{app:transformer}).  At bf16 and above the clamp only repairs
 ties at the converged edge (a median $1.00008$ of it), so it changes no loss there.
 \emph{One step too many costs inexactness.}  At a fixed format $K=5$ raises $\delta$ by
 $1.1$--$1.2\times$ over $K=4$: the truncation the extra step
@@ -127,8 +133,8 @@ removes, $E_4=1.5\cdot10^{-2}$ against $E_5=3.6\cdot10^{-6}$, is already below t
 \emph{Where the window is.}  The momentum's $\ell$ runs from $2.1\cdot10^{-9}$ ($W_O$) to
 $4.0\cdot10^{-4}$ (up and gate), far below the design's: $9$--$62\%$ of directions fall below
 $\ell_0=10^{-2}$ and only $17$--$53\%$ inside the design window, so the certificate describes
-the part of the update that is kept.  An $\ell$-based step allocation at matched bits does not
-beat uniform precision, as in \S\ref{sec:online}.
+the part of the update that is kept, and an $\ell$-based allocation at matched bits does not
+beat uniform precision (\S\ref{sec:online}).
 
 \begin{table}[t]
 \centering

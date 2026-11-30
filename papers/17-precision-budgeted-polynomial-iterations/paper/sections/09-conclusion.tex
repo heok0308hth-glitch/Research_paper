@@ -3,6 +3,8 @@
 
 Minimax polynomial coefficients assume exact arithmetic, whereas a $p$-bit run adds a floor
 $c\,u\,S_{\mathrm{pert}}(K)$ predicted from the coefficients alone, a subspace error no step
-count or design removes.  The safety factor is margin, not immunity, the fifth step the
+count or design removes.  The constant $c$ is a calibration rather than a theorem --- a different
+accumulation, rounding or sampling scheme moves it by up to $2.2\times$ --- so a caller fits it
+once for its own kernel.  The safety factor is margin, not immunity, the fifth step the
 plateau, and mixing precision pays only inside a window; a tight certificate and a GPU-scale
 demonstration remain.

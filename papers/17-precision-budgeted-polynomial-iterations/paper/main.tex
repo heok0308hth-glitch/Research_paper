@@ -74,6 +74,10 @@ Sensitivity Certificates and Subspace Error Floors}
 \clearpage
 
 \bibliographystyle{style/conference2027}
+% The reference list is set with natbib's default item spacing, which at this entry count
+% leaves four entries on a page of their own; a tighter \bibsep keeps it on one page
+% without changing the type size.
+\setlength{\bibsep}{2pt plus 0.5pt}
 \bibliography{references}
 
 \end{document}

@@ -20,11 +20,10 @@ the prediction over a 90-cell sweep of $\ell\in[10^{-4},10^{-1}]$, $p\in[4,24]$ 
 $d\in\{64,128\}$ (median ratio $1.10$, CI $[1.07,1.14]$).
 \end{proposition}
 
-The constant is a calibration, not a theorem with a controlled remainder.  A bound of the same
-shape, in which each of the $2K+1$ roundings enters once and is amplified by at most the
-ratchet, $\mathrm{err} \le (2K+1)\,u\,S_{\mathrm{pert}}(K)$, is two orders of magnitude
-looser: at $\ell=10^{-3}$, $p=8$, $K=6$ it gives $31$ against $0.263$ measured (Appendix~\ref{app:proofs}),
-because it replaces every signed response by its modulus.  The shipped step counts sit at the
+The constant is a calibration, not a theorem with a controlled remainder.  The obvious bound
+of the same shape, $\mathrm{err} \le (2K+1)\,u\,S_{\mathrm{pert}}(K)$, is two orders of
+magnitude looser --- $31$ against $0.263$ at $\ell=10^{-3}$, $p=8$, $K=6$
+(Appendix~\ref{app:proofs}) --- because it replaces every signed response by its modulus.  The shipped step counts sit at the
 sum's interior minimum, where the floor dominates for $p\le8$ and the exact error for
 $p\ge20$ (Table~\ref{tab:cert}, appendix; ratios $0.82$--$1.34$).
 
