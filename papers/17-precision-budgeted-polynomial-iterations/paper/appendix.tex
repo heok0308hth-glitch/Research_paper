@@ -1,0 +1,881 @@
+\newcommand{\sci}[2]{#1{\times}10^{#2}}
+
+%=====================================================================
+\section{Reproducibility}
+\label{app:repro}
+
+Each experiment is one script that writes one JSON file, and the text quotes the JSON. The scripts are pure NumPy/SciPy and run on a CPU; the whole sequence takes about five hours on one core, two of them for the Transformer of \cref{app:transformer}, one more for its window census over the full run, and twenty minutes for the momentum ablation. Script names record the order in which experiments were run, not the order of the paper's sections. An anonymized archive with the scripts, their JSON outputs and logs, the paper's sources, and a checksum manifest that pins each result file is provided as supplementary material, so that every table can be compared with the code that produced it without re-running it. The scripts of our independent re-implementation (\cref{app:checks}) are included separately.
+
+\paragraph{Determinism.} The momentum sequence of \cref{sec:exp-real} is reproduced bit for bit by rerunning the exact-arithmetic trajectory with the same seed (median dynamic range $0.1499$, best validation loss $0.6534$, accuracy $0.762$, all identical). The matrix of \cref{sec:rules} is reproduced by seeding NumPy as in the single-step script; its exact error $E_1$ matches to seven digits. The $1{,}200$-step census writes no wall-clock field, so its JSON is a function of the seeds; wall-clock measurements are written to a separate file.
+
+\paragraph{Design generator.} The original coefficient generator (a Newton iteration on the equioscillation points of the fifth-degree problem) returns non-finite coefficients at five of three hundred grid values of $\ell$, between $3.2\times10^{-2}$ and $0.46$. The held-out grid that would have used $\ell=3\times10^{-2}$ checks the design, raises instead of running the kernel with a non-finite design, and uses $5\times10^{-2}$ there. Our re-implementation uses a Remez exchange and has no such failures in the range we tested.
+
+\begin{table}[h]
+\centering
+\caption{Measurement scripts. A \emph{cell} is one distinct (matrix, precision, step count) measurement.}
+\label{tab:scripts}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l >{\raggedright\arraybackslash}X l@{}}
+\toprule
+\normalfont script & what it measures & used in \\
+\midrule
+pilot1\_polar\_precision & exact vs.\ $p$-bit error of several designs & \S\ref{sec:exp} \\
+pilot1c\_precision\_scaling & error against $K$ at fixed $p$ & \S\ref{sec:exp} \\
+pilot4\_precision\_placement & two-operand table, equal-cost allocation & \S\ref{sec:rules}, App.~\ref{app:negative} \\
+pilot4b\_k1\_separation, pilot4c\_k1\_highdeg & the same for $K=1,2,3,6$ and a degree-17 step & App.~\ref{app:negative} \\
+pilot5\_lower\_bound, pilot5c\_composition\_design & single-step LP frontier; design path & App.~\ref{app:negative} \\
+pilot5b\_scaling & $S_{\mathrm{peak}}(\ell)$, $K^\star(\ell)$, plateau constant & \cref{tab:scale} \\
+pilot6\_s\_pert, pilot6b\_floor\_constant & 192-cell comparison of indicators; injected rounding size & \S\ref{sec:calibrated} \\
+pilot7\_pert\_aware\_design & 37 designs, objective argmin, divergence census & App.~\ref{app:negative} \\
+pilot7c\_table1 & law over $p=4..24$; 90-cell sweeps & \cref{tab:cert} \\
+pilot8\_muon\_mlp, pilot8b\_equilibrium & coupled Muon runs, frozen replay; subspace/value split & \S\ref{sec:exp-real} \\
+pilot10\_subspace\_theory & invariance, first-order formula, $C(\ell)$, matrix-free bound & \S\ref{sec:proved} \\
+pilot10b\_first\_step\_schedule & slot profile, 62-cell stopping, 48-cell schedule & \S\ref{sec:rules} \\
+pilot11\_momentum\_subspace & 500 real momenta: two-term formula & \S\ref{sec:exp-real} \\
+pilot12\_arithmetic\_variants & three other kernels, refit of $c$ & App.~\ref{app:kernels} \\
+pilot13\_ell\_sensitivity & design and stopping under $\hat\ell=\alpha\ell$ & \S\ref{sec:rules} \\
+pilot14\_real\_allocation & graded schedule on real momenta & \S\ref{sec:rules} \\
+pilot15\_fp8\_kernel & E4M3/E5M2 with subnormals and saturation & \S\ref{sec:exp-budget} \\
+pilot16\_stats\_and\_lp, pilot18b\_bootstrap & bootstrap intervals, LP grid convergence, integer DP & \cref{tab:boot} \\
+pilot17\_theory\_refinement & family dependence of $c$, critical safety & \S\ref{sec:limits}, \cref{tab:safety} \\
+pilot18\_c\_scaling\_and\_e5m2\_fix & dimension normalization; four-bit repair sweep & \S\ref{sec:constant}, \cref{tab:repair} \\
+pilot19, pilot20, pilot24 & large-$d$ extrapolation; $2\sqrt2$ operator; multiplicity & App.~\ref{app:constant} \\
+pilot21\_loss\_phase\_and\_scheduler, pilot21b\_kmin & kernel inside training; step budget on 80 momenta; sensors & \S\ref{sec:exp-mlp}, \S\ref{sec:exp-budget} \\
+pilot22, pilot26 & profile factor $g$; pair-kernel integral & App.~\ref{app:constant} \\
+pilot23\_divergence\_mechanism & window, escape, counterfactuals, loop gain & App.~\ref{app:escape} \\
+pilot25\_long\_census, pilot25b\_seed\_level & $1{,}200$ steps $\times$ 25 seeds; seed-level inference & App.~\ref{app:escape} \\
+pilot27\_clamp\_cost & estimator accuracy, clamp census, FLOPs, wall-clock & App.~\ref{app:clamp} \\
+pilot28\_transformer\_train & Transformer: 16 conditions $\times$ 5 seeds & App.~\ref{app:transformer} \\
+pilot29, pilot30, pilot31 & window census over seeds, over the run, at momentum 0.90 & App.~\ref{app:transformer} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Proofs and supporting derivations}
+\label{app:proofs}
+
+\paragraph{The sign condition in \cref{lem:invariance}.} If $p(\sigma_i)<0$, then $P(X)=U\,\mathrm{diag}(p(\sigma_i))\,V^\top$ and $\polar(P(X))=U\,\mathrm{diag}(\mathrm{sgn}\,p(\sigma_i))\,V^\top$: the corresponding column of $U$ is reversed. The invariance is a statement about the sign of the polynomial on the window, not about its monotonicity.
+
+\paragraph{Proof of \cref{cor:cast}.} Apply \cref{lem:invariance} to $\hat X_0$ and each exact step in turn. For rounded steps, write each stored iterate as the exact image of the previous one plus a rounding; by \cref{lem:invariance} the exact part leaves the polar factor of its argument unchanged, so any change of $\polar$ between consecutive iterates is due to that step's roundings.
+
+\paragraph{Proof of \cref{thm:response}.} First consider $E$ with $(I-UU^\top)E=0$, so that $E=UFV^\top$. Perturb $\Sigma\to\Sigma+tF$ and write the first-order SVD as $(I+t\Omega_u)(\Sigma+tD)(I+t\Omega_v)^\top$ with $\Omega_u,\Omega_v$ skew and $D$ diagonal. Matching off-diagonal entries gives $(\Omega_u-\Omega_v)_{ij}=(F_{ij}-F_{ji})/(\sigma_i+\sigma_j)$, and the polar factor is $(I+t\Omega_u)(I+t\Omega_v)^\top=I+t(\Omega_u-\Omega_v)+O(t^2)$ in these coordinates, which gives the first term. For the complement, use $\polar(A)=A(A^\top A)^{-1/2}$. With $A=\hat M+E$ and $P^\perp=I-UU^\top$, $P^\perp\hat M=0$, so $P^\perp\polar(\hat M+E)=P^\perp E\,(\hat M^\top\hat M)^{-1/2}+O(\|E\|^2)$, which is the second term. The two parts add to first order.
+
+\paragraph{Proof of \cref{prop:matrixfree}.} The inequality for square nonsingular matrices and every unitarily invariant norm is the main result of \citet{li1995polar}. By Weyl's inequality $\sigma_{\min}(q_p(\hat M))\ge\ell-\|E\|_2$, so the denominator is at least $2\ell-\|E\|_2$. Power iteration on $E^\top E$ reproduces the SVD value of $\|E\|_2$ to a relative $1.2\times10^{-15}$ in all 24 cells tested.
+
+\paragraph{Proof of \cref{prop:nospectral}.} Take a random orthogonal $Q$. Its singular values are all one, so any spectral function takes the value it takes at $\polar(M)$, while $\|\polar(Q)-\polar(M)\|_2$ can equal $2$ (measured: $2.000$, with $\|QQ^\top-I\|_2=1.6\times10^{-15}$). On our grid the two quantities co-vary (Spearman correlation between $\|XX^\top-I\|$ and $\suberr$ of $+0.83$ over 32 cells), but only because both grow with the dynamic range.
+
+\paragraph{Proof of \cref{prop:envelope}, and its remainder.} Write the perturbed scalar orbit as $\hat x_t=\phi_t(\hat x_{t-1})+\delta_t$, $|\delta_t|\le\rho u$, with $2K+1$ injections in all (one cast and two per step). The first-order response at the output to an injection before step $j<K$ is $\delta_j\prod_{l>j}p_l'(x_{l-1})$, whose modulus is one of the products that $S_K(\sigma)$ maximizes over, hence at most $S(K)$; for the last injection the product is empty and equals one. Summing the moduli over the $2K+1$ injections gives the bound. The second-order remainder can be given its own coefficient. With $M_2=\max_W|p_l''|$ and $B=\max_W|x|$, the recursion $e_t=p_t'(x_{t-1})e_{t-1}+\delta_t+\tfrac12p_t''(\xi_t)e_{t-1}^2$ with $|e_{t-1}|\le(2t-1)Bu\,\Sbar(t-1)$ propagates the quadratic parts through the same prefix products, so
+\[
+|x_K-\hat x_K|\le(2K+1)Bu\,\Sbar(K)+\tfrac12M_2B^2u^2\,\Sbar(K)\sum_{t=1}^K(2t-1)^2\,\Sbar(t-1)^2+o(u^2).
+\]
+At $\ell=10^{-3}$, $K=7$, $u=2^{-8}$, $B=1$ and $M_2=2.0\times10^3$ over the visited window, the quadratic coefficient exceeds the first-order term by orders of magnitude. At low precision the envelope is therefore certified by measurement (24 of 24 cells, slack $16$--$1048\times$), not by the remainder bound.
+
+\paragraph{Why the scalar channel collapses and the subspace channel does not.} The off-diagonal gain of a step on a pair of singular values $(x,y)$ is $\gamma_l(x,y)=a_l+b_l(x^2+y^2)+c_l(x^4+x^2y^2+y^4)$; it reduces to $p_l'(x)$ only when $x=y$ in a limit that does not commute with $p'(1)=0$. For the reference design at $\ell=10^{-3}$, the last step is $(1.875,-1.250,0.375)$, with $p'(1)=0$ but $\gamma(1,1)=1/2$. The prefixes give $S(t)=609$, $60$ and $2.5\times10^{-3}$ for $t=5,6,7$, while the pair envelope $G(t)$, defined like $S(t)$ with $\gamma_l$ in place of $|p_l'|$, is $737$, $735$ and $735$. So the subspace floor survives a Newton-type last step, and the terminal scalar sensitivity cannot predict it. Over 24 cells ($d=64$, $p=8$, $K\in\{6,7\}$, four spectrum families, three values of $\ell$), $G(K)/\Sbar(K)$ is $0.62$--$1.21$, and the constant it leaves, $\err/(uG(K))$, is $0.011$--$0.912$ (median $0.44$), below one in every cell. Domination of $\gamma_l$ by $\max|p_l'|$ on the reachable pairs, which would make $\Sbar$ a rigorous bound for the floor, fails for all nine designs tested: the worst ratio is $1.8\times10^3$ at $\ell=10^{-3}$ and $9\times10^9$ at $\ell=10^{-1}$. This is why $\Sbar$ enters the law with a calibrated constant rather than as a bound.
+
+\paragraph{The rectangular constant.} For $\hat M=Q$ with orthonormal columns, \cref{thm:response} reduces to $D\polar(Q)[E]=Q\,\mathrm{skew}(F)+P^\perp E$ with $\mathrm{skew}(F)=(F-F^\top)/2$. The example of \cref{rem:rect} gives $\|D\polar(Q)[E]\|_2/\|E\|_2=\sqrt5/2$, and the finite-$t$ ratios to the square-case bound are $1.093$, $1.115$ and $1.118$ at $t=10^{-1}$, $10^{-2}$, $10^{-3}$ (\cref{app:checks}).
+
+%=====================================================================
+\section{Negative results}
+\label{app:negative}
+
+\paragraph{No lower bound of the form $S\ge c\,\varepsilon^{-\alpha}$.} Three measurements, all from linear programs over odd polynomials of degree $d\in\{3,5,7,9,13,17\}$ with the constraint $\max_{[\ell,1]}|P-1|=\varepsilon$ and the coefficient $\ell_1$ norm as objective. (i) At fixed error the minimal sensitivity decreases monotonically in the degree: $S_{\min}=1.178$, $0.937$, $0.648$, $0.371$, $0.114$, $0.0363$ for $d=3,\dots,17$ at $\ell=0.3$, $\varepsilon=0.6$, a factor of 32 across the family. Small $\varepsilon$ and small $S$ are achievable together. (ii) The local exponent of $S_{\min}(\varepsilon)$ is not constant and depends on $\ell$ by two orders of magnitude (\cref{tab:alpha}). (iii) Along a design path at fixed $(\ell,K,d)$ the error falls by $500\times$ while the sensitivity is non-monotone: $\varepsilon=0.843$, $0.782$, $0.705$, $0.612$, $0.505$, $0.386$, $0.263$, $0.150$, $0.061$, $0.021$, $0.0016$ against $S=155.6$, $215.0$, $286.4$, $366.7$, $448.5$, $516.8$, $548.8$, $517.1$, $404.3$, $228.0$, $60.4$; the local slope $d\log S/d\log\varepsilon$ runs from $-4.26$ to $+0.53$. A lower bound would have to act in the boundary layer $[0,\ell]$, where the polynomial leaves its value at the origin, while the sensitivity is measured on $[\ell,1]$ only. At $\ell=10^{-3}$ a single step cannot reach an error below $0.873$ even at degree 65, so iteration is mandatory in the regime of this paper.
+
+\begin{table}[h]
+\centering
+\caption{Local exponent $\alpha$ of $S_{\min}\propto\varepsilon^{-\alpha}$ from the linear program (log--log fit over the admissible range of $\varepsilon$; fit residual $0.19$--$0.26$ in log).}
+\label{tab:alpha}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$\ell$ & $d=3$ & $d=5$ & $d=7$ & $d=9$ & $d=13$ & $d=17$ \\
+\midrule
+0.3 & 1.43 & 0.81 & 0.56 & 0.45 & 0.32 & 0.22 \\
+0.1 & 7.50 & 3.55 & 2.39 & 1.78 & 1.13 & 0.77 \\
+0.03 & 21.4 & 13.1 & 7.11 & 5.02 & 4.60 & 3.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The design axis is empty.} The law invites one more use, minimizing $J(K)$ over the coefficients. Three measurements on a 37-design family (cushion, safety, first-step damping $\tau$; $d=64$) say no. (i) The argmin over (cushion, safety, $\tau$, $K$) sits on the boundary of the scan ($K=12$, $\tau=2.2$) in every cell, because a step costs arithmetic and $J$ does not count it. (ii) The last step's derivative is not a handle: with $p'(1)=\lambda$ fixed, $J$ is minimized at $\lambda^\star=-0.0353$, the reference step's own value, while $\Sbar$ is identical ($609.6$) for all $|\lambda|\le0.5$. (iii) At $\ell=10^{-3}$, $K=8$, $p=8$ the 35 non-divergent designs span errors $0.232$--$0.768$; the reference design reaches $0.2578$ ($1.112\times$ the best) and the argmin of $J$ is $1.58\times$ worse. The reason is in \eqref{eq:response}: the subspace gain is set by the whole spectrum while $\Sbar$ is a scalar of the one-dimensional recurrence, so $c$ is not design-independent; over the 37 designs it ranges from $-0.08$ to $0.25$, with Spearman correlation between $\Sbar$ and the error between $-0.84$ and $-0.91$. Designs with safety $1.0$ diverge at $p=8$ in six of the 37 cells, so the reference value $1.01$ acts as a divergence margin.
+
+\paragraph{Two operands.} \Cref{tab:operands} sweeps the precision of the state $p_X$ against that of the intermediate $p_B$. The whole column from $p_B=6$ to $24$ is worth $1.12\times$ at $p_X=8$ and $71.7\times$ at $p_X=16$: the bottleneck is whichever operand is coarser, and at equal total bits $(16,16)$ gives $2.14\times10^{-3}$ against $2.90\times10^{-2}$ for $(24,8)$. The operands are interchangeable to $1\%$ at $K=1$ and separate by $2.5\times$ at $K=2$, and the quintic keeps that separation at $K=6$ (\cref{tab:operandsK}). On real spectra the separation is larger: $(24,8)$ gives $5.74\times10^{-2}$ against $2.44\times10^{-4}$ for $(16,16)$, a factor of $236$.
+
+\begin{table}[h]
+\centering
+\caption{Error $\|X_K-UV^\top\|_2$ against the state index $p_X$ (rows) and intermediate index $p_B$ (columns); reference design, $\ell=10^{-3}$, $d=64$, $K=6$. Each row and column is flat over a range and then falls steeply, the signature of a bottleneck that moves.}
+\label{tab:operands}
+\scriptsize
+\begin{tabular}{@{}r*{7}{c}@{}}
+\toprule
+$p_X\backslash p_B$ & 6 & 8 & 10 & 11 & 13 & 16 & 24 \\
+\midrule
+6 & $\sci{1.52}{0}$ & $\sci{1.45}{0}$ & $\sci{1.39}{0}$ & $\sci{1.41}{0}$ & $\sci{1.40}{0}$ & $\sci{1.41}{0}$ & $\sci{1.40}{0}$ \\
+8 & $\sci{3.53}{-1}$ & $\sci{3.38}{-1}$ & $\sci{3.07}{-1}$ & $\sci{3.00}{-1}$ & $\sci{3.19}{-1}$ & $\sci{3.17}{-1}$ & $\sci{3.15}{-1}$ \\
+10 & $\sci{1.78}{-1}$ & $\sci{9.48}{-2}$ & $\sci{9.58}{-2}$ & $\sci{8.96}{-2}$ & $\sci{8.91}{-2}$ & $\sci{9.15}{-2}$ & $\sci{9.21}{-2}$ \\
+11 & $\sci{1.55}{-1}$ & $\sci{4.26}{-2}$ & $\sci{3.48}{-2}$ & $\sci{3.73}{-2}$ & $\sci{3.43}{-2}$ & $\sci{3.49}{-2}$ & $\sci{3.51}{-2}$ \\
+13 & $\sci{1.57}{-1}$ & $\sci{2.97}{-2}$ & $\sci{1.13}{-2}$ & $\sci{1.07}{-2}$ & $\sci{1.09}{-2}$ & $\sci{9.96}{-3}$ & $\sci{9.77}{-3}$ \\
+16 & $\sci{1.52}{-1}$ & $\sci{2.87}{-2}$ & $\sci{8.33}{-3}$ & $\sci{4.83}{-3}$ & $\sci{2.37}{-3}$ & $\sci{2.14}{-3}$ & $\sci{2.12}{-3}$ \\
+24 & $\sci{1.56}{-1}$ & $\sci{2.90}{-2}$ & $\sci{8.62}{-3}$ & $\sci{4.81}{-3}$ & $\sci{1.90}{-3}$ & $\sci{1.64}{-3}$ & $\sci{1.62}{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Equal-total-bit comparison of the two operands as a function of the step count. Rows 1--2 fix the design and the matrix and change only $K$; rows 3--4 are the reference quintic at $\ell=0.3$, $d=64$; the last row is the frozen real-spectrum replay at $K=8$. Entries are $(p_X,p_B)$ errors; ``asym.'' is the ratio of the two unbalanced entries.}
+\label{tab:operandsK}
+\scriptsize
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+setting & $\ell$, $d$ & balanced & intermediate richer & state richer & ratios & asym. \\
+\midrule
+degree 17, $K=1$, 16 bits & 0.3, 64 & $(8,8)$: $\sci{1.13}{-2}$ & $(6,10)$: $\sci{3.29}{-2}$ & $(10,6)$: $\sci{3.33}{-2}$ & 2.90, 2.94 & $1.01\times$ \\
+degree 17, $K=2$, 16 bits & 0.3, 64 & $(8,8)$: $\sci{1.03}{-2}$ & $(6,10)$: $\sci{3.38}{-2}$ & $(10,6)$: $\sci{8.32}{-2}$ & 3.29, 8.11 & $2.46\times$ \\
+quintic, $K=2$, 16 bits & 0.3, 64 & $(8,8)$: $\sci{1.09}{-2}$ & $(6,10)$: $\sci{3.79}{-2}$ & $(10,6)$: $\sci{1.67}{-2}$ & 3.48, 1.53 & $2.27\times$ \\
+quintic, $K=6$, 16 bits & 0.3, 64 & $(8,8)$: $\sci{1.21}{-2}$ & $(6,10)$: $\sci{4.04}{-2}$ & $(10,6)$: $\sci{1.78}{-2}$ & 3.33, 1.47 & $2.27\times$ \\
+real spectra, $K=8$, 32 bits & 0.15, $128{\times}32$ & $(16,16)$: $\sci{2.44}{-4}$ & $(8,24)$: $\sci{2.82}{-2}$ & $(24,8)$: $\sci{5.74}{-2}$ & 116, 236 & $2.03\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Is the kernel model the arithmetic?}
+\label{app:kernels}
+
+We re-ran the reference design under three other emulated kernels on 12 cells each ($\ell\in\{10^{-2},10^{-3},10^{-4}\}$, $d\in\{64,128\}$, $p\in\{8,11,16\}$; \cref{tab:kernels}). Float32 accumulation gives predicted/measured ratios of $0.84$--$1.70$ (median $1.13$) and the same $2.629\times10^{-1}$ at the reference cell as the float64 kernel, so the wide accumulator is not what $c$ measures. Rounding after every product raises the floor by up to $2.2\times$ (ratios $0.45$--$1.68$), and stochastic rounding gives $0.56$--$1.70$. The constant moves by about a factor of two across kernels while the $u$-scaling and the $K$-dependence do not. A caller who does not trust $0.142$ can fit it: $\hat c=0.109$ from eight cells predicts a held-out grid to $0.58$--$1.19\times$ (median $0.85$, 95\% CI $[0.64,1.12]$), and the plan it enables takes $0.47$\,ms against $2.3$\,ms for the iteration. None of these kernels is a hardware GEMM; see \cref{sec:limits}.
+
+\begin{table}[h]
+\centering
+\caption{Predicted/measured error of the reference design under four emulated kernels at $K=6$, one matrix per $(\ell,d)$. ``Eager'' rounds every matrix product; ``fp32 acc.'' accumulates in float32; ``stochastic'' uses stochastic rounding (mean of three seeds).}
+\label{tab:kernels}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\ell$ & $d$ & $p$ & kernel & eager & fp32 acc. & stochastic \\
+\midrule
+$10^{-2}$ & 64 & 8 & 0.83 & 0.45 & 0.84 & 0.62 \\
+$10^{-2}$ & 64 & 11 & 0.94 & 0.47 & 0.92 & 0.61 \\
+$10^{-2}$ & 64 & 16 & 0.82 & 0.50 & 0.86 & 0.56 \\
+$10^{-3}$ & 64 & 8 & 1.29 & 0.65 & 1.29 & 0.75 \\
+$10^{-3}$ & 64 & 11 & 1.29 & 0.76 & 1.29 & 0.82 \\
+$10^{-3}$ & 64 & 16 & 1.28 & 1.04 & 1.24 & 1.21 \\
+$10^{-3}$ & 128 & 8 & 0.98 & 0.58 & 0.98 & 0.65 \\
+$10^{-3}$ & 128 & 11 & 0.94 & 0.64 & 0.93 & 0.72 \\
+$10^{-3}$ & 128 & 16 & 1.33 & 0.93 & 1.32 & 1.07 \\
+$10^{-4}$ & 64 & 8 & 1.70 & 1.68 & 1.70 & 1.70 \\
+$10^{-4}$ & 64 & 11 & 1.45 & 1.14 & 1.43 & 1.12 \\
+$10^{-4}$ & 64 & 16 & 1.03 & 1.02 & 1.03 & 1.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{The floor constant across families and dimensions}
+\label{app:constant}
+
+\paragraph{The cast factor.} Measured against $\rho=u/\sqrt3$, the kernel's own cast rms is $1.472$ times larger, and $\sqrt{3/(2\ln2)}=1.471$ for a log-uniform mantissa on $[\tfrac12,1)$, which reproduces the measured cast error to $0.6\%$ at every $d$ tested (our re-implementation gives $1.461$--$1.474$ for $p\in\{4,5,8,11\}$). What remains is the response to an incoherent perturbation. On sixteen cells the channel factor is $4.53$, carried $3.8$ by the input cast and $2.3$ by the in-loop roundings in quadrature ($4.43$, $2\%$ low), so the 240-cell constant is $6.07=1.471\times4.13$. Gaussian noise of the same rms reproduces the cast channel to $1.00\times$, and a rank-one perturbation of the same norm is $4\times$ larger, so the incoherence is real.
+
+\paragraph{Extrapolation in $d$.} Extending the grid to $d=384$ and $512$ (four times the top of the fit, 96 cells) leaves the constant at $6.48$ ($+6.6\%$, with $88\%$ of cells inside $\pm40\%$), and the trend fitted on $d\le256$ extrapolates to within $11\%$ of them. Over 32 cells at $d=768$ and $1024$ (two flat-start families, two $\ell$, two $p$, two seeds) the median is $6.99$, $1.01\times$ the pooled median of the same two families at $d=512$; every cell is inside $\pm40\%$ of $6.07$, and the trend fitted on $d\le512$ extrapolates to $0.93$--$1.00$ of the measurement on all 16 predictions (\cref{tab:dnorm}).
+
+\paragraph{The participation factor.} Of the response factor $4.13$, the part $2\sqrt2=2.83$ is derived. On matrix units the first term of \eqref{eq:response} is the fixed operator $T(e_{ij})=(\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$, checked against finite differences over all 992 units of a $d=32$ cell to a residual of $10^{-6}$. An exchangeable perturbation is answered by $2\sqrt2\,\rho\,\|W\|_F/\sqrt d$ (a Wigner factor $2$ and a skew factor $\sqrt2$), and a flat spectrum realizes it ($2.81$ against $2.83$ at $d=1024$). A real spectrum breaks exchangeability, and the surviving factor $g$ is measured over 180 cells at $1.31$ (range $0.98$--$2.10$). It closes as the edge of a coarse-grained variance-profile operator: with $V=2D^2$ and $K'$ contiguous blocks of equal index count, $B_{kl}=\bar V_{kl}\sqrt{m_km_l}$, the prediction $2\sqrt{\lambda_{\max}(B)}$ is within $1.2\%$ of the measurement at the median for $K'=4$ and within $\pm10\%$ in $97\%$ of 120 cells. The one-step formula and the full $K$-step propagation of the same error agree to $0.95$--$1.07$ (median $0.998$), so the loop is not a second factor.
+
+\paragraph{The same factor as an integral of the spectrum.} For a spectrum with density $\rho$, the edge of the skew matrix $(F-F^\top)\circ D$ is $2\sqrt{d\mu}$, where $\mu$ is the top eigenvalue of the pair-kernel operator $(Tf)(s)=\int2\rho(t)(s+t)^{-2}f(t)\,dt$; with $A=\iint\rho(s)\rho(t)(s+t)^{-2}$, this gives $g_\infty=\sqrt{\mu/(2A)}$, which depends only on the spectrum and the pair kernel. A two-atom spectrum gives the closed form $g_\infty=\sqrt2$ as $\ell\to0$, which the plateau family measures ($0.97$--$1.00$ of it for $d\ge256$); logspace spectra over one, two and three decades give $1.23$, $1.66$ and $2.03$. \Cref{tab:ginf} compares the integral with the measured $g$: at $d=2048$ the ratio is $0.99$--$1.07$ (median $1.00$). The continuous logspace spectrum does not fully close ($6$--$7\%$ remain at $d=2048$, larger than the $3$--$4\%$ seed range), which is why the block operator, not the integral, is quoted as the closure. A moment ratio, $\langle\phi^2\rangle/\langle\phi\rangle$ with $\phi(s)=\int V(s,t)\rho(t)\,dt$, is within $2.6\%$ of $g_\infty$ on all twelve cells without an eigensolve.
+
+\begin{table}[h]
+\centering
+\caption{The profile factor as an integral of the spectrum. $g_\infty$ is evaluated by Nystr\"om quadrature; the next four columns are the measured $g$ of a skew Gaussian realization (median of four seeds) at that $d$; ratio is $d=2048$ over $g_\infty$. The power family's shape moves with $d$, so its row is not a convergence test.}
+\label{tab:ginf}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+family & $\ell$ & $g_\infty$ & $d=64$ & $d=256$ & $d=1024$ & $d=2048$ & ratio \\
+\midrule
+logspace & $10^{-1}$ & 1.225 & 1.135 & 1.242 & 1.291 & 1.301 & 1.06 \\
+ & $10^{-2}$ & 1.656 & 1.411 & 1.662 & 1.744 & 1.769 & 1.07 \\
+ & $10^{-3}$ & 2.026 & 1.636 & 2.001 & 2.112 & 2.160 & 1.07 \\
+two-plateau & $10^{-1}$ & 1.364 & 1.260 & 1.335 & 1.357 & 1.365 & 1.00 \\
+ & $10^{-2}$ & 1.414 & 1.291 & 1.372 & 1.395 & 1.403 & 0.99 \\
+ & $10^{-3}$ & 1.414 & 1.291 & 1.373 & 1.395 & 1.404 & 0.99 \\
+gap & $10^{-1}$ & 1.278 & 1.203 & 1.266 & 1.288 & 1.295 & 1.01 \\
+ & $10^{-2}$ & 1.403 & 1.285 & 1.364 & 1.387 & 1.395 & 0.99 \\
+ & $10^{-3}$ & 1.413 & 1.291 & 1.372 & 1.394 & 1.403 & 0.99 \\
+power & $10^{-1}$ & 1.001 & 0.973 & 0.982 & 0.993 & 0.995 & 0.99 \\
+ & $10^{-2}$ & 1.010 & 1.123 & 1.057 & 1.011 & 1.004 & 0.99 \\
+ & $10^{-3}$ & 1.104 & 1.123 & 1.184 & 1.216 & 1.114 & 1.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The composite and the residual multiplicity.} On the sixteen loop cells of the per-injection pass ($d\in\{64,96\}$, four families, two windows), the measured floor in units of the cast's rms is $1.46$ at the median (range $1.26$--$1.86$); $g_\infty$ on the same cells is $1.32$, and what remains is $m=1.11$ (range $0.89$--$1.86$). The product of the medians is $1.465$ and the median of the products $1.463$, so $1.46=1.32\times1.11$ holds at the median, but the factors are not independent cell by cell, because $m$ is defined as the residual. Nor does $m$ close as a functional of the spectrum: a regression of $m^2-1$ on the trajectory's mean squared scale ratio gives $R^2=0.06$. The multiplicity is counted, not modeled, and the reduction stops there.
+
+\paragraph{What the loop adds, counted.} The kernel injects one cast and two errors per step. Their first-order responses add in quadrature to $0.92$--$1.12$ of the measured floor over 96 cells, with $84\%$ of the total on the cast. Giving every injection the one-step law of the state it enters over-predicts the floor by $1.27$--$2.36\times$, because a rounding injected into the intermediate $B$ is not a rounding of the state (\cref{tab:quartiles}). Over 96 cells to $d=512$, the ratio of the quadrature sum to the measured floor is $0.92$--$1.12$ (median $1.03$; $97\%$ within $\pm10\%$), and the mean $|\cos|$ between the 13 response matrices falls with $d$ ($0.023$, $0.015$, $0.012$, $0.011$ from $d=64$ to $512$), as incoherent responses should.
+
+\begin{table}[h]
+\centering
+\caption{The per-injection coefficient as quartiles (208 injections, $p=8$, $K=6$, $d\in\{64,96\}$): the response of one rounding divided by $2\sqrt2\,g(s_t)\,\mathrm{rms}(E)\,\mathrm{scale}_t$, so that $1$ is the one-step law of the state the rounding enters. ``X'' is the rounding of the state, ``B'' that of the intermediate.}
+\label{tab:quartiles}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+group & min & Q1 & median & Q3 & max \\
+\midrule
+all injections & 0.003 & 0.103 & 0.569 & 0.931 & 2.64 \\
+input cast & 0.878 & 0.944 & 0.990 & 1.011 & 1.10 \\
+in-loop, X & 0.469 & 0.715 & 0.890 & 0.959 & 2.64 \\
+in-loop, B & 0.003 & 0.012 & 0.054 & 0.236 & 2.21 \\
+$\ell=10^{-1}$ & 0.003 & 0.038 & 0.696 & 0.902 & 1.10 \\
+$\ell=10^{-2}$ & 0.010 & 0.149 & 0.539 & 0.951 & 2.64 \\
+logspace & 0.003 & 0.149 & 0.536 & 0.900 & 1.05 \\
+two-plateau & 0.003 & 0.103 & 0.720 & 0.958 & 2.64 \\
+gap & 0.003 & 0.103 & 0.541 & 0.910 & 1.04 \\
+power & 0.003 & 0.050 & 0.533 & 0.896 & 1.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Floor constant with the pair operator normalized by $\sqrt d$: measured $(\err-E_K)/(u\,\hat v\,\|W\|_F/\sqrt d)$ with $W=[1/(\sigma_i+\sigma_j)]$ and $\hat v=\|\hat M\|_F/\sqrt{3d}$, median over two $\ell$, two $p$ and three seeds per cell. The last column is the held-out grid ($\ell\in\{5\cdot10^{-2},3\cdot10^{-3}\}$, $p\in\{6,16\}$, other seeds, $d\in\{48,128\}$). At $d=768$ and $1024$ the two flat-start families read $7.94/7.93$ and $6.11/6.17$. Without the $\sqrt d$ these ratios fall with exponent $-0.42$ in $d$.}
+\label{tab:dnorm}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+family & $d=32$ & 48 & 64 & 128 & 256 & 384 & 512 & held out \\
+\midrule
+logspace & 6.64 & 6.77 & 6.96 & 7.33 & 7.64 & 7.76 & 7.75 & 6.96 \\
+two-plateau & 4.85 & 5.14 & 5.63 & 5.89 & 5.96 & 6.04 & 6.13 & 5.37 \\
+gap & 5.44 & 5.56 & 5.85 & 6.11 & 6.27 & 6.40 & 6.40 & 5.96 \\
+power & 5.30 & 6.00 & 6.50 & 7.35 & 7.25 & 7.49 & 7.74 & 6.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Scale laws of the indicator and the floor (synthetic logspace spectra, reference design, $p=10$). $S_{\mathrm{peak}}$ is the maximum of $S(K)$ over $K$, with its local log--log slope against $\ell$; $C=\err/u$ is the plateau constant, blank where the design has not converged by $K=8$. Beside these, $\|\delta X\|_2/u=1.26$--$1.86$ and $\|\delta B\|_2/u=0.96$--$5.5$ carry no $\sqrt d$ component, while $\err/u$ grows $1:1.07:1.16$ from $d=32$ to $128$ against $1:1.41:2.00$ for a bare $\sqrt d$ law.}
+\label{tab:scale}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\ell$ & $S_{\mathrm{peak}}$ & $K^\star$ & local slope & $C$ ($d=32$) & $C$ ($d=64$) & $C$ ($d=128$) \\
+\midrule
+$10^{-2}$ & 77.1 & 3 & $-1.67$ & 10.1 & 12.2 & 13.4 \\
+$10^{-3}$ & 609 & 5 & $-1.88$ & 48.5 & 82.9 & 93.1 \\
+$10^{-4}$ & $\sci{5.63}{3}$ & 6 & $-1.81$ & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{The escape and the long census}
+\label{app:escape}
+
+\paragraph{The trace.} The failing runs repeat one pattern. At diabetes seed 0, step 24, layer 0, the exact largest singular values through the call are $0.70$, $1.87$, $1.65$, $1.19$, $1.01$, $1.00$, the $p=4$ values are $0.71$, $1.93$, $1.96$, $3.17$, $78$, $\sci{1.0}{9}$, $\sci{4.9}{44}$, and the upper edges are $1.00$, $1.92$, $1.71$, $1.29$, $1.02$, $1.00$. The same shape appears at diabetes seed 2 (step 4) and at digits seeds 0 and 1 (steps 327 and 381). The step at which a run escapes is a property of the implementation and the seed; what repeats is the trace. Beyond a window's edge the quintic's gain is $2.2\times$ at $1.5$ times the edge and $9.3\times$ at twice the edge. The largest start $1+\delta$ whose orbit over six steps stays below $10$ is $\delta=0.0075$ at $s=1.01$ for $p=4$, $0.048$ at $1.035$ and $0.063$ at $1.05$ ($0.010$ and $0.035$ at $p=5$). With the state rescaled into its window at every step all 11 short runs and all 50 long runs finish; with the learning rate cut by $10\%$, seven of 11 still fail. The loop gain $G=\lambda_{\max}(\mathrm{diag}(\mathrm{step})^{1/2}H\,\mathrm{diag}(\mathrm{step})^{1/2})$, estimated every 25 steps by power iteration on Hessian--vector products (central differences of the analytic gradient), has median at most $0.26$ on every trajectory, maximum $0.83$ on five of six, and one isolated estimate of $7.3$ on the sixth.
+
+\paragraph{The seed as the unit of inference.} Calls within a run share weights and momentum, so the 25 seeds, not the calls, are the independent repetitions. Resampling seeds and pooling their calls gives the last columns of \cref{tab:seed}; the bootstrap's standard error is $0.36$--$0.89$ of the binomial one, because exposure varies between runs more than the events do. At seed level the conditions separate: digits 25/25 against 17/25 at $s=1.035$ (Fisher $p=4.0\times10^{-3}$, run-rate difference $[0.16,0.52]$, hazard ratio $3.7$ with seed bootstrap $[2.7,5.5]$), and diabetes 25/25 against 0/25 ($p=1.6\times10^{-14}$). Between the tasks at $s=1.01$ the run counts tie (25/25 each), and what differs is when a run fails: median 396 steps against 35 (permutation $p=2.5\times10^{-5}$, Mann--Whitney $1.8\times10^{-9}$). Per call the two tasks are $14.7\times$ apart (42{,}732 calls carry 50 events; exact conditional binomial test $p=3.5\times10^{-17}$). The ordering of the two tasks is not preserved by the safety factor: at $1.035$ digits still fails at 1 in $5{,}872$ calls (CI 1 in $9{,}400$ to 1 in $3{,}670$) while diabetes shows no failure in $90{,}000$ calls (upper bound 1 in $23{,}400$). We report this as measured and offer no mechanism.
+
+\paragraph{The hazard in time.} On digits at $s=1.01$ the events per 200-step block are 3, 10, 11, 0, 1 over $19{,}273$, $15{,}740$, $4{,}060$, $800$ and $129$ calls ($0.016\%$, $0.064\%$, $0.271\%$, $0.775\%$ in the blocks that still have runs at risk), and at $1.035$ the first 400 steps carry none of the 17 events. On diabetes every event falls in the first 200 steps (median 35, mean 36.8). Every $1{,}200$-step run reproduces the 400-step census on its own prefix (24 of 24 comparable runs).
+
+\begin{table}[h]
+\centering
+\caption{The long census: $1{,}200$ training steps $\times$ 25 seeds per cell, the hazard of one Muon call with a 95\% Wilson interval, and the calls at risk. A call is one application of the iteration to one hidden weight; a run that has not diverged at $1{,}200$ steps contributes all its calls and no event. ``Clamp'' is $p=4$ at $s=1.01$ with the state rescaled into its window whenever a step would leave it.}
+\label{tab:census}
+\small
+\begin{tabular}{@{}llrrlll@{}}
+\toprule
+task & condition & div./runs & calls & hazard & 95\% CI & 1 in \\
+\midrule
+digits & $p=4$, $s=1.01$ & 25/25 & 40\,002 & $\sci{6.25}{-4}$ & $[4.23,9.22]\times10^{-4}$ & 1\,600 \\
+ & $p=4$, $s=1.035$ & 17/25 & 99\,822 & $\sci{1.70}{-4}$ & $[1.06,2.73]\times10^{-4}$ & 5\,872 \\
+ & clamp & 0/25 & 120\,000 & 0 & $[0,3.20]\times10^{-5}$ & -- \\
+diabetes & $p=4$, $s=1.01$ & 25/25 & 2\,730 & $\sci{9.16}{-3}$ & $[6.21,13.48]\times10^{-3}$ & 109 \\
+ & $p=4$, $s=1.035$ & 0/25 & 90\,000 & 0 & $[0,4.27]\times10^{-5}$ & -- \\
+ & clamp & 0/25 & 90\,000 & 0 & $[0,4.27]\times10^{-5}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The same census at seed level: run rate with an exact Clopper--Pearson interval, pooled call hazard with a bootstrap that resamples seeds, and the design effect (bootstrap standard error over binomial standard error).}
+\label{tab:seed}
+\small
+\begin{tabular}{@{}llrllll@{}}
+\toprule
+task & condition & div./runs & run rate [95\%] & hazard & seed bootstrap 95\% & DEFF \\
+\midrule
+digits & $s=1.01$ & 25/25 & 1.00 [0.86, 1.00] & $\sci{6.25}{-4}$ & $[5.48,7.23]\times10^{-4}$ & 0.36 \\
+ & $s=1.035$ & 17/25 & 0.68 [0.46, 0.85] & $\sci{1.70}{-4}$ & $[1.14,2.26]\times10^{-4}$ & 0.69 \\
+ & clamp & 0/25 & 0 [0, 0.14] & 0 & 0 & -- \\
+diabetes & $s=1.01$ & 25/25 & 1.00 [0.86, 1.00] & $\sci{9.16}{-3}$ & $[6.64,12.8]\times10^{-3}$ & 0.89 \\
+ & $s=1.035$ & 0/25 & 0 [0, 0.14] & 0 & 0 & -- \\
+ & clamp & 0/25 & 0 [0, 0.14] & 0 & 0 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{The price of the clamp}
+\label{app:clamp}
+
+The clamp rescales the state into its window whenever an estimate of $\sigma_{\max}(X)$ exceeds the round's upper edge, after every round, six times per call. On 960 intermediates of a digits run ($128\times128$ and $128\times64$) and 720 of diabetes, a warm-started power iteration that carries its vector per layer across rounds and steps returns $0.925$ of the true $\sigma_{\max}$ at the median and $0.429$ at worst with one iteration, $0.945$ ($0.495$) with two and $0.963$ ($0.815$) with four, and never exceeds the truth (\cref{tab:clampest}). The two free bounds err the other way and by more (the maximum absolute row sum is $5.6\times$ the truth at the median and the Frobenius norm $6.8\times$), so they bind on $99$--$100\%$ of roundings and rescale the state by $2.2$--$2.7\times$ each time, which turns the clamp into a smaller step size.
+
+At the 400-step horizon (\cref{tab:clampcensus}), without the clamp digits loses 13 of 25 runs and diabetes 25 of 25, while every clamped variant loses none; the three iterated estimators are indistinguishable, which bounds each below 1 in $10{,}400$ calls on digits and 1 in $7{,}800$ on diabetes. They differ in how often the clamp fires ($29\%$, $39\%$, $48\%$ of roundings for one, two, four iterations, with a mean trim of $1$--$2\%$). We keep four iterations because a one-iteration estimate that is $57\%$ low misses exactly the call that lands far past the window. One power iteration costs $2mn$ multiply--adds against $6(4m^2n+2m^3)$ for the six rounds, so a four-iteration estimate per round is $3.98\%$ of the iteration's FLOPs at $128\times128$ (two iterations $1.99\%$, one $0.99\%$, the free bounds $0.50\%$) and $7.37\%$ at $64\times64$. In wall-clock the share is larger because the estimate is a chain of matrix--vector products: per training step the estimator takes $1.68$\,ms of $27.5$\,ms on digits ($6.0\%$) and $0.78$\,ms of $6.0$\,ms on diabetes ($12.5\%$), measured single-threaded over 200 steps and three seeds per mode. Wall-clock is the one number in this section that belongs to the machine rather than to the algorithm.
+
+\begin{table}[h]
+\centering
+\caption{The clamp's estimate divided by the true $\sigma_{\max}$ of the same matrix: warm-started power iteration and two free bounds. Values below one under-clamp; the last column is the share of intermediates within $5\%$ of the truth.}
+\label{tab:clampest}
+\small
+\begin{tabular}{@{}llrlr@{}}
+\toprule
+task & estimate & median & range & within 5\% \\
+\midrule
+digits & power, 1 iteration & 0.925 & [0.429, 0.988] & 14.3\% \\
+ & power, 2 iterations & 0.945 & [0.724, 0.999] & 39.5\% \\
+ & power, 4 iterations & 0.963 & [0.815, 1.000] & 74.5\% \\
+ & Gershgorin (row sum) & 5.598 & [2.332, 8.844] & 0 \\
+ & Frobenius & 6.825 & [2.152, 9.758] & 0 \\
+diabetes & power, 1 iteration & 0.929 & [0.335, 1.000] & 29.7\% \\
+ & power, 2 iterations & 0.956 & [0.495, 1.000] & 55.8\% \\
+ & power, 4 iterations & 0.977 & [0.829, 1.000] & 84.6\% \\
+ & Gershgorin (row sum) & 4.367 & [0.993, 6.553] & 0.7\% \\
+ & Frobenius & 3.083 & [1.231, 6.627] & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The clamp at 400 steps and 25 seeds, $p=4$, $s=1.01$. ``Binds'' is the share of the $240{,}000$ (digits) or $180{,}000$ (diabetes) roundings in which the estimate exceeded the edge; ``trim'' the mean rescaling factor when it did.}
+\label{tab:clampcensus}
+\small
+\begin{tabular}{@{}llrlrrll@{}}
+\toprule
+task & clamp & div./runs & calls [95\% upper] & binds & trim & loss & 1 in \\
+\midrule
+digits & none & 13/25 & 35\,013 & -- & -- & $\sci{7.3}{-5}$ & 2\,700 \\
+ & power, 1 & 0/25 & 40\,000 [$\sci{9.6}{-5}$] & 28.6\% & 1.01 & $\sci{6.4}{-5}$ & -- \\
+ & power, 2 & 0/25 & 40\,000 [$\sci{9.6}{-5}$] & 39.2\% & 1.01 & $\sci{6.2}{-5}$ & -- \\
+ & power, 4 & 0/25 & 40\,000 [$\sci{9.6}{-5}$] & 48.1\% & 1.02 & $\sci{6.4}{-5}$ & -- \\
+ & Gershgorin & 0/25 & 40\,000 [$\sci{9.6}{-5}$] & 100.0\% & 2.73 & $\sci{2.1}{-5}$ & -- \\
+ & Frobenius & 0/25 & 40\,000 [$\sci{9.6}{-5}$] & 100.0\% & 2.61 & $\sci{2.5}{-5}$ & -- \\
+diabetes & none & 25/25 & 2\,730 & -- & -- & $\sci{2.9}{-1}$ & 109 \\
+ & power, 1 & 0/25 & 30\,000 [$\sci{1.3}{-4}$] & 27.4\% & 1.02 & $\sci{1.65}{-3}$ & -- \\
+ & power, 2 & 0/25 & 30\,000 [$\sci{1.3}{-4}$] & 34.6\% & 1.02 & $\sci{1.66}{-3}$ & -- \\
+ & power, 4 & 0/25 & 30\,000 [$\sci{1.3}{-4}$] & 42.9\% & 1.02 & $\sci{1.63}{-3}$ & -- \\
+ & Gershgorin & 0/25 & 30\,000 [$\sci{1.3}{-4}$] & 99.1\% & 2.22 & $\sci{1.88}{-3}$ & -- \\
+ & Frobenius & 0/25 & 30\,000 [$\sci{1.3}{-4}$] & 99.9\% & 2.27 & $\sci{2.00}{-3}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Additional tables}
+\label{app:tables}
+
+\begin{table}[h]
+\centering
+\caption{The two-term law against measurement on the reference cell: $\ell=10^{-3}$, $d=64$, $K=6$, $E_6=1.623\times10^{-3}$, $\Sbar(6)=609.6$; the cast and both in-loop roundings at index $p$. Ratio is predicted/measured.}
+\label{tab:cert}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$p$ & measured & predicted & ratio \\
+\midrule
+6 & 1.66 & 1.35 & 0.82 \\
+7 & $\sci{6.15}{-1}$ & $\sci{6.78}{-1}$ & 1.10 \\
+8 & $\sci{2.63}{-1}$ & $\sci{3.40}{-1}$ & 1.29 \\
+9 & $\sci{1.98}{-1}$ & $\sci{1.71}{-1}$ & 0.86 \\
+10 & $\sci{8.36}{-2}$ & $\sci{8.62}{-2}$ & 1.03 \\
+11 & $\sci{3.39}{-2}$ & $\sci{4.39}{-2}$ & 1.29 \\
+12 & $\sci{1.89}{-2}$ & $\sci{2.28}{-2}$ & 1.20 \\
+14 & $\sci{5.14}{-3}$ & $\sci{6.91}{-3}$ & 1.34 \\
+16 & $\sci{2.31}{-3}$ & $\sci{2.94}{-3}$ & 1.28 \\
+20 & $\sci{1.64}{-3}$ & $\sci{1.71}{-3}$ & 1.04 \\
+24 & $\sci{1.62}{-3}$ & $\sci{1.63}{-3}$ & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\Cref{thm:response} on the 500 momentum matrices of a Muon loop ($128\times32$, $K=8$, window $0.150$). ``In-range'' uses only the first term of \eqref{eq:response}, ``two-term'' both; direction error is $\|\Delta_{\mathrm{pred}}-\Delta_{\mathrm{true}}\|_2/\|\Delta_{\mathrm{true}}\|_2$.}
+\label{tab:momenta}
+\small
+\begin{tabular}{@{}rllrrrr@{}}
+\toprule
+$p$ & in-range & two-term & within 10\% & direction error & $\|\text{term}_2\|/\|\text{term}_1\|$ & median $C_\ell$ \\
+\midrule
+8 & 0.352 & 1.000 [0.994, 1.006] & 500/500 & 0.011 & 2.77 & 0.351 \\
+11 & 0.352 & 1.000 [0.999, 1.001] & 500/500 & 0.001 & 2.77 & 0.350 \\
+16 & 0.353 & 1.000 [1.000, 1.000] & 500/500 & 0.000 & 2.75 & 0.348 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\Cref{thm:response} against measurement at the input cast. $C=\suberr/u$ measured; $C_{\mathrm{pred}}$ from \eqref{eq:response} with $E=q_p(\hat M)-\hat M$. The cell marked $\dagger$ saturates at $\suberr=2$.}
+\label{tab:thm2}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$d$ & $\ell$ & $p$ & $C$ measured & $C_{\mathrm{pred}}$ & ratio \\
+\midrule
+32 & $10^{-1}$ & 8 & 2.24 & 2.24 & 1.00 \\
+32 & $10^{-3}$ & 8 & 58.96 & 57.92 & 0.98 \\
+32 & $3\cdot10^{-4}$ & 8 & 512.0$^\dagger$ & 181.5 & 0.35$^\dagger$ \\
+64 & $10^{-1}$ & 8 & 2.14 & 2.14 & 1.00 \\
+64 & $10^{-2}$ & 8 & 11.50 & 11.48 & 1.00 \\
+64 & $10^{-3}$ & 8 & 59.30 & 58.04 & 0.98 \\
+64 & $10^{-3}$ & 16 & 76.28 & 76.26 & 1.00 \\
+64 & $3\cdot10^{-4}$ & 11 & 230.25 & 225.74 & 0.98 \\
+128 & $10^{-3}$ & 8 & 77.51 & 77.05 & 0.99 \\
+128 & $3\cdot10^{-4}$ & 8 & 207.79 & 238.66 & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\Cref{rule:target} against measurement: eight representative rows of the 62 defined cells. Ratio is measured error over target.}
+\label{tab:stop}
+\small
+\begin{tabular}{@{}rrrrlr@{}}
+\toprule
+$\ell$ & $p$ & $\varepsilon$ & $K(\varepsilon)$ & measured & ratio \\
+\midrule
+$10^{-2}$ & 12 & 0.3 & 3 & $\sci{2.80}{-1}$ & 0.93 \\
+$10^{-2}$ & 12 & 0.1 & 4 & $\sci{1.67}{-2}$ & 0.17 \\
+$10^{-2}$ & 12 & 0.01 & 5 & $\sci{3.46}{-3}$ & 0.35 \\
+$10^{-3}$ & 12 & 0.3 & 5 & $\sci{1.36}{-1}$ & 0.45 \\
+$10^{-3}$ & 12 & 0.1 & 6 & $\sci{1.89}{-2}$ & 0.19 \\
+$10^{-3}$ & 16 & 0.003 & 6 & $\sci{2.21}{-3}$ & 0.74 \\
+$10^{-4}$ & 16 & 0.3 & 7 & $\sci{4.50}{-2}$ & 0.15 \\
+$10^{-4}$ & 16 & 0.03 & 8 & $\sci{9.55}{-3}$ & 0.32 \\
+\midrule
+\multicolumn{6}{@{}l}{all 62 cells: ratio $0.020$--$1.153$, median $0.451$; within $1.5\times$: 62/62; below target: 60/62} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The stopping rule with a wrong dynamic range, $\hat\ell=\alpha\ell$: 36 cells and three targets each, set relative to the true predicted floor. ``Missed'': the measured error exceeds $1.5\,\varepsilon$; ``refused'': the rule refuses a target that some step count of the true design meets within $1.5\,\varepsilon$; ``understatement'': $\max\err/J(K)$ on the believed window.}
+\label{tab:ellhat}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\alpha$ & met & missed & refused & $\err/\varepsilon$ median & max & understatement \\
+\midrule
+0.1 & 18 & 0 & 16 & 0.30 & 0.99 & 1.0 \\
+0.25 & 18 & 0 & 16 & 0.53 & 0.99 & 1.0 \\
+0.5 & 26 & 0 & 8 & 0.32 & 0.98 & 1.0 \\
+1 & 36 & 0 & 0 & 0.59 & 1.09 & 1.3 \\
+2 & 20 & 16 & 0 & 1.25 & 59 & 101 \\
+4 & 14 & 22 & 0 & 2.52 & 121 & 614 \\
+10 & 12 & 24 & 0 & 3.11 & 244 & 1275 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Equal total bits, uniform precision against the graded schedule ($d=64$). Entries are $(p_0,\dots,p_K)$; gain is uniform error over graded error. In the last row the exact error, not the floor, sets the total, and allocation cannot buy back a step.}
+\label{tab:schedule}
+\small
+\begin{tabular}{@{}rrrrlll@{}}
+\toprule
+$\ell$ & $K$ & $B$ & uniform $p$ & schedule & error & gain \\
+\midrule
+$10^{-2}$ & 6 & 56 & 8 & (10, 9, 9, 7, 7, 7, 7) & $\sci{2.54}{-2}$ & 2.02 \\
+$10^{-3}$ & 6 & 70 & 10 & (14, 12, 11, 10, 8, 8, 7) & $\sci{2.03}{-2}$ & 4.12 \\
+$10^{-3}$ & 8 & 90 & 10 & (14, 13, 11, 10, 9, 8, 8, 8, 8) & $\sci{1.32}{-2}$ & 6.29 \\
+$10^{-4}$ & 8 & 90 & 10 & (16, 14, 12, 11, 9, 8, 7, 7, 6) & $\sci{4.30}{-2}$ & 15.8 \\
+$10^{-4}$ & 6 & 84 & 12 & (17, 15, 13, 12, 10, 9, 8) & $\sci{3.99}{-1}$ & 1.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Per-slot gain profile of the subspace channel, $d=64$, $p=8$, $K=6$. The profile does not depend on $K$: the input gain is $11.5$ and $59.3$ at $\ell=10^{-2}$, $10^{-3}$ for every $K\in\{4,6,8,10\}$ tested.}
+\label{tab:slots}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$\ell$ & input & step 0 & step 1 & step 2 & step 3 & step 4 & step 5 \\
+\midrule
+$10^{-2}$ & 11.5 & 6.2 & 3.1 & 1.6 & 1.1 & 1.1 & 1.1 \\
+$10^{-3}$ & 59.3 & 29.0 & 9.8 & 6.4 & 2.1 & 1.3 & 1.1 \\
+$10^{-4}$ & 512 & 222 & 55.5 & 18.0 & 8.7 & 4.1 & 1.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Graded schedule against uniform precision at equal total bits, as a function of the first-slot premium. First row: the real momentum sample; other rows: logspace spectra of the same $128\times32$ shape, two seeds, $K\in\{6,8\}$. At $\ell=10^{-4}$ the exact error $E_K$ dominates at the two smaller budgets. Over 60 of the 500 real momenta ($K\in\{4,6,8\}$, four budgets) the gain is $1.000$ at the median (10th--90th percentile $0.887$--$1.309$).}
+\label{tab:premium}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+spectrum & premium (bits) & $K=6$, 8 bits & $K=6$, 12 bits & $K=8$, 12 bits \\
+\midrule
+real $128\times32$ & 0.9 & 1.00 & 1.00 & 1.00 \\
+logspace $10^{-1}$ & 1.6--1.7 & 1.09--1.19 & 1.07--1.16 & 1.05--1.13 \\
+logspace $10^{-2}$ & 4.3--4.5 & 3.17--3.71 & 3.22--3.59 & 4.23--4.86 \\
+logspace $10^{-3}$ & 7.3--7.5 & 6.38--8.10 & 9.13--9.79 & 10.2--15.4 \\
+logspace $10^{-4}$ & 8.8--9.8 & 2.25--2.32 & 1.30--1.46 & 20.7--29.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The crossing rule and \cref{rule:target} on frozen real momentum spectra (500 matrices, design window $\ell=10^{-3}$, $K$ swept to 10). Cost is the measured error at the selected $K$ over the smallest measured error in $K$. At $p=24$ the crossing lands on the argmin while the target rule with the default $c$ stops three steps later, on the plateau. Stopping late is cheap: $6.237\times10^{-2}$ at $K=10$ against $6.229\times10^{-2}$ at $K=6$.}
+\label{tab:crossing}
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$p$ & plateau ($u$) & $K_{\arg\min}$ & $K_{\mathrm{cross}}$ & cost & $K_{\mathrm{target}}$ & cost & $K_{\mathrm{target}}$, refit $c$ & cost \\
+\midrule
+6 & 15.8 & 6 & 2 & $4.01\times$ & 10 & $1.002\times$ & 6 & $1.000\times$ \\
+8 & 16.0 & 6 & 4 & $9.11\times$ & 10 & $1.001\times$ & 6 & $1.000\times$ \\
+11 & 16.0 & 7 & 5 & $16.7\times$ & 10 & $1.001\times$ & 6 & $1.006\times$ \\
+16 & 16.0 & 7 & 6 & $6.68\times$ & 10 & $1.001\times$ & 7 & $1.000\times$ \\
+24 & 16.1 & 7 & 7 & $1.00\times$ & 10 & $1.006\times$ & 7 & $1.000\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Critical safety $s^\star$: the smallest safety factor at which no run of the 12-spectrum census diverges ($d\in\{48,64\}$, six seeds, $K=6$). A dash marks a cell already stable at $s=1.0$; the last column is $(s^\star-1)/2^{-p}$.}
+\label{tab:safety}
+\small
+\begin{tabular}{@{}rllll@{}}
+\toprule
+$p$ & $\ell=10^{-1}$ & $\ell=10^{-2}$ & $\ell=10^{-3}$ & $(s^\star-1)/u$ \\
+\midrule
+4 & 1.0028 & 1.0164 & 1.0313 & 0.04--0.50 \\
+5 & -- & 1.0053 & 1.0060 & 0.17--0.19 \\
+6 & -- & 1.0032 & 1.0047 & 0.20--0.30 \\
+8 & -- & 1.0002 & 1.0005 & 0.05--0.12 \\
+10 & -- & -- & 1.0001 & 0.08 \\
+12 & -- & -- & 1.00001 & 0.04 \\
+16 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Repairs at $p=4$, $K=6$, reference design, 12-spectrum census ($d\in\{48,64\}$, six seeds). ``Blow-up'' counts runs with $\|X_K-UV^\top\|_2>5$; ``floor'' is the median subspace error of the census (cap 2); $s^\star$ is the smallest safety with no blow-up. Each row names the index of the slots; ``cast'' is the input rounding.}
+\label{tab:repair}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+rule & blow-up, $10^{-2}$ & floor, $10^{-2}$ & floor, $10^{-1}$ & blow-up, $10^{-3}$ & floor, $10^{-3}$ & $s^\star$, $10^{-3}$ \\
+\midrule
+$p=4$, $s=1.01$ & 4/12 & 0.877 & 0.217 & 12/12 & 2.00 & 1.0313 \\
+$p=4$, $s=1.035$ & 0/12 & 0.841 & 0.221 & 0/12 & 2.00 & 1.0313 \\
+cast at $p=8$ & 5/12 & 0.419 & 0.165 & 10/12 & 2.00 & 1.0235 \\
+cast, step 1 at $p=8$ & 0/12 & 0.243 & 0.133 & 10/12 & 2.00 & 1.0221 \\
+cast, steps 1--2 at $p=8$ & 0/12 & 0.146 & 0.114 & 5/12 & 0.537 & 1.0238 \\
+cast, step 1 at $p=5$ & 1/12 & 0.469 & 0.157 & 9/12 & 2.00 & 1.0219 \\
+cast, steps 1--2 at $p=5$ & 0/12 & 0.416 & 0.140 & 9/12 & 2.00 & 1.0221 \\
+$p=5$ throughout & 0/12 & 0.411 & 0.107 & 0/12 & 1.92 & 1.0060 \\
+$p=8$ throughout & 0/12 & 0.049 & 0.014 & 0/12 & 0.283 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The kernel inside MLP training. Update error is the window error at the last probe, median over seeds; ``div.'' counts weight blow-up ($\max|W|>10^3$). Budget is the cast plus one stored width per step. All rows are 400 steps; the $1{,}200$-step census is \cref{tab:census}. Digits columns report the five-layer MLP (five seeds); the 11 seed-runs quoted in \cref{sec:exp-mlp} also include three seeds of the residual MLP. The $p=4$, $s=1.01$ row has no diabetes loss because all three runs stopped.}
+\label{tab:mlp}
+\small
+\begin{tabular}{@{}lrllrrlr@{}}
+\toprule
+condition & budget & upd.\ err. & digits train & acc. & div. & diabetes train & div. \\
+\midrule
+unrounded (float64) & -- & $\sci{2.8}{-14}$ & $\sci{5.84}{-5}$ & 0.980 & 0/5 & $\sci{1.30}{-3}$ & 0/3 \\
+$p=8$ & 56 & $\sci{1.6}{-2}$ & $\sci{5.79}{-5}$ & 0.977 & 0/5 & $\sci{1.38}{-3}$ & 0/3 \\
+$p=5$ (E4M3) & 35 & $\sci{1.2}{-1}$ & $\sci{6.07}{-5}$ & 0.980 & 0/5 & $\sci{1.46}{-3}$ & 1/3 \\
+$p=4$ (E5M2), $s=1.01$ & 28 & $\sci{2.4}{-1}$ & $\sci{7.39}{-5}$ & 0.977 & 2/5 & -- & 3/3 \\
+$p=4$ (E5M2), $s=1.035$ & 28 & $\sci{2.5}{-1}$ & $\sci{6.22}{-5}$ & 0.980 & 0/5 & $\sci{1.57}{-3}$ & 0/3 \\
+hybrid, $p=4$ body & 40 & $\sci{1.4}{-1}$ & $\sci{5.77}{-5}$ & 0.980 & 0/5 & $\sci{1.44}{-3}$ & 0/3 \\
+hybrid, $p=5$ body & 44 & $\sci{7.3}{-2}$ & $\sci{5.83}{-5}$ & 0.977 & 0/5 & $\sci{1.42}{-3}$ & 0/3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The (format, step-count) grid.} On diabetes (three seeds, $1{,}200$ steps) the training MSE at $K=2$ is $1.71\times10^{-3}$ for $p=8$ (budget 24, update error $0.71$), $1.46\times10^{-3}$ for $p=5$ (15, $0.71$) and $2.14\times10^{-3}$ for $p=4$ at $s=1.035$ (12, $0.73$); at $K=4$ they are $1.58$, $1.60$ and $1.62\times10^{-3}$, and no cell with $K\le4$ diverges. Against the unrounded value $1.299\times10^{-3}$ the spread over the grid is a factor $1.65$, while the update error spans two orders of magnitude.
+
+\begin{table}[h]
+\centering
+\caption{Step count against precision on 80 real momentum matrices, design window $\ell_0=10^{-2}$; the error is the window error, median over the matrices. The last two rows are hybrid schedules at $K=6$.}
+\label{tab:budget}
+\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+condition & $K$ & budget & window error & \\
+\midrule
+unrounded (float64) & 6 & -- & $\sci{2.8}{-14}$ & \\
+$p=4$ (E5M2) & 2 & 12 & $\sci{7.35}{-1}$ & \\
+ & 3 & 16 & $\sci{3.64}{-1}$ & \\
+ & 4 & 20 & $\sci{2.49}{-1}$ & \\
+ & 5 & 24 & $\sci{2.41}{-1}$ & plateau \\
+ & 6 & 28 & $\sci{2.38}{-1}$ & \\
+$p=5$ (E4M3) & 3 & 20 & $\sci{3.13}{-1}$ & \\
+ & 4 & 25 & $\sci{1.29}{-1}$ & knee \\
+ & 5 & 30 & $\sci{1.24}{-1}$ & plateau \\
+ & 6 & 35 & $\sci{1.25}{-1}$ & \\
+$p=8$ & 2 & 24 & $\sci{7.17}{-1}$ & \\
+ & 3 & 32 & $\sci{2.96}{-1}$ & \\
+ & 4 & 40 & $\sci{2.43}{-2}$ & knee \\
+ & 5 & 48 & $\sci{1.60}{-2}$ & plateau \\
+ & 6 & 56 & $\sci{1.62}{-2}$ & \\
+hybrid, $p=4$ body & 6 & 40 & $\sci{1.45}{-1}$ & \\
+hybrid, $p=5$ body & 6 & 44 & $\sci{7.36}{-2}$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The four rules of \cref{sec:exp-budget}, the measurement behind each and its price. Budget is the cast plus one stored width per step; a named dynamic range refers to the logspace census at $d=64$.}
+\label{tab:rules}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+decision & measurement & window error & cost \\
+\midrule
+stop at the plateau ($K\le5$) & flat from $K=5$ in every format; sixth step $<1.5\%$; $K=5$ suffices for 69/80 matrices and $K=4$ for the other 11 & $\sci{1.60}{-2}$ ($p=8$) & one stored width more for no gain at $K=6$ \\
+buy steps, not precision & 40-bit hybrid $\sci{1.45}{-1}$ against $p=8$, $K=4$ at $\sci{2.43}{-2}$; one downgraded slot $2.7$--$12.6\times$ worse & $6\times$ at equal budget & saves bits per slot \\
+$p=4$ only with $s\ge1.035$ & census blow-up $12/12\to0/12$ at $\ell=10^{-3}$ (cap $2.00$ in both); MLPs $6/11\to0/11$ at 400 steps, 17/25 at $1{,}200$ & -- & $+1.9\%$ at $10^{-1}$, $-4.1\%$ at $10^{-2}$ \\
+$\hat\ell\le\ell$ (halve $\sigma_{\min}$) & error $\le1.07\times$, at most one extra step & -- & one extra step \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{fp8 against the same kernel with unlimited exponent at the matched index (median of five seeds, $d=64$, $K=6$). ``E4M3 scaled'' uses per-tensor power-of-two scales; ``sub'' counts the stored singular directions of the start that fall below the format's smallest normal number. $\dagger$ marks errors at the cap $2$; at $\ell=1.3\times10^{-2}$ E5M2 saturates 8192 stored values.}
+\label{tab:fp8}
+\small
+\begin{tabular}{@{}llllllr@{}}
+\toprule
+$\ell$ & $q_5$ & E4M3 & E4M3 scaled & $q_4$ & E5M2 & sub \\
+\midrule
+0.15 & $\sci{9.86}{-2}$ & $\sci{9.89}{-2}$ & $\sci{1.03}{-1}$ & $\sci{1.85}{-1}$ & $\sci{1.84}{-1}$ & 0 \\
+0.1 & $\sci{1.08}{-1}$ & $\sci{1.11}{-1}$ & $\sci{1.14}{-1}$ & $\sci{2.15}{-1}$ & $\sci{2.15}{-1}$ & 0 \\
+$3.6\cdot10^{-2}$ & $\sci{1.69}{-1}$ & $\sci{1.71}{-1}$ & $\sci{1.71}{-1}$ & $\sci{3.48}{-1}$ & $\sci{3.58}{-1}$ & 0 \\
+$1.3\cdot10^{-2}$ & $\sci{3.00}{-1}$ & $\sci{3.08}{-1}$ & $\sci{8.08}{-1}$ & 2.00$^\dagger$ & 2.00$^\dagger$ & 5 \\
+$4.8\cdot10^{-3}$ & $\sci{7.21}{-1}$ & $\sci{7.67}{-1}$ & $\sci{1.40}{0}$ & 2.00$^\dagger$ & 2.00$^\dagger$ & 14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Bootstrap 95\% percentile intervals (10{,}000 resamples, fixed seed) on the ratios and constants quoted in the main text; ``point'' is the statistic on the observed sample. The 500-cell intervals are narrow because the formula reproduces that grid to three digits.}
+\label{tab:boot}
+\small
+\begin{tabular}{@{}lrll@{}}
+\toprule
+quantity & cells & point & interval \\
+\midrule
+two-term law, measured/predicted, median & 192 & 0.99 & [0.98, 1.00] \\
+two-term law, worst deviation & 192 & 1.60 & [1.59, 1.60] \\
+law past the stopping point, predicted/measured ($d=64$) & 90 & 1.11 & [1.07, 1.14] \\
+law past the stopping point, predicted/measured ($d=128$) & 90 & 1.10 & [1.08, 1.13] \\
+two-term formula, predicted/measured ($p=8$) & 500 & 1.0000 & [0.9999, 1.0001] \\
+refit $\hat c$, held-out prediction & 9 & 0.85 & [0.64, 1.12] \\
+graded schedule, gain over uniform & 48 & 3.06 & [2.24, 4.76] \\
+two-term law on held-out shapes and spectra & 48 & 0.42 & [0.37, 0.48] \\
+first-order formula on the same cells & 48 & 0.89 & [0.81, 0.91] \\
+dimension-normalized constant, fit & 240 & 6.07 & [5.98, 6.14] \\
+the same, held-out cells & 64 & 6.04 & [5.78, 6.26] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Discretization checks.} Two quantities come from linear programs and one from integer rounding. The minimax single-step error at $\ell=10^{-3}$ moves by $7.5\times10^{-4}$ (degree 5) and $2.2\times10^{-3}$ (degree 9) between 50 and 3200 grid points and by $2\times10^{-5}$ between 1600 and 3200; degree 17 needs at least 400 points, and the tables use at least 400. The last-step family's coefficients at $p'(1)=\lambda$ move by $5\times10^{-5}$ between 100 and 1600 points, and the argmin of $J$ over $\lambda$ is the same grid point for 100, 400 and 1600 points. Against the exact integer optimum from a dynamic program over the $K+1$ slots, the largest-remainder schedule is optimal in 44 of 48 cells and within $1.47\times$ in the rest.
+
+%=====================================================================
+\section{The Transformer experiment in full}
+\label{app:transformer}
+
+\paragraph{Model and run.} Pre-norm decoder-only Transformer, character level, $d_{\mathrm{model}}=128$, four layers, four heads (width 32), SwiGLU feed-forward of width 344, tied input and output embedding, learned position embedding, no dropout, LayerNorm ($\epsilon=10^{-5}$); $0.805$M parameters, of which the 28 body matrices ($W_Q$, $W_K$, $W_V$, $W_O$ and three feed-forward matrices per layer; $0.791$M parameters) are updated by Muon and the rest by AdamW. The feed-forward matrices are $128\times344$ and $344\times128$; the kernel runs on the smaller Gram matrix by transposing, so every iteration is on a $128\times128$ square. Tiny Shakespeare has $1{,}115{,}394$ characters and 65 symbols, split 90/10 by position. Batches are 16 sequences of 32 tokens, 600 steps ($307{,}200$ tokens), Nesterov momentum $0.95$ ($g+0.95\,m$), Muon learning rate $0.02$ with the update scaled by $0.2\sqrt{\max(m,n)}$, and AdamW at $6\times10^{-3}$ ($\beta_2=0.99$). There is no learning-rate schedule and no gradient clipping, so the low-precision conditions cannot be rescued by tuning the others do not get. Five seeds per condition, sixteen conditions, 80 runs; validation loss on six held-out batches every 50 steps. A run \emph{fails} when its training loss exceeds 50 or a weight becomes non-finite, and \emph{collapses} when its final validation loss is at least $3.0$. One run takes $1.3$--$2.0$ minutes on one CPU core.
+
+\paragraph{Two anomalies.} (i) At $p=4$, $K=5$ one seed of five ends at $2.54$ while its siblings end at $2.17$--$2.26$. It never crosses the failure threshold, but it is the only run of the eighty that shows any sign of the escape, and it is why that row's spread is five times the others'. With five seeds the difference from the float32 kernel is $+0.057\pm0.144$: evidence neither of harm nor of safety. (ii) The exact polar factor is not better than the six-round float32 kernel: the paired difference is $-0.025\pm0.056$ over five seeds, and adding seeds 3 and 4 moved it from $-0.062$ to $-0.025$. The kernel's truncation matters less than the seed spread at this scale.
+
+\begin{table}[h]
+\centering
+\caption{All sixteen conditions, five seeds each. $\delta$ is the median over 240 sampled calls of the precision-only update error; the prediction is $c\,u\,\Sbar$ with $c=0.142$, $\Sbar=76.9$ at the condition's index (for the hybrid, whose cast and first step are at $p=8$ and later steps at $p=4$ with $s=1.035$, at its $p=4$ body). ``Coll.'' counts runs whose final validation loss exceeds $3.0$. The exact-SVD row's $\delta$ is a truncation effect and is omitted. The $\ell$-based allocation spends 30 bits on the higher-$\ell$ class and 20 on the lower one, an average of $24.3$.}
+\label{tab:transformer}
+\small
+\begin{tabular}{@{}lrlrlr@{}}
+\toprule
+condition & budget & validation loss & coll. & $\delta$ & $\delta$/pred. \\
+\midrule
+float32 (reference), $K=6$ & 168 & $2.2197\pm0.023$ & 0 & 0 & -- \\
+exact SVD & -- & $2.1945\pm0.028$ & 0 & (truncation) & -- \\
+$p=11$, $K=6$ & 77 & $2.2383\pm0.047$ & 0 & $\sci{7.3}{-3}$ & 1.36 \\
+$p=8$, $K=6$, $s=1.01$ & 56 & $2.2384\pm0.022$ & 0 & $\sci{5.8}{-2}$ & 1.35 \\
+$p=8$, $K=6$, $s=1.035$ & 56 & $2.2331\pm0.046$ & 0 & $\sci{5.6}{-2}$ & 1.32 \\
+$p=8$, $K=6$, clamp & 56 & $2.2217\pm0.025$ & 0 & $\sci{5.7}{-2}$ & 1.34 \\
+$p=5$ (E4M3), $K=4$ & 25 & $2.2165\pm0.017$ & 0 & $\sci{2.7}{-1}$ & 0.79 \\
+$p=5$ (E4M3), $K=4$, clamp & 25 & $2.2144\pm0.037$ & 0 & $\sci{2.7}{-1}$ & 0.79 \\
+$p=5$ (E4M3), $K=5$ & 30 & $2.2185\pm0.023$ & 0 & $\sci{3.3}{-1}$ & 0.97 \\
+$p=4$ (E5M2), $K=4$ & 20 & $2.2122\pm0.019$ & 0 & $\sci{4.9}{-1}$ & 0.72 \\
+$p=4$ (E5M2), $K=4$, clamp & 20 & $2.2126\pm0.013$ & 0 & $\sci{4.9}{-1}$ & 0.72 \\
+$p=4$ (E5M2), $K=5$ & 24 & $2.2763\pm0.137$ & 0 & $\sci{5.6}{-1}$ & 0.81 \\
+$p=2$, $K=4$, no clamp & 10 & $3.4136\pm0.022$ & 5 & $\sci{3.1}{13}$ & -- \\
+$p=2$, $K=4$, clamp & 10 & $2.1994\pm0.037$ & 0 & $\sci{9.8}{-1}$ & 0.36 \\
+hybrid, $K=4$ & 28 & $2.2378\pm0.021$ & 0 & $\sci{1.7}{-1}$ & 0.26 \\
+$\ell$-based allocation & 24.3 & $2.2353\pm0.019$ & 0 & $\sci{4.1}{-1}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Per-matrix spectra.} \Cref{tab:spectra} reads $\ell=\sigma_{\min}/\sigma_{\max}$ of the normalized momentum and the window statistics over the 28 matrices at two checkpoints (steps 150 and 300) of one float32 run. The ordering across matrices is not the one $\ell$ suggests: the two matrices with the largest $\ell$ (up and gate, $4\times10^{-4}$) carry the largest window error ($8.3\times10^{-2}$ at $p=5$ against $5.4$--$6.1\times10^{-2}$ for attention), a factor $1.5$ explained by where their spectra sit inside the window rather than by their condition number.
+
+\begin{table}[h]
+\centering
+\caption{The momentum's spectrum in the Transformer, by matrix (eight values each: four layers, two checkpoints). ``$<\ell_0$'' is the fraction of directions below $10^{-2}$; ``in window'' the fraction with $\sigma\ge0.05$; the last two columns are the median window error of the float32 kernel and of $p=5$ at $K=4$.}
+\label{tab:spectra}
+\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+matrix & median $\ell$ & range & $<\ell_0$ & in window & err.\ fp32 & err.\ $p=5$ \\
+\midrule
+$W_Q$ & $\sci{1.1}{-5}$ & $\sci{2.3}{-6}$--$\sci{4.7}{-5}$ & 0.34--0.55 & 0.23--0.37 & $\sci{4.4}{-7}$ & $\sci{6.1}{-2}$ \\
+$W_K$ & $\sci{1.3}{-5}$ & $\sci{1.5}{-6}$--$\sci{4.2}{-5}$ & 0.36--0.57 & 0.20--0.37 & $\sci{4.4}{-7}$ & $\sci{5.9}{-2}$ \\
+$W_V$ & $\sci{7.8}{-6}$ & $\sci{8.0}{-7}$--$\sci{2.7}{-5}$ & 0.33--0.55 & 0.19--0.41 & $\sci{4.3}{-7}$ & $\sci{6.0}{-2}$ \\
+$W_O$ & $\sci{2.1}{-9}$ & $\sci{3.5}{-10}$--$\sci{4.1}{-9}$ & 0.27--0.62 & 0.17--0.46 & $\sci{3.9}{-7}$ & $\sci{5.4}{-2}$ \\
+$W_{\mathrm{up}}$ & $\sci{4.0}{-4}$ & $\sci{2.6}{-4}$--$\sci{8.7}{-4}$ & 0.10--0.30 & 0.38--0.53 & $\sci{7.2}{-7}$ & $\sci{8.3}{-2}$ \\
+$W_{\mathrm{gate}}$ & $\sci{4.1}{-4}$ & $\sci{2.1}{-4}$--$\sci{7.9}{-4}$ & 0.09--0.30 & 0.33--0.51 & $\sci{6.9}{-7}$ & $\sci{8.4}{-2}$ \\
+$W_{\mathrm{down}}$ & $\sci{5.9}{-9}$ & $\sci{2.9}{-9}$--$\sci{9.9}{-9}$ & 0.16--0.49 & 0.27--0.50 & $\sci{5.8}{-7}$ & $\sci{6.2}{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The window census.} For each clamp we record the ratio of the estimated $\sigma_{\max}$ to the upper edge of that round, over 120 steps and all 28 matrices, once per seed on five seeds ($302{,}400$ clamp calls, $168{,}000$ of them at $p=8$ and $p=5$; \cref{tab:census-tf,tab:census-seed}). At $p=8$ and $p=5$ the state is inside its window at every round but the last, where it sits at the edge to four decimal places: the binds are ties, the clamp's shrink is $1.0000$, and not one of the $168{,}000$ calls exceeds $1.01$ (95\% upper bound $2.3\times10^{-5}$). At $p=2$ the third round is outside by a median $17\%$ on $99.74\pm0.14\%$ of calls. Across the five seeds the per-round median moves by at most $0.011$ ($p=8$, round 3) and $0.008$ ($p=2$, round 2); seed 0 reproduces an earlier single-seed census exactly.
+
+\begin{table}[h]
+\centering
+\caption{The window census: estimated $\sigma_{\max}$ over the upper edge of each round, 120 steps, all 28 matrices, five seeds; median over all calls. Fraction of calls above $1.01$ (mean $\pm$ sd over seeds): $p=2$ rounds 1--4: $16.5\pm2.1$, $43.8\pm2.7$, $99.74\pm0.14$, $22.0\pm1.1\%$; $p=4$ round 3: $0.51\pm0.14\%$ and under $0.04\%$ in its other rounds; $p=8$ and $p=5$: 0 of $168{,}000$. Largest ratio seen: $30.6$ ($p=2$, round 4).}
+\label{tab:census-tf}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+condition & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+$p=8$, $K=6$, clamp & 0.974 & 0.836 & 0.739 & 0.975 & 1.00005 & 1.00007 \\
+$p=5$, $K=4$, clamp & 0.969 & 0.851 & 0.892 & 0.777 & -- & -- \\
+$p=4$, $K=4$, clamp & 0.964 & 0.869 & 0.926 & 0.796 & -- & -- \\
+$p=2$, $K=4$, clamp & 0.965 & 0.982 & 1.170 & 0.974 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The same census per seed: $13{,}440$ calls per seed at $K=4$; median ratio and fraction of calls above $1.01$ for the conditions that approach the edge.}
+\label{tab:census-seed}
+\small
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+quantity & seed 0 & seed 1 & seed 2 & seed 3 & seed 4 & mean $\pm$ sd \\
+\midrule
+$p=2$ round 3, median ratio & 1.1708 & 1.1679 & 1.1696 & 1.1697 & 1.1710 & $1.1698\pm0.0013$ \\
+$p=2$ round 3, above 1.01 (\%) & 99.76 & 99.70 & 99.70 & 99.58 & 99.97 & $99.74\pm0.14$ \\
+$p=2$, all four rounds (\%) & 45.33 & 46.06 & 45.77 & 43.82 & 46.61 & $45.5\pm1.1$ \\
+$p=4$ round 3, above 1.01 (\%) & 0.48 & 0.60 & 0.33 & 0.45 & 0.68 & $0.51\pm0.14$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The horizon.} We repeated the census over the whole run and past it: 600 steps on seeds 0--2, $1{,}000$ steps on seed 0 for all four conditions, and $1{,}200$ steps on the same three seeds for $p=8$ and $p=2$; $2{,}419{,}200$ clamp calls in all (\cref{tab:horizon}). The excess does not fade; it moves. The third $p=2$ round drifts slowly outwards (median $1.169$ over steps 1--120, $1.186$ over 121--300, $1.191$ over 301--600 and $1.204$ over 601--$1{,}200$), with $99.7$--$100.0\%$ of calls above $1.01$ in every range. What grows is the number of rounds outside: the second round passes its edge between steps 121 and 300 and is at $1.15$ on $80\%$ of calls after step 600, while the first climbs from $17$ to $48\%$ of calls above $1.01$. Pooled over all four rounds, $45.7\%$ of $p=2$ calls are above $1.01$ in the first 120 steps, $57.0\%$ over 600 and $59.6\%$ over $1{,}200$. $p=8$ and $p=5$ do not move (0 of $302{,}400$ and 0 of $201{,}600$ calls over 600 steps, and $p=8$ stays at 0 of $604{,}800$ to $1{,}200$ steps, its third round still a quarter of the way inside the edge). $p=4$ lies between them and grows: its third round is above $1.01$ on $0.47\%$, $0.87\%$, $2.49\%$ and $4.51\%$ of calls over the four ranges, the last range on one seed only.
+
+\begin{table}[h]
+\centering
+\caption{The census past 120 steps: median of $\sigma_{\max}$ over the upper edge of the round, and after the slash the percentage of calls above $1.01$, by step range. Steps 1--600 are three seeds and 601--$1{,}000$ one seed. On steps 601--$1{,}200$ (three seeds, mean $\pm$ sd of per-seed values): $p=2$ round 3, $1.204\pm0.001$ / $99.85\pm0.12$; round 2, $1.145\pm0.014$ / $79.3\pm1.9$; round 1, $1.006\pm0.005$ / $47.4\pm3.2$; round 4, $0.975\pm0.002$ / $22.0\pm0.9$; $p=8$ round 3, $0.764\pm0.003$ / 0.}
+\label{tab:horizon}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+condition, round & 1--120 & 121--300 & 301--600 & 601--1{,}000 \\
+\midrule
+$p=8$, 3 & 0.736 / 0 & 0.742 / 0 & 0.755 / 0 & 0.759 / 0 \\
+$p=5$, 3 & 0.892 / 0 & 0.897 / 0 & 0.901 / 0 & 0.904 / 0 \\
+$p=4$, 2 & 0.869 / 0.05 & 0.871 / 0.09 & 0.878 / 0.04 & 0.880 / 0.04 \\
+$p=4$, 3 & 0.925 / 0.47 & 0.933 / 0.87 & 0.940 / 2.49 & 0.945 / 4.51 \\
+$p=2$, 1 & 0.966 / 17.4 & 0.989 / 34.0 & 1.001 / 43.6 & 1.008 / 48.6 \\
+$p=2$, 2 & 0.981 / 43.8 & 1.116 / 70.0 & 1.134 / 76.4 & 1.148 / 79.9 \\
+$p=2$, 3 & 1.169 / 99.7 & 1.186 / 100.0 & 1.191 / 99.9 & 1.201 / 100.0 \\
+$p=2$, 4 & 0.974 / 21.9 & 0.983 / 26.1 & 0.981 / 24.9 & 0.976 / 22.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{The same run at momentum $0.90$ (three seeds per cell, 600 steps, everything else unchanged). Loss is the final validation loss, mean $\pm$ sd; $\delta$ the median precision-only error over 240 calls per run; the last column is the third round over the whole run, median ratio / percentage above $1.01$. Without the clamp, at $0.90$ three runs end on a non-finite loss (steps 56, 175 and 393), and the mean is over the two that stop with a finite loss.}
+\label{tab:momentum}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+condition & loss, $0.95$ & loss, $0.90$ & $\delta$ at $0.90$ & round 3 at $0.90$ \\
+\midrule
+$p=8$, $K=6$, clamp & $2.221\pm0.038$ & $2.157\pm0.090$ & $\sci{6.7}{-2}$ & 0.759 / 0 \\
+$p=5$, $K=4$, clamp & $2.225\pm0.044$ & $2.177\pm0.016$ & $\sci{3.0}{-1}$ & 0.895 / 0 \\
+$p=4$, $K=4$, clamp & $2.212\pm0.019$ & $2.147\pm0.024$ & $\sci{5.2}{-1}$ & 0.931 / 1.14 \\
+$p=2$, $K=4$, clamp & $2.215\pm0.030$ & $2.102\pm0.024$ & $\sci{9.8}{-1}$ & 1.185 / 99.7 \\
+$p=2$, $K=4$, no clamp & $3.404\pm0.028$ & $3.370\pm0.030$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Independent checks}
+\label{app:checks}
+
+The checks in this section were written from the descriptions in the paper as a separate implementation that reuses none of the original scripts. They are included with the supplementary material.
+
+\paragraph{Format correspondence.} We implemented \eqref{eq:q} and compared it with hardware casts (ml\_dtypes for E2M1, E5M2, E4M3 and bf16; NumPy for fp16 and fp32) on $2\times10^5$ log-uniform samples inside each format's normal range. $q_4$ equals E5M2, $q_5$ equals E4M3, $q_9$ equals bf16, $q_{12}$ equals fp16 and $q_{25}$ equals fp32 on every sample, and $q_3$ equals E2M1 on every sample in $[1,5.9]$; the next-lower index agrees on only $50$--$53\%$ of samples. The cast rms relative to $u/\sqrt3$ is $1.461$, $1.469$, $1.474$ and $1.469$ for $p=4,5,8,11$, against $\sqrt{3/(2\ln2)}=1.471$, and the largest relative rounding error is below $2^{1-p}$.
+
+\paragraph{Perturbation theory.} The two-term formula of \cref{thm:response} agrees with central finite differences to a relative residual between $2\times10^{-10}$ and $6\times10^{-9}$ for shapes $32\times32$, $48\times16$ and $128\times32$ at $\ell\in\{10^{-1},10^{-2}\}$. Over 2000 random Cauchy matrices, $\|W\circ X\|_2/(\max_iW_{ii}\|X\|_2)$ never exceeded $0.994$. A hill-climbing search for the first-order constant $\sup_E\|D\polar(Q)[E]\|_2/\|E\|_2$ at $\sigma\equiv1$ returned $0.987$ for $4\times4$ (the square bound is $1$) and $1.136$ for $6\times3$; a Nelder--Mead search returned $1.1547$ for $4\times2$, $6\times3$ and $8\times4$, below the proved $\sqrt2$. A symmetric perturbation $E=UDV^\top$ of norm $9.9\times10^{-4}$ changed the polar factor by $2.9\times10^{-15}$.
+
+\paragraph{Design, sensitivity and floor.} A Remez solver for each minimax quintic, with cushion $0.02$ and the safety factor on all steps but the last, gives at $\ell=10^{-3}$ the prefix sensitivities $22.2$, $53.3$, $173$, $415$, $604$, $86.7$, $0.0184$ for $t=1,\dots,7$ and a last step of $(1.8750,-1.2500,0.3750)$. The original reports $S(5)=609$, $S(6)=60$, $S(7)=2.5\times10^{-3}$ and $\Sbar(6)=609.6$: the peak agrees to $1\%$, while the values after the peak, which depend on the derivative of the Newton-type steps near one, differ in size but not in behavior. At $\ell=10^{-2}$ the peak is $76.3$ at $t=3$ and the upper edges are $1.00$, $1.92$, $1.71$, $1.27$, $1.01$, $1.00$. \Cref{tab:reimpl} compares floors.
+
+\begin{table}[h]
+\centering
+\caption{Re-implemented kernel floor $\|X_K-UV^\top\|_2$ at $d=64$, $\ell=10^{-3}$ (median and range over the matrices) against the original. The hardware bf16 cast gives results bit-identical to $q_9$.}
+\label{tab:reimpl}
+\small
+\begin{tabular}{@{}lrlll@{}}
+\toprule
+kernel & $K$ & re-implementation & matrices & original \\
+\midrule
+$q_8$ & 5 & 0.365 [0.334, 0.453] & 6 & 0.394 \\
+$q_8$ & 6 & 0.291 [0.275, 0.409] & 6 & 0.263 \\
+$q_8$ (matrices of the $q_9$ rows) & 6 & 0.303 [0.298, 0.317] & 4 & 0.263 \\
+$q_8$ & 7 & 0.290 [0.274, 0.409] & 6 & 0.258 \\
+$q_{11}$ & 6 & 0.038 [0.036, 0.046] & 6 & 0.0339 \\
+$q_9$ & 6 & 0.178 [0.151, 0.203] & 4 & 0.198 \\
+hardware bf16 & 6 & 0.178 [0.151, 0.203] & 4 & -- \\
+$q_5$ & 6 & 1.96 [1.90, 1.98] & 4 & -- \\
+hardware E4M3 & 6 & 1.88 [1.83, 1.97] & 4 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\ell=10^{-3}$ the E4M3 cast differs from $q_5$ because the smallest stored values are subnormal in E4M3, consistent with \cref{tab:fp8}. With the re-implemented $E_K$ and $\Sbar$, the law \eqref{eq:law} predicts $0.48$, $0.34$ and $0.34$ at $p=8$ for $K=5,6,7$ (ratios to the re-implemented floor $1.31$, $1.17$, $1.16$), and the terminal-value variant falls to $5.6\times10^{-4}$ at $K=7$.
+
+\paragraph{What was not checked.} The re-implementation does not read the original JSON files, and it does not re-run the training experiments, the census, or the Transformer. Every number in \cref{sec:exp} other than those in \cref{sec:exp-reimpl}, \cref{fig:ratchet} and \cref{tab:reimpl} is taken from the original measurement scripts.

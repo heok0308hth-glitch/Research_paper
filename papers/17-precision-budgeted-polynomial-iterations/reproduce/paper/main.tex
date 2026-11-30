@@ -1,83 +1,437 @@
-% ---------------------------------------------------------------------------
-% Layout: a one-column conference format, 5.5 in by 9 in of text at 10 pt, with
-% the body held to nine pages and the references and appendix allowed to follow.
-%
-% The style files live in style/ (see style/README.md for their provenance and
-% hashes); they carry the page geometry, fonts, headings, running header and
-% bibliography style, so the layout is fixed by those files and not by this one.
-%
-% Two modes.
-%   preprint (default): the author is printed and the header says Preprint.
-%   anonymous: uncomment \anonymtrue below; the style then prints the anonymous
-%   block with line numbers, as a double-blind review requires.
-% ---------------------------------------------------------------------------
-\documentclass{article}
-\usepackage{style/conference2027}
-\usepackage{times}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[10pt]{article}
+\usepackage{tmlr}
+% For the camera-ready version use \usepackage[accepted]{tmlr}.
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,multirow}
 \usepackage{graphicx}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepgfplotslibrary{groupplots}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
 \usepackage{microtype}
-\usepackage{array}
-\usepackage{float}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[section]{placeins}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{
+  pdftitle={Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law},
+  pdfauthor={}, pdfsubject={}, pdfkeywords={}, pdfcreator={}, pdfproducer={},
+  colorlinks=true, linkcolor={blue!50!black}, citecolor={blue!50!black}, urlcolor={blue!50!black}}
 
-\newif\ifanonym
-% \anonymtrue            % <- double-blind submission mode
+\input{macros.tex}
 
-\ifanonym\else\finalcopy\fi
+\title{Low-Precision Polar Iterations for Muon:\\ A Proven Subspace Floor and a Calibrated Sensitivity Law}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{corollary}{Corollary}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
-\newtheorem{observation}{Observation}
-
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\polar}{\operatorname{polar}}
-\newcommand{\skewop}{\operatorname{skew}}
-\newcommand{\tr}{\operatorname{tr}}
-\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
-\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
-\newcommand{\e}[2]{\ensuremath{#1{\times}10^{#2}}}
-
-\title{Precision-Budgeted Polynomial Iterations:\\
-Sensitivity Certificates and Subspace Error Floors}
-\author{Taehyeok Heo}
-\date{}
+\author{\name Anonymous authors \\ \addr Paper under double-blind review}
 
 \begin{document}
 \maketitle
-\ifanonym\else
-  \fancyhead{}
-  \lhead{Preprint.}
-\fi
 
-\input{sections/00-abstract}
-\input{sections/01-introduction}
-\input{sections/02-preliminaries}
-\input{sections/03-certificate-subspace}
-\input{sections/04-stopping}
-\input{sections/05-bit-allocation}
-\input{sections/06-experiments}
-\input{sections/07-related}
-\input{sections/08-limitations}
-\input{sections/09-conclusion}
-\input{sections/99-appendix}
+\begin{abstract}
+Muon replaces each momentum matrix by its polar factor, which in practice is approximated by a few steps of a polynomial iteration whose coefficients are optimized for exact arithmetic. When the iteration stores its iterates in low precision, published designs add hand-set margins whose effect has not been quantified. We separate what can be proved about this setting from what can only be calibrated. Proved: an exact odd polynomial step leaves the polar factor unchanged, so the error in the output's singular subspaces is created entirely by rounding, and the error committed by the input cast is never removed by later steps. A first-order formula for the polar factor's response bounds this subspace error by $\|E\|_2/\ell$ for square matrices and by $\sqrt2\,\|E\|_2/\ell$ for rectangular ones, where $E$ is the rounding perturbation and $\ell$ the smallest normalized singular value; we show that the square constant does not extend to rectangular matrices. Calibrated: a matrix-free indicator, the prefix maximum $\bar S(K)$ of the coefficients' orbit sensitivity, enters the empirical law $\mathrm{err}\approx E_K+c\,u\,\bar S(K)$ with one fitted constant, $c=0.142$; it stays within a factor of $1.6$ of the measured error in 192 synthetic conditions, and other emulated arithmetic variants shift $c$ by up to $2.2\times$. All low-precision arithmetic here is a CPU emulation of storage rounding. Within that emulation the law supports three rules: raise the safety factor from $1.01$ to $1.035$ at E5M2 precision, stop after four or five steps, and mix precisions only inside a narrow spectral window. In small MLPs and in a $0.8$M-parameter character-level Transformer trained for 600 steps ($3.1\times10^5$ tokens), the loss does not separate the storage precisions, whereas clamping the iterate to its design window decides whether the coarsest runs survive (final loss $2.20$ against $3.41$). GPU tensor-core arithmetic and large-scale training are not tested; we state falsifiable predictions for that test.
+\end{abstract}
 
-% Flush pending tables before the bibliography, so an appendix table is never placed on a
-% page inside the reference list.
-\clearpage
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
 
-\bibliographystyle{style/conference2027}
-% The reference list is set with natbib's default item spacing, which at this entry count
-% leaves four entries on a page of their own; a tighter \bibsep keeps it on one page
-% without changing the type size.
-\setlength{\bibsep}{2pt plus 0.5pt}
-\bibliography{references}
+Muon \citep{jordan2024muon,liu2025muon} updates each weight matrix along the polar factor $\polar(M)=UV^\top$ of its momentum $M=U\Sigma V^\top$. An SVD per step is too expensive, so the factor is approximated by a fixed number $K$ of odd polynomial steps, a family that goes back to the Newton--Schulz iteration \citep{bjorck1971iterative,higham2008functions}. The current designs choose each step's coefficients to minimize the worst-case deviation from one over the singular-value interval that remains \citep{amsel2026polar}. That optimality holds in exact arithmetic. In practice the iteration stores its iterates in bf16 and is a natural candidate for fp8 \citep{micikevicius2022fp8}, and the published designs protect themselves with constants chosen by hand: a safety factor of about $1.01$ that shrinks each polynomial's argument, and a cushion of about $0.02$ on the lower end of the design interval. There is no account of what these constants buy, or of how large the error is that remains.
+
+This paper gives such an account, and it is organized around one distinction that we keep explicit from the title to the tables: statements that are \emph{proved}, and statements that are \emph{calibrated} on measurements and hold only as well as the measurements generalize. The proved part concerns the geometry of the error. An exact step $X\mapsto aX+b(XX^\top)X+c(XX^\top)^2X$ acts on singular values only, so the singular subspaces of the output are those of the input; every error in the subspaces is created by rounding, and the error committed when the input is cast to low precision is carried unchanged to the output (\cref{sec:proved}). A first-order perturbation formula then bounds that subspace error. The calibrated part concerns its size. We introduce a scalar indicator, computed from the coefficients alone in $O(K)$ operations, and fit one constant that turns it into a predictive law for the error at a given precision (\cref{sec:calibrated}). The law is accurate to a factor of about $1.6$ on the synthetic family where it was calibrated, but its constant is not derived, and it moves by up to $2.2\times$ when the emulated arithmetic changes. We therefore never call it a certificate.
+
+\Cref{tab:ledger} lists every main claim with its status. The labels in the text follow the same split: \emph{Theorem}, \emph{Lemma}, \emph{Proposition} and \emph{Corollary} are reserved for proved statements, while \emph{Empirical law}, \emph{Rule} and \emph{Observation} mark measured or calibrated ones.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Where the error lives} [proved]. Exact odd polynomial steps preserve the polar factor (\cref{lem:invariance}); hence the subspace error is created by the $2K+1$ roundings, and the input cast's share is invariant under later steps (\cref{cor:cast}). In the measurements, the subspace part is $86$--$100\%$ of the total error.
+\item \textbf{How large it can be} [proved, first order]. The polar factor's first-order response to a perturbation $E$ has an in-range and an out-of-range term (\cref{thm:response}). It gives $\suberr\le\|E\|_2/\ell$ for square and $\le\sqrt2\,\|E\|_2/\ell$ for rectangular matrices (\cref{prop:upper}); an explicit example shows that the square constant fails for rectangular matrices. The formula, evaluated on the actual rounding, predicts the measured floor within $10\%$ in $52$ of $54$ synthetic cells and within $0.6\%$ on $500$ real momentum matrices.
+\item \textbf{A calibrated law and what it supports} [calibrated]. The two-term law $\err\approx E_K+c\,u\,\Sbar(K)$ (\cref{law:twoterm}) predicts the error from the coefficients and the precision. Used as a stopping rule it met $62$ of $62$ accuracy targets to within $1.16\times$, and it motivates a matrix-free bit allocation that gains a median $3.06\times$ on wide synthetic spectra and nothing on real ones (\cref{sec:rules}).
+\item \textbf{What training exposes} [measured, emulated, small scale]. Across storage precisions the training loss barely moves, while a dynamical failure inside a single call (the iterate leaves its design window and the quintic amplifies it) decides whether runs survive. Raising the safety factor to $1.035$ cuts the per-call failure rate by $3.7\times$ on one task and removes all observed failures on the other; clamping the iterate to its window removes them in every run we made (\cref{sec:exp}).
+\item \textbf{Scope and the next experiment}. All arithmetic is a storage-rounding emulation on CPU, and the largest model has $0.8$M parameters. \Cref{sec:limits} states what would have to hold on GPU tensor cores and gives a protocol with predictions that can fail.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Status of the main claims. \emph{Proved}: holds for all inputs satisfying the hypotheses. \emph{Calibrated}: contains a fitted constant; accuracy is stated where it was measured. \emph{Measured}: an observation in the stated setting only. Every measurement in the paper uses the CPU storage emulation of \cref{sec:kernel}.}
+\label{tab:ledger}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+Claim & Status & Evidence and range \\
+\midrule
+Exact odd polynomial steps leave $\polar(X)$ unchanged & proved & \cref{lem:invariance} (standard) \\
+The input cast's subspace error is never removed by later exact steps & proved & \cref{cor:cast} \\
+Two-term first-order response of the polar factor & proved & \cref{thm:response}; finite differences agree to $<10^{-8}$ (\cref{app:checks}) \\
+$\suberr\le\|E\|_2/\ell$ (square), $\le\sqrt2\|E\|_2/\ell$ (rectangular) to first order & proved & \cref{prop:upper} \\
+Non-asymptotic matrix-free bound, square matrices & proved & \cref{prop:matrixfree}, from \citet{li1995polar}; loose by $2.1$--$14\times$ \\
+No function of the singular values bounds $\suberr$ & proved & \cref{prop:nospectral} \\
+Scalar first-order envelope $(2K+1)\rho u\max\{1,S(K)\}$ & proved ($u\to0$) & \cref{prop:envelope}; loose by $16$--$1048\times$ \\
+\midrule
+$\err\approx E_K+c\,u\,\Sbar(K)$, $c=0.142$ & calibrated & within $1.6\times$ on 192 conditions; $c$ moves $\le2.2\times$ across kernels \\
+First-order formula predicts the measured floor & measured & 52/54 square cells within $10\%$; 500/500 momenta within $0.6\%$ \\
+Floor scales like $u/\ell$ & not proved & upper bound only; observed growth is slower (chord exponent $0.73$) \\
+Target-accuracy stopping rule & calibrated & error $\le1.16\,\varepsilon$ in 62/62 cells \\
+Max-form bit allocation & calibrated & median gain $3.06\times$ (synthetic), $1.000$ (real momenta) \\
+Safety $1.035$ and clamping prevent in-call escapes & measured & two MLP tasks, 25 seeds, $1{,}200$ steps \\
+Validation loss insensitive to storage precision & measured & $0.8$M parameters, $3.1\times10^5$ tokens only \\
+Behavior on GPU tensor cores, at LLM scale & not tested & protocol in \cref{sec:limits} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Setting}
+\label{sec:setting}
+
+\paragraph{Polar iterations and designs.}
+Let $M\in\mathbb R^{m\times n}$ have full column rank, $m\ge n$ (otherwise transpose), and let $X_0=M/\|M\|_2$, so that $\sigma(X_0)\subset[\ell,1]$ with $\ell=\sigma_{\min}(X_0)$. A step with coefficients $(a,b,c)$ is
+\begin{equation}
+\label{eq:step}
+X\;\mapsto\;aX+b\,(XX^\top)X+c\,(XX^\top)^2X,\qquad p(x)=ax+bx^3+cx^5 ,
+\end{equation}
+and a design is a sequence $(a_t,b_t,c_t)_{t\le K}$ with composite $P_K$. Unless stated otherwise the design is the greedy minimax quintic sequence of \citet{amsel2026polar} on $[\ell,1]$, with cushion $0.02$ and safety factor $s=1.01$ applied to every step but the last (the safety factor replaces $p(x)$ by $p(x/s)$). We call this the \emph{reference design}. Its exact-arithmetic error is the scalar $E_K=\max_{\sigma\in[\ell,1]}|p_K(\cdots p_1(\sigma))-1|$. Each step maps the interval $[\ell_{t-1},u_{t-1}]$ that contains the singular values to a new interval $[\ell_t,u_t]$; we call $u_t$ the \emph{upper edge} of round $t$ and the interval its \emph{design window}.
+
+\paragraph{Storage model and precision index.}
+\label{sec:kernel}
+We emulate storage, not arithmetic. With $\mathrm{mant}(x)\in[\tfrac12,1)$ and $\exp(x)$ from \texttt{frexp},
+\begin{equation}
+\label{eq:q}
+q_p(x)=\mathrm{ldexp}\big(\mathrm{round}(\mathrm{mant}(x)\,2^{p-1})\,2^{1-p},\ \exp(x)\big).
+\end{equation}
+The rounding $q_p$ keeps $p-1$ significant bits, so its unit roundoff is $2^{1-p}$. We write $u=2^{-p}$ for the scale that appears in the formulas; all constants below are quoted in units of this $u$, which is half the unit roundoff. One kernel step computes $A=XX^\top$, $B=q_p(bA+cA^2)$ and $X\leftarrow q_p(aX+BX)$, with products accumulated in float64, after an input cast $X_0\leftarrow q_p(X_0)$. A schedule $(p_0,\dots,p_K)$ assigns a precision to the cast and to each step, and its budget is $\sum_tp_t$. The exponent range is unlimited in the synthetic and replay experiments. In the training experiments the E4M3 and E5M2 kernels store in the OCP formats, with subnormals, saturation and a per-tensor power-of-two scale; the $p=2$ kernel uses the same scaling on the $q_2$ grid; and the reference kernel stores in float64 (MLPs) or float32 (Transformer).
+
+Because conventions differ by one bit, \cref{tab:formats} records which index matches which hardware significand; the correspondence was checked pointwise (\cref{app:checks}). Conditions in this paper are named by their index $p$; a format name is attached only where the grids coincide. In particular, the index $p=8$ used for most ``high-precision'' runs has one significand bit fewer than bf16, and $p=2$ is a grid of signed powers of two.
+
+\begin{table}[t]
+\centering
+\caption{Precision index $p$ of the kernel \eqref{eq:q} and the hardware significands it reproduces on the normal range (checked on $2\times10^5$ samples per format, \cref{app:checks}). Only $p\in\{2,4,5,8,11,24\}$ appear in the experiments.}
+\label{tab:formats}
+\small
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$p$ & significant bits & unit roundoff & identical grid \\
+\midrule
+2 & 1 & $2^{-1}$ & none (signed powers of two) \\
+3 & 2 & $2^{-2}$ & E2M1 \\
+4 & 3 & $2^{-3}$ & E5M2 \\
+5 & 4 & $2^{-4}$ & E4M3 \\
+8 & 7 & $2^{-7}$ & none (one bit below bf16) \\
+9 & 8 & $2^{-8}$ & bf16 \\
+11 & 10 & $2^{-10}$ & none (one bit below fp16) \\
+12 & 11 & $2^{-11}$ & fp16 \\
+24 & 23 & $2^{-23}$ & none (used as the reference) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Orbit sensitivity.}
+For $\sigma\in[\ell,1]$ let $x_0=\sigma$ and $x_t=p_t(x_{t-1})$, and set
+\begin{equation}
+\label{eq:sens}
+S_K(\sigma)=\max_{1\le j\le K}\prod_{l=j}^{K}\big|p_l'(x_{l-1})\big|,\qquad S(K)=\max_{\sigma\in[\ell,1]}S_K(\sigma).
+\end{equation}
+$S_K(\sigma)$ is the largest factor by which a scalar perturbation injected before step $j$ is amplified on its way to the output. It needs no matrix: $O(K)$ operations per grid point, on a grid of 400 values of $\sigma$.
+
+\begin{definition}[Prefix-maximal sensitivity]
+\label{def:sbar}
+$\Sbar(K)=\max_{1\le t\le K}S(t)$.
+\end{definition}
+
+The prefix maximum is a modeling device, not part of any bound. The terminal value $S(K)$ is what a first-order bound needs (\cref{prop:envelope}), but it cannot index a law across $K$: a final step of Newton type has $p'(1)=0$ and multiplies every suffix product by a number near zero. For the reference design at $\ell=10^{-3}$ the prefixes give $S(5)=609$, $S(6)=60$ and $S(7)=2.5\times10^{-3}$, so a law built on $S(7)$ would predict an error $470\times$ below the measured one (\cref{fig:ratchet}).
+
+\paragraph{Error decomposition.}
+We write $\err=\|X_K-\polar(M)\|_2$ and split off the subspace error $\suberr=\|\polar(X_K)-\polar(M)\|_2$; the rest is error in the singular values. Over 12 cells, $\suberr$ accounts for $86$--$100\%$ of $\err$.
+
+%=====================================================================
+\section{What is proved}
+\label{sec:proved}
+
+\begin{lemma}[Exact steps preserve the polar factor; standard]
+\label{lem:invariance}
+Let $X=U\Sigma V^\top$ have full column rank and let $P$ be the step \eqref{eq:step}. Then $P(X)=U\,p(\Sigma)\,V^\top$. If $p(\sigma_i)>0$ for all $i$, then $\polar(P(X))=\polar(X)$. The same holds for any composition of such steps.
+\end{lemma}
+
+\begin{proof}
+$XX^\top=U\Sigma^2U^\top$ gives $(XX^\top)X=U\Sigma^3V^\top$ and $(XX^\top)^2X=U\Sigma^5V^\top$. Positivity of $p(\sigma_i)$ keeps $U$ and $V$ as the singular vectors; induct over the composition.
+\end{proof}
+
+The positivity condition is needed: if $p(\sigma_i)<0$, the corresponding column of the polar factor changes sign. In exact arithmetic the polar factor of the reference iteration stays fixed to $4\times10^{-14}$ over all six steps at $\ell=10^{-3}$.
+
+\begin{corollary}[The cast error is never removed]
+\label{cor:cast}
+Let $\hat X_0=q_p(X_0)$ have full column rank, and suppose the subsequent steps are exact and positive on $\sigma(\hat X_0)$. Then $\polar(X_K)=\polar(\hat X_0)$ for every $K$ and every design, so the subspace error $\|\polar(\hat X_0)-\polar(X_0)\|_2$ committed by the cast is carried unchanged to the output. With rounded steps, every additional contribution to $\suberr$ is created by the $2K$ in-loop roundings.
+\end{corollary}
+
+The corollary says nothing about how the contributions combine; that part is measured. At $d=64$, $p=8$, $\ell=10^{-3}$ the floor is $0.394$, $0.263$ and $0.258$ at $K=5$, $6$ and $7$: it saturates in $K$. The $2K+1=13$ first-order responses at $K=6$ add in quadrature, and $84$--$86\%$ of their sum comes from the cast, which is the most expensive rounding because it is made while the spectrum still spans $[\ell,1]$.
+
+\begin{theorem}[First-order response of the polar factor]
+\label{thm:response}
+Let $\hat M=U\Sigma V^\top\in\mathbb R^{m\times n}$, $m\ge n$, have full column rank, with $U\in\mathbb R^{m\times n}$ and $\sigma_{\min}(\hat M)=\ell$. For a perturbation $E$ let $F=U^\top EV\in\mathbb R^{n\times n}$ and $W_{ij}=1/(\sigma_i+\sigma_j)$. Then
+\begin{equation}
+\label{eq:response}
+\polar(\hat M+E)-\polar(\hat M)=\underbrace{U\big[W\circ(F-F^\top)\big]V^\top}_{\text{inside }\mathrm{range}(U)}+\underbrace{(I-UU^\top)\,E\,(\hat M^\top\hat M)^{-1/2}}_{\text{in }\mathrm{range}(U)^\perp}+O(\|E\|_2^2).
+\end{equation}
+\end{theorem}
+
+The proof (\cref{app:proofs}) is the standard first-order SVD perturbation argument \citep{stewart1990matrix} with the out-of-range term written separately. For square $\hat M$ the second term vanishes. Two consequences matter below. The symmetric part of $F$ does not move the polar factor at all, so rounding is expensive only while the spectrum is wide. The out-of-range term is not damped pair by pair and carries $\|E\|/\ell$ in any direction; on the rectangular momenta of \cref{sec:exp-real} it exceeds the in-range term by a median factor of $2.77$, so there the floor is set by the rotation of the column space.
+
+\begin{proposition}[First-order upper bounds]
+\label{prop:upper}
+Under the assumptions of \cref{thm:response}, to first order in $\|E\|_2$,
+\[
+\suberr\;\le\;\frac{\|E\|_2}{\ell}\ \ (m=n),\qquad \suberr\;\le\;\frac{\sqrt2\,\|E\|_2}{\ell}\ \ (m>n).
+\]
+\end{proposition}
+
+\begin{proof}
+$W$ is a Cauchy matrix and therefore positive semidefinite, with largest diagonal entry $1/(2\ell)$. By Schur's theorem on Hadamard products with a positive semidefinite matrix \citep[Ch.~5]{horn1991topics}, $\|W\circ Z\|_2\le\|Z\|_2/(2\ell)$ for every $Z$. With $Z=F-F^\top$ and $\|F\|_2\le\|E\|_2$, the first term of \eqref{eq:response} has norm at most $\|E\|_2/\ell$. The second term has norm at most $\|E\|_2\,\|(\hat M^\top\hat M)^{-1/2}\|_2=\|E\|_2/\ell$. The two terms have column spaces in $\mathrm{range}(U)$ and its complement, so the squared norm of their sum is at most the sum of their squared norms.
+\end{proof}
+
+An entrywise bound $W_{ij}\le1/(2\ell)$ alone would not suffice for the first step, since a Hadamard product with a matrix of bounded entries can increase the spectral norm; positive semidefiniteness is what makes the argument work.
+
+\begin{remark}[The square constant fails for rectangular matrices]
+\label{rem:rect}
+Take $\hat M=[e_1,e_2]\in\mathbb R^{3\times2}$ and $E=t\,(e_1e_2^\top+e_3e_1^\top)$. Then $\|\polar(\hat M+E)-\polar(\hat M)\|_2=\tfrac{\sqrt5}{2}\,t+O(t^2)$, while $2\|E\|_2/(\sigma_{\min}(\hat M)+\sigma_{\min}(\hat M+E))=t+O(t^2)$; at $t=10^{-2}$ the ratio is $1.115$. A numerical search over $E$ raises the first-order ratio to $1.1547$, between the proved $\sqrt2$ and the square value $1$ (\cref{app:checks}). The bound of \citet{li1995polar} quoted in \cref{prop:matrixfree} is therefore stated for square matrices only; rectangular versions carry different constants \citep{li1995polar,li2006rectangular}.
+\end{remark}
+
+\begin{remark}[No matching lower bound]
+A lower bound of order $\|E\|/\ell$ fails for general $E$: with $D$ diagonal and $E=UDV^\top$, $F=D$ is symmetric, both terms of \eqref{eq:response} vanish, and $\polar(\hat M+E)=\polar(\hat M)$ exactly. Any lower bound must assume that the rounding is non-degenerate in the skew and out-of-range channels. Measured, the floor constant $C(\ell)=\suberr/u$ follows \eqref{eq:response} over four decades of $\ell$ (predicted/measured $0.49$--$1.06$ at $d=64$, $p=12$), but its log--log slope rises from $0.2$ to $1.17$ across that range. The often-quoted exponent $-0.73$ is the chord of this crossover, not a local rate. We claim the upper bound $O(u/\ell)$ and nothing about the actual rate.
+\end{remark}
+
+Three further statements are proved in \cref{app:proofs} and used only to delimit the calibrated part.
+
+\begin{proposition}[Matrix-free bound, square case]
+\label{prop:matrixfree}
+For square nonsingular $A,B$, $\|\polar(A)-\polar(B)\|_2\le2\|A-B\|_2/(\sigma_{\min}(A)+\sigma_{\min}(B))$ \citep{li1995polar}. With $A=q_p(\hat M)$, $B=\hat M$ and $E=A-B$, this gives $\suberr\le2\|E\|_2/(2\ell-\|E\|_2)$, where $\|E\|_2$ can be obtained by power iteration on $E^\top E$.
+\end{proposition}
+
+On the 24 cells where it was evaluated, this bound held in every cell and was loose by $2.1$--$14.0\times$ (median $5.7\times$); replacing $\|E\|_2$ by $\|E\|_F$ keeps it valid but loose by $6.3$--$45\times$.
+
+\begin{proposition}[Spectral information is not enough]
+\label{prop:nospectral}
+No function of the singular values of $X$ upper-bounds $\|\polar(X)-\polar(M)\|_2$.
+\end{proposition}
+
+\begin{proposition}[Scalar first-order envelope]
+\label{prop:envelope}
+Let the scalar orbit be perturbed by $|\delta_t|\le\rho u$ at each of its $2K+1$ roundings, with each $p_l$ continuously differentiable on a window containing all perturbed orbits. Then, as $u\to0$, $|x_K-\hat x_K|\le(2K+1)\,\rho u\max\{1,S(K)\}+O(u^2)$. Since $\Sbar(K)\ge\max\{1,S(K)\}$, the bound also holds with $\Sbar(K)$.
+\end{proposition}
+
+At $\ell=10^{-3}$, $p=8$, $K=6$ this envelope gives $31$ where $0.263$ is measured. It is valid in all 24 cells tested and loose by $16$--$1048\times$ (median $41\times$), because it replaces every signed response by its modulus. The second-order remainder already exceeds the first-order term at $p=8$ (\cref{app:proofs}), so at low precision the envelope is a first-order statement and nothing more. \Cref{prop:envelope} does not cover the subspace floor: the off-diagonal gain of a step is not dominated by $|p'|$ near an interior zero of $p'$ (a Newton step has $p'(1)=0$ but off-diagonal gain $1/2$ at $(1,1)$), which is why the size of the floor has to be measured.
+
+%=====================================================================
+\section{What is calibrated}
+\label{sec:calibrated}
+
+\subsection{The two-term law}
+
+\begin{emplaw}[Two-term law; calibrated, not proved]
+\label{law:twoterm}
+For a design with exact error $E_K$ and prefix-maximal sensitivity $\Sbar(K)$, run in the storage model at index $p$ ($u=2^{-p}$) with an exponent range that does not bind,
+\begin{equation}
+\label{eq:law}
+\err\;\approx\;J(K)\;:=\;E_K+c\,u\,\Sbar(K),\qquad c=0.142 .
+\end{equation}
+\end{emplaw}
+
+\textit{Calibration and validation.} The constant was fitted on the synthetic family of \cref{sec:exp-protocol}. Across all 192 conditions of the design family the prediction is within a factor $1.6$ of the measurement (worst $1.60$; median measured/predicted $0.99$, 95\% CI $[0.98,1.00]$). Past the stopping point, on a sweep of $\ell\in[10^{-4},10^{-1}]$ and $p\in[4,24]$ with 90 cells per dimension, the measurement lies within $0.76$--$1.46\times$ of the prediction; the median predicted/measured ratio is $1.11$ (95\% CI $[1.07,1.14]$) at $d=64$ and $1.10$ ($[1.08,1.13]$) at $d=128$. On the reference cell ($\ell=10^{-3}$, $d=64$, $K=6$; $E_6=1.623\times10^{-3}$, $\Sbar(6)=609.6$) the ratio over $p=6,\dots,24$ is $0.82$--$1.34$ (\cref{tab:cert}). The reference step counts sit at the interior minimum of $J$, where the floor dominates for $p\le8$ and the exact error for $p\ge20$.
+
+\textit{What the law is not.} It is not a bound: the proved envelope of the same shape (\cref{prop:envelope}) is two orders of magnitude larger, and the factor between them is a cancellation property of the data. Nor is $c$ a property of the design alone: across a 37-design family it ranges from $-0.08$ to $0.25$ (\cref{app:negative}), and three other kernel arithmetic variants (float32 accumulation, rounding after every product, stochastic rounding) keep the $u$-scaling and the $K$-dependence but move $c$ by up to $2.2\times$ (\cref{app:kernels}). A user of a different kernel should refit $c$; eight runs suffice to predict a held-out grid to $0.58$--$1.19\times$ (median $0.85$). On held-out shapes and spectra the law predicts a median $0.42$ of the measurement (\cref{tab:boot}), so out of family it is optimistic by a factor of about $2.4$. Finally, the law does not design: minimizing $J$ over the coefficients lands on the boundary of the search space, and its argmin is $1.58\times$ worse than the reference design at $p=8$ (\cref{app:negative}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_ratchet.pdf}
+\caption{Why the law uses the prefix maximum. Both panels come from our independent re-implementation of the design and the kernel (\cref{app:checks}), not from the original measurement scripts. (a) Prefix sensitivities of the $K=7$ reference design at $\ell=10^{-3}$: $S(t)$ peaks at $t=5$ and the Newton-type seventh step collapses it. (b) Measured floor at $d=64$ (median and range over six matrices) for $p=8$ and $p=11$, against the law with $\Sbar(K)$ (dashed) and with the terminal value $\max\{1,S(K)\}$ (dotted). The terminal-value law falls by three decades while the floor stays flat.}
+\label{fig:ratchet}
+\end{figure}
+
+\subsection{The size of the subspace floor}
+\label{sec:constant}
+
+\begin{observation}[The first-order formula predicts the floor; measured]
+Evaluated with the actual cast perturbation $E=q_p(\hat M)-\hat M$, \cref{thm:response} predicts the measured subspace error within $10\%$ in $52$ of $54$ square synthetic cells (\cref{tab:thm2}); one of the two exceptions is a cell that saturates at $\suberr=2$. On the 500 rectangular momentum matrices of \cref{sec:exp-real} the two-term prediction is within $0.6\%$ in all 500 cells at $p=8$ and within $0.1\%$ at $p=16$; the in-range term alone gives $0.35\times$ the measurement.
+\end{observation}
+
+A spectrum-only proxy explains most of the floor's size. For an exchangeable perturbation with entry rms $\hat v=\|\hat M\|_F/\sqrt{3d}$ the first term of \eqref{eq:response} has norm $2\sqrt2\,\hat v\,\|W\|_F/\sqrt d$. Divided by this proxy, the measured floor is a median $6.07\,u$ over 240 cells (95\% CI $[5.98,6.14]$; $89\%$ of cells within $\pm25\%$) and $6.04\,u$ on 64 held-out cells (\cref{tab:dnorm}). The constant factors as
+\[
+6.07\;=\;\underbrace{1.471}_{\text{derived}}\times\underbrace{2\sqrt2}_{\text{derived}}\times\underbrace{1.46}_{\text{measured}} .
+\]
+The first factor is the rms of the cast relative to $u/\sqrt3$: for a log-uniform mantissa on $[\tfrac12,1)$, $\mathbb E[m^{-2}]=3/(2\ln2)$, and $\sqrt{3/(2\ln 2)}=1.471$ reproduces the measured cast rms to $0.6\%$. The second is the norm of the operator $T(e_{ij})=(\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$ of \cref{thm:response} on an exchangeable perturbation. The third, $1.46$, is a median over cells that span $1.26$--$1.86$. It splits into a profile factor $g=1.31$, which a coarse-grained variance-profile operator of the spectrum reproduces to $1.2\%$ at the median (180 cells), and a residual multiplicity $m=1.11$ that is defined as what remains; $m$ is counted from the loop and not modeled (\cref{app:constant}).
+
+\subsection{Margins}
+
+The safety factor is the remaining constant, and it is a policy rather than a measurement. Multiplying the argument of each step by $1/s$ lowers that step's upper edge, so $s$ buys tolerance of a start that is slightly too large, not a smaller floor. In the kernel at $p=4$, the largest excess $\delta^\star$ of the starting top singular value for which the six-step orbit stays below $10$ is $0.0075$ at $s=1.01$ and $0.048$ at $s=1.035$ ($0.010$ and $0.035$ at $p=5$).
+
+%=====================================================================
+\section{Decision rules built on the law}
+\label{sec:rules}
+
+\subsection{Stopping at a target accuracy}
+
+Two readings of \eqref{eq:law} suggest a stopping rule. The crossing rule $K_{\mathrm{cross}}=\min\{K: E_K\le u\,\Sbar(K)\}$ asks where the precision term overtakes the exact term. On frozen real momentum spectra it stops one to four steps before the error minimum and costs up to $16.7\times$ in error (\cref{tab:crossing}), because it compares the levels of the two terms rather than their slopes. The rule we recommend asks for the first $K$ that meets a stated accuracy.
+
+\begin{rul}[Target-accuracy stopping; calibrated]
+\label{rule:target}
+Given $\varepsilon$ and a maximal step count $K_{\max}$, return $K(\varepsilon)=\min\{K\le K_{\max}:J(K)\le\varepsilon\}$, or refuse if $\varepsilon<\min_{K\le K_{\max}}J(K)$.
+\end{rul}
+
+That the rule returns a finite $K$ whenever it does not refuse is immediate; its value lies in how well $J$ tracks the measurement. Over $d\in\{64,128\}$, three values of $\ell$, four precisions and eight targets from $0.3$ to $10^{-4}$, the returned step count met $\err\le1.16\,\varepsilon$ in all 62 defined cells (median $0.45\,\varepsilon$) and $\err\le\varepsilon$ in 60 of 62 (\cref{tab:stop}). The rule is not monotone in $\varepsilon$ (it moves the expected way for 26 of 44 consecutive target pairs), but both members of every inverted pair still meet their targets. At $\ell=10^{-3}$, $p=10$ the predicted floor is $0.0845$ and smaller targets are refused.
+
+The rule needs $\ell$, which a caller does not know. Over 36 cells with three targets each (\cref{tab:ellhat}), under-estimating $\ell$ is safe and costs arithmetic: with $\hat\ell=\alpha\ell$, $\alpha\le0.5$, no target was missed and the error stayed below $0.99\,\varepsilon$. Over-estimating is neither safe nor visible: at $\alpha=10$ targets were missed by up to $244\,\varepsilon$ and the caller's own prediction was low by up to $1275\times$, because a design fitted to $[\hat\ell,1]$ leaves the polynomial outside its minimax interval below $\hat\ell$. The minimal singular value should be passed as a lower bound.
+
+\subsection{Allocating bits across slots}
+
+Given $K$ steps and a budget of $B$ bits over the $K+1$ slots (cast and steps), which slot deserves them? Let $\kappa_t=\err(\text{only slot }t\text{ rounded at }p)/u$ be the response to slot $t$ alone.
+
+\begin{emplaw}[Max form; calibrated]
+\label{law:max}
+$\err\approx\max_{0\le t\le K}\kappa_t\,2^{-p_t}$, with best allocation $p^\star_t=\log_2\kappa_t+\tfrac1n\big(B-\sum_s\log_2\kappa_s\big)$, $n=K+1$.
+\end{emplaw}
+
+Under this model the gain over uniform precision at equal budget is at most $\max_t\kappa_t/(\prod_t\kappa_t)^{1/n}$ and equals one when the $\kappa_t$ are equal. The measured ratios $\err/\max_t(\text{slot})=1.00$--$1.21$ against $\err/\sum_t(\text{slot})=0.71$--$1.00$ on synthetic cells support the maximum over the sum. On synthetic logspace spectra the per-slot responses fall by about $2.2$ per slot to a plateau near $1.1u$, with a first-slot premium of $3.35$ bits at $\ell=10^{-2}$ and $5.77$ bits at $10^{-3}$ (\cref{tab:slots}). Fitting $\kappa_t\approx\max\{(\kappa/\ell)\rho^t,1.1\}$ with $\kappa\approx0.06$, $\rho\approx0.45$ gives a matrix-free schedule: the first slot takes $\log_2(1/\ell)-4.2$ bits more than the tail and each later slot $1.2$ bits fewer than the one before. Over 48 synthetic cells it gains a median $3.06\times$ over uniform precision (95\% CI $[2.24,4.76]$), and its integer rounding is exactly optimal in 44 of 48 (\cref{tab:schedule}).
+
+The mechanism is the width of the spectrum, not the step index, and real momenta are narrow. On the 500 real momentum matrices the per-slot responses at $p=8$, $K=6$ are $2.36u$, $1.57u$, $1.37u$ and a $1.27u$ plateau, a premium of $0.90$ bits, and the graded schedule gains nothing (median $1.000$; \cref{tab:premium}). Moving one bit from a tail slot to the first pays only if the premium exceeds two bits.
+
+\textit{Negative result: online sensing.} Four matrix-free sensors (progress $\|X_t-X_{t-1}\|_F$, injected noise, the defect $\|X_tX_t^\top-I\|_F/\|X_tX_t^\top\|_F$, and a two-iteration estimate of $\lambda_{\max}$) with an exit rule that widens a slot while progress exceeds its noise changed nothing: each run ended at the error of the format it started from. Power iteration sees $\sigma_{\max}$ cheaply, but the plateau is set by $\ell=\sigma_{\min}/\sigma_{\max}$, and a few-vector estimate of the bottom of the spectrum has neither a bound nor a small variance. Per matrix there is also little to allocate: on 80 real momenta the best quarter by any measurable feature recovers $26$--$27\%$ of the gain of E4M3 over E5M2, as does a random quarter, and every matrix is within $1.15\times$ of its best error at $K=4$ or $5$.
+
+%=====================================================================
+\section{Experiments in the storage emulation}
+\label{sec:exp}
+
+\subsection{Protocol}
+\label{sec:exp-protocol}
+
+Every number in this section is a field of a JSON file written by one of the scripts listed in \cref{app:repro}. All scripts are pure NumPy/SciPy and run on one CPU core; the full sequence takes about five hours, two of them for the Transformer. The synthetic family is $M=U\Sigma V^\top$ with random orthogonal $U,V$ and logarithmically spaced singular values from $1$ to $\ell$, for $d\in\{32,64,128\}$, $\ell\in[3\cdot10^{-5},3\cdot10^{-1}]$ and $p\in\{4,\dots,24\}$, with the reference design unless stated otherwise. In the training experiments the error is read on the design window, the directions with $\sigma\ge0.05\,\|M\|_F$, because the error over the full spectrum is dominated by truncation that no precision can remove.
+
+\subsection{The floor on synthetic spectra}
+
+The floor is nearly flat in $K$ ($1.5\times$ from five to seven steps) and linear in $u$ ($3.75\times$ for a $4\times$ change of $u$ at $\ell=10^{-2}$). The terminal sensitivity is unusable as a predictor: the last step of the $K=7$ design is of Newton type and $S(7)=2.5\times10^{-3}$ would put the law $470\times$ too low (\cref{fig:ratchet}).
+
+\subsection{Real momenta}
+\label{sec:exp-real}
+
+A two-layer MLP (input 32, hidden 128, 10 classes) is trained for 500 steps with Muon on the hidden weight, and all 500 momentum matrices ($128\times32$, median dynamic range $0.150$) are replayed through the kernel. The first-order formula with both terms reproduces the measured subspace error within $0.6\%$ in every cell at $p=8$; the residual of the in-range-only prediction scales as $u^{2.04}$ (\cref{tab:momenta}).
+
+\subsection{Training with the emulated kernel: MLPs}
+\label{sec:exp-mlp}
+
+We ran the kernel inside training on the scikit-learn digits and diabetes datasets \citep{pedregosa2011sklearn}: on digits a five-layer MLP with four hidden layers of width 128 and a two-block residual MLP (eight seed-runs in total), on diabetes a four-layer MLP (three seeds), with Muon on every hidden weight and seven precision conditions (\cref{tab:mlp}). The loss barely moves: on digits the final training loss spans $5.77$--$7.39\times10^{-5}$ at accuracy $0.977$--$0.980$. What moves is stability. At the reference safety $s=1.01$, the $p=4$ (E5M2) kernel blew up in 6 of 11 seed-runs within 400 steps and the $p=5$ (E4M3) kernel once; over $1{,}200$ steps and 25 seeds, every $p=4$ run at $s=1.01$ failed (\cref{tab:census}).
+
+\paragraph{How a run escapes.}
+The failure is not an optimizer instability. The weights move by $1$--$2\%$ per step, and then, inside a single call, the iterate's norm grows by about twenty orders of magnitude. Tracing the largest singular value through the call shows the mechanism. In exact arithmetic it lands on the upper edge of each of the six rounds; at $p=4$ a rounding of about $0.1\%$ in the first round puts the iterate past the quintic's extremum, the second round returns it $14\%$ above its edge instead of below, and the quintic, whose gain beyond the edge is $2.2\times$ at $1.5$ times the edge and $9.3\times$ at twice the edge, does the rest (\cref{app:escape}). The same trace appears in all four instrumented failures. A Hessian-based estimate of the loop gain stays below one on five of six trajectories (maximum $0.83$) and exceeds it in one isolated estimate ($7.3$) on the sixth, so the usual training-dynamics explanation is not supported.
+
+\paragraph{Safety and clamping.}
+Rescaling the iterate into its window whenever an estimate of $\sigma_{\max}$ exceeds the round's upper edge (the \emph{clamp}) let all 50 long runs finish, while cutting the learning rate by $10\%$ left 7 of 11 short runs failing. Per call, the failure rate at $s=1.01$ is 1 in $1{,}600$ on digits and 1 in 109 on diabetes; at $s=1.035$ it is 1 in $5{,}872$ on digits and zero in $90{,}000$ calls on diabetes, and with the clamp there was no failure in $210{,}000$ calls (\cref{tab:census}). Calls within a run are dependent, so inference is at the seed level: on digits 25 of 25 runs failed at $s=1.01$ against 17 of 25 at $1.035$ (Fisher $p=4.0\times10^{-3}$), and on diabetes 25 of 25 against 0 of 25 ($p=1.6\times10^{-14}$; \cref{tab:seed}). The hazard is not stationary in time: a run that has survived a few hundred steps is slower to fail, not safe. A four-iteration power estimate for the clamp costs $3.98\%$ of the iteration's FLOPs and $6.0\%$ of step time at $128\times128$; one iteration costs $0.99\%$ of the FLOPs and was not resolved as worse at this horizon (\cref{app:clamp}).
+
+\subsection{A character-level Transformer}
+\label{sec:exp-transformer}
+
+The MLPs are not sequence models and their matrices are small. We therefore trained a pre-norm decoder-only Transformer (four layers, $d_{\mathrm{model}}=128$, four heads, SwiGLU, tied embeddings; $0.805$M parameters) on character-level Tiny Shakespeare \citep{karpathy2015charrnn}, with Muon on all 28 body matrices and AdamW elsewhere, for 600 steps of 512 tokens ($307{,}200$ tokens), five seeds and sixteen conditions (\cref{app:transformer}).
+
+\paragraph{Scope.} This experiment is small on every axis: $0.8$M parameters, 600 steps, about $3\times10^5$ tokens, validation on six held-out batches, and the storage emulation on CPU rather than hardware arithmetic. It shows that the kernel-level phenomena survive in a sequence model whose momenta are mostly outside the design window; it does not show that they transfer to tensor-core kernels or to language models trained on $10^9$ tokens or more. We make no such claim.
+
+\begin{table}[t]
+\centering
+\caption{Character-level Transformer, five seeds per condition, 600 steps of 512 tokens, $0.805$M parameters. Budget $\sum_tp_t$ counts the cast and every step. $\delta$ is the precision-only update error against the same design and step count with float32 storage (median over 240 sampled calls); the last column divides it by $c\,u\,\Sbar$ with $c=0.142$, $\Sbar=76.9$. All sixteen conditions are in \cref{tab:transformer}.}
+\label{tab:tf-main}
+\small
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+condition & budget & validation loss & $\delta$ & $\delta/(c\,u\,\Sbar)$ \\
+\midrule
+float32 (reference), $K=6$ & 168 & $2.2197\pm0.023$ & 0 & -- \\
+$p=8$, $K=6$ & 56 & $2.2384\pm0.022$ & $5.8\times10^{-2}$ & 1.35 \\
+$p=5$ (E4M3), $K=4$ & 25 & $2.2165\pm0.017$ & $2.7\times10^{-1}$ & 0.79 \\
+$p=4$ (E5M2), $K=4$ & 20 & $2.2122\pm0.019$ & $4.9\times10^{-1}$ & 0.72 \\
+$p=2$, $K=4$, clamp & 10 & $2.1994\pm0.037$ & $9.8\times10^{-1}$ & 0.36 \\
+$p=2$, $K=4$, no clamp & 10 & $3.4136\pm0.022$ & $3.1\times10^{13}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The loss does not separate the precisions.}
+Fifteen of the sixteen conditions end with validation loss between $2.19$ and $2.28$; the float32 reference kernel ends at $2.2197\pm0.023$, and no clamped run diverges (\cref{tab:tf-main}). Over the twelve conditions that differ in budget, the rank correlation between budget and final loss is $+0.68$, that is, the cheaper kernels end nominally lower, with a seed spread of $\pm0.02$--$0.05$. At this scale, loss differences of this size are not evidence either way.
+
+\paragraph{The update error does.}
+Per sampled call we measure the precision-only error $\delta=\|X_{\mathrm{mode}}-X_{32}\|_F/\|X_{32}\|_F$ against the same design and step count with float32 storage. It is $7.3\times10^{-3}$ at $p=11$, $5.8\times10^{-2}$ at $p=8$, $0.27$ at $p=5$, $0.49$ at $p=4$ and $0.98$ at $p=2$, in the order of $u$. With the design's $\Sbar=76.9$, the value $c\,u\,\Sbar$ is within $0.72$--$1.36\times$ of $\delta$ for the six format and step-count combinations from $p=11$ to $p=4$. It overestimates $\delta$ by $2.8\times$ at $p=2$, where $\delta$ saturates near one, and by $3.8\times$ for the hybrid schedule, whose wider early slots the single-format prediction ignores. Because $\delta$ is a relative Frobenius error and \eqref{eq:law} was calibrated on the spectral error, this agreement is an observation, not a test of the law.
+
+\paragraph{The clamp decides survival at $p=2$.}
+At $p=2$ the third round's estimated $\sigma_{\max}$ exceeds its upper edge by a median $17\%$ on $99.74\pm0.14\%$ of calls (five seeds, $99.58$--$99.97\%$ per seed; \cref{tab:census-tf}). With the clamp the five seeds end at $2.199\pm0.037$; without it all five fail at $3.414\pm0.022$. The excess does not fade with training: over 600 steps on three seeds, and to $1{,}200$ steps, the second round, inside its edge in the first 120 steps, is $15\%$ outside it on $80\%$ of calls after step 600, and the share of $p=2$ calls above $1.01$ times the edge rises from $46\%$ to $60\%$. At $p=8$ and $p=5$ not one of $302{,}400$ and $201{,}600$ calls exceeds $1.01$; there the clamp only repairs ties at the converged edge (median $1.00008$) and changes no loss. At momentum $0.90$ instead of $0.95$ the four clamped conditions end within $0.08$ of each other and the split between $p=2$ and the rest is unchanged (\cref{tab:momentum}).
+
+\paragraph{The window is a minority of the update.}
+The normalized momentum's $\ell$ ranges from $2.1\times10^{-9}$ (attention output) to $4.0\times10^{-4}$ (up and gate projections), far below the design's $\ell_0=10^{-2}$: $9$--$62\%$ of directions fall below $\ell_0$ and only $17$--$53\%$ lie inside the design window (\cref{tab:spectra}). The law describes the part of the update that the polynomial keeps. Accordingly, an $\ell$-based allocation at matched budget does not beat uniform precision here, and $K=5$ raises $\delta$ by $1.1$--$1.2\times$ over $K=4$, because the truncation the fifth step removes ($E_4=1.5\times10^{-2}$ against $E_5=3.6\times10^{-6}$) is already below the floor.
+
+\subsection{Step budget, fp8 exponent range, and mixed precision}
+\label{sec:exp-budget}
+
+\Cref{tab:budget} sweeps the step count on 80 momentum matrices of a five-layer digits run at $\ell_0=10^{-2}$, and \cref{fig:budget} plots the same data against the budget. In every format the window error stops falling at $K=5$: the sixth step costs one more stored width (eight bits at $p=8$) for less than $1.5\%$, and the smallest step count within $1.15\times$ of each matrix's best error is $K=5$ for 69 of the 80 matrices and $K=4$ for the other 11. A hybrid schedule with a $p=4$ body and a budget of 40 errs by $0.145$, six times more than $p=8$ at four steps for the same budget ($0.0243$): outside a narrow window, mixing precisions is dominated by spending the bits on steps. The measured frontier is ($p=4$, $K=4$), ($p=5$, $K=4$--$5$), ($p=8$, $K=4$--$5$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\linewidth]{figs/fig_budget.pdf}
+\caption{Budget against window error on the 80 momentum matrices of \cref{tab:budget}: three uniform precisions at $K=2$--$6$ and the two hybrid schedules at $K=6$; the grey staircase is the frontier of the plotted points. The frontier bends at ($p=5$, budget 25) and ($p=8$, budget 40) and is nearly flat between them. All values are medians from \cref{tab:budget}.}
+\label{fig:budget}
+\end{figure}
+
+\paragraph{The fp8 exponent range.}
+In the normal range each fp8 grid is the kernel's: E4M3 coincides with $q_5$ and E5M2 with $q_4$ on every one of 4000 window points checked. With subnormals and saturation modeled, at $d=64$, $K=6$ and five seeds, the E4M3 floor is within $0.3$--$3.2\%$ of the unlimited-exponent $q_5$ floor at four dynamic ranges, and the E5M2 floor is $1.86$--$2.09\times$ the E4M3 floor, the factor two that one significand bit predicts (\cref{tab:fp8}). From $\ell=1.3\times10^{-2}$ downwards some stored directions are subnormal, and below $\ell\approx6\times10^{-4}$ every format sits at the cap.
+
+\paragraph{Where precision pays.}
+At $p=4$ and $\ell=10^{-3}$ the reference safety blows up in 12 of 12 runs of a 12-spectrum census, and the smallest safety that prevents it, $1.0313$, still leaves the floor at the cap. Spending bits on the first slots works inside the window: with the cast and the first step at $p=8$ and the other five steps at $p=4$, at $\ell=10^{-2}$ the blow-ups fall from 4 to 0 and the floor from $0.877$ to $0.243$ ($3.6\times$); with the cast and the first two steps at $p=8$ (budget 40) the floor is $0.146$, against $0.411$ for $p=5$ throughout (budget 35; \cref{tab:repair}). \Cref{tab:rules} collects the four rules this section supports and their measured price.
+
+\subsection{Independent re-implementation}
+\label{sec:exp-reimpl}
+
+To check that the reported behavior is not an artifact of one code base, we re-implemented the reference design (a Remez solver for each minimax quintic), the sensitivity \eqref{eq:sens} and the kernel \eqref{eq:q} from the descriptions in this paper, as a separate implementation that reuses none of the original scripts (\cref{app:checks}). The re-implementation gives $\Sbar(6)=604$ at $\ell=10^{-3}$ (original $609.6$), a peak of $76.3$ at $t=3$ for $\ell=10^{-2}$ (original $76.9$--$77.1$), and upper edges $1.00$, $1.92$, $1.71$, $1.27$, $1.01$, $1.00$ at $\ell=10^{-2}$ (original $1.00$, $1.92$, $1.71$, $1.29$, $1.02$, $1.00$). Its measured floor at $d=64$, $\ell=10^{-3}$, $K=6$, $p=8$ is $0.29$ (median of six matrices; original $0.263$), and the terminal-value law at $K=7$ falls to $5.6\times10^{-4}$ (original $5.5\times10^{-4}$). Rounding with the hardware bf16 cast instead of $q_p$ reproduces the $q_9$ floor bit for bit ($0.178$; the original $p=9$ entry is $0.198$), which confirms the correspondence of \cref{tab:formats} at the level of the floor and not only of the grid.
+
+%=====================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Orthogonalized updates and polar iterations.}
+Muon \citep{jordan2024muon} replaces the momentum by its polar factor and has been scaled to large language models \citep{liu2025muon}; Shampoo is the other main line of matrix preconditioning \citep{gupta2018shampoo}. The polynomial iterations descend from Newton--Schulz \citep{bjorck1971iterative} and from rational iterations for the polar decomposition and the matrix sign function \citep{higham1986polar,kenney1991rational,higham2008functions}. \citet{amsel2026polar} derive minimax coefficients for exact arithmetic and introduce the safety and cushion constants that are the object of this paper. \citet{shulgin2026inexact} analyze Muon with an inexact linear minimization oracle and derive the step size that a given inexactness demands; the $\delta$ of \cref{sec:exp-transformer} is a measurement of that inexactness. \citet{nguyen2026spectral} attribute Muon's stability to spectral flattening, which \cref{lem:invariance} states locally in exact arithmetic. \citet{du2026polarswitch} trade quintic chains for polynomial circuits of higher degree at a fixed FLOP budget; a circuit buys FLOPs at a fixed singular-value error, while the subspace error is not a function of the singular values (\cref{prop:nospectral}) and cannot be removed by any polynomial at fixed precision (\cref{cor:cast}). \citet{huang2026orthogonalization} reports that training quality is not monotone in orthogonalization accuracy, which is consistent in shape with our flat losses.
+
+\paragraph{Perturbation theory.}
+Perturbation bounds for the polar factor are classical \citep{mathias1993perturbation,li1995polar,li2006rectangular}, as are first-order SVD perturbation \citep{stewart1990matrix,golub2013matrix}, the backward stability of scaled Newton iterations \citep{byers2008scaling}, and $O(u)$ accuracy in two rational iterations \citep{nakatsukasa2016zolotarev}. That line assumes a fixed unit roundoff, a known spectrum and a map that is monotone near the solution. Here $K=4$--$6$ non-monotone quintics are re-rounded at every slot and can leave the interval they were fitted on, which is why the orbit's sensitivity, and not a conditioning argument alone, orders the error.
+
+\paragraph{Low precision.}
+The fp8 formats are standardized \citep{micikevicius2022fp8}, the 4-bit E2M1 format appears in block-scaled microscaling formats \citep{rouhani2023microscaling}, mixed-precision training is standard \citep{micikevicius2018mixed,gupta2015deep}, and \citet{higham2019simulating} show how to simulate such formats; we use their storage-versus-accumulation separation. Muon's optimizer state has been quantized to 8-bit blocks \citep{gupta2025muon8bit}, distributed implementations reduce its overhead \citep{chen2026dmuon}, and bits have been allocated across blocks, tensors or layers elsewhere \citep{dettmers2022optimizers,hariri2026quantize}. The allocation studied here is inside one call, across the $K+1$ slots of one iteration.
+
+%=====================================================================
+\section{Limitations and the GPU reproduction}
+\label{sec:limits}
+
+\paragraph{What the emulation does not capture.}
+The kernel rounds the stored state and intermediate to $p$ bits and accumulates in float64. Tensor-core GEMMs accumulate in float32 or narrower, in a hardware-specific order, often with split-K reductions; fp8 GEMMs require scaling recipes (per tensor or per block) that the kernel models only in \cref{tab:fp8}; and fused implementations may skip roundings that the kernel performs. The three alternative kernels of \cref{app:kernels} indicate that such changes move $c$ by up to $2.2\times$ while preserving the $u$-scaling, but none of them is hardware. The constant also depends on the spectrum family: the law captures $0.43$--$0.97$ of the measurement on logspace spectra and is $4$--$5\times$ optimistic on a two-plateau family.
+
+\paragraph{What the training experiments do not establish.}
+The largest model has $0.8$M parameters and sees $3.1\times10^5$ tokens. At that scale a flat loss is what one should expect, and it is not evidence that precision is irrelevant at scale; conversely, the escape mechanism might be rarer or more frequent in large models, whose momenta have different spectra. The frontier of \cref{sec:exp-budget} comes from $128\times128$ and $128\times64$ momenta at $\ell_0=10^{-2}$, where the median dynamic range of $2\times10^{-10}$ leaves most of the spectrum outside the window. No online rule for choosing precision worked.
+
+\paragraph{A protocol for the GPU reproduction.}
+The next step is to repeat the measurements on hardware. We fix the predictions now, so that the experiment can falsify them.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Kernel replay, no training.} Record momentum matrices from an fp32 training run of a GPT-2-small-class model (about $1.2\times10^8$ parameters) at several checkpoints, and replay them through (i) the storage emulation, (ii) bf16 GEMMs with float32 accumulation, (iii) fp8 GEMMs with per-tensor scaling, and (iv) block-scaled formats where the hardware supports them. Report, per cell, the hardware error divided by the emulated error at the matching index.
+\emph{Prediction H1}: with bf16 storage the hardware floor matches the emulated $p=9$ floor within the spread already shown by the emulated kernel variants ($0.45$--$1.70\times$, \cref{tab:kernels}), not the $p=8$ floor, which is $1.3$--$1.7\times$ larger in the emulation (\cref{tab:cert,tab:reimpl}). \emph{Prediction H2}: the $u$-scaling and the saturation in $K$ persist; a refit $c$ lies within $2.2\times$ of $0.142$, and the eight-run refit predicts held-out cells within the $0.58$--$1.19\times$ observed on CPU.
+\item \textbf{The escape on hardware.} Run the window census of \cref{sec:exp-transformer} with E5M2 storage at $s=1.01$ and $s=1.035$, with and without the clamp. \emph{Prediction H3}: escapes occur at $s=1.01$ and vanish with the clamp; $s=1.035$ lowers but does not eliminate the per-call rate. Inference uses seeds, not calls, as the unit.
+\item \textbf{Training at scale.} Train models of about $1.2\times10^8$ and $3.5\times10^8$ parameters on about $10^9$ tokens, three seeds per condition, with the iteration at bf16, E4M3 and E5M2 storage, the two safety factors, and the clamp. Record validation loss, the per-call hazard and the window census. Here we make no prediction about the loss; whether it stays insensitive to storage precision at this scale is the open question the experiment answers. By the $6ND$ rule at $40\%$ utilization, one run of the smaller model costs roughly two A100-hours.
+\end{enumerate}
+A failure of H1 would mean that accumulation, not storage, dominates on hardware, and that the kernel model must be replaced; a failure of H2 would withdraw \cref{law:twoterm} as a practical tool; a failure of H3 would mean that the stability results are artifacts of the emulation.
+
+%=====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Minimax coefficients for polar iterations are optimal in exact arithmetic. With low-precision storage the iteration acquires a floor that we can locate exactly and bound to first order, but whose size we can only predict through a calibrated law. The exact steps never touch the singular subspaces, so the floor is a subspace error created by rounding, and the cast's part of it survives every later step. Its size follows $c\,u\,\Sbar(K)$ with a constant that must be refit for each kernel. In the emulation, the safety factor acts as a margin against escapes rather than as a convergence parameter, the fifth step reaches the plateau, and mixing precisions pays only inside a narrow window. Whether these conclusions hold on GPU tensor cores and at the scale where Muon is used is the question \cref{sec:limits} sets up and this paper does not answer.
+
+\section*{Broader impact statement}
+This work concerns the numerical accuracy of an optimizer subroutine. Its direct effect is on the cost and reliability of training; we see no specific societal risk beyond those of the models trained with it.
+
+\bibliography{refs}
+\bibliographystyle{tmlr}
+
+\newpage
+\appendix
+\input{appendix.tex}
 
 \end{document}

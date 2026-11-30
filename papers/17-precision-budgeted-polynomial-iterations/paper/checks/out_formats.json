@@ -1,0 +1,44 @@
+{
+ "E2M1": {
+  "p_matching": 3,
+  "fraction_equal": 0.84013,
+  "fraction_equal_at_p_minus_1": 0.679345
+ },
+ "E5M2": {
+  "p_matching": 4,
+  "fraction_equal": 1.0,
+  "fraction_equal_at_p_minus_1": 0.497435
+ },
+ "E4M3": {
+  "p_matching": 5,
+  "fraction_equal": 1.0,
+  "fraction_equal_at_p_minus_1": 0.51059
+ },
+ "bf16": {
+  "p_matching": 9,
+  "fraction_equal": 1.0,
+  "fraction_equal_at_p_minus_1": 0.50059
+ },
+ "fp16": {
+  "p_matching": 12,
+  "fraction_equal": 1.0,
+  "fraction_equal_at_p_minus_1": 0.498505
+ },
+ "fp32": {
+  "p_matching": 25,
+  "fraction_equal": 1.0,
+  "fraction_equal_at_p_minus_1": 0.4989
+ },
+ "cast_rms_over_u_sqrt3": {
+  "4": 1.460915641683844,
+  "5": 1.4686192640028566,
+  "8": 1.4735657403018008,
+  "11": 1.4694158588533215
+ },
+ "sqrt(3/(2 ln 2))": 1.471068510074716,
+ "max_rel_err_over_2^(1-p)": {
+  "4": 0.8888792170985853,
+  "5": 0.9411699669068281,
+  "8": 0.9921672736316776
+ }
+}
