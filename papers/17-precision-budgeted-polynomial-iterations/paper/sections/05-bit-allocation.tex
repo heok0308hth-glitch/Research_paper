@@ -10,13 +10,12 @@ Let $\kappa_t = \mathrm{err}(\text{only slot } t \text{ at } p)/u$ be the respon
 to the rounding of slot $t$ alone.  Then
 \begin{equation}
 \mathrm{err} \;\approx\; \max_{0\le t\le K} \kappa_t\,2^{-p_t},
-\qquad\text{so}\quad
-\min_{\sum_t p_t \le B}\ \mathrm{err}
-\ \text{ is solved by }\
+\qquad
 p_t^\star = \log_2 \kappa_t + \tfrac{1}{n}\bigl(B - \textstyle\sum_s \log_2\kappa_s\bigr),
 \label{eq:maxform}
 \end{equation}
-with $n = K+1$.  The gain over uniform precision at equal total bits is at most
+with $n = K+1$, $p^\star$ the best allocation at $B$ bits.  The gain over uniform
+precision at equal total bits is at most
 $\max_t \kappa_t / (\prod_t \kappa_t)^{1/n}$, and exactly one when the $\kappa_t$ are equal.
 \end{proposition}
 
@@ -52,6 +51,12 @@ Four matrix-free sensors --- progress, injected noise, the defect
 $\norm{X_tX_t^\top-I}_F/\norm{X_tX_t^\top}_F$, and a two-iteration $\lambda_{\max}$ from a
 Hutchinson trace --- with an exit rule that widens a slot while progress exceeds its noise
 change nothing: each lands on the error of the format it starts from
-(Appendix~\ref{app:allocdetail}).  Nor has a per-matrix rule anything to allocate: every one of
-the 80 matrices is within $1.15\times$ of its best error at $K=4$ or $5$, and the best quarter
-by any feature recovers $26$--$27\%$ of the E4M3-over-E5M2 gain, as a random quarter does.
+(Appendix~\ref{app:allocdetail}).  They fail on what they can measure: a power iteration sees
+$\sigma_{\max}$ cheaply, but the plateau is set by $\ell=\sigma_{\min}/\sigma_{\max}$, and the
+bottom of the spectrum is where a few-vector estimate has neither a bound nor a small variance
+--- Lanczos or inverse iteration costs a Krylov basis per call, as many products as the
+iteration it prices --- so a usable rule needs an $O(1)$ bound on $\ell$, or a fitted
+$(\ell,K,p)$ map in place of a sensor.  Nor has a per-matrix rule anything to allocate: the
+best quarter by any feature recovers $26$--$27\%$ of the E4M3-over-E5M2 gain, as a random
+quarter does, and every one of the 80 matrices is within $1.15\times$ of its best error at
+$K=4$ or $5$.

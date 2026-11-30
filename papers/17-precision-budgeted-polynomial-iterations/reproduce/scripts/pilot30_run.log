@@ -1,0 +1,27 @@
+runs to do: 0 at 600 steps (workers 1)
+
+          cond  steps seeds    calls >1.01 pooled               per seed          median r3
+    bf16_clamp    600     3   302400      0.00000   0.00000+-0.00000 0.7486[0.7465,0.7519]
+ e4m3_k4_clamp    600     3   201600      0.00000   0.00000+-0.00000 0.8981[0.8979,0.8984]
+ e5m2_k4_clamp    600     3   201600      0.00415   0.01599+-0.00370 0.9349[0.9333,0.9362]
+  fp4_k4_clamp    600     3   201600      0.57004   0.99895+-0.00033 1.1852[1.1837,1.1861]
+    bf16_clamp   1000     1   168000      0.00000   0.00000+-0.00000 0.7520[0.7520,0.7520]
+ e4m3_k4_clamp   1000     1   112000      0.00000   0.00000+-0.00000 0.9007[0.9007,0.9007]
+ e5m2_k4_clamp   1000     1   112000      0.00641   0.02507+-0.00000 0.9376[0.9376,0.9376]
+  fp4_k4_clamp   1000     1   112000      0.59258   0.99896+-0.00000 1.1903[1.1903,1.1903]
+    bf16_clamp   1200     3   604800      0.00000   0.00000+-0.00000 0.7565[0.7545,0.7602]
+  fp4_k4_clamp   1200     3   403200      0.59574   0.99872+-0.00053 1.1945[1.1935,1.1952]
+
+      bf16_clamp t600 round 3: 1-120: med 0.7360 gt1.01 0.0000  121-300: med 0.7418 gt1.01 0.0000  301-600: med 0.7554 gt1.01 0.0000
+   e4m3_k4_clamp t600 round 3: 1-120: med 0.8918 gt1.01 0.0000  121-300: med 0.8969 gt1.01 0.0000  301-600: med 0.9009 gt1.01 0.0000
+   e5m2_k4_clamp t600 round 3: 1-120: med 0.9252 gt1.01 0.0047  121-300: med 0.9325 gt1.01 0.0087  301-600: med 0.9401 gt1.01 0.0249
+    fp4_k4_clamp t600 round 3: 1-120: med 1.1694 gt1.01 0.9972  121-300: med 1.1856 gt1.01 0.9997  301-600: med 1.1912 gt1.01 0.9992
+      bf16_clamp t1000 round 3: 1-120: med 0.7413 gt1.01 0.0000  121-300: med 0.7429 gt1.01 0.0000  301-600: med 0.7513 gt1.01 0.0000
+   e4m3_k4_clamp t1000 round 3: 1-120: med 0.8927 gt1.01 0.0000  121-300: med 0.8969 gt1.01 0.0000  301-600: med 0.9011 gt1.01 0.0000
+   e5m2_k4_clamp t1000 round 3: 1-120: med 0.9261 gt1.01 0.0048  121-300: med 0.9300 gt1.01 0.0077  301-600: med 0.9384 gt1.01 0.0169
+    fp4_k4_clamp t1000 round 3: 1-120: med 1.1708 gt1.01 0.9976  121-300: med 1.1828 gt1.01 0.9994  301-600: med 1.1890 gt1.01 0.9985
+      bf16_clamp t1200 round 3: 1-120: med 0.7360 gt1.01 0.0000  121-300: med 0.7418 gt1.01 0.0000  301-600: med 0.7554 gt1.01 0.0000  601-1200: med 0.7640 gt1.01 0.0000
+    fp4_k4_clamp t1200 round 3: 1-120: med 1.1694 gt1.01 0.9972  121-300: med 1.1856 gt1.01 0.9997  301-600: med 1.1912 gt1.01 0.9992  601-1200: med 1.2044 gt1.01 0.9985
+
+checks: {"pilot29_first120": {"per_call": {"bf16_clamp_s0": {"calls_compared": 20160, "max_abs_diff_per_call": 0.0}, "bf16_clamp_s1": {"calls_compared": 20160, "max_abs_diff_per_call": 0.0}, "bf16_clamp_s2": {"calls_compared": 20160, "max_abs_diff_per_call": 0.0}, "e4m3_k4_clamp_s0": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "e4m3_k4_clamp_s1": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "e4m3_k4_clamp_s2": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "e5m2_k4_clamp_s0": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "e5m2_k4_clamp_s1": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "e5m2_k4_clamp_s2": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "fp4_k4_clamp_s0": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "fp4_k4_clamp_s1": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}, "fp4_k4_clamp_s2": {"calls_compared": 13440, "max_abs_diff_per_call": 0.0}}, "per_round": {"bf16_clamp_s0": {"clamps_per_step_match": 1, "max_abs_diff_rounds": 0.0, "n_match": true}, "bf16_clamp_s1": {"clamps_per_step_match": 1, "max_abs_diff_rounds": 0.0, "n_match": true}, "bf16_clamp_s2": {"clamps_per_step_match": 1, "max_abs
+wrote pilot30_results.json and pilot30_ratios.npz
