@@ -2,7 +2,7 @@
 
 > *Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step* (2026-12-06)
 
-📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 4장 · 표 21개 · 27쪽
+📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 5장 · 표 22개 · 31쪽
 
 ## 한 줄 요약
 
@@ -43,6 +43,11 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
   단독의 1.98배이고, 30개 격자점에서 FLOP 모델의 1.24–1.97배(중앙 1.58배)다. 헤드가 전체
   추론의 5.8%이므로 전체 추론 대비 추가는 5.7–11.4%다. 30초 간격 추가 발열은 모델 3.1 mK,
   실측 배율을 적용하면 4.9 mK다.
+- **실제 사전학습 모델에서도 작동한다.** 장난감 네 도메인과 별도로 동결한 distilgpt2(82M,
+  $d=768$, $V=50257$)를 onnxruntime으로 서빙하고 마지막 은닉 상태를 탭으로 써, CPython 소스
+  코드 스트림에 자기지도 다음 토큰만으로 적응시켰다. 보류 교차엔트로피는 300요청에서
+  2.641 → 2.226 ± 0.030 nats(상한 대비 55%, 소켓 역전파 1.883), 방향 코사인은 실측
+  0.172 ± 0.034 대 분산 법칙 예측 0.174($P=1024$, $k=32$)다.
 
 ## 드러난 것 (부정·경계 포함)
 
@@ -65,13 +70,19 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
 비전의 펼친 헤드는 유령 분기가 추론 연산의 2배를 쓴다(CLS 풀링이면 1.2%) — 이 한계는
 알고리즘이 아니라 실험 모델의 헤드 모양에 있다. 음성은 상한이 +2.8점인 과제라 방법을 검증하지
 못했다. 비용은 x86 단일 코어 실측이며 모바일 NPU·ARM이 아니고, DRAM·에너지·열 수치는 여전히
-아키텍처 상수에서 계산한 값이다. 대형 모델(7B급)에서 검증하지 못했다.
+아키텍처 상수에서 계산한 값이다. 대형 모델(7B급)에서 검증하지 못했다. 실제 모델 실험은 82M
+파라미터 하나, CPU onnxruntime, 고정 64차원 PCA 탭, 전체 미세조정 상한 없음이라는 조건의 한
+점이다 — OOD CE는 4.694 → 5.222로 물러나고, 이 형상은 헤드가 추론 연산의 47%라 유령 연산이
+추론의 17.2%로 커진다. 또 LLM에서는 $T\gg1$ 프리필에만 적용되고 토큰 단위 자기회귀 디코드에서는
+꺼진다(그 구간의 유령 비용은 헤드의 64배).
 
 ## 재현
 
 `reproduce/` 에 실험 스크립트(`exp5_vision.py` 의 명제 1 전수 검증, `exp9_nfuse_ablation.py`,
-`exp10_weak_feedback.py`, `exp11_echo_probe.py`, `pig_extra.py`, `fused_bench.c`), 원자료 `results_*.json`,
+`exp10_weak_feedback.py`, `exp11_echo_probe.py`, `exp12_real_gpt2.py`, `pig_extra.py`, `fused_bench.c`), 원자료 `results_*.json`,
 `lit_analysis.json`(9,878편), 그리고 `verify_numbers.py` 가 있습니다. `paper.tex` 는
 `tectonic paper.tex` 한 줄로 이 폴더 안에서 그대로 빌드됩니다(그림은 `figures/`).
 `python3 reproduce/make_paper_tex.py` 는 `paper.md` 에서 `paper.tex` 를 다시 만들고,
-`python3 reproduce/verify_numbers.py` 는 원자료와 본문·표의 숫자를 474항목 대조합니다.
+`python3 reproduce/verify_numbers.py` 는 표 번호 1–22의 등장 순서와 원자료·본문·표의 숫자
+510항목을 대조합니다. `exp12_real_gpt2.py` 는 `prep` 으로 Hugging Face `Xenova/distilgpt2` ONNX
+모델과 `reproduce/data_real/` 의 공개 텍스트를 준비한 뒤 `lrgrid`·`run`·`cos` 을 돌립니다.

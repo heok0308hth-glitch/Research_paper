@@ -1,0 +1,26 @@
+{
+ "base_pride_and_prejudice.txt": {
+  "sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+  "bytes": 738046
+ },
+ "code_argparse.py": {
+  "sha256": "0b1712a1b88f9cf1c673a9bef4a51ad192c0729241e7fbbf9a217a092b45712b",
+  "bytes": 114344
+ },
+ "code_difflib.py": {
+  "sha256": "3729784776a3455d98eb1aedf29844414f9babe23b1a0eab447a2f196216392f",
+  "bytes": 86246
+ },
+ "code_encoder.py": {
+  "sha256": "ff6c98fdfbc0f4dcd1e6b8d855ab9cfed4366ae47bda84eeebd2b9a9812f16bf",
+  "bytes": 17186
+ },
+ "code_random.py": {
+  "sha256": "5b72e94b8e702cc2f9081cfcd6ddd3d2a7e0d6d9f1cbc7b8f3572160eb12d178",
+  "bytes": 37742
+ },
+ "code_textwrap.py": {
+  "sha256": "497e5c612bdc9b60ef344fe49fef1df9855e30d80547e7dc6aec153988c83d4a",
+  "bytes": 19383
+ }
+}

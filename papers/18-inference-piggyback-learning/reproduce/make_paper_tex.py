@@ -22,7 +22,9 @@ BIB = os.path.join(HERE, "references.tex")
 TABLE_SPECS = {
     # caption or first header cell -> (column spec, wrap in \resizebox)
     "File": (r"l >{\raggedright\arraybackslash}p{0.62\textwidth}", False),
-    "Table 21. Difference from the closest prior work": (
+    "The real-model run": (r">{\raggedright\arraybackslash}p{2.9cm} "
+                           r">{\raggedright\arraybackslash}p{0.62\textwidth}", False),
+    "Table 22. Difference from the closest prior work": (
         r">{\raggedright\arraybackslash}p{2.9cm} "
         r">{\raggedright\arraybackslash}p{1.7cm} "
         r">{\raggedright\arraybackslash}p{1.6cm} "
@@ -264,7 +266,7 @@ def emit_figure(lines, i):
         r"\begin{figure}[!htbp]",
         r"\centering",
         r"\includegraphics[width=\textwidth]{" + path + "}",
-        r"\par\vspace{4pt}",
+        r"\par\vspace{8pt}",
         r"\begin{minipage}{0.94\textwidth}",
         r"\small\textit{" + inline(cap) + r"}",
         r"\end{minipage}",

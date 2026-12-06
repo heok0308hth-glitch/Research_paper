@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+cache_real/
+models/
+*.npy
+papers/18-inference-piggyback-learning/reproduce/data_real/*.txt
+papers/18-inference-piggyback-learning/reproduce/data_real/code_*.py
