@@ -84,6 +84,16 @@ UNI = [
 ]
 
 
+URL_RE = re.compile(r"https?://[^\s)\]]*[^\s).,;:\]]")
+_URLS = []
+
+
+def _stash_url(m):
+    """Keep a bare URL out of the escaping pass; it is emitted as a url command."""
+    _URLS.append(m.group(0))
+    return "\x01%d\x01" % (len(_URLS) - 1)
+
+
 def esc(s):
     """Escape plain (non-math) text."""
     s = s.replace("\\", r"\textbackslash{}")
@@ -112,9 +122,11 @@ _SPANS = []
 
 def inline(s, _top=True):
     """Convert inline markdown (code, quotes, bold, italic, math) to LaTeX."""
-    global _SPANS
+    global _SPANS, _URLS
     if _top:
         _SPANS = []
+        _URLS = []
+    s = URL_RE.sub(_stash_url, s)
 
     def stash(m):
         _SPANS.append(m.group(1))
@@ -153,6 +165,8 @@ def inline(s, _top=True):
     if _top:
         res = re.sub(r"\x00(\d+)\x00",
                      lambda m: r"\texttt{" + esc(_SPANS[int(m.group(1))]) + "}", res)
+    res = re.sub(r"\x01(\d+)\x01",
+                 lambda m: r"\url{" + _URLS[int(m.group(1))] + "}", res)
     return res
 
 

@@ -1,4 +1,4 @@
-Algorithm 1  IP-ZTL fused inference-learning step (one request)
+Algorithm 1  IP-ZOA fused inference-learning step (one request)
 
 Input   x (request), y (signal: next token / user label / 1-bit feedback), A in R^{dxr}, B in R^{rxd}, T (temperature)
 Const   eps (perturbation radius), k (probes), n_b (output column tile), beta (EMA), T_env (envelope)

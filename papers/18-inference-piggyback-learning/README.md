@@ -1,8 +1,8 @@
-# 추론 무임승차 무발열 학습 — 평범한 추론 1회를 학습 1스텝으로
+# 추론 무임승차 제로차 적응 — 평범한 추론 1회를 학습 1스텝으로
 
-> *Inference-Piggybacked Zero-Thermal Learning: One ordinary inference pass as one learning step* (2026-12-06)
+> *Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step* (2026-12-06)
 
-📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 4장 · 표 21개 · 26쪽
+📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 4장 · 표 21개 · 27쪽
 
 ## 한 줄 요약
 
@@ -28,9 +28,11 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
   프로브를 사용자의 답을 만드는 헤드 패스 안에 융합할 수 있다(온라인 LSE, 작업집합 $O(kT)$
   = 1.26 MB, 참조 구현 215 KB). 융합을 빼면 LLM에서 헤드 57 MB(+5.7%)를 더 읽는다.
   헤드가 토큰별로 공유되는 모델에서 추가 연산은 0.04–4.6%다.
-- **추정량의 편향을 닫힌 형태로.** 대칭 2점의 기대 편향은 $\tfrac{\epsilon^2}{2}\nabla\mathrm{Tr}H$,
-  1점은 여기에 $\tfrac{\epsilon}{2}\mathrm{diag}H$ 가 더해진다(명제 1, $P=16$ 완전 열거로 코사인
-  0.98 이상 확인). 같은 $\epsilon$ 에서 방향도함수 상대오차는 2점이 1점보다 15–450배 작다.
+- **추정량의 편향을 닫힌 형태로.** 두 추정량의 기대 편향은 **같다**: $\mathbb{E}[\hat g_1]=\mathbb{E}[\hat g_2]
+  = g+\tfrac{\epsilon^2}{2}\nabla\mathrm{Tr}H-\tfrac{\epsilon^2}{3}\mathrm{diag}_3(T)+O(\epsilon^4)$ (명제 1).
+  1점과 2점을 가르는 것은 편향이 아니라 프로브 하나가 보는 $\tfrac{\epsilon}{2}(z^{\top}Hz)z$
+  항이고, 그래서 같은 $\epsilon$ 에서 방향도함수 상대오차는 2점이 1점보다 15–450배 작다.
+  $P=16$ 완전 열거에서 두 편향의 차이는 $10^{-16}$, 예측 코사인은 0.979 이상이다.
 - **분산 법칙과 그 한계.** $\mathbb{E}\|\hat g_k\|^2=\|g\|^2(1+(P-1)/k)$, 코사인
   $1/\sqrt{1+(P-1)/k}$ 가 실측을 4% 안에서 맞춘다(표 13·14). 7B급($P=65{,}536$)에서는 $k=32$
   코사인이 0.022여서 통계가 먼저 무너지고, 비용은 28%로 감당 가능하다 — 병목은 산술이 아니다.
@@ -67,9 +69,9 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
 
 ## 재현
 
-`reproduce/` 에 실험 스크립트(`exp9_nfuse_ablation.py`, `exp10_weak_feedback.py`,
-`exp11_echo_probe.py`, `pig_extra.py`, `fused_bench.c`), 원자료 `results_*.json`,
+`reproduce/` 에 실험 스크립트(`exp5_vision.py` 의 명제 1 전수 검증, `exp9_nfuse_ablation.py`,
+`exp10_weak_feedback.py`, `exp11_echo_probe.py`, `pig_extra.py`, `fused_bench.c`), 원자료 `results_*.json`,
 `lit_analysis.json`(9,878편), 그리고 `verify_numbers.py` 가 있습니다. `paper.tex` 는
 `tectonic paper.tex` 한 줄로 이 폴더 안에서 그대로 빌드됩니다(그림은 `figures/`).
 `python3 reproduce/make_paper_tex.py` 는 `paper.md` 에서 `paper.tex` 를 다시 만들고,
-`python3 reproduce/verify_numbers.py` 는 원자료와 본문·표의 숫자를 448항목 대조합니다.
+`python3 reproduce/verify_numbers.py` 는 원자료와 본문·표의 숫자를 474항목 대조합니다.

@@ -1,6 +1,6 @@
-# Inference-Piggybacked Zero-Thermal Learning
+# Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming
 
-## One ordinary inference pass as one learning step: the IP-ZTL on-device adaptation framework
+## One ordinary inference pass as one learning step: the IP-ZOA framework
 
 **Author: Taehyeok Heo**
 
@@ -8,7 +8,7 @@
 
 ## Abstract
 
-On-device learning is expensive because of off-chip memory traffic, not arithmetic. A LoRA adapter, a MeZO step and an SPSA step all shrink the number of trainable parameters, yet all three pay for a forward pass that serves the user nothing: that pass is the DRAM traffic, and the DRAM traffic is the heat. We stop paying for it. **IP-ZTL (Inference-Piggybacked Zero-Thermal Learning)** runs the frozen backbone exactly once on clean weights to produce the user's answer, and while the last hidden state is still in cache it evaluates a small SRAM-resident socket $M=AB$ at $\pm\epsilon z$ inside the same head pass that is already writing that answer, so one ordinary inference becomes one learning step. Rank-1 structured probes keep the extra DRAM at zero bytes and the extra arithmetic at 0.04–4.6% of inference when the head is shared across tokens. On four domains and 2,000-request streams with seven seeds, the LLM moves from 0.656 to 0.864 ± 0.002 without a server bundle, which is 99% of the socket-backpropagation ceiling at the same tap, and diffusion MMD falls from 0.108 to 0.055. A C kernel on the LLM head shape puts the fused path at 1.98× inference-only for the head stage, 5.7–11.4% of end-to-end inference, and the extra steady-state heat at a 30-second request interval is 3.1 mK on the model and 4.9 mK once the measured kernel ratio replaces the model. The boundaries are reported with the same care: speech does not learn (0.486 → 0.474, in a domain whose full fine-tuning ceiling is +2.8 points), one-bit feedback lifts the LLM to 0.716 but leaves 8-way vision at 0.132, a vision model whose head spans the token axis pays twice the inference arithmetic rather than 1%, and the socket that adapts also erodes out-of-distribution accuracy.
+On-device learning is expensive because of off-chip memory traffic, not arithmetic. A LoRA adapter, a MeZO step and an SPSA step all shrink the number of trainable parameters, yet all three pay for a forward pass that serves the user nothing: that pass is the DRAM traffic, and the DRAM traffic is the heat. We stop paying for it. **IP-ZOA (Inference-Piggybacked Zeroth-order Adaptation)** runs the frozen backbone exactly once on clean weights to produce the user's answer, and while the last hidden state is still in cache it evaluates a small SRAM-resident socket $M=AB$ at $\pm\epsilon z$ inside the same head pass that is already writing that answer, so one ordinary inference becomes one learning step. Rank-1 structured probes keep the extra DRAM at zero bytes and the extra arithmetic at 0.04–4.6% of inference when the head is shared across tokens. On four domains and 2,000-request streams with seven seeds, the LLM moves from 0.656 to 0.864 ± 0.002 without a server bundle, which is 99% of the socket-backpropagation ceiling at the same tap, and diffusion MMD falls from 0.108 to 0.055. A C kernel on the LLM head shape puts the fused path at 1.98× inference-only for the head stage, 5.7–11.4% of end-to-end inference, and the extra steady-state heat at a 30-second request interval is 3.1 mK on the model and 4.9 mK once the measured kernel ratio replaces the model. The boundaries are reported with the same care: speech does not learn (0.486 → 0.474, in a domain whose full fine-tuning ceiling is +2.8 points), one-bit feedback lifts the LLM to 0.716 but leaves 8-way vision at 0.132, a vision model whose head spans the token axis pays twice the inference arithmetic rather than 1%, and the socket that adapts also erodes out-of-distribution accuracy.
 
 ---
 
@@ -20,7 +20,7 @@ On-device learning fails in three observable ways: the device gets hot, throughp
 
 What existing lightweight adaptation reduces is **parameters and optimizer state**. LoRA trains only a socket, but to train that socket it must push the whole backbone through twice, and that pass is almost the entire DRAM traffic. MeZO removes activation storage, but it reads every parameter twice and needs a number of steps proportional to the dimension.
 
-The user, however, is **already running that backbone.** They ask about a photo, continue a sentence, dictate a message. In that one inference the backbone weights have already come up from DRAM, the last hidden state is still in cache, and the thermal headroom up to the 45 °C envelope is what the gap between their requests has bought. The question IP-ZTL asks is this:
+The user, however, is **already running that backbone.** They ask about a photo, continue a sentence, dictate a message. In that one inference the backbone weights have already come up from DRAM, the last hidden state is still in cache, and the thermal headroom up to the 45 °C envelope is what the gap between their requests has bought. The question IP-ZOA asks is this:
 
 > **Can learning ride on cost that has already been paid?**
 
@@ -76,37 +76,38 @@ $$
 
 with $z$ Rademacher ($\pm 1$ uniformly, $\mathbb{E}[zz^{\top}]=I$). Here $\hat g_1$ is a "one-point plus control variate" estimate; the control variate is $\mathcal{L}(\theta)$, already computed while producing the user's answer, so it is free.
 
-**Proposition 1 (per-step bias).** Let $\mathcal{L}$ be $C^4$, with $g=\nabla\mathcal{L}$, $H=\nabla^2\mathcal{L}$, and $D^3\mathcal{L}$ the symmetric third-order tensor $T$. For the $p$-th coordinate of $\theta$,
+**Proposition 1 (per-step bias).** Let $\mathcal{L}$ be $C^4$, with $g=\nabla\mathcal{L}$, $H=\nabla^2\mathcal{L}$, and $D^3\mathcal{L}$ the symmetric third-order tensor $T=\nabla^3\mathcal{L}$; write $T_{ppp}=\partial_p^3\mathcal{L}=\partial_pH_{pp}$. For the $p$-th coordinate of $\theta$, at every $\epsilon>0$,
 
 $$
-\mathbb{E}[\hat g_1]_p = g_p + \tfrac{\epsilon}{2}H_{pp} + \tfrac{\epsilon^2}{2}\partial_p\mathrm{Tr}(H) + O(\epsilon^3),
-\qquad
-\mathbb{E}[\hat g_2]_p = g_p + \tfrac{\epsilon^2}{2}\partial_p\mathrm{Tr}(H) + O(\epsilon^4).
+\mathbb{E}[\hat g_1]_p = \mathbb{E}[\hat g_2]_p
+= g_p + \tfrac{\epsilon^2}{2}\partial_p\mathrm{Tr}(H) - \tfrac{\epsilon^2}{3}T_{ppp} + O(\epsilon^4).
 \tag{3}
 $$
 
-*Proof sketch.* Taylor expansion gives
-$\mathcal{L}(\theta+\epsilon z)-\mathcal{L}(\theta)=\epsilon\langle g,z\rangle+\tfrac{\epsilon^2}{2}z^{\top}Hz+\tfrac{\epsilon^3}{6}T[z,z,z]+O(\epsilon^4)$.
-Rademacher coordinates satisfy $z_i^2=1$, and $\mathbb{E}[z_p z_i z_j]=0$ whenever $p\notin\{i,j\}$, so
-$\mathbb{E}[(z^{\top}Hz)z_p]=\sum_i H_{ii}\mathbb{E}[z_p z_i^2]=H_{pp}$. For the cubic term,
-$\mathbb{E}[T[z,z,z]z_p]=3\sum_{ij}T_{ijp}=3\partial_p\mathrm{Tr}(H)$ by symmetry and $\mathbb{E}[z_i z_j z_k z_l]=
-\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}$, so the one-point $\epsilon^2$ coefficient is
-$\tfrac{3}{6}=\tfrac12$. In the two-point estimate the odd-order terms at $\pm\epsilon$ have opposite signs and **cancel exactly**, leaving the $\epsilon^3$ term alone, which the same computation gives as $\tfrac{\epsilon^2}{2}\partial_p\mathrm{Tr}(H)$. $\square$
+Both estimators carry **one and the same bias**, and neither has a term of order $\epsilon$.
 
-**Corollary 1.** The two estimators differ by $\mathbb{E}[\hat g_1]-\mathbb{E}[\hat g_2]=\tfrac{\epsilon}{2}\mathrm{diag}(H)
-+O(\epsilon^3)$. The two-point estimate therefore removes the **diagonal** of the curvature and the two share the cubic term. At practical $\epsilon$ the cubic term can exceed the diagonal one, and when it does the two biases are of similar size (the $\epsilon=0.1$ row of the verification table below).
+*Proof.* Taylor expansion gives
+$\mathcal{L}(\theta+\epsilon z)-\mathcal{L}(\theta)=\epsilon\langle g,z\rangle+\tfrac{\epsilon^2}{2}z^{\top}Hz+\tfrac{\epsilon^3}{6}T[z,z,z]+O(\epsilon^4)$, while the symmetric difference keeps only the odd orders,
+$\mathcal{L}(\theta+\epsilon z)-\mathcal{L}(\theta-\epsilon z)=2\epsilon\langle g,z\rangle+\tfrac{\epsilon^3}{3}T[z,z,z]+O(\epsilon^5)$.
+Multiplying by $z$ turns the $k$-th-order term of the expansion into a moment of order $k+1$, and for symmetric $z$ **every moment of odd order vanishes**; so the even orders of $\epsilon$ drop out of the expectation and the two estimators keep the same surviving terms.
+Three expectations remain. (i) $\mathbb{E}[z\langle g,z\rangle]_p=\sum_j g_j\mathbb{E}[z_pz_j]=g_p$. (ii) $\mathbb{E}[(z^{\top}Hz)z]_p=\sum_{ij}H_{ij}\mathbb{E}[z_pz_iz_j]=0$: a surviving term needs a repeated index, and each surviving pattern leaves one unpaired factor. In particular $\mathbb{E}[z_pz_p^2]=\mathbb{E}[z_p^3]=\mathbb{E}[z_p]=0$ because $z\overset{d}{=}-z$, so the diagonal $H_{pp}$ never appears and the one-point estimate has **no $O(\epsilon)$ bias** either. (iii) The cubic term needs the fourth moment of Rademacher coordinates,
+$\mathbb{E}[z_iz_jz_kz_l]=\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}-2\delta_{ijkl}$, the last term carrying $z_p^4=1$ where the Gaussian Wick value would be $3$. Hence $\mathbb{E}[T[z,z,z]z_p]=\sum_{ijk}T_{ijk}(\delta_{ij}\delta_{kp}+\delta_{ik}\delta_{jp}+\delta_{ip}\delta_{jk}-2\delta_{ijkp})=3\sum_iT_{iip}-2T_{ppp}=3\partial_p\mathrm{Tr}(H)-2T_{ppp}$ by the full symmetry of $T$. The coefficient at this order is $\tfrac{\epsilon^2}{6}$ for both estimators ($\epsilon^3/6$ divided by $\epsilon$ for $\hat g_1$, by $2\epsilon$ for $\hat g_2$), which leaves $\tfrac{\epsilon^2}{2}\partial_p\mathrm{Tr}(H)-\tfrac{\epsilon^2}{3}T_{ppp}$. The next surviving term multiplies the fifth-order term of the expansion, so the remainder is $O(\epsilon^4)$ for each. $\square$
 
-**Verification (exhaustive enumeration, $P=16$).** On a speech socket with $d=8$, $r=1$, we took the loss to be $C^\infty$ and enumerated all $2^{16}$ Rademacher cube points to compute expectations without Monte Carlo. $H_{pp}$ and $\partial_p\mathrm{Tr}(H)$ came from second-order finite differences of the loss ($h=10^{-4}$).
+**Corollary 1 (the difference is per probe, not in expectation).** $\mathbb{E}[\hat g_1]-\mathbb{E}[\hat g_2]=0$ identically, at every $\epsilon$: the two estimators are **equally biased**, and no step size or probe budget separates them in the mean. What separates them is what a single probe sees. For a fixed $z$,
+$\hat g_1(z)-\hat g_2(z)=\tfrac{\epsilon}{2}(z^{\top}Hz)z+O(\epsilon^3)$,
+the even-order term that only the one-sided difference keeps. Its mean over $z$ is zero, so in the stream it enters as **per-step noise rather than bias**: the one-point directional error is set by the curvature along that probe and grows linearly in $\epsilon$, while the two-point error is $O(\epsilon^2)$. That is the whole of the difference between one point and two, and it is the one Table 12 measures.
 
-| $\epsilon$ | 1-point predicted cosine | 1-point size ratio | 2-point predicted cosine | 2-point size ratio |
-|---|---|---|---|---|
-| 0.03 | 0.989 | 0.987 | 0.9996 | 0.998 |
-| 0.1 | 0.997 | 0.997 | 0.9992 | 0.998 |
-| 0.3 | 0.977 | 1.015 | 0.979 | 1.015 |
+**Verification (exhaustive enumeration, $P=16$).** On a speech socket with $d=8$, $r=1$, we took the loss to be $C^\infty$ and enumerated all $2^{16}$ Rademacher cube points to compute expectations without Monte Carlo. $H_{pp}$ and $\partial_p\mathrm{Tr}(H)$ came from second-order finite differences of the loss ($h=10^{-4}$), and $T_{ppp}$ from a five-point stencil along each coordinate ($h=10^{-3}$). The same cube checks the two identities the proof rests on: $\max_p|\mathbb{E}[(z^{\top}Hz)z_p]|=4.0\times10^{-16}$, and the fourth-moment identity above holds **exactly** over all $2^{16}$ patterns.
 
-The prediction includes both terms ($\tfrac{\epsilon}{2}\mathrm{diag}H+\tfrac{\epsilon^2}{2}\nabla\mathrm{Tr}H$) for the one-point estimate, and it holds at cosine 0.98 or better across all three values of $\epsilon$. The departure at 0.3 is the $O(\epsilon^3)$ remainder.
+| $\epsilon$ | $\|\mathbb{E}[\hat g_1]-g\|$ | $\|\mathbb{E}[\hat g_2]-g\|$ | prediction | cosine | size ratio | $\|\mathbb{E}[\hat g_1]-\mathbb{E}[\hat g_2]\|$ |
+|---|---|---|---|---|---|---|
+| 0.03 | $9.28\times10^{-5}$ | $9.28\times10^{-5}$ | $9.30\times10^{-5}$ | 0.9996 | 0.998 | $3.2\times10^{-16}$ |
+| 0.1 | $1.031\times10^{-3}$ | $1.031\times10^{-3}$ | $1.033\times10^{-3}$ | 0.9992 | 0.998 | $3.5\times10^{-16}$ |
+| 0.3 | $9.44\times10^{-3}$ | $9.44\times10^{-3}$ | $9.30\times10^{-3}$ | 0.979 | 1.015 | $9.7\times10^{-16}$ |
 
-**Why two points are needed.** On bias alone the two estimators differ by $\tfrac{\epsilon}{2}\mathrm{diag}(H)$, and that term is **not averaged away in a single-sample stream where a fresh $x$ arrives at every step**. The directional-derivative errors of the two estimators also differ in order. Relative to the exact directional derivative for the same $z$ (60 directions averaged, Table 12), the one-point error grows about tenfold when $\epsilon$ grows tenfold (linear), while the two-point error grows a hundredfold (quadratic). On the LLM the one-point error runs $0.027\to0.058\to0.209\to0.916\to42.0$ and the two-point error $5.9\times10^{-5}\to2.8\times10^{-4}\to3.3\times10^{-3}\to0.042\to2.25$.
+One prediction serves both estimators, and it holds at cosine 0.9996, 0.9992 and 0.979. The two measured biases agree in absolute size to between $3.2\times10^{-16}$ and $9.7\times10^{-16}$ ($10^{-12}$ to $10^{-13}$ relative): machine zero for a quantity of $10^{-5}$, which is Corollary 1 verified rather than assumed. The $\tfrac{\epsilon}{2}\mathrm{diag}(H)$ term a Gaussian fourth moment would put in the one-point column is absent, and it is not a small term to lose: at $\epsilon=0.03$ it would be $1.4\times10^{-5}$, 15% of the bias. What is left is the $O(\epsilon^4)$ remainder, which shows as the 1.5% excess over the $\epsilon^2$ term at $\epsilon=0.3$, and the 0.2% shortfall at small $\epsilon$, the accuracy floor of the nested finite differences in $\partial_p\mathrm{Tr}(H)$.
+
+**Why two points are needed.** The two estimators share their expectation, so the one-point estimate does not pay in bias but at every single request: there the term $\tfrac{\epsilon}{2}(z^{\top}Hz)z$ is a direction error set by the curvature along that probe, it is used once and discarded, and its size grows **linearly** in $\epsilon$. The two-point estimate cancels it for that same $z$ and leaves $O(\epsilon^2)$. Relative to the exact directional derivative for the same $z$ (60 directions averaged, Table 12), the one-point error grows about tenfold when $\epsilon$ grows tenfold, while the two-point error grows a hundredfold. On the LLM the one-point error runs $0.027\to0.058\to0.209\to0.916\to42.0$ and the two-point error $5.9\times10^{-5}\to2.8\times10^{-4}\to3.3\times10^{-3}\to0.042\to2.25$.
 
 Both estimators share the **rank-1 projection error** $\langle g,z\rangle z-g$. Because its size scales as $1/\sqrt{P}$, the gap between one and two points is wide at the level of the directional derivative (Table 12) and narrow at the level of final accuracy (Table 1). We report the two separately.
 
@@ -138,6 +139,8 @@ y_j = y_0 + \epsilon\Big[(h Z_A^j)(BW) + u\,(Z_B^j W)\Big] + O(\epsilon^2).
 \tag{5}
 $$
 
+Equation (5) keeps the $O(\epsilon)$ term only. Perturbing $A$ and $B$ together leaves an $O(\epsilon^2)$ remainder — the cross term $\epsilon^2(hZ_A^j)(Z_B^jW)$, the two quadratic terms, and the curvature of the tail — which we do not carry: a probe's contribution to the logits is computed from the linear term alone. Section 6.6 prices that omission directly: for the same $Z$ the rank-1 value differs from the direct evaluation by a relative $1.3\times10^{-3}$ at $\epsilon=10^{-2}$ and $1.3\times10^{-5}$ at $\epsilon=10^{-3}$, so the approximation is of order $\epsilon^2$ and sits below the noise of the estimator at the $\epsilon$ the streams use.
+
 **Choosing rank-1 probes,**
 
 $$
@@ -150,9 +153,12 @@ $$
 
 One probe's contribution to the logits is the **outer product of one vector along the token axis and one along the vocabulary axis**. The materials are therefore only $h\cdot w_j$ ($T$ values), $u\cdot s_j'$ ($T$ values), $q_j^{\top}=s_j^{\top}B$ ($d$ values) and $v_j$ ($d$ values); no $k\times T\times d$ intermediate is created.
 
-**Proposition 3 (statistical equivalence).** On the $P=2dr$-dimensional parameter space the rank-1 probe family induces the **same covariance operator** as full Rademacher probes:
-$\mathbb{E}[(w s^{\top})_{ij}(w s^{\top})_{kl}]=\mathbb{E}[w_iw_k]\mathbb{E}[s_js_l]=\delta_{ik}\delta_{jl}
-=\mathbb{E}[Z_{ij}Z_{kl}]$. The two families therefore agree in both per-step bias and variance; only the **arithmetic** differs. $\square$
+**Proposition 3 (second-moment equivalence).** On the $P=2dr$-dimensional parameter space the rank-1 probe family matches full Rademacher probes in its **first two moments**: $\mathbb{E}[(w s^{\top})_{ij}]=0=\mathbb{E}[Z_{ij}]$ and
+$\mathbb{E}[(w s^{\top})_{ij}(w s^{\top})_{kl}]=\mathbb{E}[w_iw_k]\,\mathbb{E}[s_js_l]=\delta_{ik}\delta_{jl}
+=\mathbb{E}[Z_{ij}Z_{kl}]$.
+The two families therefore induce the **same covariance operator**, and with it the same variance law for the estimate (Proposition 2); only the **arithmetic** differs.
+**Higher moments are not equal.** For $Z=ws^{\top}$ with $i\ne\ell$ and $j\ne k$,
+$\mathbb{E}[Z_{ij}Z_{ik}Z_{\ell j}Z_{\ell k}]=\mathbb{E}[w_i^2w_\ell^2s_j^2s_k^2]=1$, where independent Rademacher entries give $0$: every $2\times2$ block of a rank-1 probe is perfectly correlated in this fourth moment. The $\epsilon^2$ bias of Proposition 1 is precisely a fourth-moment quantity, so Proposition 3 establishes equality of the covariance operator, **not** of every moment; at finite $\epsilon$ the higher-order bias of the two families may differ. $\square$
 
 **Arithmetic comparison.** With $T$ tokens, head width $V$, rank $r$, $k$ probes and batch 1:
 
@@ -246,7 +252,7 @@ At $a=0$ the two are nearly equal (0.171 against 0.173 at $k=32$, $P=1024$), and
 ### 3.1 Algorithm 1 — serving one request
 
 ```
-Algorithm 1  IP-ZTL fused inference-learning step (one request)
+Algorithm 1  IP-ZOA fused inference-learning step (one request)
 
 input   x (request), y (signal: next token / user label / 1-bit feedback), A∈R^{d×r}, B∈R^{r×d}, T (temperature)
 const   ε (perturbation radius), k (probes), n_b (output column tile), β (EMA), T_env (envelope)
@@ -578,7 +584,7 @@ Four readings.
 
 Limits we keep. The measurement is single-core x86, not a mobile NPU or an ARM big.LITTLE cluster. An NPU has a different exponential unit and vector width and, above all, can pin $W$ in VTCM so the DRAM term approaches zero. This benchmark asked **whether a path that does not touch DRAM stands up on arithmetic alone**; it did not predict wall-clock on a phone. Being a shared VM, repeated runs at the same grid point vary by ±20%, which is why every cell is a minimum.
 
-### 5.10 One-sided FZOO against symmetric two-point: what differs at equal budget
+### 5.10 One-sided FZOO against symmetric two-point at equal budget
 
 N-FUSE (Bocha, 2025, under review) is the closest prior work: it shares the invariant weights $xW$ and perturbs in activation space. What differs is the estimator — N-FUSE uses a one-sided loss difference. We measured what that choice costs under identical conditions.
 
@@ -601,7 +607,7 @@ N-FUSE (Bocha, 2025, under review) is the closest prior work: it shares the inva
 
 Readings.
 
-1. **At the same probe count there is no difference.** All four domains have overlapping 95% intervals. The one-sided estimate gets the user's loss as a free control variate, so despite its bias it captures the large component of the direction; the two-point estimate removes the bias but costs twice the probes. Adam's coordinate-wise normalisation absorbs the scale difference, so almost none of it reaches final accuracy.
+1. **At the same probe count there is no difference.** All four domains have overlapping 95% intervals. The one-sided estimate gets the user's loss as a free control variate, so despite its per-direction curvature error it captures the large component of the direction; the two-point estimate removes that error but costs twice the probes. Adam's coordinate-wise normalisation absorbs the scale difference, so almost none of it reaches final accuracy.
 2. **At equal ghost rows the one-sided wins.** Vision 0.702 against 0.531, LLM 0.8659 against 0.8567. Two points' doubled cost does not pay for itself at this scale.
 3. **The difference is in direction error.** At $\epsilon=10^{-1}$ the one-sided cosine falls to 0.129 on the LLM and 0.109 on vision, while two points hold 0.166 and 0.146. Two points earn their keep only where $\epsilon$ must be raised (vision, whose loss is small or saturates quickly). This is the same fact as the 15–450× spread in directional-derivative error in Section 6.1.
 4. **So what should one use?** Where the loss is smooth and $\epsilon$ can be kept small (LLM, diffusion), one-sided is better: same accuracy at half the ghost rows. Where $\epsilon$ must be raised, use two points. We do not leave this choice to the reader but state it in a table (Appendix B). Within the range of this experiment N-FUSE's one-sided choice was **reasonable, not a loss**.
@@ -656,7 +662,7 @@ We obtained the exact socket gradient $\nabla\mathcal{L}$ by backpropagation (fo
 | $10^{-1}$ | $8.4\times10^{8}$ | $5.4\times10^{8}$ | 42.0 | 2.25 | 1.67 | 0.484 | 0.984 | 0.275 |
 
 - At $\epsilon=10^{-2}$ two points are 63× more accurate than one point on the LLM, 34× on speech and 15× on diffusion, and 1.5× on vision. At small $\epsilon$ the gap widens further (450× on the LLM at $10^{-3}$).
-- The two-point error grows as $\epsilon^2$; the one-point error grows roughly linearly in $\epsilon$ (Proposition 1).
+- The two-point error grows as $\epsilon^2$; the one-point error grows roughly linearly in $\epsilon$ (Corollary 1).
 - The point where both collapse on vision ($\epsilon \ge 3\cdot10^{-2}$) is where the loss saturates (saturated cross-entropy) and the Taylor expansion itself breaks. This domain allows only a narrow choice of $\epsilon$.
 - This is also why one and two points finish close in Table 1: the **cubic term** and the **rank-1 projection error**, which both share, dominate. The gain of two points appears where $\epsilon$ has to be raised (vision at $\epsilon=0.1$: 0.68 for one point against 0.81 for two, two seeds), and in practice the side that can lower $\epsilon$ (by adding probes) wins (Section 5.2).
 
@@ -670,7 +676,7 @@ We obtained the exact socket gradient $\nabla\mathcal{L}$ by backpropagation (fo
 | 2-point | 0.0739 | 0.1620 | 0.2897 | 0.5213 |
 | Proposition 2 prediction | 0.0765 | 0.162 | 0.293 | 0.522 |
 
-The $\sqrt{k}$ law holds to within 4%. That the cosines of one and two points coincide is a direct confirmation of Proposition 3 (isotropy of the rank-1 family) and Proposition 2 (variance independent of bias).
+The $\sqrt{k}$ law holds to within 4%. That the cosines of one and two points coincide is a direct confirmation of Proposition 3 (the rank-1 family has the same covariance operator as dense probes) and of Proposition 1 (the two estimators share one expectation); at this level of $\epsilon$ nothing in the mean tells them apart, which is what the variance law of Proposition 2 assumes when it writes the estimate as $\langle g,z\rangle z+O(\epsilon^2)$.
 
 **Table 14. Cosine by socket dimension $P=2dr$ ($k=4$, six repeats averaged)**
 
@@ -727,7 +733,7 @@ The gate reduces **only its own share**. In the Table 7 scenario with a 3 W base
 - **Batch harmlessness**: putting the main row into a batch of three for the ghost branch leaves the output equal to the standalone computation. The LLM, diffusion and speech are **bit-identical**; vision differs by at most $3.3\times10^{-14}$ (fp64 rounding from BLAS blocking in the flattened head), which is no semantic change.
 - **Algebra of structured probes**: for the same $Z$, the gap between the direct and rank-1 computations is proportional to $\epsilon^2$ (relative $1.3\times10^{-3}$ at $\epsilon=10^{-2}$, $1.3\times10^{-5}$ at $10^{-3}$).
 - **Fused streaming against structured probes**: with the same probes the losses and gradients agree to within $3\times10^{-15}$ across four domains ($2.8\times10^{-15}$ on the LLM, exactly 0 elsewhere). Online loss accumulation therefore gives the same value as materialising the logits.
-- **Exhaustive check of Proposition 1**: the table in Section 2.3 (cosine 0.98 or better).
+- **Exhaustive check of Proposition 1**: the table in Section 2.3 — one prediction for both estimators at cosine 0.979 or better, and $\mathbb{E}[\hat g_1]-\mathbb{E}[\hat g_2]$ at machine zero.
 
 ---
 
@@ -752,7 +758,7 @@ The literature divides on "what is paid extra for learning". Most pay **backprop
 | Cut CE / Liger (ICLR 2025, 2024) | backprop training | (backprop) | ✗ | ✓ | ✗ | GPU, 2B–8B |
 | TIDE (SC 2026) | hidden-state reuse | draft training (separate GPU) | △ | ✗ | ✗ | server |
 | River Learning (Zenodo 2026) | toy tasks | 0 passes | ✓ (in words) | ✗ | ✗ | AND/OR/XOR |
-| **IP-ZTL (this paper)** | self-sup.·label·1-bit | **0 passes** | ✓ | ✓ (conditional) | ✓ | 4 domains, small models |
+| **IP-ZOA (this paper)** | self-sup.·label·1-bit | **0 passes** | ✓ | ✓ (conditional) | ✓ | 4 domains, small models |
 
 ### 7.2 By area
 
@@ -833,7 +839,7 @@ Instead of making on-device learning cheap, we **placed it on inference cost tha
 | `lit_survey.py` · `lit_analyze.py` | literature collection and tagging for Section 7.3 (`lit_analysis.json`) |
 | `results_*.json` | raw data (`results_summary`, `results_cost2`, `results_vision`, `results_ood`, `results_earlytap`, `results_profile`, `results_redteam`, `results_gate2`) |
 | `make_figs2.py` | Figures 1–3 (7-seed bands, vision grid, ID–OOD Pareto) |
-| `verify_numbers.py` | cross-check of every number in the text and tables against the JSON raw data (338 items in the original count; 448 checks in the expanded script) |
+| `verify_numbers.py` | cross-check of every number in the text and tables against the JSON raw data (338 items in the original count; 474 checks in the expanded script) |
 
 Run order:
 
@@ -852,6 +858,8 @@ python exp3_redteam.py <stats|clean|dim|taps|guard>
 python make_figs2.py
 python verify_numbers.py
 ```
+
+The public archive of this reproduction is at https://github.com/heok0308hth-glitch/Research_paper/tree/main/papers/18-inference-piggyback-learning/reproduce — the estimator and probe families, the exhaustive bias check of Proposition 1 (`exp5_vision.py bias`), the scripts of Sections 5.9–5.12, the raw JSON behind every table, the typesetting pipeline and `verify_numbers.py`. The other experiment scripts listed above belong to the same working tree; what they produced is in `results_*.json` here.
 
 ## Appendix B. Hyperparameters and reproduction conditions
 
