@@ -1,0 +1,35 @@
+Algorithm 1  IP-ZTL fused inference-learning step (one request)
+
+Input   x (request), y (signal: next token / user label / 1-bit feedback), A in R^{dxr}, B in R^{rxd}, T (temperature)
+Const   eps (perturbation radius), k (probes), n_b (output column tile), beta (EMA), T_env (envelope)
+Output  user answer y_main, updated (A,B)
+
+ 1  h <- P_prefix(x)                                   // the only backbone pass, paid by inference anyway
+ 2  u <- h A ;  y_main <- P_tail(h + u B)              // user answer: no perturbation (zero contamination)
+ 3  p <- clip( ((T_env-delta) - T) / (R_th dP_piggy), 0, 1 )   // thermal gate (Eq. 9)
+ 4  if no signal or rand() >= p:  return y_main        // inference only
+ 5  (optional) m <- beta m + (1-beta) g_prev ; e <- lead_rank1(m)/||.||   // echo slot (Sec. 2.7); omit if beta=0
+ 6  for j = 1..k:  (w_j, s_j, s'_j, v_j) <- Rademacher // with echo, j=1 is (w_1 s_1^T, s'_1 v_1^T)/||.|| = e
+ 7  a_j[t] <- h_t . w_j ;  b_j[t] <- u_t . s'_j        // T values each, d-dimensional inner products
+ 8  (m0, l0, r0)[t] <- (-inf, 0, 0)                    // online LSE state of the user logits
+ 9  (m_j+, l_j+, r_j+)[t] <- (-inf, 0, 0)              // online LSE state of the ghost logits, O(kT)
+10  for column tile c = 1..ceil(V/n_b):                // gamma: the very head pass that builds the answer
+11      W_c <- W[:, c]                                 // head tile loaded once (never re-read)
+12      for j = 1..k:
+13          sig_j <- (s_j^T B) W_c ;  nu_j <- v_j^T W_c   // 2.d.n_b, once per tile
+14      for token t:
+15          z0 <- h_t . W_c                            // 2.d.n_b, user logits
+16          (m0, l0)[t] <- online_LSE( (m0, l0)[t], z0 )
+17          if y_t in c:  r0[t] <- z0[y_t]
+18          for j = 1..k:
+19              d <- eps ( a_j[t] sig_j + b_j[t] nu_j )   // rank-1 contribution, no kxTxd array
+20              (m_j+, l_j+)[t] <- online_LSE( ., z0 + d )
+21              (m_j-, l_j-)[t] <- online_LSE( ., z0 - d )
+22              if y_t in c:  r_j+[t] <- z0[y_t] + d[y_t] ; r_j-[t] <- z0[y_t] - d[y_t]
+23  L_main <- mean_t( m0[t] + log l0[t] - r0[t] )       // user loss (control variate)
+24  L_j+   <- mean_t( m_j+[t] + log l_j+[t] - r_j+[t] ) ;  L_j- likewise
+25  if echo:   D_e <- (L_1+ - L_1-)/(2 eps) ;  g_rand <- (1/(k-2)) sum_{j>=2} (...)
+26            g <- D_e e + g_rand - <g_rand, e> e      // unbiased, Table 20
+27  else:      g <- (1/k) sum_j (L_j+ - L_j-)/(2 eps) * (w_j s_j^T, s'_j v_j^T)  // Tables 1, 18
+28  (A,B) <- Adam( (A,B), g )                          // coordinate-wise normalisation
+29  if anchor monitor (Sec. 3.3) violated:  (A,B) <- checkpoint,  lr <- lr/2

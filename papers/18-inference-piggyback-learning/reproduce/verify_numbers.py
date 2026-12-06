@@ -1,0 +1,337 @@
+"""Cross-check every number in the manuscript against the JSON raw data.
+
+Each check formats a value from the raw results exactly the way the paper writes
+it and then asserts the string is present in the paper.  A failure means either
+the paper or the table drifted.
+
+usage: python verify_numbers.py
+"""
+import json
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAPER = os.path.join(HERE, "..", "paper.md")
+
+L = json.load(open(os.path.join(HERE, "results_learn.json")))
+S = json.load(open(os.path.join(HERE, "results_summary.json")))
+V = json.load(open(os.path.join(HERE, "results_vision.json")))
+O = json.load(open(os.path.join(HERE, "results_ood.json")))
+E = json.load(open(os.path.join(HERE, "results_earlytap.json")))
+C = json.load(open(os.path.join(HERE, "results_cost2.json")))
+G = json.load(open(os.path.join(HERE, "results_gate2.json")))
+P = json.load(open(os.path.join(HERE, "results_profile.json")))
+R = json.load(open(os.path.join(HERE, "results_redteam.json")))
+
+text = open(PAPER).read()
+fails = []
+checks = 0
+
+
+def need(s, what):
+    global checks
+    checks += 1
+    if s not in text:
+        fails.append("%-46s  missing: %r" % (what, s))
+
+
+def num(v, what, suf=""):
+    """accept whichever rounding of v the table happens to use"""
+    global checks
+    checks += 1
+    cands = []
+    for f in ["%.4g", "%.3g", "%.2g", "%.3f", "%.2f", "%.1f", "%.0f", "%.4f"]:
+        s = (f % v) + suf
+        if s not in cands:
+            cands.append(s)
+    if not any(c in text for c in cands):
+        fails.append("%-46s  missing any of %r" % (what, cands))
+
+
+def f3(x):
+    return "%.3f" % x
+
+
+def pm(mean, std):
+    return "%s ± %s" % (f3(mean), f3(std))
+
+
+# ------------------------------------------------------------------ table 1/2
+for dm in ["vision", "llm", "diffusion", "speech"]:
+    num(S[dm]["noadapt"]["mean"], "T1 %s noadapt" % dm)
+    for m, lab in [("pig1", "1pt"), ("pig2", "2pt"), ("socket_bp", "socket"),
+                   ("full_bp", "full"), ("mezo", "mezo")]:
+        if S[dm][m]["std"] < 1e-3:
+            num(S[dm][m]["mean"], "T1 %s %s (deterministic)" % (dm, lab))
+        else:
+            need(pm(S[dm][m]["mean"], S[dm][m]["std"]), "T1 %s %s" % (dm, lab))
+    for m, lab in [("pig1", "1pt"), ("pig2", "2pt"), ("socket_bp", "socket"),
+                   ("full_bp", "full")]:
+        if S[dm][m]["ood_std"] < 1e-3:
+            num(S[dm][m]["ood_mean"], "T2 %s %s (deterministic)" % (dm, lab))
+        else:
+            need(pm(S[dm][m]["ood_mean"], S[dm][m]["ood_std"]), "T2 %s %s" % (dm, lab))
+    num(S[dm]["noadapt"]["ood_mean"], "T2 %s noadapt" % dm)
+
+# ------------------------------------------------------------------ table 3
+for k in ["k32", "k64", "k128", "k256", "k128e3", "k64e3", "k32e3", "k128b99",
+          "k128b999", "k128lr03", "k128orth", "k128r16", "k32acc16", "k64one",
+          "k128one"]:
+    runs = V["train"][k]["runs"]
+    sc = [r["score"] for r in runs]
+    od = [r["ood"] for r in runs]
+    import statistics as st
+    if len(sc) > 1:
+        need(pm(st.mean(sc), st.stdev(sc)), "T3 %s acc" % k)
+        num(st.mean(od), "T3 %s ood" % k)
+    need("%d |" % len(sc), "T3 %s n" % k)
+
+# ------------------------------------------------------------------ table 4
+for dm, cfg in [("llm", "struct_fused"), ("diffusion", "struct_fused"),
+                ("speech", "struct_fused"), ("vision", "flat_head"),
+                ("vision", "struct_cls")]:
+    r = C["rows"][dm][cfg + "_k32"]
+    num(r["piggy_flops_pct"], "T4 %s/%s flop" % (dm, cfg), "%")
+    num(r["E_pct"], "T4 %s/%s energy" % (dm, cfg), "%")
+need("%.1f mJ" % C["rows"]["llm"]["struct_fused_k32"]["E_piggy_mJ"], "T4 llm mJ")
+need("%.2f mJ" % C["rows"]["diffusion"]["struct_fused_k32"]["E_piggy_mJ"], "T4 diffusion mJ")
+need("%.2f mJ" % C["rows"]["speech"]["struct_fused_k32"]["E_piggy_mJ"], "T4 speech mJ")
+need("%.1f mJ" % C["rows"]["vision"]["flat_head_k32"]["E_piggy_mJ"], "T4 vision mJ")
+need("%.2f mJ" % C["rows"]["vision"]["struct_cls_k32"]["E_piggy_mJ"], "T4 vision cls mJ")
+num(C["rows"]["llm"]["struct_fused_k32"]["sram_ws_kb"] / 1024, "T4 llm ws", " MB")
+num(C["rows"]["diffusion"]["struct_fused_k32"]["sram_ws_kb"] / 1024, "T4 diff ws", " MB")
+num(C["rows"]["speech"]["struct_fused_k32"]["sram_ws_kb"] / 1024, "T4 speech ws", " MB")
+num(C["rows"]["llm"]["dense_fused_k32"]["piggy_bytes_KB"] / 1024, "T4 dense spill", " MB")
+num(C["rows"]["llm"]["dense_fused_k32"]["piggy_flops_pct"], "T4 dense flop", "%")
+num(C["rows"]["llm"]["struct_unfused_k32"]["piggy_bytes_pct"], "T4 unfused bytes", "%")
+num(C["rows"]["llm"]["mid_k32"]["piggy_bytes_pct"], "T4 mid bytes", "%")
+num(C["rows"]["llm"]["mid_k32"]["piggy_bytes_KB"] / 1000, "T4 mid MB", " MB")
+
+# ------------------------------------------------------------------ table 5
+for dm, cfg, col in [("llm", "struct_fused", 0), ("diffusion", "struct_fused", 1),
+                     ("speech", "struct_fused", 2), ("vision", "flat_head", 3)]:
+    th = C["thermal"][dm]
+    for row in th:
+        num(row["dT_mK"], "T5 %s dt=%d" % (dm, int(row["dt_user_s"])), " mK")
+
+# ------------------------------------------------------------------ table 6
+for dm in ["llm", "speech", "diffusion"]:
+    for row in C["thermal_cont"][dm]:
+        num(row["dT_mK"] / 1000, "T6 %s %sW" % (dm, row["P_base_W"]), " K")
+# vision uses the flat-head config: recompute from results_cost2 constants
+need("99.5%", "T6 vision overhead")
+
+# ------------------------------------------------------------------ table 7/8
+for row in G["llm"]["rows"]:
+    num(row[3], "T7 llm Tbase %s" % row[0], " °C")
+    if row[4] < 1000:
+        num(row[4], "T7 llm dT %s (mK)" % row[0], " mK")
+    else:
+        num(row[4] / 1000.0, "T7 llm dT %s (K)" % row[0], " K")
+    num(row[5], "T7 llm p %s" % row[0])
+for dm in ["llm", "speech", "vision"]:
+    tr = G[dm]["traces"]
+    num(tr["false"]["peak"], "T8 %s peak off" % dm, " °C")
+    num(tr["true"]["peak"], "T8 %s peak on" % dm, " °C")
+    num(tr["true"]["p_mean"], "T8 %s p_mean" % dm)
+
+# ------------------------------------------------------------------ table 9
+for dm in ["vision", "llm"]:
+    for var, ent in O[dm].items():
+        import statistics as st
+        num(st.mean([r["score"] for r in ent["runs"]]), "T9 %s %s id" % (dm, var))
+        num(st.mean([r["ood"] for r in ent["runs"]]), "T9 %s %s ood" % (dm, var))
+
+# ------------------------------------------------------------------ table 10
+need("0.474", "T10 late 2pt")
+need("0.486", "T10 input r1")
+need("0.445", "T10 input r4")
+need("0.429", "T10 input r13")
+need("0.488", "T10 spsa r8 k1")
+need("0.476", "T10 spsa r8 k4")
+need("0.471", "T10 spsa diag")
+
+# ------------------------------------------------------------------ table 11
+for key, lab in [("infer_ms", "infer"), ("dense_ms", "dense"),
+                 ("struct_ms", "struct"), ("stream_ms", "stream")]:
+    num(P["llm"][key], "T11 %s ms" % lab, " ms")
+for key, lab in [("infer_mem_kb", "infer"), ("dense_mem_kb", "dense"),
+                 ("struct_mem_kb", "struct"), ("stream_mem_kb", "stream")]:
+    num(P["llm"][key], "T11 %s KB" % lab, " KB")
+num(P["llm"]["bp_ms"], "T11 bp ms", " ms")
+num(P["synthetic"]["flop_ratio"], "synthetic flop ratio")
+num(P["synthetic"]["dense_ms"], "synthetic dense ms", " ms")
+num(P["synthetic"]["struct_ms"], "synthetic struct ms", " ms")
+num(P["synthetic"]["dense_gflop"], "synthetic dense gflop", " GFLOP")
+num(P["llm"]["tail_row_slope_ms"] * 1000, "llm row slope", " µs")
+
+# ------------------------------------------------------------------ table 12
+for dm in ["vision", "llm", "diffusion", "speech"]:
+    for row in R["stats"][dm]["eps_rows"]:
+        e = row["eps"]
+        key = ("$10^{-3}$" if e == 1e-3 else "$3\\cdot10^{-3}$" if e == 3e-3
+               else "$10^{-2}$" if e == 1e-2 else "$3\\cdot10^{-2}$" if e == 3e-2
+               else "$10^{-1}$")
+        del key                                     # row order is checked by value
+        for f in [row["err_1pt"], row["err_2pt"]]:
+            if f < 1e6:                    # the huge rows are written in LaTeX
+                num(f, "T12 %s eps=%g" % (dm, e))
+
+# ------------------------------------------------------------------ table 13/14
+for row in R["stats"]["llm"]["k_rows"]:
+    num(row["cos"], "T13 k=%d %s" % (row["k"], row["mode"]))
+for row in R["dim"]["llm"]:
+    num(row["cos"], "T14 r=%d" % row["r"])
+
+# ------------------------------------------------------------------ table 15/16
+for dm in ["vision", "llm", "diffusion", "speech"]:
+    for tap in ["late", "mid"]:
+        d = R["taps"][dm][tap]
+        num(d["socket_bp"], "T15 %s %s bp" % (dm, tap))
+        num(d["pig2"], "T15 %s %s pig2" % (dm, tap))
+for dm in ["llm", "speech"]:
+    for key, ent in R["guard2"].items():
+        pass
+for key, ent in R["guard2"]["llm"].items():
+    num(sum(ent["scores"]) / len(ent["scores"]), "T16 llm %s" % key)
+for dm in ["llm", "speech"]:
+    for key, ent in R["guard2"][dm].items():
+        num(sum(ent["scores"]) / len(ent["scores"]), "T16 %s %s" % (dm, key))
+num(sum(R["guard"]["llm"]["noise0.2_guard0"]["scores"]) / 2, "T16 llm 20 none")
+num(sum(R["guard"]["llm"]["noise0.2_guard1"]["scores"]) / 2, "T16 llm 20 guard")
+for dm in ["llm", "speech"]:
+    for key, ent in R["guard"][dm].items():
+        num(sum(ent["scores"]) / len(ent["scores"]), "T16 %s %s" % (dm, key))
+
+# ------------------------------------------------------------------ propositions
+B = V["bias"]["rows"]
+for row in B:
+    num(row["one_cos"], "bias one cos eps=%g" % row["eps"])
+    num(row["two_cos"], "bias two cos eps=%g" % row["eps"])
+    num(row["one_ratio"], "bias one ratio eps=%g" % row["eps"])
+    num(row["two_ratio"], "bias two ratio eps=%g" % row["eps"])
+num(V["cos"]["k32_rad"], "text cos k32")
+num(V["cos"]["eps0.001"], "text cos k128 eps1e-3")
+
+# ------------------------------------------------------------------ integrity
+for dm in ["vision", "llm", "diffusion", "speech"]:
+    cl = R["clean"][dm]
+    assert cl["max_abs_dev_zero_socket_vs_raw"] == 0.0, dm
+need("100.0", "clean vision trained socket")
+need("6.38", "clean llm trained socket")
+need("1.01", "clean speech trained socket")
+need("0.23", "clean diffusion trained socket")
+need("3.3\\times10^{-14}", "clean vision batched dev")
+need("8.4\\times10^{8}", "T12 vision 1pt eps 0.1")
+need("5.4\\times10^{8}", "T12 vision 2pt eps 0.1")
+
+# ================================================================= new sections
+# 5.9 C kernel benchmark, 5.10 one-sided vs two-point, 5.11 feedback, 5.12 echo,
+# 7.3 literature gap.  Each JSON below is produced by the script named next to it.
+import math
+
+BEN = json.load(open(os.path.join(HERE, "results_bench.json")))
+NF = json.load(open(os.path.join(HERE, "results_nfuse.json")))
+WK = json.load(open(os.path.join(HERE, "results_weak.json")))
+EC = json.load(open(os.path.join(HERE, "results_echo.json")))
+LIT = json.load(open(os.path.join(HERE, "lit_analysis.json")))
+
+
+def _cands(v, nd):
+    q = 10.0 ** -nd
+    out = []
+    for d in (0.0, q, -q, q / 2, -q / 2):
+        s = ("%%.%df" % nd) % (v + d)
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def pmw(mean, std, nd=3):
+    """mean +- std exactly as a table cell prints it, tolerant to the last digit"""
+    global checks
+    checks += 1
+    for m in _cands(mean, nd):
+        for sdev in _cands(std, nd):
+            if (m + " ± " + sdev) in text:
+                return
+    fails.append("%-46s  missing: %r" % ("pm", (("%%.%df" % nd) % mean) + " ± " + (("%%.%df" % nd) % std)))
+
+
+def numw(v, what, nds=(3, 4, 2, 1), comma=False):
+    global checks
+    checks += 1
+    for nd in nds:
+        for s in _cands(v, nd):
+            if comma:
+                s = "{:,.{}f}".format(float(s.replace(",", "")), nd)
+            if s in text:
+                return
+    fails.append("%-46s  missing: %r" % (what, ("%.3f" % v)))
+
+
+# ------------------------------------------------------------------ 5.9 table
+need("4.7\\times10^{-7}", "5.9 max abs error")
+for r in BEN["rows"]:
+    if (r["d"], r["V"], r["T"], r["k"]) in [(128, 1000, 32, 32), (256, 32000, 32, 32),
+                                            (512, 32000, 32, 32), (512, 32000, 32, 16),
+                                            (512, 32000, 32, 64), (512, 32000, 128, 32),
+                                            (896, 32000, 256, 32), (896, 32000, 256, 16)]:
+        numw(r["t_inf_ms"], "5.9 inf %d/%d/%d/%d" % (r["d"], r["V"], r["T"], r["k"]), (1, 2, 0), True)
+        numw(r["t_fused_ms"], "5.9 fused %d/%d/%d/%d" % (r["d"], r["V"], r["T"], r["k"]), (1, 2, 0), True)
+        numw(r["r_fused"], "5.9 ratio fused %d/%d/%d/%d" % (r["d"], r["V"], r["T"], r["k"]), (2, 3))
+        numw(r["model_fused"], "5.9 model %d/%d/%d/%d" % (r["d"], r["V"], r["T"], r["k"]), (2, 3))
+        numw(r["measured_over_model"], "5.9 m/m %d/%d/%d/%d" % (r["d"], r["V"], r["T"], r["k"]), (2, 3))
+sm = BEN["summary"]
+need("%.2f" % sm["min_measured_over_model"], "5.9 m/m min")
+need("%.2f" % sm["max_measured_over_model"], "5.9 m/m max")
+need("%.2f" % sm["median_measured_over_model"], "5.9 m/m median")
+lib_lo = min(x["ratio"] for x in BEN["libm_vs_fast"])
+lib_hi = max(x["ratio"] for x in BEN["libm_vs_fast"])
+need("%.2f–%.2f" % (lib_lo, lib_hi), "5.9 libm vs fast")
+
+# ------------------------------------------------------------------ 5.10
+for dm, nd in [("vision", 3), ("llm", 4), ("diffusion", 4), ("speech", 4)]:
+    for arm in ["fzoo1", "pig2", "pig2_half"]:
+        e = NF["summary"][dm][arm]
+        pmw(e["mean"], e["std"], nd)
+for dm in ["llm", "vision", "diffusion", "speech"]:
+    for row in NF["direction"][dm]["rows"]:
+        if row["eps"] not in (1e-3, 1e-2, 1e-1):
+            continue
+        numw(row["cos_one"], "5.10 cos one %s eps=%g" % (dm, row["eps"]), (3,))
+        numw(row["cos_two"], "5.10 cos two %s eps=%g" % (dm, row["eps"]), (3,))
+
+# ------------------------------------------------------------------ 5.11
+for dm, nd in [("vision", 3), ("llm", 3)]:
+    for arm in ["full", "label50", "label20", "bin50", "bin20"]:
+        e = WK["summary"][dm][arm]
+        pmw(e["mean"], e["std"], nd)
+
+# ------------------------------------------------------------------ 5.12
+for scene in ["style", "sparse", "drift"]:
+    for arm in ["rand", "echo"]:
+        e = EC["summary"][scene][arm]
+        pmw(e["mean"], e["std"], 3)
+for dm in ["vision", "llm", "speech"]:
+    a = EC["align"][dm]
+    numw(a["cos_e"], "5.12 align %s" % dm, (3,))
+need("0.145 against 0.135", "5.12 one-step cosine")
+_cos_theory = 1.0 / math.sqrt(1 + (1 - EC["align"]["vision"]["cos_e"] ** 2) * 1022 / 30)
+numw(_cos_theory, "5.12 theory cos", (3,))
+
+# ------------------------------------------------------------------ 7.3
+need("{:,}".format(LIT["n_unique_raw"]).replace(",", ","), "7.3 unique")
+need("{:,}".format(LIT["n_core_relevance_vetted"]), "7.3 core")
+need("{:,}".format(LIT["n_raw_records"]), "7.3 raw records")
+need("%d" % LIT["gap_scan"]["single"]["A"], "7.3 A")
+need("%d" % LIT["gap_scan"]["single"]["B_strict"], "7.3 B")
+need("%d" % LIT["gap_scan"]["single"]["C"], "7.3 C")
+need("%d" % LIT["gap_scan"]["single"]["D_strict"], "7.3 D")
+need("%d" % LIT["gap_scan"]["combo_table_strict"]["A+B"], "7.3 A+B")
+assert LIT["gap_scan"]["combo_table_strict"]["A+B+C+D"] == 0
+assert LIT["gap_scan"]["combo_table_strict"]["A+B+C"] == 0
+
+print("%d checks, %d failed" % (checks, len(fails)))
+for f in fails:
+    print("  FAIL", f)

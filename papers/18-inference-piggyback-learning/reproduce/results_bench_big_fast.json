@@ -1,0 +1,8 @@
+{
+"exp_mode": "fastexp",
+"energy": [
+{"d":512,"V":32000,"k":32,"T":128,"eps":1e-2,"t_inf_ms":537.4285,"t_fused_ms":1519.3938,"t_unfused_ms":1915.4112,"t_dense_ms":-1.0,"r_fused":2.8272,"r_unfused":3.5640,"r_dense":0.0,"max_abs_err":7.678e-08,"flops_inf":4206592000,"flops_fused":3145728000},
+{"d":896,"V":32000,"k":32,"T":256,"eps":1e-2,"t_inf_ms":2007.9916,"t_fused_ms":3955.8440,"t_unfused_ms":4643.5321,"t_dense_ms":-1.0,"r_fused":1.9701,"r_unfused":2.3125,"r_dense":0.0,"max_abs_err":4.558e-07,"flops_inf":14704640000,"flops_fused":5767168000},
+{"d":896,"V":32000,"k":16,"T":256,"eps":1e-2,"t_inf_ms":2010.8189,"t_fused_ms":3153.4617,"t_unfused_ms":3488.9435,"t_dense_ms":-1.0,"r_fused":1.5682,"r_unfused":1.7351,"r_dense":0.0,"max_abs_err":3.892e-07,"flops_inf":14704640000,"flops_fused":2883584000}
+]
+}

@@ -1,0 +1,4927 @@
+{
+ "generated_at": "2026-12-06 11:24:29",
+ "n_raw_records": 12216,
+ "n_unique_raw": 9878,
+ "n_core_relevance_vetted": 5337,
+ "n_dropped_irrelevant": 4541,
+ "axis_stats": {
+  "1": {
+   "name": "Zeroth-order / forward-only fine-tuning",
+   "n": 620,
+   "median_year": 2025,
+   "by_year": {
+    "2021": 28,
+    "2022": 25,
+    "2023": 35,
+    "2024": 58,
+    "2025": 137,
+    "2026": 285
+   },
+   "total_citations": 4898
+  },
+  "2": {
+   "name": "On-device / edge fine-tuning & LoRA memory",
+   "n": 1528,
+   "median_year": 2025,
+   "by_year": {
+    "2021": 28,
+    "2022": 46,
+    "2023": 92,
+    "2024": 321,
+    "2025": 431,
+    "2026": 574
+   },
+   "total_citations": 30306
+  },
+  "3": {
+   "name": "Mobile SoC thermal / RC model / DRAM energy",
+   "n": 315,
+   "median_year": 2025,
+   "by_year": {
+    "2021": 25,
+    "2022": 21,
+    "2023": 15,
+    "2024": 28,
+    "2025": 48,
+    "2026": 118
+   },
+   "total_citations": 1597
+  },
+  "4": {
+   "name": "Test-time / continual adaptation (TTA)",
+   "n": 1233,
+   "median_year": 2025,
+   "by_year": {
+    "2021": 35,
+    "2022": 71,
+    "2023": 138,
+    "2024": 213,
+    "2025": 306,
+    "2026": 458
+   },
+   "total_citations": 23865
+  },
+  "5": {
+   "name": "Fused cross-entropy / online log-sum-exp / kernel fusion",
+   "n": 368,
+   "median_year": 2026,
+   "by_year": {
+    "2021": 5,
+    "2022": 7,
+    "2023": 17,
+    "2024": 35,
+    "2025": 88,
+    "2026": 209
+   },
+   "total_citations": 748
+  },
+  "6": {
+   "name": "Inference-time adaptation / hidden-state reuse / speculative draft",
+   "n": 1347,
+   "median_year": 2026,
+   "by_year": {
+    "2021": 14,
+    "2022": 18,
+    "2023": 35,
+    "2024": 89,
+    "2025": 230,
+    "2026": 928
+   },
+   "total_citations": 19383
+  }
+ },
+ "year_trend": {
+  "2019": 67,
+  "2020": 95,
+  "2021": 133,
+  "2022": 188,
+  "2023": 326,
+  "2024": 736,
+  "2025": 1218,
+  "2026": 2536
+ },
+ "top_cited": {
+  "1": [
+   {
+    "title": "Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models",
+    "year": 2024,
+    "authors": [
+     "Andy Zhou",
+     "Yan, Kai",
+     "Michal Shlapentokh-Rothman",
+     "Haohan Wang"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 869,
+    "doi": "10.48550/arxiv.2310.04406",
+    "url": "https://openalex.org/W4389422760",
+    "arxiv_id": "2310.04406",
+    "axes": [
+     1
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Fine-Tuning Language Models with Just Forward Passes",
+    "year": 2023,
+    "authors": [
+     "Sadhika Malladi",
+     "Tianyu Gao",
+     "Eshaan Nichani",
+     "Alex Damian"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 615,
+    "doi": "10.52202/075280-2308",
+    "url": "https://openalex.org/W7133241261",
+    "arxiv_id": "2305.17333",
+    "axes": [
+     1,
+     2
+    ],
+    "rank": 2
+   },
+   {
+    "title": "AutoZOOM: Autoencoder-Based Zeroth Order Optimization Method for Attacking Black-Box Neural Networks",
+    "year": 2019,
+    "authors": [
+     "Chun‐Chen Tu",
+     "Paishun Ting",
+     "Pin‐Yu Chen",
+     "Sijia Liu"
+    ],
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "cites": 528,
+    "doi": "10.1609/aaai.v33i01.3301742",
+    "url": "https://openalex.org/W2964205597",
+    "arxiv_id": "1805.11770",
+    "axes": [
+     1
+    ],
+    "rank": 3
+   },
+   {
+    "title": "RayS: A Ray Searching Method for Hard-label Adversarial Attack",
+    "year": 2020,
+    "authors": [
+     "Jinghui Chen",
+     "Quanquan Gu"
+    ],
+    "venue": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+    "cites": 211,
+    "doi": "10.1145/3394486.3403225",
+    "url": "https://openalex.org/W3080297477",
+    "arxiv_id": null,
+    "axes": [
+     1
+    ],
+    "rank": 4
+   },
+   {
+    "title": "Revisiting Zeroth-Order Optimization for Memory-Efficient LLM Fine-Tuning: A Benchmark",
+    "year": 2024,
+    "authors": [
+     "Zhang, Yihua",
+     "Pingzhi Li",
+     "Junyuan Hong",
+     "Jiaxiang Li"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 191,
+    "doi": "10.48550/arxiv.2402.11592",
+    "url": "https://openalex.org/W4392011615",
+    "arxiv_id": "2402.11592",
+    "axes": [
+     1,
+     2
+    ],
+    "rank": 5
+   },
+   {
+    "title": "DeepZero: Scaling up Zeroth-Order Optimization for Deep Model Training",
+    "year": 2024,
+    "authors": [
+     "Aochuan Chen",
+     "Yimeng Zhang",
+     "Jinghan Jia",
+     "James Diffenderfer"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 112,
+    "doi": "10.48550/arxiv.2310.02025",
+    "url": "https://openalex.org/W4387356156",
+    "arxiv_id": "2310.02025",
+    "axes": [
+     1
+    ],
+    "rank": 6
+   },
+   {
+    "title": "Federated Full-Parameter Tuning of Billion-Sized Language Models with Communication Cost under 18 Kilobytes",
+    "year": 2024,
+    "authors": [
+     "Zhen Qin",
+     "Daoyuan Chen",
+     "Bingchen Qian",
+     "Bolin Ding"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 105,
+    "doi": "10.48550/arxiv.2312.06353",
+    "url": "https://openalex.org/W4389708319",
+    "arxiv_id": "2312.06353",
+    "axes": [
+     1
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Sparse MeZO: Less Parameters for Better Performance in Zeroth-Order LLM Fine-Tuning",
+    "year": 2025,
+    "authors": [
+     "Yong Liu",
+     "Zirui Zhu",
+     "Chaoyu Gong",
+     "Minhao Cheng"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 89,
+    "doi": "10.52202/085713-0712",
+    "url": "https://openalex.org/W4392223846",
+    "arxiv_id": "2402.15751",
+    "axes": [
+     1
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Variance-reduced Zeroth-Order Methods for Fine-Tuning Language Models",
+    "year": 2024,
+    "authors": [
+     "Tanmay Gautam",
+     "Youngsuk Park",
+     "Hao Zhou",
+     "Parameswaran Raman"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 84,
+    "doi": "10.48550/arxiv.2404.08080",
+    "url": "https://openalex.org/W4394838702",
+    "arxiv_id": "2404.08080",
+    "axes": [
+     1
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Enhancing Zeroth-order Fine-tuning for Language Models with Low-rank Structures",
+    "year": 2025,
+    "authors": [
+     "Chen, Yiming",
+     "Yuan Zhang",
+     "Liyuan Cao",
+     "Kun Yuan"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 80,
+    "doi": "10.48550/arxiv.2410.07698",
+    "url": "https://openalex.org/W4403364631",
+    "arxiv_id": "2410.07698",
+    "axes": [
+     1
+    ],
+    "rank": 10
+   },
+   {
+    "title": "Efficient Expert Pruning for Sparse Mixture-of-Experts Language Models: Enhancing Performance and Reducing Inference Costs",
+    "year": 2024,
+    "authors": [
+     "Enshu Liu",
+     "Junyi Zhu",
+     "Zinan Lin",
+     "Xuefei Ning"
+    ],
+    "venue": "arXiv",
+    "cites": 75,
+    "doi": "10.48550/arxiv.2407.00945",
+    "url": "https://openalex.org/W4400341518",
+    "arxiv_id": "2407.00945",
+    "axes": [
+     1
+    ],
+    "rank": 11
+   },
+   {
+    "title": "FedBPT: Efficient Federated Black-box Prompt Tuning for Large Language Models",
+    "year": 2024,
+    "authors": [
+     "Jingwei Sun",
+     "Ziyue Xu",
+     "Hongxu Yin",
+     "Dong Yang"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 69,
+    "doi": "10.48550/arxiv.2310.01467",
+    "url": "https://openalex.org/W4387355455",
+    "arxiv_id": "2310.01467",
+    "axes": [
+     1
+    ],
+    "rank": 12
+   },
+   {
+    "title": "Private Fine-tuning of Large Language Models with Zeroth-order Optimization",
+    "year": 2025,
+    "authors": [
+     "Xinyu Tang",
+     "Ashwinee Panda",
+     "Milad Nasr",
+     "Saeed Mahloujifar"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 67,
+    "doi": "10.48550/arxiv.2401.04343",
+    "url": "https://openalex.org/W4390787097",
+    "arxiv_id": "2401.04343",
+    "axes": [
+     1
+    ],
+    "rank": 13
+   },
+   {
+    "title": "Second-Order Fine-Tuning without Pain for LLMs:A Hessian Informed Zeroth-Order Optimizer",
+    "year": 2025,
+    "authors": [
+     "Zhao, Yanjun",
+     "Sizhe Dang",
+     "Haishan Ye",
+     "Guang Dai"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 67,
+    "doi": "10.48550/arxiv.2402.15173",
+    "url": "https://openalex.org/W4392182205",
+    "arxiv_id": "2402.15173",
+    "axes": [
+     1
+    ],
+    "rank": 14
+   },
+   {
+    "title": "PromptBoosting: Black-Box Text Classification with Ten Forward Passes",
+    "year": 2023,
+    "authors": [
+     "Bairu Hou",
+     "Joe O’Connor",
+     "Jacob Andreas",
+     "Shiyu Chang"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 62,
+    "doi": "10.48550/arxiv.2212.09257",
+    "url": "https://openalex.org/W4320341763",
+    "arxiv_id": "2212.09257",
+    "axes": [
+     1
+    ],
+    "rank": 15
+   },
+   {
+    "title": "Towards Query-Efficient Black-Box Adversary with Zeroth-Order Natural Gradient Descent",
+    "year": 2020,
+    "authors": [
+     "Pu Zhao",
+     "Pin‐Yu Chen",
+     "Siyue Wang",
+     "Xue Lin"
+    ],
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "cites": 62,
+    "doi": "10.1609/aaai.v34i04.6173",
+    "url": "https://openalex.org/W2998347911",
+    "arxiv_id": null,
+    "axes": [
+     1
+    ],
+    "rank": 16
+   },
+   {
+    "title": "On the Convergence of Zeroth-Order Federated Tuning for Large Language Models",
+    "year": 2024,
+    "authors": [
+     "Zhenqing Ling",
+     "Daoyuan Chen",
+     "Liuyi Yao",
+     "Yaliang Li"
+    ],
+    "venue": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+    "cites": 60,
+    "doi": "10.1145/3637528.3671865",
+    "url": "https://openalex.org/W4401863753",
+    "arxiv_id": "2402.05926",
+    "axes": [
+     1
+    ],
+    "rank": 17
+   },
+   {
+    "title": "Stochastic Zeroth-Order Riemannian Derivative Estimation and Optimization",
+    "year": 2022,
+    "authors": [
+     "Jiaxiang Li",
+     "Krishnakumar Balasubramanian",
+     "Shiqian Ma"
+    ],
+    "venue": "Mathematics of Operations Research",
+    "cites": 55,
+    "doi": "10.1287/moor.2022.1302",
+    "url": "https://openalex.org/W3120373191",
+    "arxiv_id": "2003.11238",
+    "axes": [
+     1
+    ],
+    "rank": 18
+   },
+   {
+    "title": "DPZero: Private Fine-Tuning of Language Models without Backpropagation",
+    "year": 2024,
+    "authors": [
+     "Liang Zhang",
+     "Li, Bingcong",
+     "Kiran Koshy Thekumparampil",
+     "Sewoong Oh"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 54,
+    "doi": "10.48550/arxiv.2310.09639",
+    "url": "https://openalex.org/W4387723845",
+    "arxiv_id": "2310.09639",
+    "axes": [
+     1
+    ],
+    "rank": 19
+   },
+   {
+    "title": "PocketLLM: Enabling On-Device Fine-Tuning for Personalized LLMs",
+    "year": 2024,
+    "authors": [
+     "Dan Peng",
+     "Zhihui Fu",
+     "Jun Wang"
+    ],
+    "venue": "Workshop on Privacy in Natural Language Processing (PrivateNLP)",
+    "cites": 44,
+    "doi": "10.18653/v1/2024.privatenlp-1.10",
+    "url": "https://openalex.org/W4402683442",
+    "arxiv_id": "2407.01031",
+    "axes": [
+     1,
+     2
+    ],
+    "rank": 20
+   }
+  ],
+  "2": [
+   {
+    "title": "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models",
+    "year": 2023,
+    "authors": [
+     "Guangxuan Xiao",
+     "Ji Lin",
+     "Mickaël Seznec",
+     "Wu, Hao"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 2395,
+    "doi": "10.48550/arxiv.2211.10438",
+    "url": "https://openalex.org/W4309591680",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning",
+    "year": 2022,
+    "authors": [
+     "Haokun Liu",
+     "Derek Tam",
+     "Mohammed Muqeeth",
+     "Jay Mohta"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 1789,
+    "doi": "10.52202/068431-0142",
+    "url": "https://openalex.org/W7133183334",
+    "arxiv_id": "2205.05638",
+    "axes": [
+     2
+    ],
+    "rank": 2
+   },
+   {
+    "title": "ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers",
+    "year": 2022,
+    "authors": [
+     "Zhewei Yao",
+     "Reza Yazdani Aminabadi",
+     "Minjia Zhang",
+     "Xiaoxia Wu"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 933,
+    "doi": "10.52202/068431-1970",
+    "url": "https://openalex.org/W7133231030",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 3
+   },
+   {
+    "title": "OmniQuant: Omnidirectionally Calibrated Quantization for Large Language Models",
+    "year": 2024,
+    "authors": [
+     "Wenqi Shao",
+     "Mengzhao Chen",
+     "Zhaoyang Zhang",
+     "Peng Xu"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 826,
+    "doi": "10.48550/arxiv.2308.13137",
+    "url": "https://openalex.org/W4386231419",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 4
+   },
+   {
+    "title": "Parameter-Efficient Fine-Tuning Methods for Pretrained Language Models: A Critical Review and Assessment",
+    "year": 2026,
+    "authors": [
+     "Lingling Xu",
+     "Haoran Xie",
+     "S. Joe Qin",
+     "Xiaohui Tao"
+    ],
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "cites": 802,
+    "doi": "10.1109/tpami.2026.3657354",
+    "url": "https://openalex.org/W7125799258",
+    "arxiv_id": "2312.12148",
+    "axes": [
+     2
+    ],
+    "rank": 5
+   },
+   {
+    "title": "SpinQuant: LLM quantization with learned rotations",
+    "year": 2025,
+    "authors": [
+     "Zechun Liu",
+     "Changsheng Zhao",
+     "Igor Fedorov",
+     "Bilge Soran"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 721,
+    "doi": "10.48550/arxiv.2405.16406",
+    "url": "https://openalex.org/W4399115604",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 6
+   },
+   {
+    "title": "Q8BERT: Quantized 8Bit BERT",
+    "year": 2019,
+    "authors": [
+     "Ofir Zafrir",
+     "Guy Boudoukh",
+     "Peter Izsak",
+     "Moshe Wasserblat"
+    ],
+    "venue": "Workshop on Energy Efficient Machine Learning and Cognitive Computing for Embedded Applications (EMC2)",
+    "cites": 718,
+    "doi": "10.1109/emc2-nips53020.2019.00016",
+    "url": "https://openalex.org/W2979314664",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Fine-Tuning Language Models with Just Forward Passes",
+    "year": 2023,
+    "authors": [
+     "Sadhika Malladi",
+     "Tianyu Gao",
+     "Eshaan Nichani",
+     "Alex Damian"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 615,
+    "doi": "10.52202/075280-2308",
+    "url": "https://openalex.org/W7133241261",
+    "arxiv_id": "2305.17333",
+    "axes": [
+     1,
+     2
+    ],
+    "rank": 8
+   },
+   {
+    "title": "SqueezeLLM: Dense-and-Sparse Quantization",
+    "year": 2024,
+    "authors": [
+     "Sehoon Kim",
+     "Coleman Richard Charles Hooper",
+     "Amir Gholami",
+     "Zhen Dong"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 571,
+    "doi": "10.48550/arxiv.2306.07629",
+    "url": "https://openalex.org/W4380714727",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Revolutionizing Cyber Threat Detection With Large Language Models: A Privacy-Preserving BERT-Based Lightweight Model for IoT/IIoT Devices",
+    "year": 2024,
+    "authors": [
+     "Mohamed Amine Ferrag",
+     "Mthandazo Ndhlovu",
+     "Norbert Tihanyi",
+     "Lucas Carvalho Cordeiro"
+    ],
+    "venue": "IEEE Access",
+    "cites": 539,
+    "doi": "10.1109/access.2024.3363469",
+    "url": "https://openalex.org/W4391582407",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 10
+   },
+   {
+    "title": "A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA",
+    "year": 2023,
+    "authors": [
+     "Damjan Kalajdzievski"
+    ],
+    "venue": "arXiv",
+    "cites": 425,
+    "doi": "10.48550/arxiv.2312.03732",
+    "url": "https://openalex.org/W4389500716",
+    "arxiv_id": "2312.03732",
+    "axes": [
+     2
+    ],
+    "rank": 11
+   },
+   {
+    "title": "LLM in a flash: Efficient Large Language Model Inference with Limited Memory",
+    "year": 2024,
+    "authors": [
+     "Keivan Alizadeh",
+     "Seyed Iman Mirzadeh",
+     "Dmitry Belenko",
+     "S. Karen Khatamifard"
+    ],
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "cites": 424,
+    "doi": "10.18653/v1/2024.acl-long.678",
+    "url": "https://openalex.org/W4402671659",
+    "arxiv_id": "2312.11514",
+    "axes": [
+     2
+    ],
+    "rank": 12
+   },
+   {
+    "title": "LST: Ladder Side-Tuning for Parameter and Memory Efficient Transfer Learning",
+    "year": 2022,
+    "authors": [
+     "Yi-Lin Sung",
+     "Jaemin Cho",
+     "Mohit Bansal"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 406,
+    "doi": "10.52202/068431-0944",
+    "url": "https://openalex.org/W7133196644",
+    "arxiv_id": "2206.06522",
+    "axes": [
+     2
+    ],
+    "rank": 13
+   },
+   {
+    "title": "TinyTL: Reduce Memory, Not Parameters for Efficient On-Device Learning",
+    "year": 2020,
+    "authors": [
+     "Han Cai",
+     "Chuang Gan",
+     "Ligeng Zhu",
+     "Song Han"
+    ],
+    "venue": "arXiv",
+    "cites": 405,
+    "doi": null,
+    "url": "https://openalex.org/W3098071563",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 14
+   },
+   {
+    "title": "Parameter-efficient fine-tuning in large language models: a survey of methodologies",
+    "year": 2025,
+    "authors": [
+     "Luping Wang",
+     "Sheng Chen",
+     "Linnan Jiang",
+     "Shu Pan"
+    ],
+    "venue": "Artificial Intelligence Review",
+    "cites": 386,
+    "doi": "10.1007/s10462-025-11236-4",
+    "url": "https://openalex.org/W4410061981",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 15
+   },
+   {
+    "title": "Online Class-Incremental Continual Learning with Adversarial Shapley Value",
+    "year": 2021,
+    "authors": [
+     "Dongsub Shim",
+     "Zheda Mai",
+     "Jihwan Jeong",
+     "Scott Sanner"
+    ],
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "cites": 326,
+    "doi": "10.1609/aaai.v35i11.17159",
+    "url": "https://openalex.org/W3175853876",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 16
+   },
+   {
+    "title": "OWQ: Outlier-Aware Weight Quantization for Efficient Fine-Tuning and Inference of Large Language Models",
+    "year": 2024,
+    "authors": [
+     "Changhun Lee",
+     "Jungyu Jin",
+     "Taesu Kim",
+     "Hyungjun Kim"
+    ],
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "cites": 322,
+    "doi": "10.1609/aaai.v38i12.29237",
+    "url": "https://openalex.org/W4393147284",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 17
+   },
+   {
+    "title": "Full Parameter Fine-tuning for Large Language Models with Limited Resources",
+    "year": 2024,
+    "authors": [
+     "Kai Lv",
+     "Yuqing Yang",
+     "Tengxiao Liu",
+     "Qipeng Guo"
+    ],
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "cites": 319,
+    "doi": "10.18653/v1/2024.acl-long.445",
+    "url": "https://openalex.org/W4402671897",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 18
+   },
+   {
+    "title": "Differentially Private Fine-tuning of Language Models",
+    "year": 2024,
+    "authors": [
+     "Da Yu",
+     "Saurabh Naik",
+     "Artūrs Bačkurs",
+     "Sivakanth Gopi"
+    ],
+    "venue": "Journal of Privacy and Confidentiality",
+    "cites": 316,
+    "doi": "10.29012/jpc.880",
+    "url": "https://openalex.org/W4399971973",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 19
+   },
+   {
+    "title": "EfficientQAT: Efficient Quantization-Aware Training for Large Language Models",
+    "year": 2025,
+    "authors": [
+     "Mengzhao Chen",
+     "Wenqi Shao",
+     "Peng Xu",
+     "Jiahao Wang"
+    ],
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "cites": 303,
+    "doi": "10.18653/v1/2025.acl-long.498",
+    "url": "https://openalex.org/W4412945475",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 20
+   }
+  ],
+  "3": [
+   {
+    "title": "zTT: learning-based DVFS with zero thermal throttling for mobile devices",
+    "year": 2021,
+    "authors": [
+     "Seyeon Kim",
+     "Kyungmin Bin",
+     "Sangtae Ha",
+     "Kyunghan Lee"
+    ],
+    "venue": "International Conference on Mobile Systems, Applications, and Services",
+    "cites": 82,
+    "doi": "10.1145/3458864.3468161",
+    "url": "https://openalex.org/W3174119208",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Optimal Sizing of Energy Station in the Multienergy System Integrated With Data Center",
+    "year": 2021,
+    "authors": [
+     "Jiawei Lyu",
+     "Shenxi Zhang",
+     "Haozhong Cheng",
+     "Kai Yuan"
+    ],
+    "venue": "IEEE Transactions on Industry Applications",
+    "cites": 64,
+    "doi": "10.1109/tia.2021.3054607",
+    "url": "https://openalex.org/W4237815892",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 2
+   },
+   {
+    "title": "SysScale: Exploiting Multi-domain Dynamic Voltage and Frequency Scaling for Energy Efficient Mobile Processors",
+    "year": 2020,
+    "authors": [
+     "Jawad Haj-Yahya",
+     "Mohammed Alser",
+     "Jeremie S. Kim",
+     "A. Giray Yağlıkçı"
+    ],
+    "venue": "Proceedings - International Symposium on Computer Architecture/Proceedings",
+    "cites": 64,
+    "doi": "10.1109/isca45697.2020.00029",
+    "url": "https://openalex.org/W3025960525",
+    "arxiv_id": "2005.07613",
+    "axes": [
+     3
+    ],
+    "rank": 3
+   },
+   {
+    "title": "DNN-based Fast Static On-chip Thermal Solver",
+    "year": 2020,
+    "authors": [
+     "Jimin Wen",
+     "Stephen H. Pan",
+     "Norman H. Chang",
+     "Wen-Tze Chuang"
+    ],
+    "venue": "Annual IEEE Semiconductor Thermal Measurement and Management Symposium/Proceedings",
+    "cites": 49,
+    "doi": "10.23919/semi-therm50369.2020.9142855",
+    "url": "https://openalex.org/W3043514336",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 4
+   },
+   {
+    "title": "Power-Aware Runtime Scheduler for Mixed-Criticality Systems on Multicore Platform",
+    "year": 2020,
+    "authors": [
+     "Behnaz Ranjbar",
+     "Tuan D. A. Nguyen",
+     "Alireza Ejlali",
+     "Akash S. Kumar"
+    ],
+    "venue": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+    "cites": 46,
+    "doi": "10.1109/tcad.2020.3033374",
+    "url": "https://openalex.org/W3094371101",
+    "arxiv_id": "2011.03262",
+    "axes": [
+     3
+    ],
+    "rank": 5
+   },
+   {
+    "title": "TEEM: Online Thermal- and Energy-Efficiency Management on CPU-GPU MPSoCs",
+    "year": 2019,
+    "authors": [
+     "Samuel Isuwa",
+     "Somdip Dey",
+     "Amit Kumar Singh",
+     "Klaus Dieter McDonald-Maier"
+    ],
+    "venue": "Design, Automation, and Test in Europe",
+    "cites": 44,
+    "doi": "10.23919/date.2019.8714794",
+    "url": "https://openalex.org/W2945632225",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 6
+   },
+   {
+    "title": "ENHANCED RESOURCE LEVELING INDYNAMIC POWER MANAGEMENT TECHNIQUEOF IMPROVEMENT IN PERFORMANCE FOR MULTI-CORE PROCESSORS",
+    "year": 2019,
+    "authors": [
+     "Hamayun Khan"
+    ],
+    "venue": "JOURNAL OF MECHANICS OF CONTINUA AND MATHEMATICAL SCIENCES",
+    "cites": 44,
+    "doi": "10.26782/jmcms.2019.12.00073",
+    "url": "https://openalex.org/W2999732855",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Thermal-Aware Scheduling for Deep Learning on Mobile Devices With NPU",
+    "year": 2024,
+    "authors": [
+     "Tianxiang Tan",
+     "Guohong Cao"
+    ],
+    "venue": "IEEE Transactions on Mobile Computing",
+    "cites": 43,
+    "doi": "10.1109/tmc.2024.3379501",
+    "url": "https://openalex.org/W4393171404",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 8
+   },
+   {
+    "title": "TherMa-MiCs: Thermal-Aware Scheduling for Fault-Tolerant Mixed-Criticality Systems",
+    "year": 2021,
+    "authors": [
+     "Sepideh Safari",
+     "Heba Khdr",
+     "Pourya Gohari",
+     "Mohsen Ansari"
+    ],
+    "venue": "IEEE Transactions on Parallel and Distributed Systems",
+    "cites": 43,
+    "doi": "10.1109/tpds.2021.3123544",
+    "url": "https://openalex.org/W3211319158",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 9
+   },
+   {
+    "title": "An Adaptive Thermal Management Framework for Heterogeneous Multi-Core Processors",
+    "year": 2020,
+    "authors": [
+     "Young Geun Kim",
+     "Minyong Kim",
+     "Joonho Kong",
+     "Sung Woo Chung"
+    ],
+    "venue": "IEEE Transactions on Computers",
+    "cites": 42,
+    "doi": "10.1109/tc.2020.2970062",
+    "url": "https://openalex.org/W3003790200",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 10
+   },
+   {
+    "title": "Application and Thermal-reliability-aware Reinforcement Learning Based Multi-core Power Management",
+    "year": 2019,
+    "authors": [
+     "Sai Manoj Pudukotai Dinakarrao",
+     "Arun Joseph",
+     "Anand Haridass",
+     "Muhammad Shafique"
+    ],
+    "venue": "ACM Journal on Emerging Technologies in Computing Systems",
+    "cites": 41,
+    "doi": "10.1145/3323055",
+    "url": "https://openalex.org/W2980002279",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 11
+   },
+   {
+    "title": "DGX-A100 Face to Face DGX-2—Performance, Power and Thermal Behavior Evaluation",
+    "year": 2021,
+    "authors": [
+     "Matěj Špeťko",
+     "Ondřej Vysocký",
+     "Branislav Jansík",
+     "Lubomír Říha"
+    ],
+    "venue": "Energies",
+    "cites": 35,
+    "doi": "10.3390/en14020376",
+    "url": "https://openalex.org/W3118922386",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 12
+   },
+   {
+    "title": "CARTAD: Compiler-Assisted Reinforcement Learning for Thermal-Aware Task Scheduling and DVFS on Multicores",
+    "year": 2021,
+    "authors": [
+     "Di Liu",
+     "Shi-Gui Yang",
+     "Zhenli He",
+     "Mingxiong Zhao"
+    ],
+    "venue": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+    "cites": 34,
+    "doi": "10.1109/tcad.2021.3095028",
+    "url": "https://openalex.org/W3178438399",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 13
+   },
+   {
+    "title": "Power and Thermal Analysis of Commercial Mobile Platforms: Experiments and Case Studies",
+    "year": 2019,
+    "authors": [
+     "Ganapati Bhat",
+     "Suat Gümüşsoy",
+     "Umit Yusuf Ogras"
+    ],
+    "venue": "Design, Automation, and Test in Europe",
+    "cites": 31,
+    "doi": "10.23919/date.2019.8714831",
+    "url": "https://openalex.org/W2936166086",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 14
+   },
+   {
+    "title": "CPU-GPU-Memory DVFS for Power-Efficient MPSoC in Mobile Cyber Physical Systems",
+    "year": 2022,
+    "authors": [
+     "Somdip Dey",
+     "Samuel Isuwa",
+     "Suman Saha",
+     "Amit Kumar Singh"
+    ],
+    "venue": "Future Internet",
+    "cites": 30,
+    "doi": "10.3390/fi14030091",
+    "url": "https://openalex.org/W4220860735",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 15
+   },
+   {
+    "title": "EEFL: High-Speed Wireless Communications Inspired Energy Efficient Federated Learning over Mobile Devices",
+    "year": 2023,
+    "authors": [
+     "Rui Chen",
+     "Qiyu Wan",
+     "Xinyue Zhang",
+     "Xiaoqi Qin"
+    ],
+    "venue": "International Conference on Mobile Systems, Applications, and Services",
+    "cites": 29,
+    "doi": "10.1145/3581791.3596865",
+    "url": "https://openalex.org/W4380926665",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 16
+   },
+   {
+    "title": "Detection of and Countermeasure Against Thermal Covert Channel in Many-Core Systems",
+    "year": 2021,
+    "authors": [
+     "Hengli Huang",
+     "Xiaohang Wang",
+     "Yingtao Jiang",
+     "Amit Kumar Singh"
+    ],
+    "venue": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+    "cites": 29,
+    "doi": "10.1109/tcad.2021.3059245",
+    "url": "https://openalex.org/W3133415722",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 17
+   },
+   {
+    "title": "Co-Optimizing CPU Voltage, Memory Placement, and Task Offloading for Energy-Efficient Mobile Systems",
+    "year": 2023,
+    "authors": [
+     "Soomin Ki",
+     "Gyuri Byun",
+     "Kyungwoon Cho",
+     "Hyokyung Bahn"
+    ],
+    "venue": "IEEE Internet of Things Journal",
+    "cites": 28,
+    "doi": "10.1109/jiot.2022.3233830",
+    "url": "https://openalex.org/W4313591563",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 18
+   },
+   {
+    "title": "A 1.23W/mm2 83.7%-Efficiency 400MHz 6-Phase Fully Integrated Buck Converter in 28nm CMOS with On-Chip Capacitor Dynamic Re-Allocation for Inter-Inductor Current Balancing and Fast DVS of 75mV/ns",
+    "year": 2022,
+    "authors": [
+     "Jeong-Hyun Cho",
+     "Dong-Kyu Kim",
+     "Hong-Hyun Bae",
+     "Yong-Jin Lee"
+    ],
+    "venue": "Digest of technical papers/Digest of technical papers - IEEE International Solid-State Circuits Conference",
+    "cites": 28,
+    "doi": "10.1109/isscc42614.2022.9731726",
+    "url": "https://openalex.org/W4221028079",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 19
+   },
+   {
+    "title": "Experimental Investigation of Composite Phase Change Material Heat Sinks for Enhanced Passive Thermal Management",
+    "year": 2020,
+    "authors": [
+     "Collier Miers",
+     "Amy Marie Marconnet"
+    ],
+    "venue": "ASME Journal of Heat and Mass Transfer",
+    "cites": 27,
+    "doi": "10.1115/1.4048620",
+    "url": "https://openalex.org/W3095833916",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 20
+   }
+  ],
+  "4": [
+   {
+    "title": "Tent: Fully Test-time Adaptation by Entropy Minimization",
+    "year": 2021,
+    "authors": [
+     "Dequan Wang",
+     "Evan Shelhamer",
+     "Liu, Shaoteng",
+     "Bruno A. Olshausen"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 2332,
+    "doi": "10.48550/arxiv.2006.10726",
+    "url": "https://openalex.org/W3119543788",
+    "arxiv_id": "2006.10726",
+    "axes": [
+     4
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Test-Time Training with Self-Supervision for Generalization under Distribution Shifts",
+    "year": 2020,
+    "authors": [
+     "Yu Sun",
+     "Xiaolong Wang",
+     "Zhuang Liu",
+     "John J. Miller"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 1342,
+    "doi": "10.48550/arxiv.1909.13231",
+    "url": "https://openalex.org/W3038628659",
+    "arxiv_id": "1909.13231",
+    "axes": [
+     4
+    ],
+    "rank": 2
+   },
+   {
+    "title": "Continual Test-Time Domain Adaptation",
+    "year": 2022,
+    "authors": [
+     "Qin Wang",
+     "Olga Fink",
+     "Luc Van Gool",
+     "Dengxin Dai"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 1248,
+    "doi": "10.1109/cvpr52688.2022.00706",
+    "url": "https://openalex.org/W4312897837",
+    "arxiv_id": "2203.13591",
+    "axes": [
+     4
+    ],
+    "rank": 3
+   },
+   {
+    "title": "A Comprehensive Survey on Test-Time Adaptation Under Distribution Shifts",
+    "year": 2024,
+    "authors": [
+     "Jian Liang",
+     "Ran He",
+     "T.N. Tan"
+    ],
+    "venue": "International Journal of Computer Vision",
+    "cites": 803,
+    "doi": "10.1007/s11263-024-02181-w",
+    "url": "https://openalex.org/W4400767051",
+    "arxiv_id": "2303.15361",
+    "axes": [
+     4
+    ],
+    "rank": 4
+   },
+   {
+    "title": "Towards Stable Test-Time Adaptation in Dynamic Wild World",
+    "year": 2023,
+    "authors": [
+     "Shuaicheng Niu",
+     "Jiaxiang Wu",
+     "Yifan Zhang",
+     "Zhiquan Wen"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 792,
+    "doi": "10.48550/arxiv.2302.12400",
+    "url": "https://openalex.org/W4322616269",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 5
+   },
+   {
+    "title": "Contrastive Test-Time Adaptation",
+    "year": 2022,
+    "authors": [
+     "Dian Chen",
+     "Dequan Wang",
+     "Trevor Darrell",
+     "Sayna Ebrahimi"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 596,
+    "doi": "10.1109/cvpr52688.2022.00039",
+    "url": "https://openalex.org/W4312365002",
+    "arxiv_id": "2204.10377",
+    "axes": [
+     4
+    ],
+    "rank": 6
+   },
+   {
+    "title": "TTT++: When Does Self-Supervised Test-Time Training Fail or Thrive?",
+    "year": 2021,
+    "authors": [
+     "Yuejiang Liu",
+     "Parth Kothari",
+     "Bastien van Delft",
+     "Baptiste Bellot-Gurlet"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 492,
+    "doi": null,
+    "url": "https://openalex.org/W3214432945",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Robust Test-Time Adaptation in Dynamic Scenarios",
+    "year": 2023,
+    "authors": [
+     "Longhui Yuan",
+     "Binhui Xie",
+     "Shuang Li"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 385,
+    "doi": "10.1109/cvpr52729.2023.01528",
+    "url": "https://openalex.org/W4386075759",
+    "arxiv_id": "2303.13899",
+    "axes": [
+     4
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Parameter-free Online Test-time Adaptation",
+    "year": 2022,
+    "authors": [
+     "Malik Boudiaf",
+     "Romain Mueller",
+     "Ismail Ben Ayed",
+     "Luca Bertinetto"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 371,
+    "doi": "10.1109/cvpr52688.2022.00816",
+    "url": "https://openalex.org/W4313025443",
+    "arxiv_id": "2201.05718",
+    "axes": [
+     4
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Test-Time Training with Masked Autoencoders",
+    "year": 2022,
+    "authors": [
+     "Yossi Gandelsman",
+     "Yu Sun",
+     "Xinlei Chen",
+     "Alexei A. Efros"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 329,
+    "doi": "10.52202/068431-2130",
+    "url": "https://openalex.org/W7133213848",
+    "arxiv_id": "2209.07522",
+    "axes": [
+     4
+    ],
+    "rank": 10
+   },
+   {
+    "title": "Efficient Test-Time Adaptation of Vision-Language Models",
+    "year": 2024,
+    "authors": [
+     "Adilbek Karmanov",
+     "Dayan Guan",
+     "Shijian Lu",
+     "Abdulmotaleb El Saddik"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 320,
+    "doi": "10.1109/cvpr52733.2024.01343",
+    "url": "https://openalex.org/W4402774099",
+    "arxiv_id": "2403.18293",
+    "axes": [
+     4
+    ],
+    "rank": 11
+   },
+   {
+    "title": "NOTE: Robust Continual Test-Time Adaptation Against Temporal Correlation",
+    "year": 2022,
+    "authors": [
+     "Taesik Gong",
+     "Jongheon Jeong",
+     "Taewon Kim",
+     "Yewon Kim"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 272,
+    "doi": "10.52202/068431-1976",
+    "url": "https://openalex.org/W7133217280",
+    "arxiv_id": "2208.05117",
+    "axes": [
+     4
+    ],
+    "rank": 12
+   },
+   {
+    "title": "Robust Mean Teacher for Continual and Gradual Test-Time Adaptation",
+    "year": 2023,
+    "authors": [
+     "Mario Döbler",
+     "Robert A. Marsden",
+     "Bin Yang"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 233,
+    "doi": "10.1109/cvpr52729.2023.00744",
+    "url": "https://openalex.org/W4386065721",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 13
+   },
+   {
+    "title": "EcoTTA: Memory-Efficient Continual Test-Time Adaptation via Self-Distilled Regularization",
+    "year": 2023,
+    "authors": [
+     "Junha Song",
+     "Jungsoo Lee",
+     "In So Kweon",
+     "Sungha Choi"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 215,
+    "doi": "10.1109/cvpr52729.2023.01147",
+    "url": "https://openalex.org/W4386076614",
+    "arxiv_id": "2303.01904",
+    "axes": [
+     4
+    ],
+    "rank": 14
+   },
+   {
+    "title": "Test-Time Training Done Right",
+    "year": 2026,
+    "authors": [
+     "Tianyuan Zhang",
+     "Sai Bi",
+     "Yicong Hong",
+     "Kai Zhang"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 208,
+    "doi": "10.48550/arxiv.2505.23884",
+    "url": "https://openalex.org/W4414855528",
+    "arxiv_id": "2505.23884",
+    "axes": [
+     4
+    ],
+    "rank": 15
+   },
+   {
+    "title": "TTT3R: 3D Reconstruction as Test-Time Training",
+    "year": 2026,
+    "authors": [
+     "Xingyu Chen",
+     "Yue Chen",
+     "Yuliang Xiu",
+     "Andreas Geiger"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 192,
+    "doi": "10.48550/arxiv.2509.26645",
+    "url": "https://openalex.org/W4415272271",
+    "arxiv_id": "2509.26645",
+    "axes": [
+     4
+    ],
+    "rank": 16
+   },
+   {
+    "title": "The Surprising Effectiveness of Test-Time Training for Few-Shot Learning",
+    "year": 2025,
+    "authors": [
+     "Ekin Akyürek",
+     "Mehul Damani",
+     "Adam Zweiger",
+     "Linlu Qiu"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 192,
+    "doi": "10.48550/arxiv.2411.07279",
+    "url": "https://openalex.org/W4404392017",
+    "arxiv_id": "2411.07279",
+    "axes": [
+     4
+    ],
+    "rank": 17
+   },
+   {
+    "title": "Entropy is not Enough for Test-Time Adaptation: From the Perspective of Disentangled Factors",
+    "year": 2024,
+    "authors": [
+     "Jonghyun Lee",
+     "Dahuin Jung",
+     "Saehyung Lee",
+     "Junsung Park"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 190,
+    "doi": "10.48550/arxiv.2403.07366",
+    "url": "https://openalex.org/W4392780906",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 18
+   },
+   {
+    "title": "Decorate the Newcomers: Visual Domain Prompt for Continual Test Time Adaptation",
+    "year": 2023,
+    "authors": [
+     "Yulu Gan",
+     "Yan Bai",
+     "Yihang Lou",
+     "Xianzheng Ma"
+    ],
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "cites": 184,
+    "doi": "10.1609/aaai.v37i6.25922",
+    "url": "https://openalex.org/W4382239347",
+    "arxiv_id": "2212.04145",
+    "axes": [
+     4
+    ],
+    "rank": 19
+   },
+   {
+    "title": "Test Time Adaptation Via Conjugate Pseudo-Labels",
+    "year": 2022,
+    "authors": [
+     "Sachin Goyal",
+     "Mingjie Sun",
+     "Aditi Raghunathan",
+     "J. Zico Kolter"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 179,
+    "doi": "10.52202/068431-0449",
+    "url": "https://openalex.org/W7133200675",
+    "arxiv_id": "2207.09640",
+    "axes": [
+     4
+    ],
+    "rank": 20
+   }
+  ],
+  "5": [
+   {
+    "title": "SpargeAttention: Accurate and Training-free Sparse Attention Accelerating Any Model Inference",
+    "year": 2025,
+    "authors": [
+     "Jintao Zhang",
+     "Chendong Xiang",
+     "Haofeng Huang",
+     "Wei, Jia"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 311,
+    "doi": "10.48550/arxiv.2502.18137",
+    "url": "https://openalex.org/W4414800357",
+    "arxiv_id": "2502.18137",
+    "axes": [
+     5
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Lean Attention: Hardware-Aware Scalable Attention Mechanism for the Decode-Phase of Transformers",
+    "year": 2024,
+    "authors": [
+     "Rya Sanovar",
+     "Srikant Bharadwaj",
+     "Renée St. Amant",
+     "Victor Rühle"
+    ],
+    "venue": "arXiv",
+    "cites": 36,
+    "doi": "10.48550/arxiv.2405.10480",
+    "url": "https://openalex.org/W4398156940",
+    "arxiv_id": "2405.10480",
+    "axes": [
+     5
+    ],
+    "rank": 2
+   },
+   {
+    "title": "Hardware-Efficient SoftMax Architecture With Bit-Wise Exponentiation and Reciprocal Calculation",
+    "year": 2024,
+    "authors": [
+     "Jeongmin Kim",
+     "Sungho Kim",
+     "Kangjoon Choi",
+     "In‐Cheol Park"
+    ],
+    "venue": "IEEE Transactions on Circuits and Systems I Regular Papers",
+    "cites": 33,
+    "doi": "10.1109/tcsi.2024.3443270",
+    "url": "https://openalex.org/W4402159576",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 3
+   },
+   {
+    "title": "Dissecting the Runtime Performance of the Training, Fine-tuning, and Inference of Large Language Models",
+    "year": 2023,
+    "authors": [
+     "Longteng Zhang",
+     "Xiang Liu",
+     "Li, Zeyu",
+     "Xinglin Pan"
+    ],
+    "venue": "arXiv",
+    "cites": 28,
+    "doi": "10.48550/arxiv.2311.03687",
+    "url": "https://openalex.org/W4388514508",
+    "arxiv_id": "2311.03687",
+    "axes": [
+     2,
+     5
+    ],
+    "rank": 4
+   },
+   {
+    "title": "BLASST: Dynamic BLocked Attention Sparsity via Softmax Thresholding",
+    "year": 2025,
+    "authors": [
+     "Jiayi Yuan",
+     "Cameron Shinn",
+     "Kai Xü",
+     "Jingze Cui"
+    ],
+    "venue": "arXiv",
+    "cites": 25,
+    "doi": "10.48550/arxiv.2512.12087",
+    "url": "https://openalex.org/W4417447635",
+    "arxiv_id": "2512.12087",
+    "axes": [
+     5
+    ],
+    "rank": 5
+   },
+   {
+    "title": "Linear Attention Sequence Parallelism",
+    "year": 2025,
+    "authors": [
+     "Weigao Sun",
+     "Zhen Qin",
+     "Dong Li",
+     "Xuyang Shen"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 25,
+    "doi": "10.48550/arxiv.2404.02882",
+    "url": "https://openalex.org/W4393969415",
+    "arxiv_id": "2404.02882",
+    "axes": [
+     5
+    ],
+    "rank": 6
+   },
+   {
+    "title": "SWAT: Scalable and Efficient Window Attention-based Transformers Acceleration on FPGAs",
+    "year": 2024,
+    "authors": [
+     "Zhenyu Bai",
+     "Pranav Dangi",
+     "Huize Li",
+     "Tulika Mitra"
+    ],
+    "venue": "ACM/IEEE Design Automation Conference (DAC)",
+    "cites": 25,
+    "doi": "10.1145/3649329.3658488",
+    "url": "https://openalex.org/W4404134025",
+    "arxiv_id": "2405.17025",
+    "axes": [
+     5
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Sol-Attn: Accelerating Video Generation Inference via On-the-Fly Attention Sparsification",
+    "year": 2026,
+    "authors": [
+     "Haopeng Li",
+     "Yitong Li",
+     "Junsong Chen",
+     "Ye Tian"
+    ],
+    "venue": "arXiv",
+    "cites": 22,
+    "doi": "10.48550/arxiv.2607.24027",
+    "url": "https://openalex.org/W7171533522",
+    "arxiv_id": "2607.24027",
+    "axes": [
+     5
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Hardware Acceleration for Neural Networks: A Comprehensive Survey",
+    "year": 2026,
+    "authors": [
+     "Bin Xu",
+     "Ayan Banerjee",
+     "Sandeep Gupta"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 19,
+    "doi": "10.48550/arxiv.2512.23914",
+    "url": "https://openalex.org/W7118004458",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Optimizing Attention by Exploiting Data Reuse on ARM Multi-core CPUs",
+    "year": 2024,
+    "authors": [
+     "Xiao Fu",
+     "Weiling Yang",
+     "Dezun Dong",
+     "Xing Su"
+    ],
+    "venue": "International Conference on Supercomputing",
+    "cites": 19,
+    "doi": "10.1145/3650200.3656620",
+    "url": "https://openalex.org/W4399304422",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 10
+   },
+   {
+    "title": "ClusterFusion: Expanding Operator Fusion Scope for LLM Inference via Cluster-Level Collective Primitive",
+    "year": 2025,
+    "authors": [
+     "X. Luo",
+     "Zihan Liu",
+     "Yangjie Zhou",
+     "Shihan Fang"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 17,
+    "doi": "10.52202/085713-1295",
+    "url": "https://openalex.org/W7196935512",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 11
+   },
+   {
+    "title": "A Case Study in CUDA Kernel Fusion: Implementing FlashAttention-2 on NVIDIA Hopper Architecture using the CUTLASS Library",
+    "year": 2023,
+    "authors": [
+     "Ganesh Bikshandi",
+     "Jay Shah"
+    ],
+    "venue": "arXiv",
+    "cites": 15,
+    "doi": "10.48550/arxiv.2312.11918",
+    "url": "https://openalex.org/W4390042124",
+    "arxiv_id": "2312.11918",
+    "axes": [
+     5
+    ],
+    "rank": 12
+   },
+   {
+    "title": "FlashSinkhorn: IO-Aware Entropic Optimal Transport on GPU",
+    "year": 2026,
+    "authors": [
+     "Felix X. -F. Ye",
+     "Xingjie Li",
+     "An Yu",
+     "Ming-Ching Chang"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 13,
+    "doi": "10.48550/arxiv.2602.03067",
+    "url": "https://openalex.org/W7127575686",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 13
+   },
+   {
+    "title": "AutoGTCO: Graph and Tensor Co-Optimize for Image Recognition with Transformers on GPU",
+    "year": 2021,
+    "authors": [
+     "Yang Bai",
+     "Xufeng Yao",
+     "Qi Long Sun",
+     "Bei Yu"
+    ],
+    "venue": "International Conference on Computer Aided Design",
+    "cites": 12,
+    "doi": "10.1109/iccad51958.2021.9643487",
+    "url": "https://openalex.org/W4200122815",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 14
+   },
+   {
+    "title": "Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs",
+    "year": 2026,
+    "authors": [
+     "Yifan Zhao",
+     "Egan Johnson",
+     "Prasanth Chatarasi",
+     "Vikram Adve"
+    ],
+    "venue": "Proceedings of the ACM on Programming Languages",
+    "cites": 11,
+    "doi": "10.1145/3808298",
+    "url": "https://openalex.org/W4415280720",
+    "arxiv_id": "2510.08726",
+    "axes": [
+     5
+    ],
+    "rank": 15
+   },
+   {
+    "title": "NIOT: A Novel Inference Optimization of Transformers on Modern CPUs",
+    "year": 2023,
+    "authors": [
+     "Zining Zhang",
+     "Yao Chen",
+     "Bingsheng He",
+     "Zhenjie Zhang"
+    ],
+    "venue": "IEEE Transactions on Parallel and Distributed Systems",
+    "cites": 11,
+    "doi": "10.1109/tpds.2023.3269530",
+    "url": "https://openalex.org/W4366957282",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 16
+   },
+   {
+    "title": "Progressive Optimization of Batched LU Factorization on GPUs",
+    "year": 2019,
+    "authors": [
+     "Ahmad Abdelfattah",
+     "Stanimire Z. Tomov",
+     "Jack J. Dongarra"
+    ],
+    "venue": "IEEE High Performance Extreme Computing Conference",
+    "cites": 10,
+    "doi": "10.1109/hpec.2019.8916270",
+    "url": "https://openalex.org/W2990800650",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 17
+   },
+   {
+    "title": "PAT: Accelerating LLM Decoding via P refix- A ware A t tention with Resource Efficient Multi-Tile Kernel",
+    "year": 2026,
+    "authors": [
+     "Jinjun Yi",
+     "Zhixin Zhao",
+     "Yitao Hu",
+     "Ke Yan"
+    ],
+    "venue": "International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)",
+    "cites": 8,
+    "doi": "10.1145/3779212.3790200",
+    "url": "https://openalex.org/W4416944556",
+    "arxiv_id": "2511.22333",
+    "axes": [
+     5
+    ],
+    "rank": 18
+   },
+   {
+    "title": "DeltaLLM: Delta-Key Sparse Attention for Edge LLMs",
+    "year": 2026,
+    "authors": [
+     "Jiawen Qi",
+     "Jiayu Liu",
+     "Chang Gao",
+     "Zhaochun Ren"
+    ],
+    "venue": "IEEE transactions on circuits and systems for artificial intelligence.",
+    "cites": 8,
+    "doi": "10.1109/tcasai.2026.3743050",
+    "url": "https://openalex.org/W7222341200",
+    "arxiv_id": "2507.19608",
+    "axes": [
+     5
+    ],
+    "rank": 19
+   },
+   {
+    "title": "DF-GNN: Dynamic Fusion Framework for Attention Graph Neural Networks on GPUs",
+    "year": 2025,
+    "authors": [
+     "Jiahui Liu",
+     "Zhenkun Cai",
+     "Zhiyong Chen",
+     "Minjie Wang"
+    ],
+    "venue": "Proceedings of Machine Learning Research",
+    "cites": 8,
+    "doi": "10.48550/arxiv.2411.16127",
+    "url": "https://openalex.org/W4404987163",
+    "arxiv_id": "2411.16127",
+    "axes": [
+     5
+    ],
+    "rank": 20
+   }
+  ],
+  "6": [
+   {
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "year": 2023,
+    "authors": [
+     "Charlie Chen",
+     "Sebastian Borgeaud",
+     "Geoffrey Irving",
+     "Jean-Baptiste Lespiau"
+    ],
+    "venue": "arXiv",
+    "cites": 1531,
+    "doi": "10.48550/arxiv.2302.01318",
+    "url": "https://openalex.org/W4319166707",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Eyeriss v2: A Flexible Accelerator for Emerging Deep Neural Networks on Mobile Devices",
+    "year": 2019,
+    "authors": [
+     "Yu‐Hsin Chen",
+     "Tien-Ju Yang",
+     "Joel Emer",
+     "Vivienne Sze"
+    ],
+    "venue": "IEEE Journal on Emerging and Selected Topics in Circuits and Systems",
+    "cites": 1426,
+    "doi": "10.1109/jetcas.2019.2910232",
+    "url": "https://openalex.org/W2945146780",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 2
+   },
+   {
+    "title": "FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving",
+    "year": 2025,
+    "authors": [
+     "Zihao Ye",
+     "Lequn Chen",
+     "Ruihang Lai",
+     "Wuwei Lin"
+    ],
+    "venue": "arXiv",
+    "cites": 537,
+    "doi": "10.48550/arxiv.2501.01005",
+    "url": "https://openalex.org/W4406032994",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 3
+   },
+   {
+    "title": "Fast-dLLM: Training-free Acceleration of Diffusion LLM by Enabling KV Cache and Parallel Decoding",
+    "year": 2026,
+    "authors": [
+     "Chengyue Wu",
+     "Hao Zhang",
+     "Shuchen Xue",
+     "Zhijian Liu"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 530,
+    "doi": "10.48550/arxiv.2505.22618",
+    "url": "https://openalex.org/W4416048624",
+    "arxiv_id": "2505.22618",
+    "axes": [
+     6
+    ],
+    "rank": 4
+   },
+   {
+    "title": "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding",
+    "year": 2024,
+    "authors": [
+     "Mostafa Elhoushi",
+     "Akshat Shrivastava",
+     "Diana Liskovich",
+     "Basil Hosmer"
+    ],
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "cites": 524,
+    "doi": "10.18653/v1/2024.acl-long.681",
+    "url": "https://openalex.org/W4402671987",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 5
+   },
+   {
+    "title": "CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving",
+    "year": 2024,
+    "authors": [
+     "Yuhan Liu",
+     "Hanchen Li",
+     "Yihua Cheng",
+     "Siddhant Ray"
+    ],
+    "venue": "ACM SIGCOMM Conference (SIGCOMM)",
+    "cites": 484,
+    "doi": "10.1145/3651890.3672274",
+    "url": "https://openalex.org/W4401176373",
+    "arxiv_id": "2310.07240",
+    "axes": [
+     6
+    ],
+    "rank": 6
+   },
+   {
+    "title": "CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion",
+    "year": 2025,
+    "authors": [
+     "Jiayi Yao",
+     "Hanchen Li",
+     "Yuhan Liu",
+     "Siddhant Ray"
+    ],
+    "venue": "European Conference on Computer Systems",
+    "cites": 482,
+    "doi": "10.1145/3689031.3696098",
+    "url": "https://openalex.org/W4408848702",
+    "arxiv_id": "2405.16444",
+    "axes": [
+     6
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding",
+    "year": 2024,
+    "authors": [
+     "Heming Xia",
+     "Zhe Yang",
+     "Qingxiu Dong",
+     "Peiyi Wang"
+    ],
+    "venue": "Findings of the Association for Computational Linguistics: ACL (Findings of ACL)",
+    "cites": 443,
+    "doi": "10.18653/v1/2024.findings-acl.456",
+    "url": "https://openalex.org/W4402683901",
+    "arxiv_id": "2401.07851",
+    "axes": [
+     6
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Deep Transfer Learning for Intelligent Cellular Traffic Prediction Based on Cross-Domain Big Data",
+    "year": 2019,
+    "authors": [
+     "Chuanting Zhang",
+     "Haixia Zhang",
+     "Jingping Qiao",
+     "Dongfeng Yuan"
+    ],
+    "venue": "IEEE Journal on Selected Areas in Communications",
+    "cites": 431,
+    "doi": "10.1109/jsac.2019.2904363",
+    "url": "https://openalex.org/W2921319277",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Draft& Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding",
+    "year": 2024,
+    "authors": [
+     "Jun Zhang",
+     "Jue Wang",
+     "Huan Li",
+     "Lidan Shou"
+    ],
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "cites": 409,
+    "doi": "10.18653/v1/2024.acl-long.607",
+    "url": "https://openalex.org/W4402672007",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 10
+   },
+   {
+    "title": "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression",
+    "year": 2026,
+    "authors": [
+     "DeepSeek-AI",
+     ":",
+     "Anyi Xu",
+     "B. Li"
+    ],
+    "venue": "arXiv",
+    "cites": 366,
+    "doi": "10.48550/arxiv.2609.19969",
+    "url": "https://openalex.org/W7213595079",
+    "arxiv_id": "2609.19969",
+    "axes": [
+     6
+    ],
+    "rank": 11
+   },
+   {
+    "title": "Not All Images are Worth 16x16 Words: Dynamic Transformers for Efficient Image Recognition",
+    "year": 2021,
+    "authors": [
+     "Yulin Wang",
+     "Rui Huang",
+     "Shiji Song",
+     "Zeyi Huang"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 330,
+    "doi": "10.48550/arxiv.2105.15075",
+    "url": "https://openalex.org/W3170188883",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 12
+   },
+   {
+    "title": "REST: Retrieval-Based Speculative Decoding",
+    "year": 2024,
+    "authors": [
+     "Zhenyu He",
+     "Zexuan Zhong",
+     "Tianle Cai",
+     "Jason D. Lee"
+    ],
+    "venue": "Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)",
+    "cites": 326,
+    "doi": "10.18653/v1/2024.naacl-long.88",
+    "url": "https://openalex.org/W4401042997",
+    "arxiv_id": "2311.08252",
+    "axes": [
+     6
+    ],
+    "rank": 13
+   },
+   {
+    "title": "DistillSpec: Improving Speculative Decoding via Knowledge Distillation",
+    "year": 2024,
+    "authors": [
+     "Yongchao Zhou",
+     "Kaifeng Lyu",
+     "Ankit Singh Rawat",
+     "Aditya Krishna Menon"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 295,
+    "doi": "10.48550/arxiv.2310.08461",
+    "url": "https://openalex.org/W4387635845",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 14
+   },
+   {
+    "title": "LLM Post-Training: A Deep Dive Into Reasoning Large Language Models",
+    "year": 2026,
+    "authors": [
+     "Komal Kumar",
+     "Tajamul Ashraf",
+     "Omkar Thawakar",
+     "Rao Muhammad Anwer"
+    ],
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "cites": 276,
+    "doi": "10.1109/tpami.2026.3720414",
+    "url": "https://openalex.org/W4417305769",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 15
+   },
+   {
+    "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+    "year": 2026,
+    "authors": [
+     "Jian Chen",
+     "Yesheng Liang",
+     "Zhijian Liu"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 262,
+    "doi": "10.48550/arxiv.2602.06036",
+    "url": "https://openalex.org/W7128006584",
+    "arxiv_id": "2602.06036",
+    "axes": [
+     6
+    ],
+    "rank": 16
+   },
+   {
+    "title": "LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference",
+    "year": 2025,
+    "authors": [
+     "Yuhan Liu",
+     "Yihua Cheng",
+     "Jiayi Yao",
+     "Yuwei An"
+    ],
+    "venue": "arXiv",
+    "cites": 261,
+    "doi": "10.48550/arxiv.2510.09665",
+    "url": "https://openalex.org/W4417150458",
+    "arxiv_id": "2510.09665",
+    "axes": [
+     6
+    ],
+    "rank": 17
+   },
+   {
+    "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation",
+    "year": 2023,
+    "authors": [
+     "Heming Xia",
+     "Tao Ge",
+     "Peiyi Wang",
+     "Siqing Chen"
+    ],
+    "venue": "Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP)",
+    "cites": 260,
+    "doi": "10.18653/v1/2023.findings-emnlp.257",
+    "url": "https://openalex.org/W4389519819",
+    "arxiv_id": "2203.16487",
+    "axes": [
+     6
+    ],
+    "rank": 18
+   },
+   {
+    "title": "SpecTr: Fast Speculative Decoding via Optimal Transport",
+    "year": 2023,
+    "authors": [
+     "Ziteng Sun",
+     "Ananda Theertha Suresh",
+     "Jae Hun Ro",
+     "Ahmad Beirami"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 239,
+    "doi": "10.52202/075280-1314",
+    "url": "https://openalex.org/W7133208942",
+    "arxiv_id": "2310.15141",
+    "axes": [
+     6
+    ],
+    "rank": 19
+   },
+   {
+    "title": "Hydra: Sequentially-Dependent Draft Heads for Medusa Decoding",
+    "year": 2024,
+    "authors": [
+     "Zachary Ankner",
+     "Rishab Parthasarathy",
+     "Aniruddha Nrusimha",
+     "Christopher Rinard"
+    ],
+    "venue": "arXiv",
+    "cites": 216,
+    "doi": "10.48550/arxiv.2402.05109",
+    "url": "https://openalex.org/W4391670457",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 20
+   }
+  ]
+ },
+ "recent_2025_2026": {
+  "1": [
+   {
+    "title": "Sparse MeZO: Less Parameters for Better Performance in Zeroth-Order LLM Fine-Tuning",
+    "year": 2025,
+    "authors": [
+     "Yong Liu",
+     "Zirui Zhu",
+     "Chaoyu Gong",
+     "Minhao Cheng"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 89,
+    "doi": "10.52202/085713-0712",
+    "url": "https://openalex.org/W4392223846",
+    "arxiv_id": "2402.15751",
+    "axes": [
+     1
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Enhancing Zeroth-order Fine-tuning for Language Models with Low-rank Structures",
+    "year": 2025,
+    "authors": [
+     "Chen, Yiming",
+     "Yuan Zhang",
+     "Liyuan Cao",
+     "Kun Yuan"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 80,
+    "doi": "10.48550/arxiv.2410.07698",
+    "url": "https://openalex.org/W4403364631",
+    "arxiv_id": "2410.07698",
+    "axes": [
+     1
+    ],
+    "rank": 2
+   },
+   {
+    "title": "Private Fine-tuning of Large Language Models with Zeroth-order Optimization",
+    "year": 2025,
+    "authors": [
+     "Xinyu Tang",
+     "Ashwinee Panda",
+     "Milad Nasr",
+     "Saeed Mahloujifar"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 67,
+    "doi": "10.48550/arxiv.2401.04343",
+    "url": "https://openalex.org/W4390787097",
+    "arxiv_id": "2401.04343",
+    "axes": [
+     1
+    ],
+    "rank": 3
+   },
+   {
+    "title": "Second-Order Fine-Tuning without Pain for LLMs:A Hessian Informed Zeroth-Order Optimizer",
+    "year": 2025,
+    "authors": [
+     "Zhao, Yanjun",
+     "Sizhe Dang",
+     "Haishan Ye",
+     "Guang Dai"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 67,
+    "doi": "10.48550/arxiv.2402.15173",
+    "url": "https://openalex.org/W4392182205",
+    "arxiv_id": "2402.15173",
+    "axes": [
+     1
+    ],
+    "rank": 4
+   },
+   {
+    "title": "Achieving Dimension-Free Communication in Federated Learning via Zeroth-Order Optimization",
+    "year": 2025,
+    "authors": [
+     "Zhe Li",
+     "Bicheng Ying",
+     "Zidong Liu",
+     "Chaosheng Dong"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 38,
+    "doi": "10.48550/arxiv.2405.15861",
+    "url": "https://openalex.org/W4399114860",
+    "arxiv_id": "2405.15861",
+    "axes": [
+     1
+    ],
+    "rank": 5
+   },
+   {
+    "title": "Zeroth-Order Fine-Tuning of LLMs in Random Subspaces",
+    "year": 2025,
+    "authors": [
+     "Ziming Yu",
+     "Pan Zhou",
+     "Sike Wang",
+     "Jia Li"
+    ],
+    "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+    "cites": 36,
+    "doi": "10.1109/iccv51701.2025.00426",
+    "url": "https://openalex.org/W7160069513",
+    "arxiv_id": "2410.08989",
+    "axes": [
+     1
+    ],
+    "rank": 6
+   },
+   {
+    "title": "FZOO: Fast Zeroth-Order Optimizer for Fine-Tuning Large Language Models towards Adam-Scale Speed",
+    "year": 2026,
+    "authors": [
+     "Sizhe Dang",
+     "Yangyang Guo",
+     "Zhao, Yanjun",
+     "Haishan Ye"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 30,
+    "doi": "10.48550/arxiv.2506.09034",
+    "url": "https://openalex.org/W4417258161",
+    "arxiv_id": "2506.09034",
+    "axes": [
+     1
+    ],
+    "rank": 7
+   },
+   {
+    "title": "QuZO: Quantized Zeroth-Order Fine-Tuning for Large Language Models",
+    "year": 2025,
+    "authors": [
+     "Jiajun Zhou",
+     "Yifan Yang",
+     "Kai Zhen",
+     "Ziyue Liu"
+    ],
+    "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "cites": 30,
+    "doi": "10.18653/v1/2025.emnlp-main.271",
+    "url": "https://openalex.org/W4416036777",
+    "arxiv_id": "2502.12346",
+    "axes": [
+     1,
+     2
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Harmony in Divergence: Towards Fast, Accurate, and Memory-efficient Zeroth-order LLM Fine-tuning",
+    "year": 2025,
+    "authors": [
+     "Qitao Tan",
+     "Jun Liu",
+     "Zheng Zhan",
+     "Caiwen Ding"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 26,
+    "doi": "10.52202/085713-5819",
+    "url": "https://openalex.org/W4407231356",
+    "arxiv_id": "2502.03304",
+    "axes": [
+     1
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Differentially Private Zeroth-Order Methods for Scalable Large Language Model Fine-Tuning",
+    "year": 2026,
+    "authors": [
+     "Zhihao Liu",
+     "Jian Lou",
+     "Wenjie Bao",
+     "Yuke Hu"
+    ],
+    "venue": "IEEE Transactions on Information Forensics and Security",
+    "cites": 24,
+    "doi": "10.1109/tifs.2026.3679194",
+    "url": "https://openalex.org/W7143480358",
+    "arxiv_id": null,
+    "axes": [
+     1
+    ],
+    "rank": 10
+   },
+   {
+    "title": "Zeroth-Order Policy Gradient for Reinforcement Learning from Human Feedback without Reward Inference",
+    "year": 2025,
+    "authors": [
+     "Qining Zhang",
+     "Lei Ying"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 22,
+    "doi": "10.48550/arxiv.2409.17401",
+    "url": "https://openalex.org/W4403795684",
+    "arxiv_id": "2409.17401",
+    "axes": [
+     1
+    ],
+    "rank": 11
+   },
+   {
+    "title": "MobiZO: Enabling Efficient LLM Fine-Tuning at the Edge via Inference Engines",
+    "year": 2025,
+    "authors": [
+     "Lei Gao",
+     "Amir Ziashahabi",
+     "Yue Niu",
+     "Salman Avestimehr"
+    ],
+    "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "cites": 21,
+    "doi": "10.18653/v1/2025.emnlp-main.1022",
+    "url": "https://openalex.org/W4416036461",
+    "arxiv_id": "2409.15520",
+    "axes": [
+     1,
+     2
+    ],
+    "rank": 12
+   },
+   {
+    "title": "Mini-batch Coresets for Memory-efficient Language Model Training on Data Mixtures",
+    "year": 2025,
+    "authors": [
+     "Dang Khoa Nguyen",
+     "Wenhan Yang",
+     "Rathul Anand",
+     "Yu Yang"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 21,
+    "doi": "10.48550/arxiv.2407.19580",
+    "url": "https://openalex.org/W4401201832",
+    "arxiv_id": "2407.19580",
+    "axes": [
+     1
+    ],
+    "rank": 13
+   },
+   {
+    "title": "Addax: Utilizing Zeroth-Order Gradients to Improve Memory Efficiency and Performance of SGD for Fine-Tuning Language Models",
+    "year": 2025,
+    "authors": [
+     "Zeman Li",
+     "Xinwei Zhang",
+     "Peilin Zhong",
+     "Yuan Deng"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 17,
+    "doi": "10.48550/arxiv.2410.06441",
+    "url": "https://openalex.org/W4403345155",
+    "arxiv_id": "2410.06441",
+    "axes": [
+     1
+    ],
+    "rank": 14
+   },
+   {
+    "title": "HELENE: Hessian Layer-wise Clipping and Gradient Annealing for Accelerating Fine-tuning LLM with Zeroth-order Optimization",
+    "year": 2025,
+    "authors": [
+     "Huaqin Zhao",
+     "Jiaxi Li",
+     "Yi Feng Pan",
+     "Shizhe Liang"
+    ],
+    "venue": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    "cites": 17,
+    "doi": "10.18653/v1/2025.emnlp-main.1323",
+    "url": "https://openalex.org/W4416035618",
+    "arxiv_id": "2411.10696",
+    "axes": [
+     1
+    ],
+    "rank": 15
+   }
+  ],
+  "2": [
+   {
+    "title": "Parameter-Efficient Fine-Tuning Methods for Pretrained Language Models: A Critical Review and Assessment",
+    "year": 2026,
+    "authors": [
+     "Lingling Xu",
+     "Haoran Xie",
+     "S. Joe Qin",
+     "Xiaohui Tao"
+    ],
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "cites": 802,
+    "doi": "10.1109/tpami.2026.3657354",
+    "url": "https://openalex.org/W7125799258",
+    "arxiv_id": "2312.12148",
+    "axes": [
+     2
+    ],
+    "rank": 1
+   },
+   {
+    "title": "SpinQuant: LLM quantization with learned rotations",
+    "year": 2025,
+    "authors": [
+     "Zechun Liu",
+     "Changsheng Zhao",
+     "Igor Fedorov",
+     "Bilge Soran"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 721,
+    "doi": "10.48550/arxiv.2405.16406",
+    "url": "https://openalex.org/W4399115604",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 2
+   },
+   {
+    "title": "Parameter-efficient fine-tuning in large language models: a survey of methodologies",
+    "year": 2025,
+    "authors": [
+     "Luping Wang",
+     "Sheng Chen",
+     "Linnan Jiang",
+     "Shu Pan"
+    ],
+    "venue": "Artificial Intelligence Review",
+    "cites": 386,
+    "doi": "10.1007/s10462-025-11236-4",
+    "url": "https://openalex.org/W4410061981",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 3
+   },
+   {
+    "title": "EfficientQAT: Efficient Quantization-Aware Training for Large Language Models",
+    "year": 2025,
+    "authors": [
+     "Mengzhao Chen",
+     "Wenqi Shao",
+     "Peng Xu",
+     "Jiahao Wang"
+    ],
+    "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    "cites": 303,
+    "doi": "10.18653/v1/2025.acl-long.498",
+    "url": "https://openalex.org/W4412945475",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 4
+   },
+   {
+    "title": "EdgeMoE: Empowering Sparse Large Language Models on Mobile Devices",
+    "year": 2025,
+    "authors": [
+     "Rongjie Yi",
+     "Liwei Guo",
+     "Shiyun Wei",
+     "Ao Zhou"
+    ],
+    "venue": "IEEE Transactions on Mobile Computing",
+    "cites": 233,
+    "doi": "10.1109/tmc.2025.3546466",
+    "url": "https://openalex.org/W4408017080",
+    "arxiv_id": "2308.14352",
+    "axes": [
+     2
+    ],
+    "rank": 5
+   },
+   {
+    "title": "Exploring Parameter-Efficient Fine-Tuning Techniques for Code Generation with Large Language Models",
+    "year": 2025,
+    "authors": [
+     "Martin Weyssow",
+     "Xin Zhou",
+     "Kisub Kim",
+     "David Lo"
+    ],
+    "venue": "ACM Transactions on Software Engineering and Methodology",
+    "cites": 211,
+    "doi": "10.1145/3714461",
+    "url": "https://openalex.org/W4406688098",
+    "arxiv_id": "2308.10462",
+    "axes": [
+     2
+    ],
+    "rank": 6
+   },
+   {
+    "title": "SliM-LLM: Salience-Driven Mixed-Precision Quantization for Large Language Models",
+    "year": 2025,
+    "authors": [
+     "Wei Hua Huang",
+     "Haotong Qin",
+     "Yangdong Liu",
+     "Yawei Li"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 141,
+    "doi": "10.48550/arxiv.2405.14917",
+    "url": "https://openalex.org/W4399061648",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Automated Federated Pipeline for Parameter-Efficient Fine-Tuning of Large Language Models",
+    "year": 2025,
+    "authors": [
+     "Zihan Fang",
+     "Zheng Lin",
+     "Zhe Chen",
+     "Xianhao Chen"
+    ],
+    "venue": "IEEE Transactions on Mobile Computing",
+    "cites": 126,
+    "doi": "10.1109/tmc.2025.3649881",
+    "url": "https://openalex.org/W7117783816",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Training-Free Activation Sparsity in Large Language Models",
+    "year": 2025,
+    "authors": [
+     "James Liu",
+     "Pragaash Ponnusamy",
+     "Tianle Cai",
+     "Han Wen Guo"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 119,
+    "doi": "10.48550/arxiv.2408.14690",
+    "url": "https://openalex.org/W4402704384",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Efficient GPT-4V level multimodal large language model for deployment on edge devices",
+    "year": 2025,
+    "authors": [
+     "Yuan Yao",
+     "Tianyu Yu",
+     "Ao Zhang",
+     "Chongyi Wang"
+    ],
+    "venue": "Nature Communications",
+    "cites": 108,
+    "doi": "10.1038/s41467-025-61040-5",
+    "url": "https://openalex.org/W4411892026",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 10
+   },
+   {
+    "title": "MBQ: Modality-Balanced Quantization for Large Vision-Language Models",
+    "year": 2025,
+    "authors": [
+     "Shiyao Li",
+     "Yingchun Hu",
+     "Xuefei Ning",
+     "Xihui Liu"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 97,
+    "doi": "10.1109/cvpr52734.2025.00394",
+    "url": "https://openalex.org/W4413146209",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 11
+   },
+   {
+    "title": "Federated Fine-Tuning for Pre-Trained Foundation Models Over Wireless Networks",
+    "year": 2025,
+    "authors": [
+     "Zixin Wang",
+     "Yong Zhou",
+     "Yuanming Shi",
+     "Khaled B. Letaief"
+    ],
+    "venue": "IEEE Transactions on Wireless Communications",
+    "cites": 87,
+    "doi": "10.1109/twc.2025.3531128",
+    "url": "https://openalex.org/W4406856790",
+    "arxiv_id": "2407.02924",
+    "axes": [
+     2
+    ],
+    "rank": 12
+   },
+   {
+    "title": "HSplitLoRA: A Heterogeneous Split Parameter-Efficient Fine-Tuning Framework for Large Language Models",
+    "year": 2026,
+    "authors": [
+     "Zheng Lin",
+     "Yong Zhang",
+     "Zhe Chen",
+     "Zhenghan Fang"
+    ],
+    "venue": "IEEE Transactions on Mobile Computing",
+    "cites": 75,
+    "doi": "10.1109/tmc.2026.3680521",
+    "url": "https://openalex.org/W7148786437",
+    "arxiv_id": "2505.02795",
+    "axes": [
+     2
+    ],
+    "rank": 13
+   },
+   {
+    "title": "RandLoRA: Full-rank parameter-efficient fine-tuning of large models",
+    "year": 2025,
+    "authors": [
+     "Paul S. Albert",
+     "Frederic Z. Zhang",
+     "Hemanth Saratchandran",
+     "Cristian Rodríguez-Opazo"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 74,
+    "doi": "10.48550/arxiv.2502.00987",
+    "url": "https://openalex.org/W4407128519",
+    "arxiv_id": "2502.00987",
+    "axes": [
+     2
+    ],
+    "rank": 14
+   },
+   {
+    "title": "Federated continual learning: Concepts, challenges, and solutions",
+    "year": 2025,
+    "authors": [
+     "Parisa Hamedi",
+     "Roozbeh Razavi‐Far",
+     "Ehsan Hallaji"
+    ],
+    "venue": "Neurocomputing",
+    "cites": 70,
+    "doi": "10.1016/j.neucom.2025.130844",
+    "url": "https://openalex.org/W4412429142",
+    "arxiv_id": null,
+    "axes": [
+     2
+    ],
+    "rank": 15
+   }
+  ],
+  "3": [
+   {
+    "title": "Thermal Management of Mobile Devices via PCM",
+    "year": 2025,
+    "authors": [
+     "Anant Sidhappa Kurhade",
+     "S. Sugumaran",
+     "Nilesh R. Kolhalkar",
+     "Madhuri Mohanrao Karad"
+    ],
+    "venue": "Journal of Mines Metals and Fuels",
+    "cites": 25,
+    "doi": "10.18311/jmmf/2025/48437",
+    "url": "https://openalex.org/W4410319239",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 1
+   },
+   {
+    "title": "On-Device Multimodal Small Language Models for Privacy- Preserving Edge Intelligence Through Quantization Pruning Distillation and Energy-Efficient Inference",
+    "year": 2026,
+    "authors": [
+     "Stanley Nwakamma"
+    ],
+    "venue": "WORLD JOURNAL OF INNOVATION AND MODERN TECHNOLOGY",
+    "cites": 13,
+    "doi": "10.56201/wjimt.v9.no12.2025.pg271.302",
+    "url": "https://openalex.org/W7220415487",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 2
+   },
+   {
+    "title": "Learning-Based Ultra-Low-Power Optimization for VLSI Architectures",
+    "year": 2025,
+    "authors": [],
+    "venue": "Journal of VLSI Circuits and Systems",
+    "cites": 11,
+    "doi": "10.31838/jvcs/07.01.15",
+    "url": "https://openalex.org/W4412763671",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 3
+   },
+   {
+    "title": "Harnessing Machine Learning in Dynamic Thermal Management in Embedded CPU-GPU Platforms",
+    "year": 2025,
+    "authors": [
+     "Srijeeta Maity",
+     "Anirban Majumder",
+     "Rudrajyoti Roy",
+     "Ashish R. Hota"
+    ],
+    "venue": "ACM Transactions on Design Automation of Electronic Systems",
+    "cites": 10,
+    "doi": "10.1145/3708890",
+    "url": "https://openalex.org/W4405647934",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 4
+   },
+   {
+    "title": "A Survey on Power Optimization Techniques in Contemporary Mobile SoC Architectures",
+    "year": 2026,
+    "authors": [
+     "Jenitha Pilli",
+     "Prathik Kumar Jannu",
+     "Javed Ali Mohammad",
+     "Sri Harsha Panchali"
+    ],
+    "venue": "European Journal of Applied Science Engineering and Technology",
+    "cites": 6,
+    "doi": "10.59324/ejaset.2026.4(2).21",
+    "url": "https://openalex.org/W7154596052",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 5
+   },
+   {
+    "title": "Power electronics and drives engineering advancing electrification automation efficiency electric mobility industrial energy conversion systems applications globally scalable",
+    "year": 2026,
+    "authors": [
+     "Uchenna Emmanuel Boniface"
+    ],
+    "venue": "Global Journal of Engineering and Technology Advances",
+    "cites": 5,
+    "doi": "10.30574/gjeta.2026.26.1.0007",
+    "url": "https://openalex.org/W7119643641",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 6
+   },
+   {
+    "title": "Revitalizing Advanced Packaging in America",
+    "year": 2025,
+    "authors": [
+     "Pavanbabu Arjunamahanthi",
+     "Himanandhan Reddy Kottur",
+     "Navid Asadizanjani",
+     "Charles Woychik"
+    ],
+    "venue": "Pan Pacific Symposium",
+    "cites": 5,
+    "doi": "10.37665/ppjqdrq14311",
+    "url": "https://openalex.org/W4408258314",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Adaptive Behavior-Driven Thermal Management Framework in Heterogeneous Multicore Processors",
+    "year": 2025,
+    "authors": [
+     "Milanpreet Kaur",
+     "Karminder Singh",
+     "Suman Kumar"
+    ],
+    "venue": "IEEE Embedded Systems Letters",
+    "cites": 4,
+    "doi": "10.1109/les.2025.3558314",
+    "url": "https://openalex.org/W4409228414",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 8
+   },
+   {
+    "title": "PELM: Power Efficient On-Device LLM Inference with Speculative Decoding and Dynamic Voltage Frequency Scaling",
+    "year": 2026,
+    "authors": [
+     "Weisi Yang",
+     "Stephen Xia"
+    ],
+    "venue": "",
+    "cites": 3,
+    "doi": "10.1145/3774906.3802783",
+    "url": "https://openalex.org/W7160652902",
+    "arxiv_id": "2609.09662",
+    "axes": [
+     3
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Task Scheduling and Temperature Optimization Co-Design for Multi-Core Embedded Systems",
+    "year": 2025,
+    "authors": [
+     "Jingxi Yao",
+     "Lei Mo",
+     "Jie Han",
+     "Dan Niu"
+    ],
+    "venue": "International Symposium of Electronics Design Automation (ISEDA)",
+    "cites": 3,
+    "doi": "10.1109/iseda65950.2025.11100782",
+    "url": "https://openalex.org/W4413122750",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 10
+   },
+   {
+    "title": "Energy-Efficient Per-Core DVFS for Virtual Machine Management in Cloud Data Centers",
+    "year": 2025,
+    "authors": [
+     "Kritwara Rattanaopas",
+     "Pichaya Tandayya"
+    ],
+    "venue": "ECTI Transactions on Computer and Information Technology (ECTI-CIT)",
+    "cites": 3,
+    "doi": "10.37936/ecti-cit.2025192.258820",
+    "url": "https://openalex.org/W4409832816",
+    "arxiv_id": null,
+    "axes": [
+     3
+    ],
+    "rank": 11
+   }
+  ],
+  "4": [
+   {
+    "title": "Test-Time Training Done Right",
+    "year": 2026,
+    "authors": [
+     "Tianyuan Zhang",
+     "Sai Bi",
+     "Yicong Hong",
+     "Kai Zhang"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 208,
+    "doi": "10.48550/arxiv.2505.23884",
+    "url": "https://openalex.org/W4414855528",
+    "arxiv_id": "2505.23884",
+    "axes": [
+     4
+    ],
+    "rank": 1
+   },
+   {
+    "title": "TTT3R: 3D Reconstruction as Test-Time Training",
+    "year": 2026,
+    "authors": [
+     "Xingyu Chen",
+     "Yue Chen",
+     "Yuliang Xiu",
+     "Andreas Geiger"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 192,
+    "doi": "10.48550/arxiv.2509.26645",
+    "url": "https://openalex.org/W4415272271",
+    "arxiv_id": "2509.26645",
+    "axes": [
+     4
+    ],
+    "rank": 2
+   },
+   {
+    "title": "The Surprising Effectiveness of Test-Time Training for Few-Shot Learning",
+    "year": 2025,
+    "authors": [
+     "Ekin Akyürek",
+     "Mehul Damani",
+     "Adam Zweiger",
+     "Linlu Qiu"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 192,
+    "doi": "10.48550/arxiv.2411.07279",
+    "url": "https://openalex.org/W4404392017",
+    "arxiv_id": "2411.07279",
+    "axes": [
+     4
+    ],
+    "rank": 3
+   },
+   {
+    "title": "One-Minute Video Generation with Test-Time Training",
+    "year": 2025,
+    "authors": [
+     "Karan Dalal",
+     "Daniel Koceja",
+     "Jiarui Xu",
+     "Yue Zhao"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 161,
+    "doi": "10.1109/cvpr52734.2025.01649",
+    "url": "https://openalex.org/W4413146174",
+    "arxiv_id": "2504.05298",
+    "axes": [
+     4
+    ],
+    "rank": 4
+   },
+   {
+    "title": "End-to-End Test-Time Training for Long Context",
+    "year": 2025,
+    "authors": [
+     "Arnuv Tandon",
+     "Karan Dalal",
+     "Xinhao Li",
+     "Daniel Koceja"
+    ],
+    "venue": "arXiv",
+    "cites": 96,
+    "doi": "10.48550/arxiv.2512.23675",
+    "url": "https://openalex.org/W7117767374",
+    "arxiv_id": "2512.23675",
+    "axes": [
+     4
+    ],
+    "rank": 5
+   },
+   {
+    "title": "MesaNet: Sequence Modeling by Locally Optimal Test-Time Training",
+    "year": 2026,
+    "authors": [
+     "Johannes von Oswald",
+     "Nino Scherrer",
+     "Seijin Kobayashi",
+     "Luca Versari"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 91,
+    "doi": "10.48550/arxiv.2506.05233",
+    "url": "https://openalex.org/W4416076766",
+    "arxiv_id": "2506.05233",
+    "axes": [
+     4
+    ],
+    "rank": 6
+   },
+   {
+    "title": "Dual Test-Time Training for Out-of-Distribution Recommender System",
+    "year": 2025,
+    "authors": [
+     "Xihong Yang",
+     "Yiqi Wang",
+     "Jin Chen",
+     "Wenqi Fan"
+    ],
+    "venue": "IEEE Transactions on Knowledge and Data Engineering",
+    "cites": 84,
+    "doi": "10.1109/tkde.2025.3548160",
+    "url": "https://openalex.org/W4408441345",
+    "arxiv_id": "2407.15620",
+    "axes": [
+     4
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Battling the Non-stationarity in Time Series Forecasting via Test-time Adaptation",
+    "year": 2025,
+    "authors": [
+     "HyunGi Kim",
+     "Siwon Kim",
+     "Jisoo Mok",
+     "Sungroh Yoon"
+    ],
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "cites": 82,
+    "doi": "10.1609/aaai.v39i17.33965",
+    "url": "https://openalex.org/W4409364169",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Bayesian Test-Time Adaptation for Vision-Language Models",
+    "year": 2025,
+    "authors": [
+     "Lihua Zhou",
+     "Mao Ye",
+     "Shuaifeng Li",
+     "Nianxin Li"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 67,
+    "doi": "10.1109/cvpr52734.2025.02792",
+    "url": "https://openalex.org/W4413157083",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 9
+   },
+   {
+    "title": "Centaur: Robust End-to-End Autonomous Driving with Test-Time Training",
+    "year": 2025,
+    "authors": [
+     "Chonghao Sima",
+     "Kashyap Chitta",
+     "Zhiding Yu",
+     "Shiyi Lan"
+    ],
+    "venue": "arXiv",
+    "cites": 57,
+    "doi": "10.48550/arxiv.2503.11650",
+    "url": "https://openalex.org/W4417060263",
+    "arxiv_id": "2503.11650",
+    "axes": [
+     4
+    ],
+    "rank": 10
+   },
+   {
+    "title": "ZipMap: Linear-Time Stateful 3D Reconstruction via Test-Time Training",
+    "year": 2026,
+    "authors": [
+     "Haian Jin",
+     "Rundi Wu",
+     "Tianyuan Zhang",
+     "Ruiqi Gao"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 56,
+    "doi": "10.48550/arxiv.2603.04385",
+    "url": "https://openalex.org/W7133613588",
+    "arxiv_id": "2603.04385",
+    "axes": [
+     4
+    ],
+    "rank": 11
+   },
+   {
+    "title": "DPCore: Dynamic Prompt Coreset for Continual Test-Time Adaptation",
+    "year": 2025,
+    "authors": [
+     "Yunbei Zhang",
+     "Akshay Mehra",
+     "Shuaicheng Niu",
+     "Hamm, Jihun"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 56,
+    "doi": "10.48550/arxiv.2406.10737",
+    "url": "https://openalex.org/W4399794541",
+    "arxiv_id": "2406.10737",
+    "axes": [
+     4
+    ],
+    "rank": 12
+   },
+   {
+    "title": "FineMedLM-o1: Enhancing Medical Knowledge Reasoning Ability of LLM from Supervised Fine-Tuning to Test-Time Training",
+    "year": 2025,
+    "authors": [
+     "Hongzhou Yu",
+     "Tianhao Cheng",
+     "Yingwen Wang",
+     "Wen He"
+    ],
+    "venue": "arXiv",
+    "cites": 56,
+    "doi": "10.48550/arxiv.2501.09213",
+    "url": "https://openalex.org/W4406545364",
+    "arxiv_id": "2501.09213",
+    "axes": [
+     4
+    ],
+    "rank": 13
+   },
+   {
+    "title": "Scal3R: Scalable Test-Time Training for Large-Scale 3D Reconstruction",
+    "year": 2026,
+    "authors": [
+     "Tao Xie",
+     "Peishan Yang",
+     "Yudong Jin",
+     "Yingfeng Cai"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cites": 49,
+    "doi": "10.48550/arxiv.2604.08542",
+    "url": "https://openalex.org/W7153352699",
+    "arxiv_id": "2604.08542",
+    "axes": [
+     4
+    ],
+    "rank": 14
+   },
+   {
+    "title": "DOTA: Distributional Test-time Adaptation of Vision-Language Models",
+    "year": 2025,
+    "authors": [
+     "Zongbo Han",
+     "Jialong Yang",
+     "Guangyu Wang",
+     "Junfan Li"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 47,
+    "doi": "10.52202/085713-4779",
+    "url": "https://openalex.org/W4403811832",
+    "arxiv_id": null,
+    "axes": [
+     4
+    ],
+    "rank": 15
+   }
+  ],
+  "5": [
+   {
+    "title": "SpargeAttention: Accurate and Training-free Sparse Attention Accelerating Any Model Inference",
+    "year": 2025,
+    "authors": [
+     "Jintao Zhang",
+     "Chendong Xiang",
+     "Haofeng Huang",
+     "Wei, Jia"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 311,
+    "doi": "10.48550/arxiv.2502.18137",
+    "url": "https://openalex.org/W4414800357",
+    "arxiv_id": "2502.18137",
+    "axes": [
+     5
+    ],
+    "rank": 1
+   },
+   {
+    "title": "BLASST: Dynamic BLocked Attention Sparsity via Softmax Thresholding",
+    "year": 2025,
+    "authors": [
+     "Jiayi Yuan",
+     "Cameron Shinn",
+     "Kai Xü",
+     "Jingze Cui"
+    ],
+    "venue": "arXiv",
+    "cites": 25,
+    "doi": "10.48550/arxiv.2512.12087",
+    "url": "https://openalex.org/W4417447635",
+    "arxiv_id": "2512.12087",
+    "axes": [
+     5
+    ],
+    "rank": 2
+   },
+   {
+    "title": "Linear Attention Sequence Parallelism",
+    "year": 2025,
+    "authors": [
+     "Weigao Sun",
+     "Zhen Qin",
+     "Dong Li",
+     "Xuyang Shen"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 25,
+    "doi": "10.48550/arxiv.2404.02882",
+    "url": "https://openalex.org/W4393969415",
+    "arxiv_id": "2404.02882",
+    "axes": [
+     5
+    ],
+    "rank": 3
+   },
+   {
+    "title": "Sol-Attn: Accelerating Video Generation Inference via On-the-Fly Attention Sparsification",
+    "year": 2026,
+    "authors": [
+     "Haopeng Li",
+     "Yitong Li",
+     "Junsong Chen",
+     "Ye Tian"
+    ],
+    "venue": "arXiv",
+    "cites": 22,
+    "doi": "10.48550/arxiv.2607.24027",
+    "url": "https://openalex.org/W7171533522",
+    "arxiv_id": "2607.24027",
+    "axes": [
+     5
+    ],
+    "rank": 4
+   },
+   {
+    "title": "Hardware Acceleration for Neural Networks: A Comprehensive Survey",
+    "year": 2026,
+    "authors": [
+     "Bin Xu",
+     "Ayan Banerjee",
+     "Sandeep Gupta"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 19,
+    "doi": "10.48550/arxiv.2512.23914",
+    "url": "https://openalex.org/W7118004458",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 5
+   },
+   {
+    "title": "ClusterFusion: Expanding Operator Fusion Scope for LLM Inference via Cluster-Level Collective Primitive",
+    "year": 2025,
+    "authors": [
+     "X. Luo",
+     "Zihan Liu",
+     "Yangjie Zhou",
+     "Shihan Fang"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 17,
+    "doi": "10.52202/085713-1295",
+    "url": "https://openalex.org/W7196935512",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 6
+   },
+   {
+    "title": "FlashSinkhorn: IO-Aware Entropic Optimal Transport on GPU",
+    "year": 2026,
+    "authors": [
+     "Felix X. -F. Ye",
+     "Xingjie Li",
+     "An Yu",
+     "Ming-Ching Chang"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 13,
+    "doi": "10.48550/arxiv.2602.03067",
+    "url": "https://openalex.org/W7127575686",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 7
+   },
+   {
+    "title": "Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs",
+    "year": 2026,
+    "authors": [
+     "Yifan Zhao",
+     "Egan Johnson",
+     "Prasanth Chatarasi",
+     "Vikram Adve"
+    ],
+    "venue": "Proceedings of the ACM on Programming Languages",
+    "cites": 11,
+    "doi": "10.1145/3808298",
+    "url": "https://openalex.org/W4415280720",
+    "arxiv_id": "2510.08726",
+    "axes": [
+     5
+    ],
+    "rank": 8
+   },
+   {
+    "title": "PAT: Accelerating LLM Decoding via P refix- A ware A t tention with Resource Efficient Multi-Tile Kernel",
+    "year": 2026,
+    "authors": [
+     "Jinjun Yi",
+     "Zhixin Zhao",
+     "Yitao Hu",
+     "Ke Yan"
+    ],
+    "venue": "International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)",
+    "cites": 8,
+    "doi": "10.1145/3779212.3790200",
+    "url": "https://openalex.org/W4416944556",
+    "arxiv_id": "2511.22333",
+    "axes": [
+     5
+    ],
+    "rank": 9
+   },
+   {
+    "title": "DeltaLLM: Delta-Key Sparse Attention for Edge LLMs",
+    "year": 2026,
+    "authors": [
+     "Jiawen Qi",
+     "Jiayu Liu",
+     "Chang Gao",
+     "Zhaochun Ren"
+    ],
+    "venue": "IEEE transactions on circuits and systems for artificial intelligence.",
+    "cites": 8,
+    "doi": "10.1109/tcasai.2026.3743050",
+    "url": "https://openalex.org/W7222341200",
+    "arxiv_id": "2507.19608",
+    "axes": [
+     5
+    ],
+    "rank": 10
+   },
+   {
+    "title": "DF-GNN: Dynamic Fusion Framework for Attention Graph Neural Networks on GPUs",
+    "year": 2025,
+    "authors": [
+     "Jiahui Liu",
+     "Zhenkun Cai",
+     "Zhiyong Chen",
+     "Minjie Wang"
+    ],
+    "venue": "Proceedings of Machine Learning Research",
+    "cites": 8,
+    "doi": "10.48550/arxiv.2411.16127",
+    "url": "https://openalex.org/W4404987163",
+    "arxiv_id": "2411.16127",
+    "axes": [
+     5
+    ],
+    "rank": 11
+   },
+   {
+    "title": "ThriftAttention: Selective Mixed Precision for Long-Context FP4 Attention",
+    "year": 2026,
+    "authors": [
+     "Joe Sharratt"
+    ],
+    "venue": "arXiv",
+    "cites": 7,
+    "doi": "10.48550/arxiv.2605.23081",
+    "url": "https://openalex.org/W7162342707",
+    "arxiv_id": "2605.23081",
+    "axes": [
+     5
+    ],
+    "rank": 12
+   },
+   {
+    "title": "VFA: Relieving Vector Operations in Flash Attention with Global Maximum Pre-computation",
+    "year": 2026,
+    "authors": [
+     "Yupeng Sun",
+     "Yanzhao Li",
+     "Zhiqiang Zou",
+     "Bai Du"
+    ],
+    "venue": "arXiv",
+    "cites": 5,
+    "doi": "10.48550/arxiv.2604.12798",
+    "url": "https://openalex.org/W7154502343",
+    "arxiv_id": "2604.12798",
+    "axes": [
+     5
+    ],
+    "rank": 13
+   },
+   {
+    "title": "Xe-Forge: Multi-Stage LLM-Powered Kernel Optimization for Intel GPU",
+    "year": 2026,
+    "authors": [
+     "Marcin Spoczynski",
+     "Daniel Fleischer",
+     "Moshe Berchansky",
+     "Gabriela Ben Melech Stan"
+    ],
+    "venue": "arXiv",
+    "cites": 5,
+    "doi": "10.48550/arxiv.2605.26118",
+    "url": "https://openalex.org/W7162584323",
+    "arxiv_id": null,
+    "axes": [
+     5
+    ],
+    "rank": 14
+   },
+   {
+    "title": "MTFM: A Scalable and Alignment-free Foundation Model for Industrial Recommendation in Meituan",
+    "year": 2026,
+    "authors": [
+     "Xin Song",
+     "Zhilin Guan",
+     "Ruidong Han",
+     "Binghao Tang"
+    ],
+    "venue": "arXiv",
+    "cites": 5,
+    "doi": "10.48550/arxiv.2602.11235",
+    "url": "https://openalex.org/W7128800260",
+    "arxiv_id": "2602.11235",
+    "axes": [
+     5
+    ],
+    "rank": 15
+   }
+  ],
+  "6": [
+   {
+    "title": "FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving",
+    "year": 2025,
+    "authors": [
+     "Zihao Ye",
+     "Lequn Chen",
+     "Ruihang Lai",
+     "Wuwei Lin"
+    ],
+    "venue": "arXiv",
+    "cites": 537,
+    "doi": "10.48550/arxiv.2501.01005",
+    "url": "https://openalex.org/W4406032994",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 1
+   },
+   {
+    "title": "Fast-dLLM: Training-free Acceleration of Diffusion LLM by Enabling KV Cache and Parallel Decoding",
+    "year": 2026,
+    "authors": [
+     "Chengyue Wu",
+     "Hao Zhang",
+     "Shuchen Xue",
+     "Zhijian Liu"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 530,
+    "doi": "10.48550/arxiv.2505.22618",
+    "url": "https://openalex.org/W4416048624",
+    "arxiv_id": "2505.22618",
+    "axes": [
+     6
+    ],
+    "rank": 2
+   },
+   {
+    "title": "CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion",
+    "year": 2025,
+    "authors": [
+     "Jiayi Yao",
+     "Hanchen Li",
+     "Yuhan Liu",
+     "Siddhant Ray"
+    ],
+    "venue": "European Conference on Computer Systems",
+    "cites": 482,
+    "doi": "10.1145/3689031.3696098",
+    "url": "https://openalex.org/W4408848702",
+    "arxiv_id": "2405.16444",
+    "axes": [
+     6
+    ],
+    "rank": 3
+   },
+   {
+    "title": "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression",
+    "year": 2026,
+    "authors": [
+     "DeepSeek-AI",
+     ":",
+     "Anyi Xu",
+     "B. Li"
+    ],
+    "venue": "arXiv",
+    "cites": 366,
+    "doi": "10.48550/arxiv.2609.19969",
+    "url": "https://openalex.org/W7213595079",
+    "arxiv_id": "2609.19969",
+    "axes": [
+     6
+    ],
+    "rank": 4
+   },
+   {
+    "title": "LLM Post-Training: A Deep Dive Into Reasoning Large Language Models",
+    "year": 2026,
+    "authors": [
+     "Komal Kumar",
+     "Tajamul Ashraf",
+     "Omkar Thawakar",
+     "Rao Muhammad Anwer"
+    ],
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "cites": 276,
+    "doi": "10.1109/tpami.2026.3720414",
+    "url": "https://openalex.org/W4417305769",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 5
+   },
+   {
+    "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+    "year": 2026,
+    "authors": [
+     "Jian Chen",
+     "Yesheng Liang",
+     "Zhijian Liu"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 262,
+    "doi": "10.48550/arxiv.2602.06036",
+    "url": "https://openalex.org/W7128006584",
+    "arxiv_id": "2602.06036",
+    "axes": [
+     6
+    ],
+    "rank": 6
+   },
+   {
+    "title": "LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference",
+    "year": 2025,
+    "authors": [
+     "Yuhan Liu",
+     "Yihua Cheng",
+     "Jiayi Yao",
+     "Yuwei An"
+    ],
+    "venue": "arXiv",
+    "cites": 261,
+    "doi": "10.48550/arxiv.2510.09665",
+    "url": "https://openalex.org/W4417150458",
+    "arxiv_id": "2510.09665",
+    "axes": [
+     6
+    ],
+    "rank": 7
+   },
+   {
+    "title": "A Survey on Large Language Model Acceleration based on KV Cache Management",
+    "year": 2025,
+    "authors": [
+     "Haoyang Li",
+     "Yiming Li",
+     "Anxin Tian",
+     "Tang, Tianhao"
+    ],
+    "venue": "Transactions on machine learning research",
+    "cites": 204,
+    "doi": "10.48550/arxiv.2412.19442",
+    "url": "https://openalex.org/W4405902850",
+    "arxiv_id": "2412.19442",
+    "axes": [
+     6
+    ],
+    "rank": 8
+   },
+   {
+    "title": "Reward-Guided Speculative Decoding for Efficient LLM Reasoning",
+    "year": 2025,
+    "authors": [
+     "Baohao Liao",
+     "Yuhui Xu",
+     "Hanze Dong",
+     "Junnan Li"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "cites": 144,
+    "doi": "10.48550/arxiv.2501.19324",
+    "url": "https://openalex.org/W4407091778",
+    "arxiv_id": "2501.19324",
+    "axes": [
+     6
+    ],
+    "rank": 9
+   },
+   {
+    "title": "DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation",
+    "year": 2026,
+    "authors": [
+     "Xin Cheng",
+     "Xingkai Yu",
+     "Chenze Shao",
+     "Jiashi Li"
+    ],
+    "venue": "arXiv",
+    "cites": 141,
+    "doi": "10.48550/arxiv.2607.05147",
+    "url": "https://openalex.org/W7167612858",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 10
+   },
+   {
+    "title": "MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding",
+    "year": 2025,
+    "authors": [
+     "Ranajoy Sadhukhan",
+     "Jian Chen",
+     "Zhuoming Chen",
+     "V. Tiwari"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 140,
+    "doi": "10.48550/arxiv.2408.11049",
+    "url": "https://openalex.org/W4402696815",
+    "arxiv_id": null,
+    "axes": [
+     6
+    ],
+    "rank": 11
+   },
+   {
+    "title": "PEARL: Parallel Speculative Decoding with Adaptive Draft Length",
+    "year": 2025,
+    "authors": [
+     "Tianyu Liu",
+     "Li, Yun",
+     "Qitan Lv",
+     "Kai Liu"
+    ],
+    "venue": "International Conference on Learning Representations",
+    "cites": 133,
+    "doi": "10.48550/arxiv.2408.11850",
+    "url": "https://openalex.org/W4403160596",
+    "arxiv_id": "2408.11850",
+    "axes": [
+     6
+    ],
+    "rank": 12
+   },
+   {
+    "title": "Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live",
+    "year": 2025,
+    "authors": [
+     "Hanchen Li",
+     "Runyuan He",
+     "Qiuyang Mang",
+     "Qizheng Zhang"
+    ],
+    "venue": "arXiv",
+    "cites": 115,
+    "doi": "10.48550/arxiv.2511.02230",
+    "url": "https://openalex.org/W7104000765",
+    "arxiv_id": "2511.02230",
+    "axes": [
+     6
+    ],
+    "rank": 13
+   },
+   {
+    "title": "KVLink: Accelerating Large Language Models via Efficient KV Cache Reuse",
+    "year": 2025,
+    "authors": [
+     "Jingbo Yang",
+     "Bairu Hou",
+     "Wei Wei",
+     "Yujia Bao"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 113,
+    "doi": "10.52202/085713-4461",
+    "url": "https://openalex.org/W4414836780",
+    "arxiv_id": "2502.16002",
+    "axes": [
+     6
+    ],
+    "rank": 14
+   },
+   {
+    "title": "ChunkKV: Semantic-Preserving KV Cache Compression for Efficient Long-Context LLM Inference",
+    "year": 2025,
+    "authors": [
+     "Xiang Liu",
+     "Zhenheng Tang",
+     "Peijie Dong",
+     "Zeyu Li"
+    ],
+    "venue": "neural information processing systems",
+    "cites": 106,
+    "doi": "10.52202/085713-0966",
+    "url": "https://openalex.org/W4407123430",
+    "arxiv_id": "2502.00299",
+    "axes": [
+     6
+    ],
+    "rank": 15
+   }
+  ]
+ },
+ "gap_scan": {
+  "definitions": {
+   "A": "역전파 0회(순전파만으로 학습·적응: ZO/forward-only/SPSA/진화전략)",
+   "B": "정상 추론 1회를 학습에 무임승차(별도 학습 순전파 없음)",
+   "C": "헤드 융합 온라인 손실·로짓 0-DRAM 재읽기(log-sum-exp/online softmax/fused CE)",
+   "D": "인터어라이벌 열 게이트·피부온도/열 예산 제어(학습 스케줄을 열에 종속)"
+  },
+  "single": {
+   "A": 607,
+   "B_strict": 200,
+   "B_broad": 269,
+   "C": 59,
+   "C_head": 11,
+   "D_strict": 23,
+   "D_broad": 277
+  },
+  "combo_table_strict": {
+   "none": 4470,
+   "A": 585,
+   "B": 179,
+   "C": 58,
+   "D": 23,
+   "A+B": 21,
+   "A+C": 1,
+   "A+D": 0,
+   "B+C": 0,
+   "B+D": 0,
+   "C+D": 0,
+   "A+B+C": 0,
+   "A+B+D": 0,
+   "A+C+D": 0,
+   "B+C+D": 0,
+   "A+B+C+D": 0
+  },
+  "combo_table_broad": {
+   "none": 4401,
+   "A": 585,
+   "B": 248,
+   "C": 58,
+   "D": 23,
+   "A+B": 21,
+   "A+C": 1,
+   "A+D": 0,
+   "B+C": 0,
+   "B+D": 0,
+   "C+D": 0,
+   "A+B+C": 0,
+   "A+B+D": 0,
+   "A+C+D": 0,
+   "B+C+D": 0,
+   "A+B+C+D": 0
+  },
+  "n_multi_condition_strict": 22,
+  "n_triple_or_more_broad": 0,
+  "multi_condition_candidates": [
+   {
+    "title": "On the Convergence of Zeroth-Order Federated Tuning for Large Language Models",
+    "year": 2024,
+    "cites": 60,
+    "venue": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+    "doi": "10.1145/3637528.3671865",
+    "url": "https://openalex.org/W4401863753",
+    "authors": [
+     "Zhenqing Ling",
+     "Daoyuan Chen",
+     "Liuyi Yao",
+     "Yaliang Li",
+     "Ying Shen"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "The confluence of Federated Learning (FL) and Large Language Models (LLMs) is ushering in a new era in privacy-preserving natural language processing. However, the intensive memory requirements for fine-tuning LLMs pose significant challenges, especially when deploying on clients with limited computational resources. To circumvent this, we explore the novel integration of Memory-efficient Zeroth-Order Optimization within a federated setting, a synergy we term as FedMeZO. Our study is the first to examine the theoretical underpinnings of FedMeZO in the context of LLMs, tackling key questions regarding the influence of large parameter spaces on optimization behavior, the establishment of convergence properties, and the identification of critical parameters for convergence to inform personalized federated strategies. Our extensive empirical evidence supports the theory, showing that FedMeZO not only converges faster than traditional first-order methods such as FedAvg but also significantly reduces GPU memory usage during training to levels comparable to those during inference. Moreover, the proposed personalized FL strategy that is built upon the theoretical insights to customize the client-wise learning rate can effectively accelerate loss reduction. We hope our work can help to bridge theoretical and practical aspects of federated fine-tuning for LLMs, thereby stimulating further advancements and research in this area."
+   },
+   {
+    "title": "Test-Time Distribution Normalization for Contrastively Learned Visual-language Models",
+    "year": 2023,
+    "cites": 38,
+    "venue": "neural information processing systems",
+    "doi": "10.52202/075280-2040",
+    "url": "https://openalex.org/W7133221392",
+    "authors": [
+     "Yifei Zhou",
+     "Juntao Ren",
+     "Fengyu Li",
+     "Ramin Zabih",
+     "Ser Nam Lim"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Advances in the field of vision-language contrastive learning have made it possible for many downstream applications to be carried out efficiently and accurately by simply taking the dot product between image and text representations. One of the most representative approaches proposed recently known as CLIP has garnered widespread adoption due to its effectiveness. CLIP is trained with an InfoNCE loss that takes into account both positive and negative samples to help learn a much more robust representation space. This paper reveals that the common downstream practice of taking a dot product is only a zeroth-order approximation of the optimization goal, resulting in a loss of information during test-time. Intuitively, since the model has been optimized based on the InfoNCE loss, test-time procedures should also be in alignment. The question lies in how one can retrieve any semblance of negative samples information during inference in a computationally efficient way. To this end, we propose Distribution Normalization (DN), where we approximate the mean representation of a batch of test samples and use such a mean to represent what would be analogous to negative samples in the InfoNCE loss. DN requires no retraining or fine-tuning and can be effortlessly applied during inference. Extensive experiments on a wide variety of downstream tasks exhibit a clear advantage of DN over the dot product on top of other existing test-time augmentation methods."
+   },
+   {
+    "title": "Steering Vision-Language-Action Models as Anti-Exploration: A Test-Time Scaling Approach",
+    "year": 2025,
+    "cites": 34,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2512.02834",
+    "url": "https://openalex.org/W4417009998",
+    "authors": [
+     "Siyuan Yang",
+     "Yang Zhang",
+     "Haoran He",
+     "Ling Pan",
+     "Xiu Li",
+     "Chenjia Bai"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Vision-Language-Action (VLA) models, trained via flow-matching or diffusion objectives, excel at learning complex behaviors from large-scale, multi-modal datasets (e.g., human teleoperation, scripted policies). However, since VLAs incorporate diverse data modes in the pre-training stage, and the finetuning dataset often contains demonstration data collected in a kinematically suboptimal or undesirable way, it exists redundant action modes that are irrelevant to the success action modes of the downstream task. Specifically, we observe a critical inference-time fragility among various sampled noises after supervised finetuning of pre-trained VLAs. In this paper, we attribute this instability to the distribution shift between the VLA policy and the policy induced by stable success modes of the downstream task dataset. Thus, we propose \\textbf{TACO}, a test-time-scaling (TTS) framework that applies a lightweight pseudo-count estimator as a high-fidelity verifier of action chunks. The VLA models integrated with TACO can execute the actions with maximum pseudo-count from all sampled action chunks, thereby preventing distribution shifts while preserving the generalization ability of VLAs since the constraint is applied only during inference. Our method resembles the classical anti-exploration principle in offline reinforcement learning (RL), and being gradient-free, it incurs significant computational benefits compared to RL update, especially for flow or diffusion-based VLAs which "
+   },
+   {
+    "title": "Token-Level Adaptation of LoRA Adapters for Downstream Task Generalization",
+    "year": 2023,
+    "cites": 30,
+    "venue": "Artificial Intelligence and Cloud Computing Conference (AICCC)",
+    "doi": "10.1145/3639592.3639615",
+    "url": "https://openalex.org/W4394782836",
+    "authors": [
+     "Joshua Belofsky"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "This paper introduces a method for adapting LoRA adapters in smaller-sized language models to arbitrary downstream tasks. Unlike standard mixture-of-expert architectures, our method employs a gradient-free routing function to choose a weighted combination of experts without increasing the compute requirements for training or inference. The results show that token-level adaptation of LoRA adapters outperforms the base Llama-2-7b model across mathematical (GSM8K), scientific (ARC-Challenge), reading comprehension (SQuAD), and coding (CodeAlpaca-20k) tasks. Further evaluations also show that the average performance of token-level adaptation outperforms individual models fine-tuned for each of the tasks with the best performance observed in the adaptation of every other token during inference. The code for this study is made available through a public repository.1"
+   },
+   {
+    "title": "GRZO: Group-Relative Zeroth-Order Optimization for Large Language Model Fine-Tuning",
+    "year": 2026,
+    "cites": 4,
+    "venue": "Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP)",
+    "doi": "10.18653/2026.findings-emnlp.1711",
+    "url": "https://openalex.org/W7163368891",
+    "authors": [
+     "Liyan Tan",
+     "Yequan Zhao",
+     "Yifan Yang",
+     "Ruijie Zhang",
+     "Xinling Yu",
+     "Zheng Zhang"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Zeroth-order (ZO) optimization is a memory-efficient alternative to backpropagation for fine-tuning large language models, but its deployment is limited by the high variance of gradient estimation. We propose **GRZO**, a **G**roup-**R**elative **Z**eroth-**O**rder optimizer that draws one pseudo-independent perturbation per mini-batch example and aggregates the per-example losses through group-relative normalization, raising the effective gradient-direction count from one to the batch size at no additional forward cost while preserving inference-level memory. We prove that GRZO is directionally unbiased with variance shrinking proportionally to the batch size, yielding a tighter nonconvex convergence bound than MeZO. Across RoBERTa-large, Llama3-8B, and OPT-13B over multiple tasks, GRZO improves average accuracy on Llama3-8B by +3.0 over MeZO while staying within 0.5% of the forward-only inference memory floor; as a drop-in replacement for the MeZO core, it lifts sparse, low-rank, and quantized ZO variants by +4.9 on average."
+   },
+   {
+    "title": "Efficient Zeroth-Order Federated Finetuning of Language Models on Resource-Constrained Devices",
+    "year": 2026,
+    "cites": 3,
+    "venue": "Transactions on machine learning research",
+    "doi": "10.48550/arxiv.2502.10239",
+    "url": "https://openalex.org/W4407632825",
+    "authors": [
+     "Mohamed Aboelenien Ahmed",
+     "Kilian Pfeiffer",
+     "Ramin Khalili",
+     "Heba Khdr",
+     "Jörg Henkel"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Federated Learning (FL) is a promising paradigm for finetuning Large Language Models (LLMs) across distributed data sources while preserving data privacy. However, finetuning such large models is challenging on edge devices due to its high resource demand. Zeroth-order Optimization (ZO) estimates gradients through finite-difference approximations, which rely on function evaluations under random perturbations of the model parameters. Consequently, ZO with task alignment provides a potential solution, allowing finetuning using only forward passes with inference-level memory requirements and low communication overhead, but it suffers from slow convergence and higher computational demand. In this paper, we propose a new ZO-based method that applies a more efficient technique to reduce the computational demand associated with using a large number of perturbations while preserving their convergence benefits. This is achieved by splitting the model into consecutive blocks and allocating a higher number of perturbations to the second block, enabling efficient reuse of intermediate activations to update the full network with fewer forward evaluations. Our evaluation on RoBERTa-large, OPT1.3B, LLaMa-3-3.2B models shows up to $3\\times$ reduction in computation compared to the other ZO-based techniques, while retaining the memory and communication benefits over first-order federated learning techniques."
+   },
+   {
+    "title": "AR1-ZO: Topology-Aware Rank-1 Zeroth-Order Queries for High-Rank LoRA Fine-Tuning",
+    "year": 2026,
+    "cites": 2,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2605.19767",
+    "url": "https://openalex.org/W7161823302",
+    "authors": [
+     "Ziye Chen",
+     "Hongbin Lin",
+     "Chenyu Zhang",
+     "Xiangda Yan",
+     "Yongjie Yang",
+     "Yao Shu"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Zeroth-order (ZO) optimization enables large-language-model fine-tuning without storing backpropagation activations, while LoRA supplies compact trainable adapters. Combining them creates a rank paradox: increasing LoRA rank improves adapter capacity, but standard two-point ZO either perturbs a rank-dependent number of coordinates or, under atomwise updates, can make the finite-difference signal unobservable. This paper shows that the bottleneck is a measurement-topology problem rather than a need for an external subspace. LoRA already decomposes into matched rank-$1$ atoms, each a complete factor-coordinate block of dimension $d_\\text{out}+d_\\text{in}$. Querying one atom per step keeps the stored adapter rank $r$ while removing $r$ from the single-query perturbation dimension. The naive atomwise query is still miscalibrated: if it inherits canonical LoRA scaling $α/r$, the active finite-difference signal shrinks as $1/r$ and the active finite-difference signal-to-noise ratio (FD-SNR) as $1/r^2$, producing directional collapse under a fixed residual evaluation-noise floor. AR1-ZO pairs alternating rank-$1$ atom queries with topology-aware scaling $γ=αr$, restoring rank-invariant active signal without auxiliary bases, activation hooks, curvature estimates, or extra forward queries. Theory proves atom minimality, rank-independent active query dimension, directional collapse and restoration, and the remaining rank dependence as an amortized coverage cost. Experiments on OPT and "
+   },
+   {
+    "title": "River Learning: Forward-Only Path Carving Without Backpropagation",
+    "year": 2026,
+    "cites": 2,
+    "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+    "doi": "10.5281/zenodo.19200560",
+    "url": "https://openalex.org/W7140161668",
+    "authors": [
+     "Yeonseong Cynn"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "We present River Learning, a forward-only training algorithm grounded in a single principle: given a source (input) and a sink (output), flow finds the path. No gradient, no backward pass, and no global objective are required — only the knowledge of where information enters and where it must arrive. We introduce the concept of Natural Optimum: the optimal solution is not computed or designed — it is carved by flow alone. As a river does not calculate the shortest path to the sea but simply flows until it breaks through, a Natural Optimum network requires only a source, a sink, and the patience to let flow do its work. Critically, inference and learning occur within the same forward pass: there is no separate training phase, no stored computation graph, and no mode switch between learning and deploy ment. The network improves on every input it processes. We demonstrate that this procedure learns AND, OR, NOR, and XOR to 100% accuracy, and conjecture that any finite directed network problem with a defined source and sink is in principle solvable by this mechanism."
+   },
+   {
+    "title": "Mix-Opt: Mixed Optimization for Memory-Efficient Personalization of Text-to-Image Diffusion Models",
+    "year": 2025,
+    "cites": 2,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2507.10029",
+    "url": "https://openalex.org/W4414737520",
+    "authors": [
+     "Seokeon Choi",
+     "Sunghyun Park",
+     "Hyung Woo Park",
+     "Jeongho Kim",
+     "Sungrack Yun"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Memory-efficient personalization is essential for adapting text-to-image diffusion models while preserving user privacy and operating within the limited computational resources of edge devices. To this end, we propose Mix-Opt, a novel mixed optimization framework that adaptively chooses between backpropagation on low-resolution images (BP-low) and zeroth-order optimization on high-resolution images (ZO-high), guided by the characteristics of the diffusion process. As observed in our experiments, BP-low efficiently adapts the model to target-specific features but suffers from structural distortions due to resolution mismatch. Conversely, ZO-high refines high-resolution details with minimal memory overhead but faces slow convergence when applied without prior adaptation. By complementing both methods, our framework leverages BP-low for effective personalization while using ZO-high to maintain structural consistency, achieving memory-efficient and high-quality fine-tuning. To maximize the efficacy of both BP-low and ZO-high, we introduce a timestep-aware probabilistic function that dynamically selects the appropriate optimization strategy during training. This function mitigates overfitting from BP-low at high timesteps, where structural information is critical, while ensuring that ZO-high is applied more effectively as training progresses. Experimental results across both U-Net- and DiT-based diffusion models demonstrate that Mix-Opt achieves competitive personalization perform"
+   },
+   {
+    "title": "GROM: Gradient-Free Rapid One-Shot Machine Unlearning",
+    "year": 2026,
+    "cites": 1,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2608.05783",
+    "url": "https://openalex.org/W7201879677",
+    "authors": [
+     "Paweł Batorski",
+     "Przemysław Spurek",
+     "Paul Swoboda"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Machine unlearning has become a critical capability for safely removing specific, sensitive knowledge from large language models (LLMs). Current state-of-the-art approaches primarily rely on iterative, training-time unlearning via fine-tuning. However, even when utilizing parameter-efficient dimensionality reduction techniques like LoRA, gradient-based optimization remains computationally expensive and lacks explicit analytical formulations. It can also leave the targeted knowledge merely hidden rather than removed, to the point that simply quantizing the unlearned model restores much of what it was supposed to have erased. To resolve this, we propose a novel one-shot unlearning approach, abandoning iterative optimization in favor of a direct, exact analytical solution. We frame the unlearning process as a ridge-regularized least-squares optimization problem, deriving a closed-form additive update for targeted weight matrices. This update forces the selected layer to suppress unwanted content while strictly preserving its behavior on retained data. Computed from gradient-free forward passes alone, with no backpropagation and no iteration to convergence, GROM applies the weight edit in mere seconds, which makes it orders of magnitude faster than traditional fine-tuning. Extensive evaluations demonstrate that GROM achieves state-of-the-art forgetting-utility trade-offs on TOFU-5%, TOFU-10%, MUSE-Books, MUSE-News and WMDP, significantly reducing computational overhead without sa"
+   },
+   {
+    "title": "Accelerating LLM Pretraining with Zeroth-Order Curvature on Idle Serving Compute",
+    "year": 2026,
+    "cites": 0,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2611.02688",
+    "url": "https://openalex.org/W7225205250",
+    "authors": [
+     "Minmin Ma",
+     "Dongqi Cai",
+     "Daqian Yang",
+     "Zhenyan Lu",
+     "Chen Chen",
+     "Teresa Lv"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "LLM pretraining is increasingly compute-intensive, while substantial inference serving compute remains idle during off-peak periods. However, such serving hardware is difficult to use for conventional first-order training due to its memory, networking and other system requirements. Zeroth-order (ZO) optimization offers a natural interface to this forward-only compute resource, but its gradient estimates break down in pretraining. Unlike fine-tuning, which can confine updates to a small parameter subspace, pretraining must update every parameter, and the alignment of a ZO gradient estimate with the true gradient shrinks as the number of updated parameters grows. We make a different observation: noisy ZO estimates can still provide useful curvature information, even when they are too inaccurate to serve as gradients. Based on this insight, we propose ZO-Curv, which leverages idle forward-only devices to estimate curvature and uses it to adapt and refine the update used during first-order training, thereby accelerating the process. We provide convergence guarantees that characterize the effect of finite-query curvature estimation. Experiments on LLMs from 125M to 1.5B parameters show that ZO-Curv consistently accelerates pretraining. At 770M parameters, ZO-Curv reaches AdamW's 20K-step validation loss in 3.9 hours instead of 7.5 hours, while achieving a lower final loss of 2.70 versus 2.84 under the same step budget. These results show that idle model serving compute can acceler"
+   },
+   {
+    "title": "Preference-Gradient Subspaces for Memory-Efficient Zeroth-Order Alignment of Large Language Models",
+    "year": 2026,
+    "cites": 0,
+    "venue": "International Conference on Intelligent Computing and Human-Computer Interaction (ICHCI)",
+    "doi": "10.1109/ichci71425.2026.11739849",
+    "url": "https://openalex.org/W7224834825",
+    "authors": [
+     "Shuhang Zhou",
+     "Jianmin Ji"
+    ],
+    "conditions": [
+     "A",
+     "C"
+    ],
+    "abstract": "Zeroth-order (ZO) optimization aligns large language models (LLMs) with human preferences using only forward passes, keeping memory close to inference cost, but its gradient-estimation variance grows with the parameter dimension D. We propose deriving the ZO perturbation subspace from the preference data itself: a one-time, offline backpropagation over a small set of preference pairs yields per-pair gradients whose top principal directions span a k-dimensional subspace (k ≤128) in which on-device, forward-only optimization proceeds. We introduce the capture ratio ρ as a measurable quality index of a subspace, prove that the expected per-step progress of subspace ZO-SGD scales as ρ/(k+2) with a loss floor governed by 1 – ρ, and show that random subspaces (ρ ≈ k/D) provide no advantage over full-space ZO. A CountSketch–Gram estimator measures ρ at the 1.31 × 109-parameter scale without materializing the subspace. On Qwen2.5-1.5B aligned with direct preference optimization (DPO), preference subspaces attain ρ=4.6 10−2 at k =16—about 106times the random baseline—and, in×our setting, ρ is invariant when D shrinks by 127×, indicating that it tracks the effective rank of the preference-gradient distribution rather than D. Against six stronger low-dimensional alternatives—SFT-gradient spectra, magnitude/Fisher-style masks, structured low-rank random projections, and calibrated full-space ZO—only preference-gradient PCA both reaches high ρ and turns it into training descent, improving"
+   },
+   {
+    "title": "The Cost of Mismatch: Noise Amplification in Zeroth-Order Reinforcement Learning",
+    "year": 2026,
+    "cites": 0,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2611.03260",
+    "url": "https://openalex.org/W7225167252",
+    "authors": [
+     "陈连民",
+     "Junbin Qiu",
+     "Chenxing Wei",
+     "Yao Shu",
+     "Kun He"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Zeroth-order (ZO) optimization has emerged as a promising approach for memory-efficient large language model (LLM) post-training, yet its reliability in reinforcement learning with verifiable rewards (RLVR) remains largely unexplored. Motivated by the distinct data regimes of on-policy RL and fixed-data optimization, we develop a generic variance-theoretic framework to investigate what limits the reliability of ZO gradient estimation. Our analysis reveals that estimation reliability is structurally determined by whether the two finite-difference evaluations are performed on matched data. On-policy reinforcement learning (RL) under the mismatched-data regime produces a $1/μ^2$ oracle-noise amplification that sets an irreducible noise floor as the perturbation scale $μ$ decreases, whereas Boltzmann Targeted SFT (BOLT) under the matched-data regime eliminates this amplification via noise cancellation. We further derive convergence guarantees with explicit constants that cleanly separate the two regimes. These results motivate the ZO-BOLT algorithm, which builds on BOLT's matched-data advantage for reliable ZO optimization of an RLVR-aligned objective. Controlled perturbation-scale sweeps and matched-versus-mismatched end-to-end comparisons validate the predicted effect of data matching. Experiments across three models and two mathematical reasoning benchmarks further show that ZO-BOLT consistently improves over the pretrained baseline while retaining a near-inference memory foot"
+   },
+   {
+    "title": "TokenDrop: Token-Level Importance-Aware Backward Propagation Skipping for Efficient LLM Fine-Tuning",
+    "year": 2026,
+    "cites": 0,
+    "venue": "International Conference on Machine Learning",
+    "doi": null,
+    "url": "https://openalex.org/W7238579231",
+    "authors": [
+     "Beomseok Kim",
+     "Sol Namkung",
+     "Dongsuk Jeon"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Despite the success of parameter-efficient fine-tuning (PEFT) methods in reducing parameter-related overhead, fine-tuning large language models (LLMs) is still bottlenecked by significant memory and computational demands. In this paper, we propose TokenDrop, a token-level importance-aware backpropagation skipping method that reduces activation memory and accelerates LLM fine-tuning by skipping backward computations for less informative tokens. TokenDrop evaluates token importance based on the magnitude of residual updates during the forward pass, enabling lightweight, gradient-free importance estimation. Furthermore, we introduce cumulative token selection to preserve gradient continuity across layers and lazy selection scheduling that defers token selection to facilitate globally informed importance scoring under memory constraints. Across a range of experiments, TokenDrop achieves up to 42.9% reduction in memory usage and up to 1.50$\\times$ training speedup, while preserving accuracy and outperforming existing backpropagation-skipping baselines. The code is available at https://github.com/kimbss470/tokendrop_official."
+   },
+   {
+    "title": "Efficient learning and inference methods for large language models",
+    "year": 2026,
+    "cites": 0,
+    "venue": "DR-NTU (Nanyang Technological University)",
+    "doi": "10.32657/10356/214513",
+    "url": "https://openalex.org/W7160853090",
+    "authors": [
+     "Yige Xu"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "The scale of Large Language Models (LLMs) has expanded dramatically in the recent years, with leading models now containing more than one trillion parameters. Pre-trained on vast general-domain corpora and aligned with human preferences, these models exhibit a broad understanding of language, enabling them to tackle a wide array of downstream real-world applications, from excelling in professional academic assessments to supporting complex decision-making processes in realworld production scenarios. This success has established the “pre-train, align, and apply” paradigm as the dominant framework in the Natural Language Processing (NLP) community. Despite the LLMs’ success, adapting these foundational models to specialized domains presents significant challenges. While pre-training and alignment are capitalintensive endeavors that are often undertaken by large organizations, the costs associated with applying these models to the specific real-world applications are borne by a much wider community. Specifically, the high costs of fine-tuning, inefficient adaptation to new use cases, and substantial inference latency collectively hinder their widespread adoption, particularly in resource-constrained or latency-sensitive environments. This thesis addresses these challenges by developing a series of efficient learning and inference methods for applying pre-trained LLMs. By focusing on the post-alignment application phase, we introduce novel methodologies targeting both stages of t"
+   },
+   {
+    "title": "DART-ES: Difficulty-Aware Reweighting and Targeted Replay for Fine-Tuning LLMs with Evolution Strategies",
+    "year": 2026,
+    "cites": 0,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2610.06993",
+    "url": "https://openalex.org/W7220936067",
+    "authors": [
+     "Zhishen Sun",
+     "Hongzhan Wang",
+     "Sizhe Dang",
+     "Guang Dai",
+     "Haishan Ye"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Evolution Strategies (ES) enable memory efficient full parameter fine-tuning of large language models (LLMs) using only forward computation. However, standard ES uniformly averages rewards across problems and compresses problem level population feedback into a single scalar, making it difficult to capture how the learning value of each problem changes with model capability. To address this limitation, we propose Difficulty-Aware Reweighting and Targeted Replay for Evolution Strategies (DART-ES). DART-ES estimates the local solvability of each problem from its pass rate across the perturbation population and aggregates historical observations to construct a dynamic difficulty state. This shared state jointly guides continuous difficulty reweighting and rare solvable sample replay, thereby improving perturbation direction evaluation and training data allocation without introducing an additional difficulty model or backpropagation. Extensive experiments show that DART-ES achieves good fine-tuning performance. DART-ES outperforms ES on all five base models and improves the average accuracy from 72.07\\% to 73.53\\%, exceeding the 73.26\\% achieved by GRPO on GSM8K. Across five challenging mathematical reasoning benchmarks, DART-ES achieves an average accuracy of 49.20\\%, compared with 48.34\\% for ES and remains competitive with strong 7B models trained with RL. Further experiments show consistent gains in instruction tuning, code generation and the Countdown task with a 14B model, d"
+   },
+   {
+    "title": "Gradient-Free Optimization for Matrix functions",
+    "year": 2026,
+    "cites": null,
+    "venue": "arXiv",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2609.03170",
+    "authors": [
+     "Sawyer Allen",
+     "Cash Cherry",
+     "Aidan Eck",
+     "Stephen Becker",
+     "Daniel McKenzie"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "We consider the task of optimizing smooth, possibly non-convex functions of a matrix variable given access only to directional derivatives rather than full gradients. This setting arises when fine-tuning large neural networks on consumer-grade hardware: the network's weights are matrices, memory constraints rule out backward-mode automatic differentiation, but directional derivatives remain available through forward mode. We frame gradient estimation in this setting as a structured recovery problem, in the spirit of signal processing. From this perspective we provide three contributions. First, we introduce an alternative to the standard random gradient estimator; the difference corresponds to replacing the adjoint of the sampling operator with its pseudoinverse. Second, when the gradient satisfies an approximate low-rank condition, techniques from matrix sensing yield a family of highly accurate gradient estimators that drop into any first-order method. Third, we note that while the computational cost of such estimators is high, this can be amortized by combining them with a matrix-aware optimizer such as spectral descent. Specifically, the gradient estimator computes a factorization of the gradient, allowing for the projection step of spectral descent to be done at no extra cost. We demonstrate our findings with two careful numerical experiments on synthetic functions with approximately low-rank gradients. We show that by exploiting this low-rank property one obtains much f"
+   },
+   {
+    "title": "Dune: A Zeroth-Order Optimizer with Time-Conditioned Historical Error Regression for VLA Test-Time Adaptation",
+    "year": 2026,
+    "cites": null,
+    "venue": "arXiv",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2611.25400",
+    "authors": [
+     "Chengyang Dong",
+     "Ze Chen",
+     "Kai Ye",
+     "Chutian Wang",
+     "Heng Xu",
+     "Wei Mo"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Test-Time Adaptation (TTA) enables Vision-Language-Action (VLA) models to handle distribution shifts during deployment without source-domain retraining. However, backpropagation-based adaptation incurs heavy memory overhead on resource-constrained robots, whereas zeroth-order (ZO) methods suffer from high estimation variance under limited perturbation budgets. We observe that while ZO estimation enables low-memory adaptation with rapid initial gains, it often stalls or degrades over long-horizon updates due to noisy gradient estimates. To address these limitations, we propose Dune, a zeroth-order optimizer that stabilizes long-horizon adaptation by coupling online historical error prediction with current perturbation observations. Specifically, Dune learns a lightweight, time-conditioned error predictor from past optimization dynamics and fuses its predictions with instantaneous ZO estimates, achieving effective variance reduction without backpropagation or extra forward passes. Additionally, we theoretically characterize how estimation variance restricts convergence in high-dimensional, small-population regimes, motivating the use of historical statistics. Extensive experiments on LIBERO and real-world robots demonstrate that Dune achieves superior success rates under a low memory footprint, with ablations confirming improved closed-loop stability and post-disturbance recovery."
+   },
+   {
+    "title": "Federated Private Fine-tuning Language Models with Multiple Perturbed Inferences",
+    "year": 2025,
+    "cites": 0,
+    "venue": "International Conference on Computer, Big Data and Artificial Intelligence (ICCBD+AI)",
+    "doi": "10.1109/iccbdai66607.2025.11387938",
+    "url": "https://openalex.org/W7130325053",
+    "authors": [
+     "Minghui Liu",
+     "Wentao Zhang",
+     "Ai Wang",
+     "Ning Wang",
+     "Hao Liu",
+     "Qunhong Sun"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Federated learning has emerged as a promising distributed machine learning paradigm that enables collaborative model training across decentralized data sources while preserving data locality. Recent advances have introduced zeroth-order optimization (ZOO) into federated learning to mitigate the high communication overhead inherent in traditional gradient-based methods. However, privacy leakage risks remain insufficiently addressed under such zeroth-order federated frameworks. To this end, this paper proposes FedDPMZO, a Differentially Private Multi-Perturbation Zeroth-Order federated learning framework. The core of FedDPMZO lies in its multi-perturbation gradient estimation mechanism. During each local iteration, clients sample multiple Gaussian perturbations to construct diverse gradient directions. For each direction, the estimated gradient is individually clipped, averaged across multiple mini-batches, and then perturbed by calibrated Gaussian noise to satisfy differential privacy guarantees. Extensive experiments on several natural language understanding fine-tuning tasks demonstrate that FedDPMZO achieves superior model performance and convergence efficiency compared with existing zeroth-order federated methods, while rigorously adhering to differential privacy constraints. These results highlight FedDPMZO’s practical potential for privacy-sensitive federated large-model training scenarios."
+   },
+   {
+    "title": "ICR-RL: Deep Reinforcement Learning via In-Context Regression",
+    "year": 2025,
+    "cites": null,
+    "venue": "arXiv",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2509.11259",
+    "authors": [
+     "David Schiff",
+     "Ofir Lindenbaum",
+     "Yonathan Efroni"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Recent advancements in machine learning have largely been driven by foundation models (FMs) trained on large, diverse datasets, enabling them to generalize effectively to new, related tasks. However, extending this paradigm to reinforcement learning (RL), where an agent interacts with an environment to select actions, remains a significant challenge. Most existing approaches train FMs directly on sets of control tasks, but developing diverse RL environments and scaling training across them can be costly and complex. In this study, we explore a simpler alternative approach based on a classical reduction from RL to regression. We demonstrate that a foundation model pre-trained for regression tasks, when used as an in-context regression (ICR) model, can be directly applied to RL problems. Building on this insight, we introduce a gradient-free method, ICR-RL, that requires no additional training and leverages an ICR foundation model to tackle RL tasks. We evaluate our approach by applying the ICR model with the recently proposed TabPFN, which is trained on a wide range of regression tasks. Experiments conducted on the Gymnasium classic-control benchmark indicate that ICR-RL can compete with commonly used methods, including DQN, PPO and TRPO. These results show that ICR foundation models can effectively solve RL tasks without fine-tuning, demonstrating their potential as a foundation for RL-oriented models."
+   },
+   {
+    "title": "Gradient-Free Generation for Hard-Constrained Systems",
+    "year": 2024,
+    "cites": null,
+    "venue": "arXiv",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2412.01786",
+    "authors": [
+     "Chaoran Cheng",
+     "Boran Han",
+     "Danielle C. Maddix",
+     "Abdul Fatir Ansari",
+     "Andrew Stuart",
+     "Michael W. Mahoney"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Generative models that satisfy hard constraints are critical in many scientific and engineering applications, where physical laws or system requirements must be strictly respected. Many existing constrained generative models, especially those developed for computer vision, rely heavily on gradient information, which is often sparse or computationally expensive in some fields, e.g., partial differential equations (PDEs). In this work, we introduce a novel framework for adapting pre-trained, unconstrained flow-matching models to satisfy constraints exactly in a zero-shot manner without requiring expensive gradient computations or fine-tuning. Our framework, ECI sampling, alternates between extrapolation (E), correction (C), and interpolation (I) stages during each iterative sampling step of flow matching sampling to ensure accurate integration of constraint information while preserving the validity of the generation. We demonstrate the effectiveness of our approach across various PDE systems, showing that ECI-guided generation strictly adheres to physical constraints and accurately captures complex distribution shifts induced by these constraints. Empirical results demonstrate that our framework consistently outperforms baseline approaches in various zero-shot constrained generation tasks and also achieves competitive results in the regression tasks without additional fine-tuning."
+   },
+   {
+    "title": "Test-Time Distribution Normalization for Contrastively Learned Vision-language Models",
+    "year": 2023,
+    "cites": null,
+    "venue": "arXiv",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2302.11084",
+    "authors": [
+     "Yifei Zhou",
+     "Juntao Ren",
+     "Fengyu Li",
+     "Ramin Zabih",
+     "Ser-Nam Lim"
+    ],
+    "conditions": [
+     "A",
+     "B"
+    ],
+    "abstract": "Advances in the field of vision-language contrastive learning have made it possible for many downstream applications to be carried out efficiently and accurately by simply taking the dot product between image and text representations. One of the most representative approaches proposed recently known as CLIP has garnered widespread adoption due to its effectiveness. CLIP is trained with an InfoNCE loss that takes into account both positive and negative samples to help learn a much more robust representation space. This paper reveals that the common downstream practice of taking a dot product is only a zeroth-order approximation of the optimization goal, resulting in a loss of information during test-time. Intuitively, since the model has been optimized based on the InfoNCE loss, test-time procedures should also be in alignment. The question lies in how one can retrieve any semblance of negative samples information during inference in a computationally efficient way. To this end, we propose Distribution Normalization (DN), where we approximate the mean representation of a batch of test samples and use such a mean to represent what would be analogous to negative samples in the InfoNCE loss. DN requires no retraining or fine-tuning and can be effortlessly applied during inference. Extensive experiments on a wide variety of downstream tasks exhibit a clear advantage of DN over the dot product on top of other existing test-time augmentation methods."
+   }
+  ]
+ },
+ "near_neighbors": [
+  {
+   "rank": 1,
+   "title": "EVA-0: Test-Time Model Evolution with Only Two Forward Passes per Sample",
+   "authors": [
+    "Guohao Chen",
+    "Shuaicheng Niu",
+    "Geng Li",
+    "Yunbei Zhang",
+    "Shilin Shan"
+   ],
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2605.18867",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "표본별 대칭 2점 섭동(sample-wise symmetric two-sided perturbation)으로만 업데이트 방향을 추정하고, 표본당 순전파를 정확히 2회로 제한한다. IP-ZTL의 대칭 2점 추정량과 같은 계열이고, '순전파 예산'을 설계 제약으로 못박은 점도 같다.",
+   "difference": "그 2회는 서빙과 별개로 지불하는 전용 순전파다(서빙 1회 + 섭동 2회 = 3회). IP-ZTL은 서빙 순전파 1회의 마지막 은닉 상태 위에서만 소켓을 평가해 백본 추가 순전파가 0이다. 또 EVA-0은 소켓/랭크-2r 부분공간·DRAM 0바이트 주장·열 게이트가 없다.",
+   "use_in_paper": "관련연구 'TTA/ZO' 절에서 반드시 인용. '우리도 2점 추정을 쓴다'가 아니라 '추정량은 같지만 순전파 회계가 다르다'로 차별화해야 한다."
+  },
+  {
+   "rank": 2,
+   "title": "MobiZO: Enabling Efficient LLM Fine-Tuning at the Edge via Inference Engines",
+   "authors": [
+    "Lei Gao",
+    "Amir Ziashahabi",
+    "Yue Niu",
+    "Salman Avestimehr",
+    "Murali Annavaram"
+   ],
+   "year": 2025,
+   "venue": "EMNLP 2025",
+   "doi": "10.18653/v1/2025.emnlp-main.1022",
+   "conditions": {
+    "A": "yes",
+    "B": "partial",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "'추론 엔진(ExecuTorch)을 파인튜닝에 전용한다'는 발상이 IP-ZTL의 B와 같은 방향이다. 엣지에서 ZO 파인튜닝의 다중 순전파 비용을 줄이는 것이 논문의 핵심 문제다.",
+   "difference": "여전히 그래디언트 추정을 위한 다중 순전파를 지불한다(0회가 아님). 사용자의 요청 스트림에 얹지 않고, 소켓 서브스페이스·헤드 융합·열 게이트가 없다.",
+   "use_in_paper": "B의 '가장 가까운 시스템 선행'으로 인용. 우리 주장은 '추론 엔진 재사용'이 아니라 '서빙 1회에 추가 순전파 0회'로 좁혀야 한다."
+  },
+  {
+   "rank": 3,
+   "title": "River Learning: Forward-Only Path Carving Without Backpropagation",
+   "authors": [
+    "Yeonseong Cynn"
+   ],
+   "year": 2026,
+   "venue": "Zenodo (preprint)",
+   "doi": "10.5281/zenodo.19200560",
+   "conditions": {
+    "A": "yes",
+    "B": "yes",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "초록에 'inference and learning occur within the same forward pass: there is no separate training phase, no stored computation graph, no mode switch between learning and deployment'라고 명시한다. 즉 '추론과 학습의 단일 순전파 융합'이라는 B의 개념적 주장을 이미 문장으로 선점한 유일한 검출 논문이다.",
+   "difference": "메커니즘이 전혀 다르다 — 사전학습 모델도, ZO 추정량도, 소켓도 없고 source/sink 사이 흐름으로 경로를 깎는 장난감 수준(AND/OR/XOR) 시연이다. 정량적 비용·열·메모리 분석이 없고 동료심사를 거치지 않은 Zenodo 프리프린트다.",
+   "use_in_paper": " novelty 문장을 '학습과 추론을 한 순전파에 합친다'로 쓰면 이 논문과 정면 충돌한다. '서빙된 답을 오염시키지 않고, 추가 순전파 0회·추가 DRAM 0바이트로, 사전학습 백본 위에서'로 한정해 쓰는 것이 안전하다."
+  },
+  {
+   "rank": 4,
+   "title": "Accelerating LLM Pretraining with Zeroth-Order Curvature on Idle Serving Compute",
+   "authors": [
+    "Minmin Ma",
+    "Dongqi Cai",
+    "Daqian Yang",
+    "Zhenyan Lu",
+    "Chen Chen",
+    "Teresa Lv"
+   ],
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2611.02688",
+   "conditions": {
+    "A": "yes",
+    "B": "partial",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "'유휴 서빙 연산을 forward-only 자원으로 쓴다'는 발상이 IP-ZTL의 '이미 돌고 있는 추론에 얹는다'와 같은 계열이다.",
+   "difference": "유휴(idle) 시간의 서빙 하드웨어를 쓰는 것이지 사용자의 실제 요청 경로에 얹지 않는다. ZO는 곡률 추정에만 쓰고 실제 업데이트는 1차(역전파) 학습이 담당한다. 온디바이스·소켓·열 게이트 없음.",
+   "use_in_paper": "관련연구에서 '서빙 자원 재사용' 계열로 인용. 우리와의 차이(라이브 요청, 역전파 0회, 무오염)를 명시."
+  },
+  {
+   "rank": 5,
+   "title": "AR1-ZO: Topology-Aware Rank-1 Zeroth-Order Queries for High-Rank LoRA Fine-Tuning",
+   "authors": [
+    "Ziye Chen",
+    "Hongbin Lin",
+    "Chenyu Zhang",
+    "Xiangda Yan",
+    "Yongjie Yang",
+    "Yao Shu"
+   ],
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2605.19767",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "LoRA를 랭크-1 원자(atom)로 분해해 한 스텝에 랭크-1 원자 하나만 질의하고, 위상(topology)에 맞춘 스케일링 γ=αr로 랭크 불변성을 회복한다. IP-ZTL의 '랭크-1 구조 프로브'와 기법적으로 겹친다. FD-SNR이 1/r²로 무너진다는 분석도 우리 편향/분산 법칙과 같은 문제의식이다.",
+   "difference": "전용 ZO 파인튜닝 루프이고(서빙 무임승차 없음), 소켓이 백본에 붙은 SRAM 상주 어댑터라는 구조·DRAM 0바이트 주장·헤드 공유·열 게이트가 없다. 우리는 k개 프로브로 랭크-2r 부분공간을 덮는 쪽.",
+   "use_in_paper": "추정량 절(2.3~2.4)에서 '랭크-1 질의' 선행으로 인용. 우리 기여는 랭크-1 프로브의 '서빙 중 무추가 DRAM' 배치와 닫힌 분산 법칙임을 밝혀야 한다."
+  },
+  {
+   "rank": 6,
+   "title": "GRZO: Group-Relative Zeroth-Order Optimization for Large Language Model Fine-Tuning",
+   "authors": [
+    "Liyan Tan",
+    "Yequan Zhao",
+    "Yifan Yang",
+    "Ruijie Zhang",
+    "Xinling Yu",
+    "Zheng Zhang"
+   ],
+   "year": 2026,
+   "venue": "Findings of EMNLP 2026",
+   "doi": "10.18653/2026.findings-emnlp.1711",
+   "conditions": {
+    "A": "yes",
+    "B": "partial",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "미니배치 예제마다 독립 섭동 1개를 뽑아 그룹 상대 정규화로 방향 수를 배치 크기만큼 늘리고, 분산이 배치 크기에 반비례함을 증명한다. '추가 순전파 비용 없이' 분산을 줄인다는 주장이 우리 분산 법칙 E||ĝ_k||²=||g||²(1+(P-1)/k)와 직접 비교된다.",
+   "difference": "배치 차원의 분산 감소이고 구조적 프로브가 아니다. 학습은 여전히 전용 배치 순전파이며 서빙에 얹지 않는다. 열·DRAM·헤드 융합 없음.",
+   "use_in_paper": "분산 법칙을 '최초'라고 주장하지 말고 GRZO(1/B 감소)와의 차이(프로브 수 k, 소켓 차원 P)를 대비해 서술."
+  },
+  {
+   "rank": 7,
+   "title": "Preference-Gradient Subspaces for Memory-Efficient Zeroth-Order Alignment of Large Language Models",
+   "authors": [
+    "Shuhang Zhou",
+    "Jianmin Ji"
+   ],
+   "year": 2026,
+   "venue": "ICHCI 2026",
+   "doi": "10.1109/ichci71425.2026.11739849",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "k≤128 차원 부분공간에서 온디바이스 forward-only 최적화를 수행하고, CountSketch-Gram으로 부분공간을 materialize하지 않고 측정한다. '작은 부분공간 + 역전파 0회 + 온디바이스' 조합이 우리 소켓 설정과 매우 유사하고, capture ratio ρ로 부분공간 품질을 정량화한다.",
+   "difference": "부분공간을 얻기 위해 소규모 선호쌍에 대해 1회 오프라인 역전파를 쓴다(완전 역전파 0회 아님). 서빙 무임승차·헤드 융합·열 게이트 없음.",
+   "use_in_paper": "소켓/부분공간 설계 근거로 인용. '우리는 역전파를 한 번도 쓰지 않는다'는 차이를 명시."
+  },
+  {
+   "rank": 8,
+   "title": "Dune: A Zeroth-Order Optimizer with Time-Conditioned Historical Error Regression for VLA Test-Time Adaptation",
+   "authors": [
+    "Chengyang Dong",
+    "Ze Chen",
+    "Kai Ye",
+    "Chutian Wang",
+    "Heng Xu",
+    "Wei Mo"
+   ],
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2611.25400",
+   "conditions": {
+    "A": "yes",
+    "B": "claimed",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "ZO TTA를 로봇(VLA)에서 수행하며 'without backpropagation or extra forward passes'를 명시한다. 장기 온라인 업데이트에서 ZO 분산이 무너지는 문제를 과거 오차 예측으로 보정한다 — 우리의 요청 스트림·드리프트 가드와 문제 설정이 겹친다.",
+   "difference": "'추가 순전파 없음'은 기준 TTA 대비 표현으로 읽히고, 섭동 평가 자체는 별도 순전파가 필요하다. 소켓·DRAM·헤드·열 예산이 없고 로봇 도메인이다.",
+   "use_in_paper": "'추가 순전파 없음'이라는 표현을 우리가 쓸 때 Dune과의 회계 차이를 각주로 밝혀야 한다."
+  },
+  {
+   "rank": 9,
+   "title": "Test-Time Model Adaptation with Only Forward Passes (FOA/FOX)",
+   "authors": [
+    "Shuaicheng Niu",
+    "Chunyan Miao",
+    "Guohao Chen",
+    "Pengcheng Wu",
+    "Peilin Zhao"
+   ],
+   "year": 2024,
+   "venue": "ICML 2024",
+   "doi": "10.48550/arxiv.2404.01650",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "FPGA·양자화 등 역전파가 불가능한 배포 환경에서 CMA-ES로 프롬프트만 순전파로 학습하는 forward-only TTA의 대표작(인용 123). 우리가 인용하지 않으면 관련연구가 비어 보인다.",
+   "difference": "프롬프트(입력)만 학습하고 가중치는 건드리지 않는다. 서빙 무임승차 아님, 열/DRAM 없음.",
+   "use_in_paper": "TTA 절 핵심 인용."
+  },
+  {
+   "rank": 10,
+   "title": "ZOTTA: Test-Time Adaptation with Gradient-Free Zeroth-Order Optimization",
+   "authors": [
+    "Ronghao Zhang",
+    "Shuaicheng Niu",
+    "Qi Deng",
+    "Yanjie Dong",
+    "Jian Chen"
+   ],
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2603.14254",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "완전 BP-free TTA를 ZO로 수행하고, 분포 강건한 레이어 선택으로 고차원 ZO의 느린 수렴을 다룬다. '역전파 0회 + 온디바이스 TTA'가 이미 주류임을 보여주는 논문.",
+   "difference": "테스트 스트림마다 ZO 순전파를 추가로 지불한다. 소켓/서빙 융합/열 없음.",
+   "use_in_paper": "관련연구에서 '역전파 0회 TTA는 새롭지 않다'는 근거로 인용하고, 우리 차이는 순전파 회계와 열 예산임을 명시."
+  },
+  {
+   "rank": 11,
+   "title": "FOZO: Forward-Only Zeroth-Order Prompt Optimization for Test-Time Adaptation",
+   "authors": [
+    "Xingyu Wang",
+    "Tao Wang"
+   ],
+   "year": 2026,
+   "venue": "CVPR 2026",
+   "doi": "10.48550/arxiv.2603.04733",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "저사양 배포 기기에서 BP 없이 프롬프트를 ZO로 적응하며, 섭동 스케일을 동적 감쇠시켜 수렴을 증명한다. 우리의 ε 스케줄·수렴 논의와 직접 비교된다.",
+   "difference": "프롬프트 공간 적응, 추가 순전파 지불, 서빙 무임승차·열·DRAM 주장 없음.",
+   "use_in_paper": "TTA 절 인용 + ε 감쇠 설계 비교."
+  },
+  {
+   "rank": 12,
+   "title": "FORGE: Forward-Only Test-Time Adaptation for Integer-Only Vision Models on Microcontrollers",
+   "authors": [
+    "Muhammad Rehan",
+    "Haider Ali",
+    "Muhammad Ali Munir",
+    "Moaz Amjad"
+   ],
+   "year": 2026,
+   "venue": "TMLR 2026",
+   "doi": "10.48550/arxiv.2609.01683",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "MCU의 정수 전용 런타임에서 BN-folded 모델을 순전파만으로 적응시킨다. '배포된 런타임이 역전파 기계를 갖지 않는다'는 우리 문제 설정과 동일한 제약을 다룬다.",
+   "difference": "정규화 통계 재보정 방식이고 파라미터 학습·소켓·열 게이트가 없다. MCU 비전 한정.",
+   "use_in_paper": "온디바이스 제약 정당화 인용."
+  },
+  {
+   "rank": 13,
+   "title": "Training Specialist LLMs on Your Phone: Forward-Only Optimization via Block-Spectral Coordinates (MobileSpec/FuRA-S)",
+   "authors": [
+    "Liyan Tan",
+    "Yequan Zhao",
+    "Ziyue Liu",
+    "Yupeng Su",
+    "Ruijie Zhang"
+   ],
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2611.04797",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "폰에서 순전파만으로 특화 LLM을 학습한다. RLVR 보상으로 라벨 없는 사용자 상호작용을 학습 신호로 쓰는 점까지 우리 '신호원' 설계와 겹친다.",
+   "difference": "블록-스펙트럴 좌표(특이값/특이벡터)만 학습하고, 학습은 별도 세션으로 지불된다. 서빙 무임승차·열 게이트·DRAM 0바이트 없음.",
+   "use_in_paper": "온디바이스 forward-only 학습의 최신 대표작으로 인용."
+  },
+  {
+   "rank": 14,
+   "title": "Prism: Efficient Zeroth-Order Fine-Tuning for On-Device LLMs",
+   "authors": [
+    "Yongjian Fu",
+    "Wenyu Qi",
+    "Yizhe Zhao",
+    "Xiaohang Sui",
+    "Jun Lu"
+   ],
+   "year": 2026,
+   "venue": "ACM MobiCom 2026",
+   "doi": "10.1145/3795866.3844151",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "모바일 네이티브 ZO 인프라로, 스텝당 지연과 메모리를 추론 footprint에 근접시킨다('closer to the inference footprint'). 우리 비용 주장과 같은 목표를 다른 방식으로 겨냥한다.",
+   "difference": "추론 footprint에 '근접'일 뿐 추가 순전파 0회가 아니고, 열 예산·인터어라이벌 냉각은 다루지 않는다.",
+   "use_in_paper": "비용 절(5.3)에서 비교 인용."
+  },
+  {
+   "rank": 15,
+   "title": "ElasticZO: A Memory-Efficient On-Device Learning with Combined Zeroth- and First-Order Optimization",
+   "authors": [
+    "Keisuke Sugiura",
+    "Hiroki Matsutani"
+   ],
+   "year": 2025,
+   "venue": "arXiv",
+   "doi": "10.48550/arxiv.2501.04287",
+   "conditions": {
+    "A": "partial",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "온디바이스 학습에서 ZO와 BP를 레이어별로 섞고, 정수 연산만으로 양자화 ZO 그래디언트를 계산한다.",
+   "difference": "BP를 일부 사용하고, 별도 학습 세션. 서빙 무임승차·열 없음.",
+   "use_in_paper": "온디바이스를 위한 ZO 계열 인용."
+  },
+  {
+   "rank": 16,
+   "title": "PocketLLM: Enabling On-Device Fine-Tuning for Personalized LLMs",
+   "authors": [
+    "Dan Peng",
+    "Zhihui Fu",
+    "Jun Wang"
+   ],
+   "year": 2024,
+   "venue": "PrivateNLP Workshop 2024",
+   "doi": "10.18653/v1/2024.privatenlp-1.10",
+   "conditions": {
+    "A": "yes",
+    "B": "no",
+    "C": "no",
+    "D": "no"
+   },
+   "why_close": "OPPO Reno 6 실제 폰에서 derivative-free 최적화로 OPT-1.3B를 파인튜닝(4~6.5GB). 온디바이스 ZO의 실기기 선행.",
+   "difference": "전용 파인튜닝 세션이고 메모리만 보고한다. 열·전력·서빙 융합 없음.",
+   "use_in_paper": "온디바이스 실행 가능성 근거로 인용."
+  },
+  {
+   "rank": 17,
+   "title": "Cut Your Losses in Large-Vocabulary Language Models (Cut Cross-Entropy)",
+   "authors": [
+    "Erik Wijmans",
+    "Brody Huval",
+    "Alexander Hertzberg",
+    "Vladlen Koltun",
+    "Philipp Krähenbühl"
+   ],
+   "year": 2024,
+   "venue": "arXiv",
+   "doi": "arXiv:2411.09009",
+   "conditions": {
+    "A": "no",
+    "B": "no",
+    "C": "yes",
+    "D": "no"
+   },
+   "why_close": "어휘 로짓 행렬을 global memory에 materialize하지 않고, 정답 토큰 로짓과 log-sum-exp만 온더플라이로 계산하는 커스텀 커널. C의 기법적 원형이다(24GB→1MB).",
+   "difference": "학습(training) 메모리 절감이 목적이고, 추론 헤드에서 서빙 후 로짓 재읽기를 없애는 우리 C와 적용 지점이 다르다. ZO·열 없음.",
+   "use_in_paper": "C 절(융합 헤드 커널)에서 반드시 인용하고, '우리는 추론 헤드에서 같은 트릭을 무임승차 학습에 쓴다'로 차별화."
+  },
+  {
+   "rank": 18,
+   "title": "Thermal-Aware Scheduling for Deep Learning on Mobile Devices With NPU",
+   "authors": [
+    "Tianxiang Tan",
+    "Guohong Cao"
+   ],
+   "year": 2024,
+   "venue": "IEEE Transactions on Mobile Computing",
+   "doi": "10.1109/tmc.2024.3379501",
+   "conditions": {
+    "A": "no",
+    "B": "no",
+    "C": "no",
+    "D": "yes"
+   },
+   "why_close": "모바일에서 DNN 실행을 과열 없이 유지하도록 GPU/NPU 사이를 열 인지 스케줄링한다. D의 '기기 열 예산 아래 추론을 배치한다'는 문제 설정과 같다.",
+   "difference": "대상이 추론 스케줄링이고, 학습을 열 예산에 종속시키는 게이트는 없다. ZO·서빙 융합 없음.",
+   "use_in_paper": "D 절에서 '열 인지 스케줄링은 있지만 학습 게이트는 없다'는 대비로 인용."
+  },
+  {
+   "rank": 19,
+   "title": "zTT: learning-based DVFS with zero thermal throttling for mobile devices",
+   "authors": [
+    "Seyeon Kim",
+    "Kyungmin Bin",
+    "Sangtae Ha",
+    "Kyunghan Lee",
+    "Song Chong"
+   ],
+   "year": 2021,
+   "venue": "ACM MobiSys 2021",
+   "doi": "10.1145/3458864.3468161",
+   "conditions": {
+    "A": "no",
+    "B": "no",
+    "C": "no",
+    "D": "partial"
+   },
+   "why_close": "모바일에서 thermal throttling을 0으로 만드는 학습 기반 DVFS. '열 여유를 계산해 클럭을 정한다'는 우리 TEP(포락선 클럭)와 같은 사고방식이다.",
+   "difference": "클럭 제어일 뿐 학습 스케줄이 아니고, ZO·서빙 융합 없음.",
+   "use_in_paper": "열 모델/포락선 절에서 인용."
+  }
+ ],
+ "near_neighbors_summary": {
+  "four_way_intersection_verified": 0,
+  "three_way_intersection_verified": 0,
+  "note": "A+B를 모두 주장하는 논문은 River Learning(장난감 시연), Dune(표현상), ZO-Curv(유휴 연산) 3편이지만, 셋 다 C(헤드 융합 0-DRAM)나 D(열 게이트)를 갖지 않는다. A+C는 0편(분류기가 잡은 1편은 '부분공간을 materialize하지 않는다'는 문장으로 인한 오탐)."
+ },
+ "manual_verification": {
+  "A+B_candidates": 21,
+  "A+B_genuine_claims": [
+   "River Learning (Zenodo 2026)",
+   "Dune (arXiv 2611.25400, 표현상)",
+   "ZO-Curv (arXiv 2611.02688, 유휴 연산)"
+  ],
+  "A+C_candidates": 1,
+  "A+C_genuine": 0,
+  "notes": "A+C 1편은 '부분공간을 materialize하지 않는다'는 문장으로 인한 C 오탐(Preference-Gradient Subspaces). 3중·4중 교집합 0."
+ }
+}
