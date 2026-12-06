@@ -7,6 +7,7 @@ the paper or the table drifted.
 usage: python verify_numbers.py
 """
 import json
+import math
 import os
 import re
 
@@ -33,6 +34,13 @@ def need(s, what):
     checks += 1
     if s not in text:
         fails.append("%-46s  missing: %r" % (what, s))
+
+
+def need_any(cands, what):
+    global checks
+    checks += 1
+    if not any(c in text for c in cands):
+        fails.append("%-46s  missing any of %r" % (what, cands))
 
 
 def num(v, what, suf=""):
@@ -205,13 +213,49 @@ for dm in ["llm", "speech"]:
 
 # ------------------------------------------------------------------ propositions
 B = V["bias"]["rows"]
+
+
+def sci(v, nds=(2, 3)):
+    """The value as the manuscript typesets it: 9.28\times10^{-5}."""
+    e = int(math.floor(math.log10(abs(v))))
+    out = []
+    for nd in nds:
+        m = v / 10.0 ** e
+        out.append("%s\\times10^{%d}" % (("%%.%df" % nd) % m, e))
+    return out
+
+
+need_any(sci(V["bias"]["rademacher"]["e_zHz_z_maxabs"], (1, 2)),
+         "Rademacher E[(z'Hz)z] = 0")
+assert V["bias"]["rademacher"]["fourth_moment_max_err"] == 0.0
+need("**exactly** over all $2^{16}$ patterns", "Rademacher fourth moment exact")
 for row in B:
     num(row["one_cos"], "bias one cos eps=%g" % row["eps"])
     num(row["two_cos"], "bias two cos eps=%g" % row["eps"])
     num(row["one_ratio"], "bias one ratio eps=%g" % row["eps"])
     num(row["two_ratio"], "bias two ratio eps=%g" % row["eps"])
+    need_any(sci(row["one_mc"]), "bias one norm eps=%g" % row["eps"])
+    need_any(sci(row["two_mc"]), "bias two norm eps=%g" % row["eps"])
+    need_any(sci(row["pred"]), "bias prediction eps=%g" % row["eps"])
+    need_any(sci(row["diff_mc"], (1, 2)), "bias 1pt-2pt diff eps=%g" % row["eps"])
+    # Corollary 1: the two estimators carry the same bias
+    assert abs(row["one_mc"] - row["two_mc"]) / row["one_mc"] < 1e-10, row["eps"]
+    assert row["diff_rel"] < 1e-10, row["eps"]
 num(V["cos"]["k32_rad"], "text cos k32")
 num(V["cos"]["eps0.001"], "text cos k128 eps1e-3")
+
+# ------------------------------------------------------------------ typeset copy
+# paper.tex is generated from paper.md, but the bias table is checked in both files
+# so that an edit to either one cannot pass unnoticed.
+TEX = open(os.path.join(HERE, "..", "paper.tex")).read()
+for row in B:
+    for key, nds in [("one_mc", (2, 3)), ("two_mc", (2, 3)), ("pred", (2, 3)),
+                     ("diff_mc", (1, 2))]:
+        checks += 1
+        cands = sci(row[key], nds)
+        if not any(c in TEX for c in cands):
+            fails.append("%-46s  missing from paper.tex: %r"
+                         % ("bias %s eps=%g" % (key, row["eps"]), cands))
 
 # ------------------------------------------------------------------ integrity
 for dm in ["vision", "llm", "diffusion", "speech"]:
@@ -228,8 +272,6 @@ need("5.4\\times10^{8}", "T12 vision 2pt eps 0.1")
 # ================================================================= new sections
 # 5.9 C kernel benchmark, 5.10 one-sided vs two-point, 5.11 feedback, 5.12 echo,
 # 7.3 literature gap.  Each JSON below is produced by the script named next to it.
-import math
-
 BEN = json.load(open(os.path.join(HERE, "results_bench.json")))
 NF = json.load(open(os.path.join(HERE, "results_nfuse.json")))
 WK = json.load(open(os.path.join(HERE, "results_weak.json")))
