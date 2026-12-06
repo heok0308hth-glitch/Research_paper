@@ -271,7 +271,8 @@ need("5.4\\times10^{8}", "T12 vision 2pt eps 0.1")
 
 # ================================================================= new sections
 # 5.9 C kernel benchmark, 5.10 one-sided vs two-point, 5.11 feedback, 5.12 echo,
-# 7.3 literature gap.  Each JSON below is produced by the script named next to it.
+# 5.13 real pretrained model, 7.3 literature gap.  Each JSON below is produced by
+# the script named next to it.
 BEN = json.load(open(os.path.join(HERE, "results_bench.json")))
 NF = json.load(open(os.path.join(HERE, "results_nfuse.json")))
 WK = json.load(open(os.path.join(HERE, "results_weak.json")))
@@ -373,6 +374,64 @@ need("%d" % LIT["gap_scan"]["single"]["D_strict"], "7.3 D")
 need("%d" % LIT["gap_scan"]["combo_table_strict"]["A+B"], "7.3 A+B")
 assert LIT["gap_scan"]["combo_table_strict"]["A+B+C+D"] == 0
 assert LIT["gap_scan"]["combo_table_strict"]["A+B+C"] == 0
+
+# ------------------------------------------------------------------ 5.13
+# exp12_real_gpt2.py: distilgpt2 on real text, onnxruntime.
+RR = json.load(open(os.path.join(HERE, "results_real.json")))
+RS = RR["summary"]
+n0, z32, z64, sb = RS["noadapt"], RS["zoa_k32"], RS["zoa_k64"], RS["socket_bp"]
+need("%.3f" % n0["target_ce"], "5.13 noadapt CE")
+need("%.3f" % n0["target_acc"], "5.13 noadapt acc")
+need("%.3f" % n0["base_ce"], "5.13 noadapt base CE")
+need("%.3f" % n0["base_acc"], "5.13 noadapt base acc")
+pmw(z32["target_ce"], z32["target_ce_sd"], 3)
+pmw(z64["target_ce"], z64["target_ce_sd"], 3)
+pmw(sb["target_ce"], sb["target_ce_sd"], 3)
+pmw(z32["base_ce"], z32["base_ce_sd"], 3)
+pmw(z64["base_ce"], z64["base_ce_sd"], 3)
+pmw(sb["base_ce"], sb["base_ce_sd"], 3)
+for v, what in [(z32["target_acc"], "zoa acc"), (z64["target_acc"], "zoa k64 acc"),
+                (sb["target_acc"], "bp acc"), (z32["base_acc"], "zoa base acc"),
+                (z64["base_acc"], "zoa k64 base acc"), (sb["base_acc"], "bp base acc")]:
+    numw(v, "5.13 " + what, (3,))
+need("%.2f nats" % RS["gain_zoa"], "5.13 gain nats")
+need("%.3f-nat" % RS["gain_bp"], "5.13 ceiling nats")
+need("%d%%" % round(100 * RS["gain_zoa"] / n0["target_ce"]), "5.13 gain percent")
+need("%d%%" % round(100 * RS["fraction_of_ceiling"]), "5.13 ceiling fraction")
+COS = [r for r in RR["runs"] if r["method"] == "cosine"][0]
+pmw(COS["cos_mean"], COS["cos_std"], 3)
+numw(COS["prediction"], "5.13 predicted cosine", (3,))
+COSTR = [r for r in RR["runs"] if r["method"] == "cost"][0]
+need("%.1f%%" % (100 * COSTR["ghost_over_head"]), "5.13 ghost over head")
+need("%.1f%%" % (100 * COSTR["ghost_over_inference"]), "5.13 ghost over inference")
+need("%.1f%%" % (100 * COSTR["ghost_over_inference"] * 2), "5.13 ghost at k=64")
+need("47%", "5.13 head share")
+for m in ["bp", "zoa"]:
+    lrs = sorted(r["lr"] for r in RR["runs"] if r["tag"] == "lrgrid" and r["method"] == m)
+    checks += 1
+    if lrs != [0.003, 0.01, 0.03]:
+        fails.append("5.13 lr grid %s: %r" % (m, lrs))
+_div = [r for r in RR["runs"] if r["tag"] == "lrgrid" and r["method"] == "zoa" and r["lr"] == 0.03][0]
+need("%.1f" % _div["target_ce"][1], "5.13 zoa divergent CE")
+need("%.0f" % _div["m_fro"], "5.13 zoa divergent norm")
+assert abs(COSTR["head_share_of_inference"] - 0.4707) < 1e-3
+assert z32["n"] == 3 and z64["n"] == 2 and sb["n"] == 3
+
+# ------------------------------------------------------------------ structure
+# Table numbers must run 1..22 in order of appearance, once each.
+caps = [int(m) for m in re.findall(r"\*\*Table (\d+)\.", text)]
+checks += 1
+if caps != list(range(1, 23)):
+    fails.append("table numbering: %r" % (caps,))
+texcaps = [int(m) for m in re.findall(r"\\textbf\{Table (\d+)\.", TEX)]
+checks += 1
+if texcaps != list(range(1, 23)):
+    fails.append("table numbering in paper.tex: %r" % (texcaps,))
+checks += 1
+if not re.search(r"\\section\{Red team", TEX):
+    fails.append("missing red-team section")
+for sec in ["5.13", "Setup.", "Table 16."]:
+    need(sec, "5.13 presence of %r" % sec)
 
 print("%d checks, %d failed" % (checks, len(fails)))
 for f in fails:
