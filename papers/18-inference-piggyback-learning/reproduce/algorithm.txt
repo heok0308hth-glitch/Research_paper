@@ -29,7 +29,7 @@ Output  user answer y_main, updated (A,B)
 23  L_main <- mean_t( m0[t] + log l0[t] - r0[t] )       // user loss (control variate)
 24  L_j+   <- mean_t( m_j+[t] + log l_j+[t] - r_j+[t] ) ;  L_j- likewise
 25  if echo:   D_e <- (L_1+ - L_1-)/(2 eps) ;  g_rand <- (1/(k-2)) sum_{j>=2} (...)
-26            g <- D_e e + g_rand - <g_rand, e> e      // unbiased, Table 20
-27  else:      g <- (1/k) sum_j (L_j+ - L_j-)/(2 eps) * (w_j s_j^T, s'_j v_j^T)  // Tables 1, 18
+26            g <- D_e e + g_rand - <g_rand, e> e      // unbiased, Table 16
+27  else:      g <- (1/k) sum_j (L_j+ - L_j-)/(2 eps) * (w_j s_j^T, s'_j v_j^T)  // Tables 1, 14
 28  (A,B) <- Adam( (A,B), g )                          // coordinate-wise normalisation
-29  if anchor monitor (Sec. 3.3) violated:  (A,B) <- checkpoint,  lr <- lr/2
+29  if anchor monitor (Sec. 3.3) violated:  (A,B) <- window minimum,  lr <- 0.85 lr
