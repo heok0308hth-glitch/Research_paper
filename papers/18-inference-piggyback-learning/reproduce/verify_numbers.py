@@ -510,9 +510,10 @@ for dom, noise in [("llm", "noise0.0"), ("llm", "noise0.2"), ("llm", "noise0.4")
                    ("speech", "noise0.8")]:
     need("%.4f" % d6["%s|v6|%s|switch0" % (dom, noise)]["mean"],
          "T24 v6 row %s %s" % (dom, noise))
-for dom, noise in [("llm", "noise0.0"), ("llm", "noise0.8"), ("speech", "noise0.8")]:
+for dom, noise in [("llm", "noise0.0"), ("llm", "noise0.2"), ("llm", "noise0.4"),
+                   ("llm", "noise0.8"), ("speech", "noise0.8")]:
     checks += 1
-    if d6["%s|v6|%s|switch0" % (dom, noise)]["scores"] != d6["%s|v5|%s|switch0" % (dom, noise)]["scores"]:
+    if d6["%s|v6|%s|switch0" % (dom, noise)]["scores"] != dr["%s|v5|%s|switch0" % (dom, noise)]["scores"]:
         fails.append("T24 v6 not bit-identical to v5: %s %s" % (dom, noise))
 
 # Table 24b: every row of the task change, and the paired tests against the baselines
