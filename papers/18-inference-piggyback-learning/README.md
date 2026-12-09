@@ -103,5 +103,5 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
 `tectonic paper.tex` 한 줄로 이 폴더 안에서 그대로 빌드됩니다(그림은 `figures/`).
 `python3 reproduce/make_paper_tex.py` 는 `paper.md` 에서 `paper.tex` 를 다시 만들고,
 `python3 reproduce/verify_numbers.py` 는 표 번호 1–25(와 24b)의 등장 순서와 원자료·본문·표의 숫자
-758항목을 대조합니다. `exp12_real_gpt2.py` 는 `prep` 으로 Hugging Face `Xenova/distilgpt2` ONNX
+760항목을 대조합니다. `exp12_real_gpt2.py` 는 `prep` 으로 Hugging Face `Xenova/distilgpt2` ONNX
 모델과 `reproduce/data_real/` 의 공개 텍스트를 준비한 뒤 `lrgrid`·`run`·`cos` 을 돌립니다.

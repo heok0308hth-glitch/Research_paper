@@ -5,7 +5,7 @@ Experiment scripts, raw JSON, the literature scan and the typesetting pipeline o
 (single author).
 
 Every number in `paper.md` and `paper.tex` is a field of one of the JSON files here, and
-`verify_numbers.py` checks that in both files (758 checks).
+`verify_numbers.py` checks that in both files (760 checks).
 
 ## Contents
 

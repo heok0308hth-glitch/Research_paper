@@ -996,7 +996,7 @@ Two additions close the thinnest edges of that story. A guard that audits the **
 | `lit_survey.py` · `lit_analyze.py` | literature collection and tagging for Section 7.3 (`lit_analysis.json`) |
 | `results_*.json` | raw data, one file per experiment: `results_summary`, `results_cost2`, `results_vision`, `results_ood`, `results_earlytap`, `results_profile`, `results_redteam`, `results_gate2`, `results_real`, `results_nfuse`, `results_weak`, `results_echo`, `results_k64_7seed`, `results_drift_v2`, `results_drift_v6`, `results_audio_diag`, `results_moe` |
 | `make_figs2.py` | Figures 1–3 (7-seed bands, vision grid, ID–OOD Pareto) |
-| `verify_numbers.py` | cross-check of every number in the text and tables against the JSON raw data (758 checks at the time of writing, over every table and every number quoted in the text) |
+| `verify_numbers.py` | cross-check of every number in the text and tables against the JSON raw data (760 checks at the time of writing, over every table and every number quoted in the text) |
 
 Run order:
 
