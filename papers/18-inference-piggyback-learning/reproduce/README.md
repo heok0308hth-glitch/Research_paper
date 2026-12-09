@@ -5,7 +5,7 @@ Experiment scripts, raw JSON, the literature scan and the typesetting pipeline o
 (single author).
 
 Every number in `paper.md` and `paper.tex` is a field of one of the JSON files here, and
-`verify_numbers.py` checks that in both files (658 checks).
+`verify_numbers.py` checks that in both files (758 checks).
 
 ## Contents
 
@@ -25,12 +25,13 @@ Every number in `paper.md` and `paper.tex` is a field of one of the JSON files h
 | `lit_survey.py`, `lit_analyze.py` | the OpenAlex/arXiv collection and the condition tagging behind §7.3 → `lit_analysis.json` (9,878 unique, 5,337 relevance-vetted, the intersection table) |
 | `run_k64_seq.py`, `run_k_seq.py`, `summarize_k64.py` | the seven-seed extension of §5.13 (`results_k64_7seed.json`, parts in `k64_parts/`): the same driver, hidden-state cache and protocol as `exp12_real_gpt2.py`, for seeds 2–6 at $k=64$ and $k=32$, plus the paired test |
 | `exp13_drift_v2.py`, `exp13_grid.py`, `analyze_drift.py` | §6.4 and Table 24: nine drift-guard variants over corruption levels and a task-switch stream → `results_drift_v2.json`, `results_drift_v2_summary.json` |
+| `exp16_drift_v6.py` | §6.4 and Table 24b: drift guard v6, a label-free monitor of the input distribution (bigram total variation for token inputs, mean-shift Hotelling $T^2$ for continuous features) that separates damaged feedback from a genuine change of task, with the release/re-anchoring state machine and the ablation variants → `results_drift_v6.json`, `results_drift_v6_summary.json` |
 | `exp14_audio_diag.py` | §5.7 and Table 11: the speaker warp's geometry ($\|S^{-1}\|_2=5.29$), the MMSE ceiling, rank and capacity sweeps, the overfitting check → `results_audio_diag.json` |
 | `exp15_moe_prefetch.py`, `exp15_driver.py` | §5.14 and Tables 18–19: the synthetic top-2 MoE, per-expert sockets, prefetch coverage and routing invariance (Proposition 5) → `results_moe.json`, `moe_model.npz` |
 | `verify_numbers.py` | cross-checks every number in the manuscript against the JSON above |
 | `make_paper_tex.py` | typesets `paper.tex` from `paper.md`; it also asserts that the display equations are numbered 1–13 in order |
 | `preamble.tex`, `references.tex`, `algorithm.txt` | the pieces `make_paper_tex.py` splices into `paper.tex` (the ASCII listing of Algorithm 1 is `algorithm.txt`) |
-| `results_*.json` | the raw results behind Tables 1–25 (`results_real.json` and `results_k64_7seed.json` for §5.13) |
+| `results_*.json` | the raw results behind Tables 1–25 and 24b (`results_real.json` and `results_k64_7seed.json` for §5.13) |
 
 ## Building the paper
 
@@ -40,7 +41,7 @@ Every number in `paper.md` and `paper.tex` is a field of one of the JSON files h
 tectonic paper.tex
 ```
 
-rebuilds `paper.pdf` (34 pages). The only external inputs are `figures/*.png`.
+rebuilds `paper.pdf` (37 pages). The only external inputs are `figures/*.png`.
 
 To regenerate the LaTeX source from the Markdown original and then check the numbers:
 

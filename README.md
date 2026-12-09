@@ -22,7 +22,7 @@
 | 15 | **유한 문맥 창의 비가역 기억 압축과 정보 붕괴 임계** — 요약은 왜 정보가 모자라서가 아니라 지출 단위 때문에 절반을 잃는가 | 정보이론 · AI 기억 · 마르코프 연쇄 | 16쪽 |
 | 16 | **유한 지연과 이산 틱 하에서의 반사적 오더북 상전이** — 마켓메이커 철수 연쇄와 서킷브레이커 자석 역설, 임계 이득의 닫힌 형태와 그 반례 | 시장 미시구조 · 상전이 · 정책 설계 | 18쪽 |
 | 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 33쪽 |
-| 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 31쪽 |
+| 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 37쪽 |
 
 열여덟 편의 공통된 방법론은 같습니다. **작은 규모에서 정확히 계산하고, 그 최적해마다 정의를 그대로 따르는 별도 검증기로 재확인하는 인증서를 붙이며, 계산이 뒤집은 주장은 스스로 철회해 기록한다.** 각 논문의 "한계"와 "철회한 주장" 절은 이 원칙의 결과물입니다.
 
@@ -404,7 +404,7 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 > *Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step* (2026-12-06)
 
-📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 25개 · 35쪽
+📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 26개(24b 포함) · 37쪽
 
 ### 문제
 
@@ -423,7 +423,7 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 ### 드러난 것
 
-같은 프로브 수에서 단측 FZOO와 최종 정확도가 구분되지 않고(LLM 0.8659 대 0.8656), 같은 유령 행 수에서는 단측이 낫습니다(비전 0.702 대 0.531) — 2점의 값어치는 $\epsilon$ 을 키울 수밖에 없는 도메인의 방향 오차에 있습니다. 1비트 피드백은 LLM에서만 통하고(0.656→0.716), 출발 정확도 10.9%인 8분류 비전은 0.132에 머뭅니다. 메아리 프로브는 비전에서 시드 분산을 4배 줄였지만 평균은 올리지 못했고 LLM·음성에서는 효과가 없습니다. 어댑터는 OOD를 깎고(비전 0.199→0.041, 되돌리려면 ID 0.19), 게이트는 자기 몫만 줄입니다. 드리프트 가드는 지표를 손실에서 앵커 정답 개수로 바꾼 v5에서야 정상 스트림을 100.0% 지키면서 음성 80% 오염을 0.329→0.476으로 되돌렸고(롤백 46→9.7회), 정당한 과제 변경은 여전히 공격으로 오판합니다(0.865→0.742). 음성 실패의 원인도 정량으로 확정했습니다: 화자 워프 역행렬이 잡음을 최악 방향에서 5.3배($\|S^{-1}\|_2=5.29$)로 키우고, 모집단 최적 선형 보정도 +2.6점이 한계라 어떤 스텝·프로브·용량 조정도 0.455–0.461을 벗어나지 못합니다.
+같은 프로브 수에서 단측 FZOO와 최종 정확도가 구분되지 않고(LLM 0.8659 대 0.8656), 같은 유령 행 수에서는 단측이 낫습니다(비전 0.702 대 0.531) — 2점의 값어치는 $\epsilon$ 을 키울 수밖에 없는 도메인의 방향 오차에 있습니다. 1비트 피드백은 LLM에서만 통하고(0.656→0.716), 출발 정확도 10.9%인 8분류 비전은 0.132에 머뭅니다. 메아리 프로브는 비전에서 시드 분산을 4배 줄였지만 평균은 올리지 못했고 LLM·음성에서는 효과가 없습니다. 어댑터는 OOD를 깎고(비전 0.199→0.041, 되돌리려면 ID 0.19), 게이트는 자기 몫만 줄입니다. 드리프트 가드는 지표를 손실에서 앵커 정답 개수로 바꾼 v5에서야 정상 스트림을 100.0% 지키면서 음성 80% 오염을 0.329→0.476으로 되돌렸고(롤백 46→9.7회), 라벨을 전혀 쓰지 않는 입력 분포 모니터를 붙인 v6는 손상 조건에서 v5와 시드별로 비트 동일한 채 정당한 과제 변경을 구분해 무가드 정확도를 되찾습니다(0.865→0.742가 0.8645에 0.8646, v5 대비 +0.1228, $p=6.9\times10^{-8}$). 입력이 그대로인 순수 리레이블링(0.6631)과 변경·손상 동시 발생(0.7450)은 여전히 또는 원리적으로 못 보며, 그 수치를 논문 6.4절이 명시합니다. 음성 실패의 원인도 정량으로 확정했습니다: 화자 워프 역행렬이 잡음을 최악 방향에서 5.3배($\|S^{-1}\|_2=5.29$)로 키우고, 모집단 최적 선형 보정도 +2.6점이 한계라 어떤 스텝·프로브·용량 조정도 0.455–0.461을 벗어나지 못합니다.
 
 ### 한계
 
@@ -455,7 +455,7 @@ python3 ../../tools/build_pdf.py paper.md paper.pdf "<바닥글 제목>"
 
 ### 논문 18의 조판과 재현
 
-`papers/18-inference-piggyback-learning/paper.tex` 는 그 폴더 안에서 `tectonic paper.tex` 한 줄로 빌드되는 자립 LaTeX 파일입니다(입력은 `figures/*.png` 뿐, 31쪽). `paper.md` 가 본문·숫자의 원본이고 `reproduce/make_paper_tex.py` 가 `paper.tex` 를 다시 만들며(수식 태그가 순서대로인지 확인합니다), `reproduce/verify_numbers.py` 가 표 번호 1–22가 등장 순서대로인지와 본문·표의 510개 숫자를 `results_*.json` 원자료와 대조합니다. `reproduce/` 에는 명제 1의 전수 검증(`exp5_vision.py`)과 exp9–12 스크립트, 공통 추정기, C 커널(`fused_bench.c`), 문헌 수집·태깅, 그림 4–5 작성 스크립트, 원자료 JSON, 그리고 `lit_analysis.json`(9,878편)이 들어 있습니다. exp12(`exp12_real_gpt2.py`)는 distilgpt2 ONNX 모델과 `data_real/` 의 공개 텍스트를 쓰며, `prep` 이 모델·말뭉치·은닉 상태 캐시를 준비합니다.
+`papers/18-inference-piggyback-learning/paper.tex` 는 그 폴더 안에서 `tectonic paper.tex` 한 줄로 빌드되는 자립 LaTeX 파일입니다(입력은 `figures/*.png` 뿐, 37쪽). `paper.md` 가 본문·숫자의 원본이고 `reproduce/make_paper_tex.py` 가 `paper.tex` 를 다시 만들며(수식 태그가 순서대로인지 확인합니다), `reproduce/verify_numbers.py` 가 표 번호 1–25(와 24b)가 등장 순서대로인지와 본문·표의 758개 숫자를 `results_*.json` 원자료와 대조합니다. `reproduce/` 에는 명제 1의 전수 검증(`exp5_vision.py`)과 exp9–12 스크립트, 공통 추정기, C 커널(`fused_bench.c`), 문헌 수집·태깅, 그림 4–5 작성 스크립트, 원자료 JSON, 그리고 `lit_analysis.json`(9,878편)이 들어 있습니다. exp12(`exp12_real_gpt2.py`)는 distilgpt2 ONNX 모델과 `data_real/` 의 공개 텍스트를 쓰며, `prep` 이 모델·말뭉치·은닉 상태 캐시를 준비합니다.
 
 ### 논문 1·2의 실험 코드
 

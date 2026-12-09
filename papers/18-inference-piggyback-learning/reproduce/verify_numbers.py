@@ -465,7 +465,160 @@ for guard in ("none", "v1", "v3m", "v3r", "v5"):
     need("%.4f" % dr["llm|%s|noise0.0|switch1000" % guard]["mean"],
          "T24 task switch %s" % guard)
 need("10.7", "T24 switch rollbacks")
-need("31 times", "T24 v1 rollbacks at 20% ");
+need("31 times", "T24 v1 rollbacks at 20% ")
+
+# ------------------------------------------------------------------ table 24b (v6)
+# exp16_drift_v6.py: the label-free input-distribution monitor and its ablations.
+d6 = json.load(open(os.path.join(HERE, "results_drift_v6_summary.json")))
+D6R = json.load(open(os.path.join(HERE, "results_drift_v6.json")))
+
+
+def pmod(v, what, nd=4):
+    """a paired difference as the paper writes it, with the Unicode minus"""
+    global checks
+    checks += 1
+    s = ("%+." + str(nd) + "f") % v
+    s = s.replace("-", "−")
+    if s not in text:
+        fails.append("%-46s  missing: %r" % (what, s))
+
+
+def ptex(p, what):
+    """the paper's rendering of a paired p-value"""
+    global checks
+    checks += 1
+    if p != p:  # nan: the two sets are equal in every seed
+        if "same in all 7 seeds" not in text:
+            fails.append("%-46s  equal in every seed, no phrase" % what)
+        return
+    cands = []
+    if p >= 1e-3:
+        cands.append("%.2g" % p)
+    else:
+        m, e = ("%.1e" % p).split("e")
+        e = int(e)
+        if m == "1.0":
+            cands.append("10^{-%d}" % -e)
+        cands.append("%s\\times10^{-%d}" % (m, -e))
+    if not any(c in text for c in cands):
+        fails.append("%-46s  missing any of %r" % (what, cands))
+
+
+# the two v6 rows added to Table 24 repeat v5: the monitor is inert off the switch
+for dom, noise in [("llm", "noise0.0"), ("llm", "noise0.2"), ("llm", "noise0.4"),
+                   ("llm", "noise0.8"), ("speech", "noise0.0"), ("speech", "noise0.4"),
+                   ("speech", "noise0.8")]:
+    need("%.4f" % d6["%s|v6|%s|switch0" % (dom, noise)]["mean"],
+         "T24 v6 row %s %s" % (dom, noise))
+for dom, noise in [("llm", "noise0.0"), ("llm", "noise0.8"), ("speech", "noise0.8")]:
+    checks += 1
+    if d6["%s|v6|%s|switch0" % (dom, noise)]["scores"] != d6["%s|v5|%s|switch0" % (dom, noise)]["scores"]:
+        fails.append("T24 v6 not bit-identical to v5: %s %s" % (dom, noise))
+
+# Table 24b: every row of the task change, and the paired tests against the baselines
+SW = {}
+for guard in ("v1", "v3m", "v3r", "v5"):
+    SW[guard] = dr["llm|%s|noise0.0|switch1000" % guard]
+for guard in ("v6", "v6a", "v6m", "v6h", "v6l", "v6d"):
+    SW[guard] = d6["llm|%s|noise0.0|switch1000" % guard]
+for guard, ent in SW.items():
+    need("%.4f" % ent["mean"], "T24b %s mean" % guard)
+    need("%.4f" % ent["std"], "T24b %s sd" % guard)
+need("%.4f" % dr["llm|none|noise0.0|switch1000"]["mean"], "T24b unguarded mean")
+need("%.4f" % dr["llm|none|noise0.0|switch1000"]["std"], "T24b unguarded sd")
+v6 = SW["v6"]
+pmod(v6["vs_none_diff"], "T24b v6 - unguarded")
+pmod(v6["vs_v5_diff"], "T24b v6 - v5")
+ptex(v6["vs_none_p"], "T24b v6 vs unguarded p")
+ptex(v6["vs_v5_p"], "T24b v6 vs v5 p")
+for guard in ("v6a", "v6m", "v6h", "v6l", "v6d"):
+    pmod(SW[guard]["vs_v5_diff"], "T24b %s - v5" % guard)
+    ptex(SW[guard]["vs_v5_p"], "T24b %s vs v5 p" % guard)
+    if guard == "v6m":
+        continue                      # the text: same score in every seed
+    pmod(SW[guard]["vs_none_diff"], "T24b %s - unguarded" % guard)
+    ptex(SW[guard]["vs_none_p"], "T24b %s vs unguarded p" % guard)
+for guard in ("v1", "v3m", "v3r", "v5"):
+    need("%.1f" % SW[guard]["rb_mean"], "T24b rollbacks %s" % guard)
+need("%.1f" % v6["rb_mean"], "T24b rollbacks v6")
+
+# the residuals: relabelling, simultaneous damage, and re-arming
+for key, what in [("llm|v6|noise0.0|switch0r1000", "relabel v6"),
+                  ("llm|none|noise0.0|switch0r1000", "relabel unguarded"),
+                  ("llm|v6|noise0.8x0.8|switch1000", "0.8x0.8 v6"),
+                  ("llm|none|noise0.8x0.8|switch1000", "0.8x0.8 unguarded"),
+                  ("llm|v5|noise0.8x0.8|switch1000", "0.8x0.8 v5"),
+                  ("llm|v6|noise0.0|switch1000d1500", "rearm v6"),
+                  ("llm|none|noise0.0|switch1000d1500", "rearm unguarded"),
+                  ("llm|v5|noise0.0|switch1000d1500", "rearm v5")]:
+    need("%.4f" % d6[key]["mean"], what)
+    if not key.startswith("llm|none|noise0.0|switch0r1000") and key != "llm|v5|noise0.8x0.8|switch1000":
+        need("%.4f" % d6[key]["std"], what + " sd")
+pmod(d6["llm|v6|noise0.0|switch0r1000"]["vs_none_diff"], "relabel v6 - unguarded", 3)
+ptex(d6["llm|v6|noise0.0|switch0r1000"]["vs_none_p"], "relabel v6 vs unguarded p")
+pmod(d6["llm|v6|noise0.8x0.8|switch1000"]["vs_v5_diff"], "0.8x0.8 v6 - v5")
+ptex(d6["llm|v6|noise0.8x0.8|switch1000"]["vs_v5_p"], "0.8x0.8 v6 vs v5 p")
+ptex(d6["llm|v6|noise0.8x0.8|switch1000"]["vs_none_p"], "0.8x0.8 v6 vs unguarded p")
+pmod(d6["llm|v6|noise0.0|switch1000d1500"]["vs_none_diff"], "rearm v6 - unguarded")
+ptex(d6["llm|v6|noise0.0|switch1000d1500"]["vs_none_p"], "rearm v6 vs unguarded p")
+pmod(d6["llm|v6|noise0.0|switch1000d1500"]["vs_v5_diff"], "rearm v6 - v5")
+ptex(d6["llm|v6|noise0.0|switch1000d1500"]["vs_v5_p"], "rearm v6 vs v5 p")
+checks += 1
+if d6["llm|v6|noise0.0|switch0r1000"]["shifts"] != [None] * 7:
+    fails.append("relabel: v6 recorded a shift")
+checks += 1
+if d6["llm|v6|noise0.0|switch0r1000"]["scores"] != d6["llm|v5|noise0.0|switch0r1000"]["scores"]:
+    fails.append("relabel: v6 not identical to v5")
+
+# detection timing, the monitor's null and threshold, and the false-alarm census
+_runs = [r for ent in D6R.values() for r in ent["runs"]]
+_sw = [r for r in _runs if r.get("switch_at")]
+_nos = [r for r in _runs if not r.get("switch_at")]
+checks += 1
+if len(_runs) != 273 or len(_sw) + len(_nos) != 273:
+    fails.append("record census: %d runs" % len(_runs))
+checks += 1
+if sum(1 for r in _nos if r.get("shifts")):
+    fails.append("a run without a task change recorded a shift")
+checks += 1
+if any(len(r["shifts"]) == 0 for r in _sw if r["guard"].startswith("v6")):
+    fails.append("a v6 run with a task change recorded no shift")
+_delay = {}
+for r in _sw:
+    if r.get("shifts"):
+        d = r["shifts"][0][0] - r["switch_at"]
+        _delay[d] = _delay.get(d, 0) + 1
+need("%d runs" % _delay.get(25, 0), "detection at +25")
+need("the other %d" % _delay.get(50, 0), "detection at +50")
+need("%d runs" % len(_sw), "runs that change task")
+need("%d runs" % len(_nos), "runs that never change task")
+_grid = [k for k in D6R if k.endswith("|switch0")]
+_grid_runs = sum(len(D6R[k]["runs"]) for k in _grid)
+_mon_runs = sum(len(D6R[k]["runs"]) for k in _grid if k.split("|")[1].startswith("v6"))
+checks += 1
+if len(_grid) != 15 or _grid_runs != 105 or _mon_runs != 63:
+    fails.append("clean/damaged grid: %d cond, %d runs, %d with monitor"
+                 % (len(_grid), _grid_runs, _mon_runs))
+need("%d of the %d" % (_mon_runs, _grid_runs), "monitor-carrying runs of the 105")
+_thr0 = [r["thr0"] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
+_null = [r["null0"][0] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
+need("%.3f–%.3f" % (min(_null), max(_null)), "monitor null range")
+need("%.3f–%.3f" % (min(_thr0), max(_thr0)), "monitor threshold range")
+_first = [g["d"] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]
+          for g in r["guard_log"] if g.get("d") is not None and g["t"] == 1025]
+_second = [g["d"] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]
+           for g in r["guard_log"] if g.get("d") is not None and g["t"] == 1050]
+_thr2 = [r["thr"] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
+checks += 1
+if len(_first) != 7 or len(_second) != 7:
+    fails.append("the switch runs do not all log the two audits after the change")
+need("%.3f–%.3f" % (min(_first), max(_first)), "statistic at the first audit after the change")
+need("%.3f–%.3f" % (min(_second), max(_second)), "statistic at the confirming audit")
+need("%.3f–%.3f" % (min(_thr2), max(_thr2)), "re-calibrated threshold range")
+_mon_sw = sum(1 for r in _sw if r["guard"].startswith("v6"))
+checks += 1
+if _mon_sw != 112 or ("%d that carry the monitor" % _mon_sw) not in text:
+    fails.append("switching runs with the monitor: %d" % _mon_sw)
 
 # ------------------------------------------------------------------ table 11
 ad = json.load(open(os.path.join(HERE, "results_audio_diag.json")))
