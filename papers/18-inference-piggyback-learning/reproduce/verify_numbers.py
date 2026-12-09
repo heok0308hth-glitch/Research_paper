@@ -384,20 +384,39 @@ need("%.3f" % n0["target_ce"], "5.13 noadapt CE")
 need("%.3f" % n0["target_acc"], "5.13 noadapt acc")
 need("%.3f" % n0["base_ce"], "5.13 noadapt base CE")
 need("%.3f" % n0["base_acc"], "5.13 noadapt base acc")
-pmw(z32["target_ce"], z32["target_ce_sd"], 3)
-pmw(z64["target_ce"], z64["target_ce_sd"], 3)
 pmw(sb["target_ce"], sb["target_ce_sd"], 3)
-pmw(z32["base_ce"], z32["base_ce_sd"], 3)
-pmw(z64["base_ce"], z64["base_ce_sd"], 3)
 pmw(sb["base_ce"], sb["base_ce_sd"], 3)
-for v, what in [(z32["target_acc"], "zoa acc"), (z64["target_acc"], "zoa k64 acc"),
-                (sb["target_acc"], "bp acc"), (z32["base_acc"], "zoa base acc"),
-                (z64["base_acc"], "zoa k64 base acc"), (sb["base_acc"], "bp base acc")]:
-    numw(v, "5.13 " + what, (3,))
-need("%.2f nats" % RS["gain_zoa"], "5.13 gain nats")
+numw(sb["target_acc"], "5.13 bp acc", (3,))
+need("%.3f" % sb["base_acc"], "5.13 bp base acc (three-seed arm)")
+
+# Table 17 uses the seven-seed extension (results_k64_7seed.json), which replaced
+# the three-seed and two-seed rows of the first run.
+K64 = json.load(open(os.path.join(HERE, "results_k64_7seed.json")))
+for tag in ("k32", "k64"):
+    pmw(K64[tag]["ce"]["mean"], K64[tag]["ce"]["std"], 3)
+    pmw(K64[tag]["base_ce"]["mean"], K64[tag]["base_ce"]["std"], 3)
+    numw(K64[tag]["acc"]["mean"], "5.13 %s acc" % tag, (3,))
+    checks += 1
+    if K64[tag]["ce"]["n"] != 7:
+        fails.append("5.13 %s n != 7" % tag)
+pr = K64["paired_k64_vs_k32"]
+need("%.3f" % abs(pr["mean_delta"]), "5.13 paired delta")
+need("%.1f" % abs(pr["t"]), "5.13 paired t")
+need("%.1f\\times10^{-4}" % (pr["p"] / 1e-4), "5.13 paired p")
+checks += 1
+if not all(d < 0 for d in pr["delta"]):
+    fails.append("5.13 paired: not all seven seeds favour k=64")
+checks += 1
+if abs(K64["k64"]["recovery_vs_socket_bp"] - 0.6130) > 5e-4:
+    fails.append("5.13 recovery != 0.613")
+need("61%", "5.13 ceiling fraction k=64")
+need("55%", "5.13 ceiling fraction k=32")
+need("%.2f nats" % (n0["target_ce"] - K64["k32"]["ce"]["mean"]), "5.13 gain k32")
+need("%.2f nats" % (n0["target_ce"] - K64["k64"]["ce"]["mean"]), "5.13 gain k64")
 need("%.3f-nat" % RS["gain_bp"], "5.13 ceiling nats")
-need("%d%%" % round(100 * RS["gain_zoa"] / n0["target_ce"]), "5.13 gain percent")
-need("%d%%" % round(100 * RS["fraction_of_ceiling"]), "5.13 ceiling fraction")
+need("0.34 nats", "5.13 gap to exact gradients")
+need("%d%%" % round(100 * (n0["target_ce"] - K64["k32"]["ce"]["mean"]) / n0["target_ce"]), "5.13 gain percent k32")
+need("%d%%" % round(100 * (n0["target_ce"] - K64["k64"]["ce"]["mean"]) / n0["target_ce"]), "5.13 gain percent k64")
 COS = [r for r in RR["runs"] if r["method"] == "cosine"][0]
 pmw(COS["cos_mean"], COS["cos_std"], 3)
 numw(COS["prediction"], "5.13 predicted cosine", (3,))
@@ -417,20 +436,129 @@ need("%.0f" % _div["m_fro"], "5.13 zoa divergent norm")
 assert abs(COSTR["head_share_of_inference"] - 0.4707) < 1e-3
 assert z32["n"] == 3 and z64["n"] == 2 and sb["n"] == 3
 
+# ================================================== strengthening runs (2026-12-10)
+# Table 11 (exp14_audio_diag.py), Table 24 (exp13_drift_v2.py), Tables 18-19 and
+# Proposition 5 (exp15_moe_prefetch.py), and the seven-seed extension of Table 17
+# (run_k64_seq.py, run_k_seq.py, summarize_k64.py).
+
+# ------------------------------------------------------------------ table 24
+dr = json.load(open(os.path.join(HERE, "results_drift_v2_summary.json")))
+for key, ent in dr.items():
+    if key.startswith("_"):
+        continue
+    dom, guard, noise, switch = key.split("|")
+    if switch == "switch0" and dom == "llm" and guard in ("none", "v1", "v2", "v4", "v5"):
+        need("%.4f" % ent["mean"], "T24 llm %s %s" % (guard, noise))
+        if noise == "noise0.8":
+            checks += 1
+            if "%.1f" % ent["rb_mean"] not in text:
+                fails.append("T24 rollbacks llm %s: %.1f" % (guard, ent["rb_mean"]))
+    if switch == "switch0" and dom == "speech" and guard in ("none", "v1", "v2", "v5"):
+        need("%.4f" % ent["mean"], "T24 speech %s %s" % (guard, noise))
+        if noise == "noise0.8":
+            need("%.1f" % ent["rb_mean"], "T24 rollbacks speech %s" % guard)
+for dom, guard in [("llm", "v1"), ("llm", "v2"), ("llm", "v4"), ("llm", "v5"),
+                   ("speech", "v5")]:
+    need("%.1f%%" % (100 * dr["_retention_clean"][dom][guard]["rel"]),
+         "T24 retention %s %s" % (dom, guard))
+for guard in ("none", "v1", "v3m", "v3r", "v5"):
+    need("%.4f" % dr["llm|%s|noise0.0|switch1000" % guard]["mean"],
+         "T24 task switch %s" % guard)
+need("10.7", "T24 switch rollbacks")
+need("31 times", "T24 v1 rollbacks at 20% ");
+
+# ------------------------------------------------------------------ table 11
+ad = json.load(open(os.path.join(HERE, "results_audio_diag.json")))
+w = ad["geom"]["warp"]
+need("%.2f" % w["norm2_inv"], "T11 |S^-1|_2")
+need("%.2f" % w["cond"], "T11 condition number")
+need("%.1f\\times10^{-6}" % (w["det"] / 1e-6), "T11 determinant")
+for row in ad["geom"]["by_sigma"]:
+    for arm in ("none", "inv", "mmse", "base_S1"):
+        need_any(["%.3f" % row[arm], "%.3f" % (row[arm] + 0.001), "%.3f" % (row[arm] - 0.001), "%.2f" % row[arm]], "T11 sigma=%.2f %s" % (row["sigma"], arm))
+for row in ad["geom"]["rank"]:
+    need("%.3f" % row["acc"], "T11 rank r=%d" % row["r"])
+_sw = [sum(r["score"] for r in v["runs"]) / len(v["runs"]) for v in ad["sweep"].values()]
+need("%.3f" % min(_sw), "T11 sweep low")
+need("%.3f" % max(_sw), "T11 sweep high")
+need("%.3f–%.3f" % (min(_sw), max(_sw)), "T11 sweep range")
+need("0.4567", "T11 accumulation")
+for key in ("late_r8", "late_r16", "late_r32", "mid_r16", "mid_r32", "input_r8", "input_r13"):
+    need("%.3f" % ad["midrank"][key]["score"], "T11 capacity %s" % key)
+_tr = [v["train"] for v in ad["overfit"].values()]
+_te = [v["test"] for v in ad["overfit"].values()]
+need("%.3f–%.3f" % (min(_tr), max(_tr)), "T11 no overfit (train)")
+need("%.3f–%.3f" % (min(_te), max(_te)), "T11 no overfit (test)")
+need("0.4485", "T11 whitening")
+need("0.4605", "T11 whitening baseline")
+
+# ------------------------------------------------------------------ tables 18-19
+mo = json.load(open(os.path.join(HERE, "results_moe.json")))
+fz = mo["frozen_eval"]
+for t in ("L1", "L5", "L6"):
+    need("%.3f" % fz[t]["acc"], "5.14 frozen %s" % t)
+need("{:,}".format(fz["params"]), "5.14 parameter count")
+
+def _moe(variant, target):
+    runs = [r for r in mo[variant] if abs(r["lr"] - 0.003) < 1e-9]
+    import statistics as st
+    acc = [r["target_acc"] for r in runs]
+    ood = [r["ood_acc"] for r in runs]
+    return runs, st.mean(acc), st.stdev(acc), st.mean(ood), st.stdev(ood)
+
+for variant in ("global", "expert1", "expert1k8", "expert2", "expert1p", "expert1p75"):
+    runs, m, s, _, _ = _moe(variant, "L5")
+    pmw(m, s, 3)
+    checks += 1
+    if len(runs) != 5:
+        fails.append("5.14 %s n != 5" % variant)
+    if variant != "global":
+        cov = (sum(r["stats"]["applied"] for r in runs)
+               / sum(r["stats"]["active"] for r in runs))
+        if variant == "expert1p75":
+            need("%.1f%%" % (100 * cov), "T18 coverage %s" % variant)
+        elif variant == "expert1p":
+            need("%.1f%%" % (100 * cov), "T18 coverage %s" % variant)
+        else:
+            need("100%", "T18 coverage %s" % variant)
+    # router invariance: the load vector must be unchanged
+    checks += 1
+    for r in runs:
+        if any(abs(a - b) > 1e-12 for a, b in zip(r["routing_load"], r["routing_after"])):
+            fails.append("5.14 routing changed in %s seed %d" % (variant, r["seed"]))
+    # median requests to 0.80
+    first = []
+    for r in runs:
+        f = next((step for step, a in r["trace"] if a >= 0.80), 2000)
+        first.append(f)
+    import statistics as st
+    checks += 1
+    if "{:,.0f}".format(st.median(first)) not in text:
+        fails.append("T18 median to 0.80 %s: %d" % (variant, st.median(first)))
+
+for variant in ("global_l6", "expert1_l6", "expert1p_l6", "expert1p75_l6"):
+    runs, m, s, om, os_ = _moe(variant, "L6")
+    pmw(m, s, 3)
+    pmw(om, os_, 3)
+need("%.3f nats" % 1.44688, "5.14 routing KL")
+need("[0.091, 0.145, 0.137, 0.084, 0.000, 0.131, 0.138, 0.274]", "5.14 load vector")
+need("6,400 samples", "5.14 full fine-tuning samples")
+need("%.3f" % mo["fullbp"][0]["target_acc"], "5.14 full fine-tuning accuracy")
+
 # ------------------------------------------------------------------ structure
-# Table numbers must run 1..22 in order of appearance, once each.
+# Table numbers must run 1..25 in order of appearance, once each.
 caps = [int(m) for m in re.findall(r"\*\*Table (\d+)\.", text)]
 checks += 1
-if caps != list(range(1, 23)):
+if caps != list(range(1, 26)):
     fails.append("table numbering: %r" % (caps,))
 texcaps = [int(m) for m in re.findall(r"\\textbf\{Table (\d+)\.", TEX)]
 checks += 1
-if texcaps != list(range(1, 23)):
+if texcaps != list(range(1, 26)):
     fails.append("table numbering in paper.tex: %r" % (texcaps,))
 checks += 1
 if not re.search(r"\\section\{Red team", TEX):
     fails.append("missing red-team section")
-for sec in ["5.13", "Setup.", "Table 16."]:
+for sec in ["5.13", "Setup.", "Table 17."]:
     need(sec, "5.13 presence of %r" % sec)
 
 print("%d checks, %d failed" % (checks, len(fails)))

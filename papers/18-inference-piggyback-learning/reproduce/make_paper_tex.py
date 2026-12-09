@@ -24,6 +24,8 @@ TABLE_SPECS = {
     "File": (r"l >{\raggedright\arraybackslash}p{0.62\textwidth}", False),
     "The real-model run": (r">{\raggedright\arraybackslash}p{2.9cm} "
                            r">{\raggedright\arraybackslash}p{0.62\textwidth}", False),
+    "The strengthening runs": (r">{\raggedright\arraybackslash}p{2.6cm} "
+                               r">{\raggedright\arraybackslash}p{0.64\textwidth}", False),
     "Table 22. Difference from the closest prior work": (
         r">{\raggedright\arraybackslash}p{2.9cm} "
         r">{\raggedright\arraybackslash}p{1.7cm} "
@@ -290,7 +292,12 @@ def main():
 
     def flush():
         if para:
-            out.append(inline(" ".join(para)))
+            joined = " ".join(para)
+            if joined.startswith(("Code layout", "The strengthening runs")):
+                # paragraphs whose text is mostly \texttt tokens break badly when justified
+                out.append("{\\raggedright " + inline(joined) + "\\par}")
+            else:
+                out.append(inline(joined))
             out.append("")
             para.clear()
 

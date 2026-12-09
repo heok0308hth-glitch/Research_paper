@@ -8,7 +8,7 @@
 
 ## Abstract
 
-On-device learning is expensive because of off-chip memory traffic, not arithmetic. A LoRA adapter, a MeZO step and an SPSA step all shrink the number of trainable parameters, yet all three pay for a forward pass that serves the user nothing: that pass is the DRAM traffic, and the DRAM traffic is the heat. We stop paying for it. **IP-ZOA (Inference-Piggybacked Zeroth-order Adaptation)** runs the frozen backbone exactly once on clean weights to produce the user's answer, and while the last hidden state is still in cache it evaluates a small SRAM-resident socket $M=AB$ at $\pm\epsilon z$ inside the same head pass that is already writing that answer, so one ordinary inference becomes one learning step (for an LLM that is the multi-token prefill pass; single-token decode is served unchanged and learns nothing). Rank-1 structured probes keep the extra DRAM at zero bytes and the extra arithmetic at 0.04–4.6% of inference when the head is shared across tokens. On four domains and 2,000-request streams with seven seeds, the LLM moves from 0.656 to 0.864 ± 0.002 without a server bundle, which is 99% of the socket-backpropagation ceiling at the same tap, and diffusion MMD falls from 0.108 to 0.055. On a real pretrained transformer (distilgpt2, 82M parameters) reading source code, the same estimator lowers held-out next-token cross-entropy from 2.641 to 2.226 nats over 300 requests, 55% of the socket-backpropagation gain at the same tap, and its measured direction cosine is 0.172 against the 0.174 the variance law predicts. A C kernel on the LLM head shape puts the fused path at 1.98× inference-only for the head stage, 5.7–11.4% of end-to-end inference, and the extra steady-state heat at a 30-second request interval is 3.1 mK on the model and 4.9 mK once the measured kernel ratio replaces the model. The boundaries are reported with the same care: speech does not learn (0.486 → 0.474, in a domain whose full fine-tuning ceiling is +2.8 points), one-bit feedback lifts the LLM to 0.716 but leaves 8-way vision at 0.132, a vision model whose head spans the token axis pays twice the inference arithmetic rather than 1%, and the socket that adapts also erodes out-of-distribution accuracy.
+On-device learning is expensive because of off-chip memory traffic, not arithmetic. A LoRA adapter, a MeZO step and an SPSA step all shrink the number of trainable parameters, yet all three pay for a forward pass that serves the user nothing: that pass is the DRAM traffic, and the DRAM traffic is the heat. We stop paying for it. **IP-ZOA (Inference-Piggybacked Zeroth-order Adaptation)** runs the frozen backbone exactly once on clean weights to produce the user's answer, and while the last hidden state is still in cache it evaluates a small SRAM-resident socket $M=AB$ at $\pm\epsilon z$ inside the same head pass that is already writing that answer, so one ordinary inference becomes one learning step (for an LLM that is the multi-token prefill pass; single-token decode is served unchanged and learns nothing). Rank-1 structured probes keep the extra DRAM at zero bytes and the extra arithmetic at 0.04–4.6% of inference when the head is shared across tokens. On four domains and 2,000-request streams with seven seeds, the LLM moves from 0.656 to 0.864 ± 0.002 without a server bundle, which is 99% of the socket-backpropagation ceiling at the same tap, and diffusion MMD falls from 0.108 to 0.055. On a real pretrained transformer (distilgpt2, 82M parameters) reading source code, the same estimator lowers held-out next-token cross-entropy from 2.641 to 2.221 ± 0.020 nats at $k=32$ and to 2.177 ± 0.030 at $k=64$ over 300 requests and seven seeds (55% and 61% of the socket-backpropagation gain at the same tap), and its measured direction cosine is 0.172 against the 0.174 the variance law predicts. A C kernel on the LLM head shape puts the fused path at 1.98× inference-only for the head stage, 5.7–11.4% of end-to-end inference, and the extra steady-state heat at a 30-second request interval is 3.1 mK on the model and 4.9 mK once the measured kernel ratio replaces the model. Two extensions close the paper's thinnest edges. A drift guard that audits anchor *correctness* rather than anchor loss keeps the healthy LLM stream at 100.0% (0.8679, zero rollbacks) and still lifts a speech stream corrupted at 80% from 0.329 to 0.476 with a fifth of the rollbacks the loss-based guard needs, though neither can tell a label attack from a legitimate task change (0.865 → 0.742). On a synthetic top-2 mixture of experts, the socket rides on the experts the request has already routed to, leaves every routing decision bit-identical (so no routing collapse and an unchanged prefetch schedule), and at the same parameter budget localises forgetting of the base domain (0.410 → 0.594) in exchange for slower adaptation (0.849 → 0.827). The boundaries are reported with the same care: speech does not learn (0.486 → 0.474, in a domain whose full fine-tuning ceiling is +2.8 points), and the cause is now measured rather than assumed — the speaker warp's inverse amplifies the observation noise 5.3×, and even the population-optimal linear correction is worth +2.6 points; one-bit feedback lifts the LLM to 0.716 but leaves 8-way vision at 0.132; a vision model whose head spans the token axis pays twice the inference arithmetic rather than 1%; and the socket that adapts also erodes out-of-distribution accuracy.
 
 ---
 
@@ -95,7 +95,7 @@ $\mathbb{E}[z_iz_jz_kz_l]=\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{
 
 **Corollary 1 (the difference is per probe, not in expectation).** $\mathbb{E}[\hat g_1]-\mathbb{E}[\hat g_2]=0$ identically, at every $\epsilon$: the two estimators are **equally biased**, and no step size or probe budget separates them in the mean. What separates them is what a single probe sees. For a fixed $z$,
 $\hat g_1(z)-\hat g_2(z)=\tfrac{\epsilon}{2}(z^{\top}Hz)z+O(\epsilon^3)$,
-the even-order term that only the one-sided difference keeps. Its mean over $z$ is zero, so in the stream it enters as **per-step noise rather than bias**: the one-point directional error is set by the curvature along that probe and grows linearly in $\epsilon$, while the two-point error is $O(\epsilon^2)$. That is the whole of the difference between one point and two, and it is the one Table 17 measures.
+the even-order term that only the one-sided difference keeps. Its mean over $z$ is zero, so in the stream it enters as **per-step noise rather than bias**: the one-point directional error is set by the curvature along that probe and grows linearly in $\epsilon$, while the two-point error is $O(\epsilon^2)$. That is the whole of the difference between one point and two, and it is the one Table 20 measures.
 
 **Verification (exhaustive enumeration, $P=16$).** On a speech socket with $d=8$, $r=1$, we took the loss to be $C^\infty$ and enumerated all $2^{16}$ Rademacher cube points to compute expectations without Monte Carlo. $H_{pp}$ and $\partial_p\mathrm{Tr}(H)$ came from second-order finite differences of the loss ($h=10^{-4}$), and $T_{ppp}$ from a five-point stencil along each coordinate ($h=10^{-3}$). The same cube checks the two identities the proof rests on: $\max_p|\mathbb{E}[(z^{\top}Hz)z_p]|=4.0\times10^{-16}$, and the fourth-moment identity above holds **exactly** over all $2^{16}$ patterns.
 
@@ -107,11 +107,11 @@ the even-order term that only the one-sided difference keeps. Its mean over $z$ 
 
 One prediction serves both estimators, and it holds at cosine 0.9996, 0.9992 and 0.979. The two measured biases agree in absolute size to between $3.2\times10^{-16}$ and $9.7\times10^{-16}$ ($10^{-12}$ to $10^{-13}$ relative): machine zero for a quantity of $10^{-5}$, which is Corollary 1 verified rather than assumed. The $\tfrac{\epsilon}{2}\mathrm{diag}(H)$ term a Gaussian fourth moment would put in the one-point column is absent, and it is not a small term to lose: at $\epsilon=0.03$ it would be $1.4\times10^{-5}$, 15% of the bias. What is left is the $O(\epsilon^4)$ remainder, which shows as the 1.5% excess over the $\epsilon^2$ term at $\epsilon=0.3$, and the 0.2% shortfall at small $\epsilon$, the accuracy floor of the nested finite differences in $\partial_p\mathrm{Tr}(H)$.
 
-**Why two points are needed.** The two estimators share their expectation, so the one-point estimate does not pay in bias but at every single request: there the term $\tfrac{\epsilon}{2}(z^{\top}Hz)z$ is a direction error set by the curvature along that probe, it is used once and discarded, and its size grows **linearly** in $\epsilon$. The two-point estimate cancels it for that same $z$ and leaves $O(\epsilon^2)$. Relative to the exact directional derivative for the same $z$ (60 directions averaged, Table 17), the one-point error grows about tenfold when $\epsilon$ grows tenfold, while the two-point error grows a hundredfold. On the LLM the one-point error runs $0.027\to0.058\to0.209\to0.916\to42.0$ and the two-point error $5.9\times10^{-5}\to2.8\times10^{-4}\to3.3\times10^{-3}\to0.042\to2.25$.
+**Why two points are needed.** The two estimators share their expectation, so the one-point estimate does not pay in bias but at every single request: there the term $\tfrac{\epsilon}{2}(z^{\top}Hz)z$ is a direction error set by the curvature along that probe, it is used once and discarded, and its size grows **linearly** in $\epsilon$. The two-point estimate cancels it for that same $z$ and leaves $O(\epsilon^2)$. Relative to the exact directional derivative for the same $z$ (60 directions averaged, Table 20), the one-point error grows about tenfold when $\epsilon$ grows tenfold, while the two-point error grows a hundredfold. On the LLM the one-point error runs $0.027\to0.058\to0.209\to0.916\to42.0$ and the two-point error $5.9\times10^{-5}\to2.8\times10^{-4}\to3.3\times10^{-3}\to0.042\to2.25$.
 
-Both estimators share the **rank-1 projection error** $\langle g,z\rangle z-g$. Because its size scales as $1/\sqrt{P}$, the gap between one and two points is wide at the level of the directional derivative (Table 17) and narrow at the level of final accuracy (Table 1). We report the two separately.
+Both estimators share the **rank-1 projection error** $\langle g,z\rangle z-g$. Because its size scales as $1/\sqrt{P}$, the gap between one and two points is wide at the level of the directional derivative (Table 20) and narrow at the level of final accuracy (Table 1). We report the two separately.
 
-**Why the per-step gap does not reach accuracy.** On the LLM the two estimators differ by 63× in the error of a single directional derivative at $\epsilon=10^{-2}$ and by 450× at $10^{-3}$ (Table 17), yet in the stream they finish 0.004 apart on the LLM (0.868 against 0.864) and 0.004 on diffusion (MMD 0.051 against 0.055), and on vision their intervals overlap at 0.070 (Table 1). The optimizer accounts for it: Adam divides each coordinate's step by that coordinate's own root-mean-square gradient, so a common scale factor on the estimate changes how far a step travels, not where it points. Relative to one point, the two-point estimate takes a shorter step carrying less noise of the same shape; both end near the same socket, and at a fixed budget what separates them is the effective learning rate each reaches, not the bias — which is zero for both (Proposition 1). This is also why the same fact appears twice with opposite signs: at equal probe count two points win the direction error and lose nothing in final accuracy (Table 1), while at equal ghost rows one point wins the accuracy because it converts the saved rows into updates (Table 13).
+**Why the per-step gap does not reach accuracy.** On the LLM the two estimators differ by 63× in the error of a single directional derivative at $\epsilon=10^{-2}$ and by 450× at $10^{-3}$ (Table 20), yet in the stream they finish 0.004 apart on the LLM (0.868 against 0.864) and 0.004 on diffusion (MMD 0.051 against 0.055), and on vision their intervals overlap at 0.070 (Table 1). The optimizer accounts for it: Adam divides each coordinate's step by that coordinate's own root-mean-square gradient, so a common scale factor on the estimate changes how far a step travels, not where it points. Relative to one point, the two-point estimate takes a shorter step carrying less noise of the same shape; both end near the same socket, and at a fixed budget what separates them is the effective learning rate each reaches, not the bias — which is zero for both (Proposition 1). This is also why the same fact appears twice with opposite signs: at equal probe count two points win the direction error and lose nothing in final accuracy (Table 1), while at equal ghost rows one point wins the accuracy because it converts the saved rows into updates (Table 14).
 
 ### 2.4 Variance law and sample complexity
 
@@ -130,7 +130,7 @@ $\mathbb{E}\|\hat g_k\|^2=\|g\|^2+k(P-1)\|g\|^2/k^2$. The cosine is approximated
 
 **Corollary 2 (sample complexity).** Reaching cosine $\rho$ requires $k\ge (P-1)\rho^2/(1-\rho^2)$ probes. At $P=1024$, $\rho=0.3$ needs $k\approx95$ and $\rho=0.5$ needs $k\approx341$. Applying the same scheme to the whole backbone ($P\approx10^5$) needs $k\approx10^4$ for $\rho=0.3$, which two forward passes per request cannot deliver. This is why MeZO collapses on every domain (Table 1).
 
-**Verification.** The LLM cosines in Table 18 match the prediction to within 4% (predicted 0.0765/0.293/0.522 against measured 0.0734/0.2888/0.5194; the measurement averages six repeats, so $6k$ replaces $k$). The dimension grid in Table 19 agrees as well ($P=128$: predicted 0.400, measured 0.385; $P=4096$: predicted 0.0765, measured 0.0698). **Vision alone sits at 55% of the prediction** (at $k=32$, predicted 0.398 against measured 0.212). Bias explains it: at the same $k=128$, lowering $\epsilon$ to $10^{-3}$ lifts the cosine from 0.323 to 0.490. Vision's gap therefore comes not from the structure of the estimator but from (i) the probe count and (ii) the loss scale, which forces $\epsilon$ upward.
+**Verification.** The LLM cosines in Table 21 match the prediction to within 4% (predicted 0.0765/0.293/0.522 against measured 0.0734/0.2888/0.5194; the measurement averages six repeats, so $6k$ replaces $k$). The dimension grid in Table 22 agrees as well ($P=128$: predicted 0.400, measured 0.385; $P=4096$: predicted 0.0765, measured 0.0698). **Vision alone sits at 55% of the prediction** (at $k=32$, predicted 0.398 against measured 0.212). Bias explains it: at the same $k=128$, lowering $\epsilon$ to $10^{-3}$ lifts the cosine from 0.323 to 0.490. Vision's gap therefore comes not from the structure of the estimator but from (i) the probe count and (ii) the loss scale, which forces $\epsilon$ upward.
 
 ### 2.5 Cost: why the extra DRAM is zero and the arithmetic is a few percent
 
@@ -287,10 +287,10 @@ output  user answer y_main, updated (A,B)
 23  L_main ← mean_t( m₀[t] + log ℓ₀[t] − ρ₀[t] )      ▷ user loss (control variate)
 24  L_j^±   ← mean_t( m_j^±[t] + log ℓ_j^±[t] − ρ_j^±[t] )
 25  if echo:   D_e ← (L_1^+ − L_1^−)/(2ε);  ĝ_rand ← (1/(k−2)) Σ_{j≥2} (…)    ▷ Eq. 11
-26            ĝ ← D_e e + ĝ_rand − ⟨ĝ_rand, e⟩ e          ▷ unbiased, Table 15
+26            ĝ ← D_e e + ĝ_rand − ⟨ĝ_rand, e⟩ e          ▷ unbiased, Table 16
 27  else:      ĝ ← (1/k) Σ_j (L_j^+ − L_j^−)/(2ε) · (w_j s_j^T, s'_j v_j^T)   ▷ Tables 1 and 13
 28  (A,B) ← Adam( (A,B), ĝ )                            ▷ coordinate-wise normalisation
-29  if anchor monitor (Sec. 3.3) violated:  (A,B) ← checkpoint,  lr ← lr/2
+29  if anchor monitor (Sec. 3.3) violated:  (A,B) ← window minimum,  lr ← 0.85 lr
 ```
 
 A request that does not execute step 4 (no signal, gate closed) is served and nothing else. The framework therefore **does not change one line of the inference path**. Lines 10–22 finishing inside a single tile is the whole cost argument: γ is the loop that builds the user's answer, and the ghost losses add three scalars ($m,\ell,\rho$) per token update inside that loop. So $W$ is never re-read and no $k\times T\times V$ logits are materialised. The implementation (`piggyback.ghost_step_stream`) confirms this to **$10^{-15}$, not merely bit for bit**, in Section 6.6.
@@ -305,7 +305,7 @@ We use three.
 
 ### 3.3 Drift guard
 
-An anchor is the hidden state of a sample whose **self-consistency has been confirmed**: on a request that carries a signal, if the current socket's prediction matches the label, we push $h$ and $y$ into an SRAM ring buffer (32–256 entries). Because $h$ is stored, monitoring runs with the socket and head alone, without the backbone. If the monitoring loss exceeds its best value $\times (1+\text{tol})$ for `patience` consecutive checks, the socket rolls back to the checkpoint and the learning rate is halved.
+An anchor is the hidden state of a sample whose **self-consistency has been confirmed**: on a request that carries a signal, if the current socket's prediction matches the label, we push $h$ and $y$ into an SRAM ring buffer (32–256 entries). Because $h$ is stored, monitoring runs with the socket and head alone, without the backbone. Two monitors can run on that buffer, and Section 6.4 measures both. A **loss monitor** compares the anchor loss with a baseline and rolls back when it rises past a tolerance. A **correctness monitor** (v5) counts how many of 64 anchors the socket now predicts wrong, compares that count with a rolling baseline of the last twelve checks, and, when it exceeds the rolling minimum by 2 for two consecutive checks, rolls the socket back to the least-error state inside that twelve-check window and multiplies the learning rate by 0.85. The rollback is bounded (it never returns to a state further back than the window) and the learning rate recovers by 2% a step. Neither monitor sees a label; both need only $h$ and $y$ of confirmed samples.
 
 ---
 
@@ -533,15 +533,33 @@ The speech target multiplies the input by a speaker matrix $S=(1-\lambda)I+\lamb
 Readings.
 
 1. **The ceiling of this domain is 0.514.** Fine-tuning the whole model on 9,600 samples buys +2.8 points. "The late socket reaches 0.474" is therefore not a failure but **a gain near zero in a domain whose ceiling is three points**.
-2. **The input tap does not buy those three points.** Even a full-rank ($r=13$) correction that inverts the speaker matrix, given **with the exact gradient**, scores 0.429, below no-adaptation. The inverse amplifies noise by 1.4–2× ($\|\mathrm{inv}(S)\|_2\approx1.5$). Undoing the speaker shift does not restore the signal; it amplifies the noise.
+2. **The input tap does not buy those three points.** Even a full-rank ($r=13$) correction that inverts the speaker matrix, given **with the exact gradient**, scores 0.429, below no-adaptation. The inverse amplifies the noise by 5.3$\times$, not by 1.4–2$\times$ as an earlier draft estimated ($\|\mathrm{inv}(S)\|_2 = 5.29$; Table 11 measures it). Undoing the speaker shift does not restore the signal; it amplifies the noise.
 3. **Random estimation does worse.** Input-tap probes are full forward passes, so $k=1$ costs three passes and $k=4$ costs nine (49–147 MB of extra DRAM). Paying that still yields 0.471–0.488, indistinguishable from the baseline. With the learning rate of the $k=1$ era ($10^{-2}$) the run rose to 0.516 early on and then collapsed to 0.31: driving Adam on a cosine-0.07 estimate in 208 dimensions accumulates noise, just as the cosine law says.
 4. **Conclusion.** We hold to the late tap for economy as much as for geometry. When an input-side shift is suspected, first measure (i) whether that shift destroyed information (the full fine-tuning ceiling), and (ii) only pay 3–9 forward passes when the ceiling is high enough. This domain fails at (i) already.
+
+**The cause, measured.** The speaker matrix has singular values from 0.730 down to 0.189 (condition number 3.86), so its inverse has $\|S^{-1}\|_2 = 5.29$ ($\|S^{-1}\|_F = 10.66$, $\det S = 8.5\times10^{-6}$): in the worst direction a *perfect* correction multiplies the observation noise by 5.3 ($28\times$ in variance). The correction and the noise amplification are the same operator, which is why no amount of fitting recovers the signal. Table 11 separates the two.
+
+**Table 11. Speech: accuracy against observation noise (4,000 samples, identical backbone; $\sigma=0.22$ is the task's own level)**
+
+| $\sigma$ | No correction | $S^{-1}$ (algebraic inverse) | MMSE (population-optimal linear) | Base speaker S1, same noise |
+|---|---|---|---|---|
+| 0.00 | 1.000 | 1.000 | 1.000 | 1.000 |
+| 0.11 | 0.744 | 0.652 | 0.785 | 0.989 |
+| **0.22 (actual)** | **0.448** | **0.393** | **0.474** | 0.820 |
+| 0.31 | 0.358 | 0.319 | 0.370 | 0.662 |
+
+1. **With no noise the input correction is exact** (1.000). The warp is not the problem; the noise is.
+2. **The algebraic inverse is 5.5 points worse than doing nothing** (0.393 against 0.448). Undoing the shift costs more than leaving it, as the Table 10 readings above already showed.
+3. **Even the best linear correction has no room.** The population-optimal (MMSE) map, which no one-shot estimator can beat in expectation, adds **+2.6 points** (0.448 → 0.474). So "learn the warp better" is bounded at 0.474, against 0.514 for full fine-tuning of the whole model: the input side is structurally blocked in this domain, not under-trained.
+4. **Rank truncation does not help either.** Keeping the leading $r = 1, 2, 4, 6, 8, 10, 13$ singular directions scores 0.182, 0.194, 0.229, 0.266, 0.293, 0.345 and 0.409. The inverse needs all thirteen ranks, and those are exactly the ranks that amplify the noise.
+5. **No hyperparameter recovers it.** Input-tap zero-order learning at 1,500 requests and three seeds stays inside **0.455–0.461** for every combination of $\epsilon\in\{3\cdot10^{-4},10^{-3},3\cdot10^{-3},10^{-2}\}$, $k\in\{1,4,16\}$, $\mathrm{lr}\in\{3\cdot10^{-4},10^{-3},3\cdot10^{-3}\}$, echo alignment and 4-request accumulation (0.4567). Capacity is worse, not better — late $r=8,16,32$: 0.409, 0.401, 0.355; mid $r=16,32$: 0.396, 0.345; input $r=8,13$: 0.428, 0.429 — because a single-sample update's variance grows with the parameter count. Overfitting is excluded (final train accuracy 0.432–0.517 against test 0.419–0.452), and unsupervised whitening with recolouring scores 0.4485 against 0.4605 for doing nothing: matching second moments does not align class means.
+6. **What this settles.** The input tap fails because the operator that removes the speaker warp is the operator that amplifies the noise, by a factor fixed by the data-generating process and not by the optimiser. That is why this section reports a diagnosis instead of a tuning table, and it tells the next user when an input tap is worth 3–9 forward passes: only for a warp whose $\|S^{-1}\|_2$ is small against the noise it will meet.
 
 ### 5.8 Measured time and memory
 
 Separately from the model-based costing we profiled the reference implementation (peak tracemalloc, `perf_counter`, averages over 25–60 runs per request).
 
-**Table 11. Time per request and peak memory of the reference implementation (LLM, $T=16$, $d=64$, $V=32$, $k=32$)**
+**Table 12. Time per request and peak memory of the reference implementation (LLM, $T=16$, $d=64$, $V=32$, $k=32$)**
 
 | Implementation | Time | Time ratio | Peak memory | Memory ratio |
 |---|---|---|---|---|
@@ -563,7 +581,7 @@ The timings in Section 5.8 were tied to numpy calls and did not show the design.
 
 **Compiler.** This environment has no gcc, so we gave the LLVM-based `zig cc` (Clang 22.1.8) the same `-O3 -march=native`. The exponential was measured in two builds: libm `expf` (exact) by default, and a variant with a degree-6 polynomial plus bit assembly (relative error at most $4\times10^{-6}$, loss error held at or below $5\times10^{-7}$ as above).
 
-**Table 12. Wall-clock of the head stage (single core, Xeon 8488C, minimum over repeated runs)**
+**Table 13. Wall-clock of the head stage (single core, Xeon 8488C, minimum over repeated runs)**
 
 | $d$ | $V$ | $T$ | $k$ | Infer (ms) | Fused (ms) | Ratio | Unfused (ms) | Ratio | Dense (ms) | Ratio | FLOP model | Measured/model |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -593,7 +611,7 @@ Limits we keep. The measurement is single-core x86, not a mobile NPU or an ARM b
 
 N-FUSE (Bocha, 2025, under review) is the closest prior work: it shares the invariant weights $xW$ and perturbs in activation space. What differs is the estimator — N-FUSE uses a one-sided loss difference. We measured what that choice costs under identical conditions.
 
-**Table 13. Same stream, same socket, same learning-rate grid, 7 seeds**
+**Table 14. Same stream, same socket, same learning-rate grid, 7 seeds**
 
 | Domain | Metric | One-sided FZOO ($k=32$, 32 rows) | Symmetric 2-point ($k=32$, 64 rows) | Symmetric 2-point ($k=16$, 32 rows) |
 |---|---|---|---|---|
@@ -623,7 +641,7 @@ The first question a reviewer asks is where the correct answer comes from during
 
 One bit is used as follows. A "correct" bit is the label itself, since the predicted class is the answer. A "wrong" bit gives no label, so that request is used with an **unlikelihood** objective on the predicted class ($-\log(1-p_{\hat y})$). Probability-based objectives saturate when the logit scale is large, so we normalised rows by their mean and standard deviation (the device EVA-0 uses for the same reason). In the LLM each of the 16 tokens per request is itself a prediction, so feedback is given per token.
 
-**Table 14. Final performance by feedback channel (2,000 requests, 5 seeds, $k=32$)**
+**Table 15. Final performance by feedback channel (2,000 requests, 5 seeds, $k=32$)**
 
 | Domain | Label every request | 50% labels | 20% labels | 50% one-bit | 20% one-bit | No-Adapt |
 |---|---|---|---|---|---|---|
@@ -638,7 +656,7 @@ One bit is used as follows. A "correct" bit is the label itself, since the predi
 
 We measured what the echo probe of Section 2.7 does in three settings, at the same budget ($k=32$) and the same five seeds.
 
-**Table 15. Random probes against echo probes**
+**Table 16. Random probes against echo probes**
 
 | Setting | Random | Echo | Note |
 |---|---|---|---|
@@ -661,16 +679,16 @@ $$
 \tag{13}
 $$
 
-so $P=2\cdot64\cdot8=1024$, the same dimension as Section 4, and the served answer at $B=0$ is **exactly** the pretrained model's. The learning rate is chosen on a separate dev stream from the same grid $\{3\cdot10^{-3},10^{-2},3\cdot10^{-2}\}$; both methods chose $3\cdot10^{-3}$, and $3\cdot10^{-2}$ diverged for the estimator (CE 17.3, $\|M\|_F=58$), as the cosine of 0.17 predicts it should. We report three seeds over 300 requests (two at $k=64$).
+so $P=2\cdot64\cdot8=1024$, the same dimension as Section 4, and the served answer at $B=0$ is **exactly** the pretrained model's. The learning rate is chosen on a separate dev stream from the same grid $\{3\cdot10^{-3},10^{-2},3\cdot10^{-2}\}$; both methods chose $3\cdot10^{-3}$, and $3\cdot10^{-2}$ diverged for the estimator (CE 17.3, $\|M\|_F=58$), as the cosine of 0.17 predicts it should. We report seven seeds over 300 requests at $k=32$ and at $k=64$; the later runs use the driver, the hidden-state cache and the protocol of the original, and reproduce its two $k=64$ seeds to the digit reported (2.240 and 2.158).
 
-**Table 16. distilgpt2 on source code: 300 requests, mean ± standard deviation over 3 seeds (2 at $k=64$)**
+**Table 17. distilgpt2 on source code: 300 requests, mean ± standard deviation over 7 seeds (socket backpropagation: 3 seeds)**
 
-| Method | Target CE ↓ | Target top-1 ↑ | Base CE ↓ | Base top-1 ↑ |
+| Method | Target CE ↓ | Target top-1 ↑ | Base CE ↓ | Seeds |
 |---|---|---|---|---|
-| No-Adapt (frozen model) | 2.641 | 0.648 | 4.694 | 0.234 |
-| **IP-ZOA $k=32$ (ours)** | **2.226 ± 0.030** | **0.682** | 5.222 ± 0.129 | 0.178 |
-| IP-ZOA $k=64$ | 2.199 ± 0.058 | 0.684 | 5.146 ± 0.126 | 0.179 |
-| Socket BP (same tap, exact gradient) | 1.883 ± 0.006 | 0.719 | 5.264 ± 0.009 | 0.168 |
+| No-Adapt (frozen model) | 2.641 | 0.648 | 4.694 | — |
+| **IP-ZOA $k=32$ (ours)** | **2.221 ± 0.020** | **0.684** | 5.189 ± 0.224 | 7 |
+| IP-ZOA $k=64$ | 2.177 ± 0.030 | 0.693 | 5.109 ± 0.143 | 7 |
+| Socket BP (same tap, exact gradient) | 1.883 ± 0.006 | 0.719 | 5.264 ± 0.009 | 3 |
 
 ![Real pretrained model](figures/real_model.png)
 
@@ -678,14 +696,56 @@ so $P=2\cdot64\cdot8=1024$, the same dimension as Section 4, and the served answ
 
 Six readings.
 
-1. **It learns on a real model, from real text, with no backpropagation.** Held-out next-token cross-entropy on source code falls 2.641 → 2.226 nats (0.42 nats, 16%) and top-1 rises 64.8% → 68.2%. That is 55% of the 0.758-nat gain the exact socket gradient obtains at the same tap, and it is obtained inside the ordinary pass, with the head read once.
-2. **The variance law survives real hidden states.** The estimate's direction cosine against the exact socket gradient, averaged over twelve requests, is 0.172 ± 0.034 against 0.174 predicted by Proposition 2 at $P=1024$, $k=32$. The law was derived for Rademacher probes on an arbitrary vector and confirmed on generated tasks (Tables 18–19); it holds unchanged when the vector is a trained transformer's gradient on code.
-3. **Probe count is nearly saturated here.** Doubling to $k=64$ moves 2.226 → 2.199, inside one standard deviation. At this $P$ the $k=32$ cosine is already 0.17, so what remains between the estimator and the ceiling is the expressivity of a rank-8 socket in a 64-dimensional subspace, not the number of rows — the same reading as Section 5.2, reached from the opposite direction.
-4. **The gap to exact gradients is real and honest.** 0.34 nats of cross-entropy, 3.7 points of top-1. On the permuted-transition toy with $P=1024$ and 2,000 requests the estimator reaches 99% of its ceiling; here 300 requests reach 55%. A next-token gradient on code is smaller relative to its own noise than the toy's, and 300 steps at cosine 0.17 buy exactly what the law says they buy.
-5. **The OOD retreat reproduces.** Base-domain cross-entropy rises 4.694 → 5.222 ± 0.129 and base top-1 falls 23.4% → 17.8%. The effect is not the estimator's noise: the exact gradient retreats by the same amount (5.264). On a real model, as on the toys of Section 5.6, the adaptation is bought from general accuracy.
+1. **It learns on a real model, from real text, with no backpropagation.** Held-out next-token cross-entropy on source code falls 2.641 → 2.221 nats at $k=32$ (0.42 nats, 16%) and to 2.177 at $k=64$ (0.46 nats, 18%), while top-1 rises 64.8% → 68.4% → 69.3%. That is 55% and 61% of the 0.758-nat gain the exact socket gradient obtains at the same tap, and it is obtained inside the ordinary pass, with the head read once.
+2. **The variance law survives real hidden states.** The estimate's direction cosine against the exact socket gradient, averaged over twelve requests, is 0.172 ± 0.034 against 0.174 predicted by Proposition 2 at $P=1024$, $k=32$. The law was derived for Rademacher probes on an arbitrary vector and confirmed on generated tasks (Tables 21–22); it holds unchanged when the vector is a trained transformer's gradient on code.
+3. **Probe count is not saturated at this size.** Doubling to $k=64$ moves 2.221 → 2.177: a paired difference of −0.044 nats over the same seven seeds, $t=-6.7$, $p=5.2\times10^{-4}$, better at $k=64$ on 7 seeds out of 7 (Δ from −0.020 to −0.067). The two-seed comparison of the first run could not see this, because with two seeds the gap sat inside one standard deviation; the paired test over seven makes it visible. So both terms are live at $P=1024$ — the cosine 0.17 of the rank-8 socket and the number of rows — and the remaining 0.34 nats to exact gradients is not a probe-count artefact alone.
+4. **The gap to exact gradients is real and honest.** 0.34 nats of cross-entropy, 3.5 points of top-1. On the permuted-transition toy with $P=1024$ and 2,000 requests the estimator reaches 99% of its ceiling; here 300 requests reach 55% at $k=32$ and 61% at $k=64$. A next-token gradient on code is smaller relative to its own noise than the toy's, and 300 steps at cosine 0.17 buy exactly what the law says they buy.
+5. **The OOD retreat reproduces, and extra probes do not deepen it.** Base-domain cross-entropy rises 4.694 → 5.189 ± 0.224 at $k=32$ and 5.109 ± 0.143 at $k=64$ (base top-1 over the three seeds of the first run: 23.4% → 17.8%), so doubling the probe budget buys target accuracy without buying extra forgetting. The effect is not the estimator's noise: the exact gradient retreats by the same amount (5.264). On a real model the adaptation is bought from general accuracy, but the trade is not made worse by probing harder — the ID–OOD frontier of Table 9 is steep for the vision toy, whose socket needs a displacement $\|M\|_F\approx4600$ against 1.07 here.
 6. **The arithmetic share is larger than at the paper's LLM shape.** distilgpt2's 50257×768 head is 47% of a token's inference FLOPs, so a fused $k=32$ ghost pass costs 36.6% of the head, i.e. 17.2% of inference, against 4.6% in Table 4 (34.4% at $k=64$). The scaling is $12kV$ against $2P_{\text{model}}$: a 494M model absorbs it, an 82M model whose vocabulary is half its parameters does not. The zero-DRAM claim is untouched — the head is still read once — but "a few percent" is a property of the model's parameter-to-vocabulary ratio and has to be quoted with it.
 
 **What this establishes, and what it does not.** It establishes that the estimator works on a real pretrained transformer's hidden states over real text, at the socket dimension of the paper, with a measured gain, a measured ceiling gap and a direction cosine that matches theory. It does not establish the cost on a phone: the run is CPU (two cores, onnxruntime), the model is 82M parameters, the tap is a 64-dimensional principal subspace rather than the full 768, and there is no full fine-tuning ceiling because the environment has no deep-learning framework. The socket-backpropagation arm is the only intended optimum we measured, and it is one point on the scale axis, not a scaling law (Section 9, item 11).
+
+### 5.14 Mixture of experts: the socket rides the experts the request already routed to
+
+Every domain above keeps all weights resident, which is not how a mixture of experts (MoE) runs on a phone. There, each token is routed to a few experts, only their blocks are prefetched into SRAM or L2, and the serving pass reads exactly those blocks. IP-ZOA's zero-byte claim needs its weights to be **already resident**, so the MoE case asks two questions. (i) Does the framework hold unchanged when the adapted weights are the shared ones (embedding, attention, shared head) rather than a private socket? (ii) Is it better to put a socket on each expert and update only the experts this request actually routed to, and what does a prefetch miss cost the learner?
+
+**Backbone.** A synthetic MoE language model of 104,448 parameters: $d=64$, $V=32$, $L=16$ context, two layers, $E=8$ experts with top-2 routing and expert hidden width 96, trained 2,500 steps on the same Markov task family as Section 4 ($L1$ base: 0.853; $L5$ target: 0.615; $L6$ far target: 0.296). The hand-written backward pass was checked against finite differences (relative error $10^{-9}$ to $10^{-2}$ on near-zero gradients).
+
+**Two placements, one budget.** The *global* socket of Section 2 (rank 8 on the final hidden state, 1,024 parameters) is plain IP-ZOA. *SEP-ZOA* puts a rank-1 socket on the output of each expert of the last MoE layer ($8\times128=1{,}024$ parameters, the same budget); its contribution to the logits includes the router weight $g_e$, so a request updates only the sockets of the experts it used. A prefetch miss is modelled conservatively: an update is applied with probability $p$, so a missed expert simply forgoes its learning opportunity instead of fetching anything. $p=0.9241$ is the prefetch precision of the on-device MoE screen this extension came from; $p=0.75$ is a stress level.
+
+**Table 18. Easy transfer ($L1 \to L5$), 2,000 requests, 5 seeds, learning rate $3\cdot10^{-3}$**
+
+| Variant | Target accuracy ↑ | Requests to reach 0.80 (median) | Parameters | Update coverage |
+|---|---|---|---|---|
+| No adaptation | 0.615 | — | 0 | — |
+| Global socket (IP-ZOA) | **0.849 ± 0.004** | **500** | 1,024 | — |
+| SEP-ZOA $r=1$, $k=4$ | 0.827 ± 0.008 | 750 | 1,024 | 100% |
+| SEP-ZOA $r=1$, $k=8$ | 0.838 ± 0.008 | 750 | 1,024 | 100% |
+| SEP-ZOA $r=2$, $k=4$ | 0.838 ± 0.008 | 750 | 2,048 | 100% |
+| SEP-ZOA $r=1$, $k=4$, $p=0.9241$ | 0.831 ± 0.010 | 1,000 | 1,024 | 92.6% |
+| SEP-ZOA $r=1$, $k=4$, $p=0.75$ | 0.827 ± 0.008 | 1,000 | 1,024 | 75.4% |
+
+**Table 19. Far transfer ($L1 \to L6$), 2,000 requests, 5 seeds**
+
+| Variant | $L6$ accuracy ↑ | Base $L1$ accuracy (forgetting) ↑ | Parameters |
+|---|---|---|---|
+| No adaptation | 0.296 | 0.853 | 0 |
+| Global socket | **0.693 ± 0.010** | 0.410 ± 0.038 | 1,024 |
+| SEP-ZOA, $p=1$ | 0.615 ± 0.009 | **0.594 ± 0.033** | 1,024 |
+| SEP-ZOA, $p=0.9241$ | 0.615 ± 0.009 | 0.593 ± 0.035 | 1,024 |
+| SEP-ZOA, $p=0.75$ | 0.612 ± 0.007 | 0.618 ± 0.013 | 1,024 |
+
+**Proposition 5 (router invariance at the last layer).** If the socket is attached to the output of the last MoE layer, or to the final hidden state, then no adapted quantity reaches a router input, so every routing decision of the adapted model equals the frozen model's **bit for bit**; expert load, load balance and any prefetch schedule derived from them are therefore invariant under adaptation.
+
+*Why.* The router reads the layer input, and the socket writes after the gate. Its weight $g_e$ appears in the socket's own contribution but the socket never writes back into $g_e$; with the socket on the final hidden state there is no router downstream at all. The measurement agrees: in every SEP-ZOA run the load vector before and after 2,000 requests is identical to the last bit, e.g. [0.091, 0.145, 0.137, 0.084, 0.000, 0.131, 0.138, 0.274]. Full fine-tuning of the same backbone on the same stream moves that vector by a Kullback–Leibler divergence of **1.447 nats** (max load 0.274 → 0.275). Routing collapse, the usual failure of MoE fine-tuning, therefore cannot occur in IP-ZOA at this placement; a socket on an *earlier* layer's experts would change the hidden state later routers read, and the guarantee would not survive that.
+
+Readings.
+
+1. **The framework transfers to MoE unchanged.** With the shared weights and head already resident, the global socket takes $L5$ from 0.615 to **0.849 ± 0.004**, which is 99.6% of what offline full fine-tuning reaches on the same stream (0.853 with 6,400 samples and 104k trainable parameters), with 1% of the parameters, and it reaches 0.80 in 500 requests.
+2. **Per-expert sockets are not a free improvement.** At the same parameter budget they converge more slowly (median 750–1,000 requests against 500) and end no more accurate (0.827–0.838 against 0.849), because each expert's socket sees only the requests routed to it. The rank-2 variant doubles the budget to 2,048 parameters and still does not catch the global socket.
+3. **They localise forgetting, which is the reason to use them.** On the far target the global socket adapts better (0.693 against 0.615) but keeps less than half of the base domain (0.853 → 0.410), while the expert sockets keep 0.594 — the forgetting lands on the experts the new requests used, not on all of them. For a product where a personalisation socket must not ruin general conversation, that is the trade to take; where adaptation speed matters, the global socket wins.
+4. **Prefetch precision is a bandwidth variable, not a learning one.** Dropping 7.4% of update opportunities costs 0.5 points on the easy target and nothing measurable on the far one (0.615 against 0.615); at 75% it costs 0.3 points. A rank-1 socket has enough samples per request to absorb the drop. Whatever the prefetch ratio costs the device, it is not paid by the learner.
+5. **The limits are the simulation's.** The backbone is 10$^5$ parameters, not a Gemma-class model; the eight experts are computed densely and only the update is masked, so no sparse kernel or prefetch hardware timing was measured; and $p=0.9241$ maps a screenshot's prefetch precision onto update coverage, which is conservative (a real miss delays data, it does not delete a sample). The routing-invariance proposition is structural and survives scale; the accuracy numbers are the simulation's own and do not transfer as absolute values.
 
 ## 6. Red team: where it breaks
 
@@ -693,7 +753,7 @@ Six readings.
 
 We obtained the exact socket gradient $\nabla\mathcal{L}$ by backpropagation (for diagnosis only, not as a method) and compared directional derivatives on the same $z$. The number is the average of $|\hat D - \langle\nabla\mathcal{L},z\rangle| / |\langle\nabla\mathcal{L},z\rangle|$ over 60 directions.
 
-**Table 17. Relative error of the directional derivative (ratio, lower is better)**
+**Table 20. Relative error of the directional derivative (ratio, lower is better)**
 
 | $\epsilon$ | Vision 1-pt | Vision 2-pt | LLM 1-pt | LLM 2-pt | Diffusion 1-pt | Diffusion 2-pt | Speech 1-pt | Speech 2-pt |
 |---|---|---|---|---|---|---|---|---|
@@ -710,7 +770,7 @@ We obtained the exact socket gradient $\nabla\mathcal{L}$ by backpropagation (fo
 
 ### 6.2 Dimension: why the socket must be small
 
-**Table 18. Direction cosine by probe count (LLM, $\epsilon=10^{-2}$, six repeats averaged)**
+**Table 21. Direction cosine by probe count (LLM, $\epsilon=10^{-2}$, six repeats averaged)**
 
 | $k$ | 1 | 4 | 16 | 64 |
 |---|---|---|---|---|
@@ -720,7 +780,7 @@ We obtained the exact socket gradient $\nabla\mathcal{L}$ by backpropagation (fo
 
 The $\sqrt{k}$ law holds to within 4%. That the cosines of one and two points coincide is a direct confirmation of Proposition 3 (the rank-1 family has the same covariance operator as dense probes) and of Proposition 1 (the two estimators share one expectation); at this level of $\epsilon$ nothing in the mean tells them apart, which is what the variance law of Proposition 2 assumes when it writes the estimate as $\langle g,z\rangle z+O(\epsilon^2)$.
 
-**Table 19. Cosine by socket dimension $P=2dr$ ($k=4$, six repeats averaged)**
+**Table 22. Cosine by socket dimension $P=2dr$ ($k=4$, six repeats averaged)**
 
 | $r$ | 1 | 2 | 4 | 8 | 16 | 32 |
 |---|---|---|---|---|---|---|
@@ -732,7 +792,7 @@ This is the $1/\sqrt{P}$ law (a 32× increase in $P$ cuts the cosine 5.5×, and 
 
 ### 6.3 Tap position and expressivity
 
-**Table 20. By tap position (socket BP 1,500 steps / 2-point 2,000 steps, common learning rate $3\cdot10^{-3}$, one seed)**
+**Table 23. By tap position (socket BP 1,500 steps / 2-point 2,000 steps, common learning rate $3\cdot10^{-3}$, one seed)**
 
 | Domain | late | mid | late tail | mid tail |
 |---|---|---|---|---|
@@ -747,23 +807,31 @@ This is the $1/\sqrt{P}$ law (a 32× increase in $P$ cuts the cosine 5.5×, and 
 
 ### 6.4 Noise and the drift guard
 
-We raised the label corruption rate $p_{\text{noise}}$ and compared no guard against the guard (2,000 requests, two seeds). The guard uses 32 anchors, tol 5%, patience 3 (v2); v1 with patience 1 rolls back after a single 20% window.
+The guard of Section 3.3 is the one component of the framework whose first version made things worse, and the repair is the clearest example in this paper of a measurement changing a design. On seven seeds and 2,000 requests the original guard (32 anchors, relative tolerance 15%, patience 1, learning rate halved on rollback) reproduces its earlier numbers: the healthy LLM stream falls to 0.8579 against 0.8679 without any guard (**98.8%**), and at 20% label corruption it *lowers* the score to 0.7846 from 0.8591, rolling back 31 times per run. On speech at 80% corruption it does what it was built for, 0.3292 → 0.4810, but at **46 rollbacks** per run.
 
-**Table 21. Final performance under label corruption**
+**Why it failed.** Two defects, neither of them the threshold value. (i) *The baseline was the running minimum.* One low reading became the reference for ever, so the cost of a false alarm was not "25 steps ago" but "hundreds of steps ago", and a healthy stream could not recover. (ii) *The monitored quantity was the loss.* At 20% corruption the anchor cross-entropy rises 10–20% while the true accuracy moves half a point (0.8679 → 0.8591); a loss monitor therefore reads a label attack as damage that is not there. Changing the threshold does not help, because the two cases are indistinguishable *in that statistic*: v2 with tolerance 5% and patience 3 keeps only 94.4% of the healthy stream.
 
-| Domain | Corruption | No guard | Guard | Rollbacks (per seed) |
-|---|---|---|---|---|
-| LLM | 20% (v1) | **0.860** | 0.801 | 4 / 67 |
-| LLM | 40% (v2) | **0.851** | 0.784 | 32 / 5 |
-| LLM | 80% (v2) | **0.773** | 0.766 | 3 / 2 |
-| Speech | 40% (v2) | 0.439 | **0.478** | 4 / 39 |
-| Speech | 80% (v2) | 0.350 | **0.479** | 39 / 38 |
+**The repair (v5).** Audit **correctness, not loss**: keep 64 anchors whose labels were confirmed, and count how many the socket now predicts wrong. Compare that count with a **rolling** baseline of the last twelve checks rather than a running minimum, and roll back only to the least-error state *inside* that twelve-check window (a bounded rollback), when the error count exceeds the rolling minimum by 2 for two consecutive checks. The learning rate is multiplied by 0.85 rather than 0.5, so a false alarm costs a brief 15% slowdown and 2% of the steps recover it. The extra arithmetic is 64 head evaluations on cached hidden states, i.e. no backbone pass.
 
-The reading: **the guard is not a universal good.**
+**Table 24. Label corruption: accuracy by corruption rate, 2,000 requests, 7 seeds (healthy column = no corruption)**
 
-- On the LLM, where the signal is strong, it hurts. The noise of a 32-anchor loss estimate exceeds the real improvement, so it rolls back healthy progress (up to 67 times). Over a 2,000-step budget a rollback's opportunity cost is large.
-- On speech, where the signal is weak, it is decisive. At 80% corruption it lifts 0.350 to 0.479, recovering the uncorrupted level (0.486). Stopping the adapter from being dragged into a bad valley is all this regime needs.
-- Conclusion: the guard should be **switched on according to the strength of the learning signal**, which can be estimated without rollbacks (the recent slope of the monitoring loss). This adaptive switch is designed here and not experimented with.
+| Domain | Guard | 0% | 20% | 40% | 80% | Healthy retention | Rollbacks at 80% |
+|---|---|---|---|---|---|---|---|
+| LLM | none | **0.8679** | **0.8591** | **0.8523** | 0.7705 | 100% | 0 |
+| LLM | v1 (loss, patience 1) | 0.8579 | 0.7846 | 0.7736 | 0.7741 | 98.8% | 10.1 |
+| LLM | v2 (loss, patience 3) | 0.8192 | 0.7792 | 0.7736 | 0.7759 | 94.4% | 6.9 |
+| LLM | v4 (rolling loss) | 0.8654 | 0.8329 | 0.8158 | 0.7798 | 99.7% | 2.9 |
+| LLM | **v5 (correctness audit)** | **0.8679** | **0.8586** | **0.8516** | **0.7817** | **100.0%** | 3.7 |
+| Speech | none | 0.4738 | — | 0.4381 | 0.3292 | 100% | 0 |
+| Speech | v1 | 0.4774 | — | 0.4782 | 0.4810 | — | 46.0 |
+| Speech | v2 | 0.4799 | — | 0.4802 | 0.4810 | — | 19.4 |
+| Speech | **v5** | 0.4768 | — | 0.4752 | **0.4763** | 100.6% | **9.7** |
+
+The reading, in three parts.
+
+1. **On the strong-signal domain the guard now costs nothing.** v5 reproduces the unguarded healthy stream exactly (0.8679, zero rollbacks) and is within 0.001 of it at 20% and 40% corruption (Δ −0.0005, p = 0.36; Δ −0.0006, p = 0.63). At 80% it *helps*: 0.7817 against 0.7705, a paired gain of +0.0112 (t = 3.70, p = 0.010) for 3.7 rollbacks. The v1 and v2 rows are the same stream with the same probes and differ only in the decision rule, so the 8–34 point gaps in those rows are the decision rule.
+2. **On the weak-signal domain it keeps its job at a fifth of the price.** Speech at 80% corruption goes 0.3292 → **0.4763** (+0.147, p < 1e-4), which is 100.6% of the undamaged stream, and reaching it costs 9.7 rollbacks instead of 46. On the healthy speech stream it is harmless (+0.003, p = 0.57).
+3. **It still cannot tell a label attack from a legitimate task change.** With the target switched from $L5$ to $L3b$ at request 1,000 (7 seeds, evaluated on $L3b$), the unguarded run ends at 0.8645; v1 at 0.6076, v3m at 0.6942, a variant that re-anchors after four consecutive rollbacks at 0.6263, and **v5 at 0.7418** with 10.7 rollbacks. The anchors are the old task's, so the new task reads as drift and every guard protects the past. Re-anchoring does not rescue it either: the fresh anchors are collected from the current, worse state, which lowers the baseline. An anchor audit therefore cannot separate corruption from change, and the missing signal is unlabelled: an **input-distribution monitor** (a shift statistic on cached features) would tell the two apart. We design that and do not measure it, and Section 9 carries it as an open limitation.
 
 ### 6.5 The limit of the gate
 
@@ -787,7 +855,7 @@ The gate reduces **only its own share**. In the Table 7 scenario with a 3 W base
 
 The literature divides on "what is paid extra for learning". Most pay **backpropagation and a separate learning forward pass** (ZO family, TTA family), some pay **memory** (CCE, Liger), and some **reuse hidden states** (TIDE). This paper aims at the intersection of four conditions: zero backpropagation, riding on the serving forward pass, zero-DRAM head fusion, and a learning schedule subordinate to a thermal budget.
 
-**Table 22. Difference from the closest prior work (✓ present, △ partial or conditional, ✗ absent)**
+**Table 25. Difference from the closest prior work (✓ present, △ partial or conditional, ✗ absent)**
 
 | Work | Learning signal | Separate learning forward | Serving fusion | Head fusion $0$B | Thermal gate | Validation scale |
 |---|---|---|---|---|---|---|
@@ -824,9 +892,9 @@ In December 2026 we collected raw records with 54 OpenAlex queries and 35 arXiv 
 
 ### 8.1 "Synthetic data and small models — does it hold at scale?"
 
-What the estimator sees is not the backbone dimension but the socket dimension $P=2dr$. The backbone only produces $h$, and the cosine of Proposition 2 is a function of $P$ and $k$ alone. We therefore moved $P$ from 128 to 4,096 in Table 19 and confirmed the $1/\sqrt{P}$ law, and we priced the cost in Section 5.9 at a real vocabulary head shape ($d=896$, $V=32000$). At scale, however, **statistics break before cost does**. At 7B scale ($d=4096$, $V=128000$) with $r=8$, $P=65{,}536$ and the $k=32$ cosine is $1/\sqrt{1+65535/32}=0.022$; with that value even hundreds of requests a day cannot find the direction. In the same model the fused cost is 28% of the head ($4kdV=6.7\times10^{10}$ against a head of $2.68\times10^{11}$), which is affordable, so the bottleneck is not arithmetic. There are three options. (i) Grow $k$ with $dr$: the cosine rises as $\sqrt{k}$ but so does the cost. (ii) Narrow the tap: inserting a bottleneck representation with small $d$ (pooling, a low-dimensional head) drops $P$ to a few hundred. (iii) Train part of the head weights instead of a socket: $P$ grows and $r$ shrinks, the same problem. We consider (ii) the realistic route. Not being able to validate on a 7B model is a limitation (Section 9, item 7).
+What the estimator sees is not the backbone dimension but the socket dimension $P=2dr$. The backbone only produces $h$, and the cosine of Proposition 2 is a function of $P$ and $k$ alone. We therefore moved $P$ from 128 to 4,096 in Table 22 and confirmed the $1/\sqrt{P}$ law, and we priced the cost in Section 5.9 at a real vocabulary head shape ($d=896$, $V=32000$). At scale, however, **statistics break before cost does**. At 7B scale ($d=4096$, $V=128000$) with $r=8$, $P=65{,}536$ and the $k=32$ cosine is $1/\sqrt{1+65535/32}=0.022$; with that value even hundreds of requests a day cannot find the direction. In the same model the fused cost is 28% of the head ($4kdV=6.7\times10^{10}$ against a head of $2.68\times10^{11}$), which is affordable, so the bottleneck is not arithmetic. There are three options. (i) Grow $k$ with $dr$: the cosine rises as $\sqrt{k}$ but so does the cost. (ii) Narrow the tap: inserting a bottleneck representation with small $d$ (pooling, a low-dimensional head) drops $P$ to a few hundred. (iii) Train part of the head weights instead of a socket: $P$ grows and $r$ shrinks, the same problem. We consider (ii) the realistic route. Not being able to validate on a 7B model is a limitation (Section 9, item 7).
 
-**And on a real model.** Section 5.13 answers the data half of this objection: a real 82M-parameter transformer, real text, a real distribution shift, and the self-supervised next token as the only signal, at $P=1024$ through the bottleneck tap this paragraph recommends. It learns (2.641 → 2.226 nats in 300 requests) and the direction cosine matches the law (0.172 against 0.174). What is still missing is scale: 82M parameters and a 64-dimensional tap, not 7B and $d=4096$. The statistics-versus-cost argument above is unchanged by the measurement, but the scale axis now has a point on it between the toys and the estimate.
+**And on a real model.** Section 5.13 answers the data half of this objection: a real 82M-parameter transformer, real text, a real distribution shift, and the self-supervised next token as the only signal, at $P=1024$ through the bottleneck tap this paragraph recommends. It learns (2.641 → 2.221 nats at $k=32$ and 2.177 at $k=64$, seven seeds) and the direction cosine matches the law (0.172 against 0.174). What is still missing is scale: 82M parameters and a 64-dimensional tap, not 7B and $d=4096$. The statistics-versus-cost argument above is unchanged by the measurement, but the scale axis now has a point on it between the toys and the estimate.
 
 ### 8.2 "Where does the correct label come from during inference?"
 
@@ -848,19 +916,22 @@ Only during prefill. A single-token decode step brings $W$ up again for that tok
 
 1. **The cost on vision.** Because its head spans the token axis, the ghost branch spends twice the inference arithmetic. Accuracy reaches 96% of the ceiling, but we cannot call that free on a phone. With a CLS-pooled head it would be 1.2% (Table 4), so the limitation lies in the head shape of the experimental model, not in the algorithm.
 2. **Variance on vision.** At $k=128$ one seed collapses to 0.418. Smaller $\epsilon$, $\beta_1=0.99$ or an orthogonal frame all mitigate it, but a stable optimum is still found only by grid search.
-3. **The speech domain.** With a ceiling of +2.8 points the task cannot validate the method. The input tap gains nothing even at 3–9 forward passes, and gains nothing with the exact gradient either (noise amplification).
-4. **OOD retreat.** On vision the frontier is too steep to return (0.199 → 0.041; restoring it costs ID 0.19).
-5. **The guard is unfinished.** The adaptive guard, switched by signal strength, is designed only.
+3. **The speech domain.** With a ceiling of +2.8 points the task cannot validate the method, and Section 5.7 now says why in numbers rather than geometry: the inverse of the speaker warp has $\|S^{-1}\|_2=5.29$, so the correction that removes the warp multiplies the observation noise by 5.3; the algebraic inverse is 5.5 points worse than doing nothing, the population-optimal linear correction is worth +2.6 points, and every step size, probe count, tap and capacity choice we tried stays inside 0.455–0.461. The input tap is structurally blocked in this domain, not under-tuned.
+4. **OOD retreat.** On vision the frontier is too steep to return (0.199 → 0.041; restoring it costs ID 0.19). On the real model it shows too (base CE 4.694 → 5.189), and there extra probes do not deepen it (5.109 at $k=64$).
+5. **The guard separates corruption from a healthy stream, not from a task change.** The correctness-auditing guard keeps 100.0% of a healthy LLM stream and repairs speech at 80% corruption (0.329 → 0.476) with 9.7 rollbacks, but a legitimate switch of the target task is read as drift and costs 0.12 of accuracy (0.865 → 0.742). Telling the two apart needs an unlabelled input-distribution monitor, which is designed in Section 6.4 and not measured.
 6. **Cost is not yet measured on a device.** Section 5.9 removes the Python-overhead limit (C kernel, $d$ up to 896, $V$ up to 32,000), but that measurement is single-core x86, not a mobile NPU or ARM. DRAM and energy are still values computed from architecture constants, and thermal figures such as 3.1 mK at a 30-second interval follow that computation. Applying the measured 1.24–1.97× factor gives 4.9 mK: the conclusion does not change, but model numbers must not be quoted as device measurements.
 7. **No validation at large scale.** As computed in Section 8.1, $d=4096$, $r=8$ gives a $k=32$ cosine of 0.022. The cost is affordable but the statistics fail first, so we do not claim the method transfers as is to 7B-scale models.
 8. **The boundary of one-bit feedback.** It lifts the LLM to 0.716 but leaves 8-way vision, which starts from a low accuracy, at 0.132. We have not overcome with method the fact that what matters is not the quantity of information but *how much of it is right* (Section 5.11).
 9. **The echo probe's negative result.** It cut seed variance 4× on vision but did not raise the mean, and had no effect on the LLM or speech (Section 5.12). Prediction and measurement of Eq. 12 differ by about one standard error on vision, and we have not isolated the cause.
 10. **The adapter's expressivity is bounded by rank $r$ and the tap.** Our claim is that "a restricted socket still produces meaningful adaptation from the user's stream", not that it replaces full fine-tuning.
-11. **The real-model experiment is small.** Section 5.13 runs distilgpt2 (82M parameters) on one base and one target domain, on CPU through onnxruntime, with a fixed 64-dimensional PCA tap and no full fine-tuning ceiling, since the authors' environment has no deep-learning framework. Its 0.42-nat gain (55% of the socket-backpropagation ceiling) is one point on the scale axis, not a scaling law, and its arithmetic share (17.2% of inference) is larger than the paper's 4.6% because the model is small relative to its vocabulary.
+11. **The real-model experiment is small.** Section 5.13 runs distilgpt2 (82M parameters) on one base and one target domain, on CPU through onnxruntime, with a fixed 64-dimensional PCA tap and no full fine-tuning ceiling, since the authors' environment has no deep-learning framework. Its 0.42-nat gain (55% of the socket-backpropagation ceiling at $k=32$, 61% at $k=64$) is one point on the scale axis, not a scaling law, and its arithmetic share (17.2% of inference) is larger than the paper's 4.6% because the model is small relative to its vocabulary.
+12. **The MoE extension is a simulation.** Section 5.14 runs a 104,448-parameter synthetic MoE with eight experts and top-2 routing. Its routing-invariance proposition is structural and survives scale, but its accuracy numbers (0.849 global against 0.827–0.838 per-expert; base retention 0.410 against 0.594) are the simulation's own, the eight experts are computed densely with only the update masked, and no sparse kernel or prefetch timing was measured. The prefetch precision of 92.41% is mapped onto update coverage as an assumption.
 
 ## 10. Conclusion
 
-Instead of making on-device learning cheap, we **placed it on inference cost that had already been paid**. The user's answer is untouched (bit-identical), the extra DRAM is zero bytes for token-shared heads (a conditional theorem; 1.26 MB working set in the model, 215 KB in the reference implementation), the extra arithmetic is 0.04–4.6%, and the extra heat at a 30-second request interval is 3.1 mK. Measuring the head stage directly with a C kernel shows the model is optimistic by 1.24–1.97× (median 1.58×), and that the fused path is 1.98× inference-only at the LLM shape, so the added cost over full inference is 5.7–11.4%. The symmetric two-point estimator cuts direction error 15–450× relative to one point, yet at the same probe count its final accuracy is indistinguishable from one-sided FZOO, and at the same ghost-row count one-sided is better; two points are therefore used where $\epsilon$ must be raised. Labels arriving 20% of the time lift the LLM to 0.826, while one bit alone leaves 8-way vision at 0.132. In exchange, learning is tied to the request stream, the socket dimension and tap bound expressivity, and on a hot device it steps back by itself. On the LLM and diffusion the method reaches the socket-backpropagation ceiling at the same tap (99% on the LLM; 0.055 against 0.054 on diffusion); on vision, doubling the probes brings it to 96% of the ceiling at twice the arithmetic; and on speech the ceiling itself is three points, so the method could not be validated there, and we diagnosed why. On a real pretrained transformer reading source code, the same estimator cuts held-out cross-entropy by 0.42 nats in 300 requests — 55% of what exact socket gradients achieve at the same tap — with a mean direction cosine the variance law predicts to 0.002 (0.172 measured against 0.174 predicted).
+Instead of making on-device learning cheap, we **placed it on inference cost that had already been paid**. The user's answer is untouched (bit-identical), the extra DRAM is zero bytes for token-shared heads (a conditional theorem; 1.26 MB working set in the model, 215 KB in the reference implementation), the extra arithmetic is 0.04–4.6%, and the extra heat at a 30-second request interval is 3.1 mK. Measuring the head stage directly with a C kernel shows the model is optimistic by 1.24–1.97× (median 1.58×), and that the fused path is 1.98× inference-only at the LLM shape, so the added cost over full inference is 5.7–11.4%. The symmetric two-point estimator cuts direction error 15–450× relative to one point, yet at the same probe count its final accuracy is indistinguishable from one-sided FZOO, and at the same ghost-row count one-sided is better; two points are therefore used where $\epsilon$ must be raised. Labels arriving 20% of the time lift the LLM to 0.826, while one bit alone leaves 8-way vision at 0.132. In exchange, learning is tied to the request stream, the socket dimension and tap bound expressivity, and on a hot device it steps back by itself. On the LLM and diffusion the method reaches the socket-backpropagation ceiling at the same tap (99% on the LLM; 0.055 against 0.054 on diffusion); on vision, doubling the probes brings it to 96% of the ceiling at twice the arithmetic; and on speech the ceiling itself is three points, so the method could not be validated there, and we diagnosed why with the same care (the warp's inverse amplifies the observation noise 5.3×, so even the optimal linear correction is worth +2.6 points). On a real pretrained transformer reading source code, the same estimator cuts held-out cross-entropy by 0.42 nats in 300 requests at $k=32$ and 0.46 nats at $k=64$ — 55% and 61% of what exact socket gradients achieve at the same tap — with a mean direction cosine the variance law predicts to 0.002 (0.172 measured against 0.174 predicted), and with a probe-count effect the original two-seed budget could not resolve (a paired $\Delta$ of −0.044 nats, $p=5.2\times10^{-4}$, better at $k=64$ on 7 seeds out of 7).
+
+Two additions close the thinnest edges of that story. A guard that audits the **correctness** of a fixed anchor set rather than its loss keeps a healthy stream untouched (100.0%, zero rollbacks), repairs a stream corrupted at 80% (0.329 → 0.476) with a fifth of the rollbacks the loss-based guard needs, and still mistakes a legitimate task change for an attack (0.865 → 0.742) — the open problem is now an unlabelled input-distribution monitor, not a threshold. And on a mixture of experts the same socket rides on the experts the request has already routed to: because it never writes to a router, every routing decision, the load balance and any prefetch schedule are bit-identical to the frozen model's, which is the property that makes adapting a sparsely served model safe at all. The price of going per-expert is slower adaptation (0.849 → 0.827) bought with localised forgetting (base retention 0.410 → 0.594).
 
 ---
 
@@ -878,21 +949,25 @@ Instead of making on-device learning cheap, we **placed it on inference cost tha
 | `exp7_ood.py` | Table 9, Figure 3 (weight-decay and norm-cap frontier) |
 | `exp2b_cost.py` | Tables 4–6 (corrected DRAM/FLOP/energy/temperature) |
 | `exp2c_gate.py` | Tables 7–8 (gate recomputed on the corrected overhead) |
-| `exp8_profile.py` | Table 11 (tracemalloc, perf_counter, synthetic benchmark) |
-| `exp3_redteam.py` | Tables 17–21 (estimators, dimension, taps, guard) |
-| `exp9_nfuse_ablation.py` | Table 13 and direction cosines (one-sided FZOO against two points, `results_nfuse.json`) |
-| `exp10_weak_feedback.py` | Table 14 (labels, sparse labels, one bit, `results_weak.json`) |
-| `exp11_echo_probe.py` | Table 15 and echo alignment (`results_echo.json`) |
-| `exp12_real_gpt2.py` | Table 16, Figure 5 (distilgpt2 on real text; `prep`, `lrgrid`, `run`, `cos`, `cost`; `results_real.json`) |
+| `exp8_profile.py` | Table 12 (tracemalloc, perf_counter, synthetic benchmark) |
+| `exp3_redteam.py` | Tables 20–23 (directional error, dimension, taps) |
+| `exp9_nfuse_ablation.py` | Table 14 and direction cosines (one-sided FZOO against two points, `results_nfuse.json`) |
+| `exp10_weak_feedback.py` | Table 15 (labels, sparse labels, one bit, `results_weak.json`) |
+| `exp11_echo_probe.py` | Table 16 and echo alignment (`results_echo.json`) |
+| `exp12_real_gpt2.py` | Table 17, Figure 5 (distilgpt2 on real text; `prep`, `lrgrid`, `run`, `cos`, `cost`; `results_real.json`) |
+| `run_k64_seq.py` | the seven-seed extension of Table 17 at $k=64$ (`run_k_seq.py` for $k=32$, `summarize_k64.py` for the summary and the paired test; `results_k64_7seed.json`, parts in `k64_parts/`) |
+| `exp13_drift_v2.py` | Table 24 (nine guard variants over corruption levels and a task-switch stream; grid runner `exp13_grid.py`, analysis `analyze_drift.py`; `results_drift_v2.json`) |
+| `exp14_audio_diag.py` | Table 11 and the speech diagnosis (warp geometry, MMSE ceiling, rank and capacity sweeps, overfitting check; `results_audio_diag.json`) |
+| `exp15_moe_prefetch.py` | Tables 18–19 and Proposition 5 (synthetic MoE, per-expert sockets, prefetch coverage, routing invariance; driver `exp15_driver.py`; `results_moe.json`, `moe_model.npz`) |
 | `make_fig_real.py` | Figure 5 (`real_model.png`) |
 | `pig_extra.py` | estimator for arbitrary losses and prescribed probes (shared by exp10 and exp11) |
-| `fused_bench.c` | Table 12 (C kernel, libm and polynomial builds, `results_bench*.json`) |
+| `fused_bench.c` | Table 13 (C kernel, libm and polynomial builds, `results_bench*.json`) |
 | `summarize_bench.py` | C benchmark → `results_bench.json` (ratios against the model) |
 | `make_fig_bench.py` | Figure 4 (`c_bench.png`) |
 | `lit_survey.py` · `lit_analyze.py` | literature collection and tagging for Section 7.3 (`lit_analysis.json`) |
-| `results_*.json` | raw data (`results_summary`, `results_cost2`, `results_vision`, `results_ood`, `results_earlytap`, `results_profile`, `results_redteam`, `results_gate2`, `results_real`) |
+| `results_*.json` | raw data, one file per experiment: `results_summary`, `results_cost2`, `results_vision`, `results_ood`, `results_earlytap`, `results_profile`, `results_redteam`, `results_gate2`, `results_real`, `results_nfuse`, `results_weak`, `results_echo`, `results_k64_7seed`, `results_drift_v2`, `results_audio_diag`, `results_moe` |
 | `make_figs2.py` | Figures 1–3 (7-seed bands, vision grid, ID–OOD Pareto) |
-| `verify_numbers.py` | cross-check of every number in the text and tables against the JSON raw data (338 items in the original count; 510 checks in the expanded script) |
+| `verify_numbers.py` | cross-check of every number in the text and tables against the JSON raw data (658 checks at the time of writing, over every table and every number quoted in the text) |
 
 Run order:
 
@@ -913,6 +988,13 @@ python exp12_real_gpt2.py prep
 python exp12_real_gpt2.py lrgrid bp 0.003 180 99
 python exp12_real_gpt2.py run zoa 0.003 0 300
 python exp12_real_gpt2.py cos 12 32
+python run_k64_seq.py <seed>          # seeds 2..6 at k=64
+python run_k_seq.py 32 <seed>         # seeds 2..6 at k=32
+python summarize_k64.py
+python exp13_drift_v2.py <domain> <guard> <noise> <seed> [switch]
+python exp14_audio_diag.py
+python exp15_moe_prefetch.py pretrain
+python exp15_driver.py 2400 global:0.003 expert1:0.003 expert1p:0.003
 python make_fig_real.py
 python verify_numbers.py
 ```
@@ -956,10 +1038,22 @@ The learning settings on which Tables 1 and 2 depend come from a single grid, an
 | Length | 300 requests; learning rate chosen on a separate 180-request dev stream (seed 99) |
 | Probes, $\epsilon$ | $k=32$ and $k=64$, $\epsilon=10^{-2}$, two-point |
 | Learning rate | grid $\{3\cdot10^{-3},10^{-2},3\cdot10^{-2}\}$; both methods chose $3\cdot10^{-3}$ |
-| Seeds | 0–2 ($k=64$: 0–1) |
+| Seeds | 0–6 at $k=32$ and at $k=64$ (the $k=64$ seeds 0–1 reproduce the first run to the digit) |
 | Evaluation | 30 held-out target windows (690 predictions); 24 base windows (552 predictions) |
 
-Code layout: exp9 is `exp9_nfuse_ablation.py` (results `results_nfuse.json`), exp10 is `exp10_weak_feedback.py` (`results_weak.json`), exp11 is `exp11_echo_probe.py` (`results_echo.json`), exp12 is `exp12_real_gpt2.py` with `results_real.json`, the shared estimator is `pig_extra.py`, and the C kernel is `fused_bench.c` (`results_bench.json`). Every experiment ran on two workers, and each run is stored as an individual part file (`results_parts/`) so that repeated runs are avoided.
+Code layout: exp9 is `exp9_nfuse_ablation.py` (results `results_nfuse.json`), exp10 is `exp10_weak_feedback.py` (`results_weak.json`), exp11 is `exp11_echo_probe.py` (`results_echo.json`), exp12 is `exp12_real_gpt2.py` with `results_real.json`, the shared estimator is `pig_extra.py`, and the C kernel is `fused_bench.c` (`results_bench.json`).
+
+The strengthening runs: exp13 is `exp13_drift_v2.py` (guards, `results_drift_v2.json`), exp14 is `exp14_audio_diag.py` (speech diagnosis, `results_audio_diag.json`), and exp15 is `exp15_moe_prefetch.py` (MoE, `results_moe.json`). Every experiment ran on two workers, and each run is stored as an individual part file (`results_parts/`) so that repeated runs are avoided.
+
+**The strengthening runs (Sections 5.7, 5.13, 5.14 and 6.4).**
+
+| Item | Value |
+|---|---|
+| Table 17 extension | driver, hidden-state cache and protocol of exp12; 300 requests, lr $3\cdot10^{-3}$, $\epsilon=10^{-2}$, two-point, seeds 0–6 at $k=32$ and $k=64$; single-threaded BLAS to hold memory; 122–141 s per run |
+| Table 11 (speech) | S4 stream, 4,000 samples per cell, seeds 5/7/8, identical backbone; MMSE computed in closed form from the population moments of the corrupted features |
+| Table 24 (guards) | 2,000 requests, 7 seeds (0–6), identical stream, probes, learning rate and socket per row; only the decision rule changes; task switch at request 1,000 ($L5 \to L3b$, evaluated on $L3b$) |
+| guard v5 constants | 64 anchors, rolling window 12 checks, error margin +2, patience 2, rollback to the least-error state in the window, lr $\times$ 0.85 (2% recovery per step) |
+| Tables 18–19 (MoE) | synthetic MoE of 104,448 parameters ($d=64$, $V=32$, $L=16$, 2 layers, $E=8$, top-2, expert width 96), pretrained 2,500 steps on $L1$; 2,000 requests, 5 seeds (0–4), lr $3\cdot10^{-3}$; full fine-tuning contrast 200 steps $\times$ 32 samples at lr $10^{-3}$ |
 
 ## Appendix C. Device constants
 
