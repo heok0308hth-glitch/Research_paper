@@ -2,7 +2,7 @@
 
 > *Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step* (2026-12-06)
 
-📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 5장 · 표 25개 · 35쪽
+📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 5장 · 표 26개(24b 포함) · 37쪽
 
 ## 한 줄 요약
 
@@ -69,10 +69,15 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
    LLM에는 공짜 개선이 있다(감쇠 $10^{-3}$: ID 0.865→0.866, OOD 0.276→0.283).
 5. **게이트는 자기 몫만 줄인다.** 기저 발열이 포락선을 넘으면 게이트가 닫혀도 46.8 °C다.
    막는 것은 47.5 °C가 되는 것뿐이고, 비전(펼친 헤드)에서는 82.24 °C → 53.92 °C로 61초에 닫힌다.
-6. **드리프트 가드는 지표를 바꿔야 했다.** 손실을 감시하던 v1은 신호가 강한 LLM에서 해로웠고
+6. **드리프트 가드는 지표를 바꾸고, 센서를 하나 더 붙여야 했다.** 손실을 감시하던 v1은 신호가 강한 LLM에서 해로웠고
   (정상 스트림 0.8679 → 0.8579, 20% 오염에서 0.7846), 앵커 정답 개수를 감시하는 v5는 정상
   스트림을 100.0% 유지하면서 음성 80% 오염을 0.329 → 0.476으로 되돌린다(롤백 46 → 9.7회).
-  다만 정당한 과제 변경은 여전히 공격으로 오판한다(0.865 → 0.742).
+  다만 v5는 정당한 과제 변경을 공격으로 오판한다(0.865 → 0.742). 라벨을 전혀 쓰지 않는 입력 분포
+  모니터를 붙인 v6는 손상 조건에서 v5와 시드별로 비트 동일(정상·20·40·80% 전부 차이 0.0000)이면서,
+  $L5 \to L3b$ 전환을 25–50요청 만에 잡아 무가드 정확도를 되찾는다(0.8646 대 0.8645, v5 대비
+  +0.1228, $p=6.9\times10^{-8}$). 남는 한계도 쟀다: 입력이 그대로인 순수 리레이블링은 원리적으로
+  보이지 않아 v5로 퇴화하고(0.6631, 무가드 0.5191보다는 낫다), 변경과 손상이 동시에 오면 해제 창
+  384요청이 무방비다(0.7450 대 무가드 0.7454).
 7. **음성 실패의 원인은 워프 역행렬의 잡음 증폭이다.** $\|S^{-1}\|_2=5.29$로 잡음이 최악
   방향에서 5.3배 커지고, 잡음이 없으면 입력단 보정은 1.000이다. 모집단 최적 선형 보정조차
   +2.6점(0.448 → 0.474)이 한계라 어떤 스텝·프로브·용량 조정도 통하지 않는다(전 설정 0.455–0.461).
@@ -93,10 +98,10 @@ LoRA·어댑터·MeZO·SPSA 계열은 학습 파라미터를 줄이지만, **학
 ## 재현
 
 `reproduce/` 에 실험 스크립트(`exp5_vision.py` 의 명제 1 전수 검증, `exp9_nfuse_ablation.py`,
-`exp10_weak_feedback.py`, `exp11_echo_probe.py`, `exp12_real_gpt2.py`, `run_k64_seq.py`, `exp13_drift_v2.py`, `exp14_audio_diag.py`, `exp15_moe_prefetch.py`, `pig_extra.py`, `fused_bench.c`), 원자료 `results_*.json`,
+`exp10_weak_feedback.py`, `exp11_echo_probe.py`, `exp12_real_gpt2.py`, `run_k64_seq.py`, `exp13_drift_v2.py`, `exp16_drift_v6.py`, `exp14_audio_diag.py`, `exp15_moe_prefetch.py`, `pig_extra.py`, `fused_bench.c`), 원자료 `results_*.json`,
 `lit_analysis.json`(9,878편), 그리고 `verify_numbers.py` 가 있습니다. `paper.tex` 는
 `tectonic paper.tex` 한 줄로 이 폴더 안에서 그대로 빌드됩니다(그림은 `figures/`).
 `python3 reproduce/make_paper_tex.py` 는 `paper.md` 에서 `paper.tex` 를 다시 만들고,
-`python3 reproduce/verify_numbers.py` 는 표 번호 1–25의 등장 순서와 원자료·본문·표의 숫자
-658항목을 대조합니다. `exp12_real_gpt2.py` 는 `prep` 으로 Hugging Face `Xenova/distilgpt2` ONNX
+`python3 reproduce/verify_numbers.py` 는 표 번호 1–25(와 24b)의 등장 순서와 원자료·본문·표의 숫자
+758항목을 대조합니다. `exp12_real_gpt2.py` 는 `prep` 으로 Hugging Face `Xenova/distilgpt2` ONNX
 모델과 `reproduce/data_real/` 의 공개 텍스트를 준비한 뒤 `lrgrid`·`run`·`cos` 을 돌립니다.
