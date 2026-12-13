@@ -610,7 +610,7 @@ checks += 1
 if len(_grid) != 15 or _grid_runs != 105 or _mon_runs != 63:
     fails.append("clean/damaged grid: %d cond, %d runs, %d with monitor"
                  % (len(_grid), _grid_runs, _mon_runs))
-need("%d of those" % _mon_runs, "monitor-carrying runs of the 105")
+need("%d of the 105 grid runs" % _mon_runs, "monitor-carrying runs of the 105")
 _thr0 = [r["thr0"] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
 _null = [r["null0"][0] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
 need("%.3f–%.3f" % (min(_null), max(_null)), "monitor null range")
@@ -754,8 +754,8 @@ need("%.2f MB" % (RV["working_set"]["tile_W_fp16_kB"] / 1024), "working set, fp1
 need("%.1f MB" % (RV["working_set"]["total_kB"] / 1024), "working set total")
 need("%.1f–%.1f mK" % (RV["thermal_scale"]["mK_low"], RV["thermal_scale"]["mK_high"]), "measured thermal range")
 need("%.1f mK" % RV["thermal_scale"]["mK_median"], "median thermal scale")
-need("36.6%", "ghost over head")
-need("17.2%", "ghost over inference (all-token basis)")
+need("%.1f%%" % (100 * COSTR["ghost_over_head"]), "ghost over head")
+need("%.1f%%" % (100 * COSTR["ghost_over_inference"]), "ghost over inference (all-token basis)")
 need("**Table 19b.", "table 19b caption")
 need("**Table 14b.", "table 14b caption")
 

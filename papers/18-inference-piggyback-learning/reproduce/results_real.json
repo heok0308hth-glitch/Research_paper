@@ -618,10 +618,10 @@
    "method": "cost",
    "tag": "cost",
    "head_share_of_inference": 0.47069970731707317,
-   "ghost_over_inference": 0.17224880593849418,
-   "ghost_over_head": 0.36594202898550726,
+   "ghost_over_inference": 0.18759770943796394,
+   "ghost_over_head": 0.39855072463768115,
    "head_share_at_T256": 0.47069970731707317,
-   "note": "k=32 probes, 23 predictions per 32-token window; ghost = 2kdV/T + 12kV per token"
+   "note": "k=32 probes, 23 predictions per 32-token window; ghost = 4kd_tapV + 8kTV per request, i.e. 4kdV/23 + 8kV per scored token"
   },
   {
    "method": "zoa",

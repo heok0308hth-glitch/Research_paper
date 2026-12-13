@@ -387,13 +387,13 @@ def cost():
     """Arithmetic of the fused ghost pass at the real shape, per token."""
     d_tap, d_model, V, k, Tt = D_TAP, 768, 50257, 32, T
     head_per_tok = 2 * d_model * V
-    ghost_per_tok = k * (2 * d_tap * V / (Tt - P0 - 1) + 12 * V)
+    ghost_per_tok = k * (4 * d_tap * V / (Tt - P0 - 1) + 8 * V)
     inf_per_tok = 2 * 82e6
     out = {"head_share_of_inference": head_per_tok / inf_per_tok,
            "ghost_over_inference": ghost_per_tok / inf_per_tok,
            "ghost_over_head": ghost_per_tok / head_per_tok,
            "head_share_at_T256": head_per_tok / inf_per_tok,
-           "note": "k=32 probes, 23 predictions per 32-token window; ghost = 2kdV/T + 12kV per token"}
+           "note": "k=32 probes, 23 predictions per 32-token window; ghost = 4kd_tapV + 8kTV per request, i.e. 4kdV/23 + 8kV per scored token"}
     append_result({"method": "cost", "tag": "cost", **out})
     print(json.dumps(out, indent=1))
 
