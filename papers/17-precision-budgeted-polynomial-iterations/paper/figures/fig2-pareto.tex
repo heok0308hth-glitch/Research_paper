@@ -1,0 +1,33 @@
+% Figure 2: the measured bit budget against the window error on the 80 momentum matrices.
+% Coordinates: figures/data/fig2-*.dat, written by figures/make_fig_data.py from
+% pilot21_results.json (D.ksweep: the three uniform precisions by K; D.ladder: the hybrids).
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.72\linewidth, height=2.1cm,
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+  axis line style={thick}, xmajorgrids=true, ymajorgrids=true,
+  major grid style={densely dotted, black!18},
+  ymode=log,
+  xlabel={budget $\sum_t p_t$ (input cast $+$ one width per step)},
+  ylabel={window error (median)},
+  xmin=8, xmax=62, ymin=4e-3, ymax=1.1,
+  xtick={10,20,30,40,50,60},
+]
+\addplot[gray!60, very thick] table[x=bits, y=err] {figures/data/fig2-frontier.dat};
+\addplot[black, thick, mark=square*, mark size=1.5pt]
+  table[x=bits, y=err] {figures/data/fig2-bf16.dat};
+\addplot[black, thick, dashed, mark=o, mark size=1.5pt]
+  table[x=bits, y=err] {figures/data/fig2-e4m3.dat};
+\addplot[black, thick, densely dotted, mark=triangle*, mark size=1.6pt]
+  table[x=bits, y=err] {figures/data/fig2-e5m2.dat};
+\addplot[black, thick, mark=diamond*, mark size=2.2pt, only marks]
+  table[x=bits, y=err] {figures/data/fig2-ladder.dat};
+\node[font=\scriptsize, anchor=south east, fill=white, inner sep=1pt]
+  at (axis cs:25,0.118) {E4M3, $K=4$};
+\draw[->, thin, black!70] (axis cs:24.6,0.112) -- (axis cs:23.2,0.056);
+\node[font=\scriptsize, anchor=north west, fill=white, inner sep=1pt]
+  at (axis cs:41,0.036) {$p=8$, $K=4$};
+\draw[->, thin, black!70] (axis cs:40.6,0.032) -- (axis cs:40.2,0.0245);
+\end{axis}
+\end{tikzpicture}

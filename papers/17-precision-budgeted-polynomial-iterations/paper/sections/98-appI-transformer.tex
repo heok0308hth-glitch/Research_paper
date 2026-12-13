@@ -1,0 +1,230 @@
+\clearpage
+\section{The Transformer experiment in full}
+\label{app:transformer}
+
+\paragraph{Model and run.}
+Pre-norm decoder-only Transformer, character level, $d_{\mathrm{model}} = 128$, four layers, four
+heads (width 32), SwiGLU feed-forward of width 344, tied input and output embedding, learned
+position embedding, no dropout, LayerNorm ($\epsilon = 10^{-5}$); 0.805M parameters, of which the
+28 body matrices ($W_Q$, $W_K$, $W_V$, $W_O$ and three feed-forward matrices per layer; 0.791M
+parameters) are updated by Muon and the rest by AdamW. The feed-forward matrices are
+$128\times344$ and $344\times128$; the kernel runs on the smaller Gram matrix by transposing, so
+every iteration is on a $128\times128$ square. Tiny Shakespeare has 1,115,394 characters and 65
+symbols, split 90/10 by position. Batches are 16 sequences of 32 tokens, 600 steps (307,200
+tokens), Nesterov momentum 0.95 ($g + 0.95m$), Muon learning rate 0.02 with the update scaled by
+$0.2\sqrt{\max(m,n)}$, and AdamW at $6\times10^{-3}$ ($\beta_2 = 0.99$). There is no
+learning-rate schedule and no gradient clipping, so the low-precision conditions cannot be
+rescued by tuning the others do not get. Five seeds per condition, sixteen conditions, 80 runs;
+validation loss on six held-out batches every 50 steps. A run fails when its training loss
+exceeds 50 or a weight becomes non-finite, and collapses when its final validation loss is at
+least 3.0. One run takes 1.3--2.0 minutes on one CPU core.
+
+\paragraph{Two anomalies.}
+(i) At $p = 4$, $K = 5$ one seed of five ends at 2.54 while its siblings end at 2.17--2.26. It
+never crosses the failure threshold, but it is the only run of the eighty that shows any sign of
+the escape, and it is why that row's spread is five times the others'. With five seeds the
+difference from the $p = 24$ kernel is $+0.057 \pm 0.144$: evidence neither of harm nor of
+safety. (ii) The exact polar factor is not better than the six-round $p = 24$ kernel: the paired
+difference is $-0.025 \pm 0.056$ over five seeds, and adding seeds 3 and 4 moved it from $-0.062$
+to $-0.025$. The kernel's truncation matters less than the seed spread at this scale.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lrrrcrr@{}}
+\toprule
+condition & budget & validation loss & coll. & $\delta$ & $\delta/\mathrm{pred.}$ \\
+\midrule
+$p = 24$ (reference), $K = 6$ & 168 & $2.2197 \pm 0.023$ & 0 & 0 & -- \\
+exact SVD & -- & $2.1945 \pm 0.028$ & 0 & (truncation) & -- \\
+$p = 11$, $K = 6$ & 77 & $2.2383 \pm 0.047$ & 0 & $7.3\times10^{-3}$ & 1.36 \\
+$p = 8$, $K = 6$, $s = 1.01$ & 56 & $2.2384 \pm 0.022$ & 0 & $5.8\times10^{-2}$ & 1.35 \\
+$p = 8$, $K = 6$, $s = 1.035$ & 56 & $2.2331 \pm 0.046$ & 0 & $5.6\times10^{-2}$ & 1.32 \\
+$p = 8$, $K = 6$, clamp & 56 & $2.2217 \pm 0.025$ & 0 & $5.7\times10^{-2}$ & 1.34 \\
+$p = 5$ (E4M3), $K = 4$ & 25 & $2.2165 \pm 0.017$ & 0 & $2.7\times10^{-1}$ & 0.79 \\
+$p = 5$ (E4M3), $K = 4$, clamp & 25 & $2.2144 \pm 0.037$ & 0 & $2.7\times10^{-1}$ & 0.79 \\
+$p = 5$ (E4M3), $K = 5$ & 30 & $2.2185 \pm 0.023$ & 0 & $3.3\times10^{-1}$ & 0.97 \\
+$p = 4$ (E5M2), $K = 4$ & 20 & $2.2122 \pm 0.019$ & 0 & $4.9\times10^{-1}$ & 0.72 \\
+$p = 4$ (E5M2), $K = 4$, clamp & 20 & $2.2126 \pm 0.013$ & 0 & $4.9\times10^{-1}$ & 0.72 \\
+$p = 4$ (E5M2), $K = 5$ & 24 & $2.2763 \pm 0.137$ & 0 & $5.6\times10^{-1}$ & 0.81 \\
+$p = 2$, $K = 4$, no clamp & 10 & $3.4136 \pm 0.022$ & 5 & $3.1\times10^{13}$ & -- \\
+$p = 2$, $K = 4$, clamp & 10 & $2.1994 \pm 0.037$ & 0 & $9.8\times10^{-1}$ & 0.36 \\
+hybrid, $K = 4$ & 28 & $2.2378 \pm 0.021$ & 0 & $1.7\times10^{-1}$ & 0.26 \\
+$\ell$-based allocation & 24.3 & $2.2353 \pm 0.019$ & 0 & $4.1\times10^{-1}$ & -- \\
+\bottomrule
+\end{tabular}
+\caption{All sixteen conditions, five seeds each. $\delta$ is the median over 240 sampled calls
+of the precision-only update error; the prediction is $c\,u\Sbar$ with $c = 0.142$,
+$\Sbar = 76.9$ at the condition's index (for the hybrid, at its $p = 4$ body). ``Coll.''\ counts
+runs whose final validation loss exceeds 3.0. The exact-SVD row's $\delta$ is a truncation effect
+and is omitted. The $\ell$-based allocation spends 30 bits on the higher-$\ell$ class and 20 on
+the lower one, an average of 24.3.}
+\label{tab:conditions}
+\end{table}
+
+\paragraph{Per-matrix spectra.}
+Table~\ref{tab:spectra} reads $\ell = \sigma_{\min}/\sigma_{\max}$ of the normalized momentum and
+the window statistics over the 28 matrices at two checkpoints (steps 150 and 300) of one
+$p = 24$ run. The ordering across matrices is not the one $\ell$ suggests: the two matrices with
+the largest $\ell$ (up and gate, $4\times10^{-4}$) carry the largest window error
+($8.3\times10^{-2}$ at $p = 5$ against $5.4$--$6.1\times10^{-2}$ for attention), a factor 1.5
+explained by where their spectra sit inside the window rather than by their condition number.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccrc@{}}
+\toprule
+matrix & median $\ell$ & range & $< \ell_0$ & in window & err.\ $p = 24$ & err.\ $p = 5$ \\
+\midrule
+$W_Q$ & $1.1\times10^{-5}$ & $2.3\times10^{-6}$--$4.7\times10^{-5}$ & 0.34--0.55 & 0.23--0.37 & $4.4\times10^{-7}$ & $6.1\times10^{-2}$ \\
+$W_K$ & $1.3\times10^{-5}$ & $1.5\times10^{-6}$--$4.2\times10^{-5}$ & 0.36--0.57 & 0.20--0.37 & $4.4\times10^{-7}$ & $5.9\times10^{-2}$ \\
+$W_V$ & $7.8\times10^{-6}$ & $8.0\times10^{-7}$--$2.7\times10^{-5}$ & 0.33--0.55 & 0.19--0.41 & $4.3\times10^{-7}$ & $6.0\times10^{-2}$ \\
+$W_O$ & $2.1\times10^{-9}$ & $3.5\times10^{-10}$--$4.1\times10^{-9}$ & 0.27--0.62 & 0.17--0.46 & $3.9\times10^{-7}$ & $5.4\times10^{-2}$ \\
+$W_{\mathrm{up}}$ & $4.0\times10^{-4}$ & $2.6\times10^{-4}$--$8.7\times10^{-4}$ & 0.10--0.30 & 0.38--0.53 & $7.2\times10^{-7}$ & $8.3\times10^{-2}$ \\
+$W_{\mathrm{gate}}$ & $4.1\times10^{-4}$ & $2.1\times10^{-4}$--$7.9\times10^{-4}$ & 0.09--0.30 & 0.33--0.51 & $6.9\times10^{-7}$ & $8.4\times10^{-2}$ \\
+$W_{\mathrm{down}}$ & $5.9\times10^{-9}$ & $2.9\times10^{-9}$--$9.9\times10^{-9}$ & 0.16--0.49 & 0.27--0.50 & $5.8\times10^{-7}$ & $6.2\times10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\caption{The momentum's spectrum in the Transformer, by matrix (eight values each: four layers,
+two checkpoints). ``$<\ell_0$'' is the fraction of directions below $10^{-2}$; ``in window'' the
+fraction with $\sigma \ge 0.05$; the last two columns are the median window error of the
+$p = 24$ kernel and of $p = 5$ at $K = 4$.}
+\label{tab:spectra}
+\end{table}
+
+\paragraph{The window census.}
+For each clamp we record the ratio of the estimated $\sigma_{\max}$ to the upper edge of that
+round, over 120 steps and all 28 matrices, once per seed on five seeds (302,400 clamp calls,
+168,000 of them at $p = 8$ and $p = 5$; Tables~\ref{tab:census-rounds}
+and~\ref{tab:census-seeds}). At $p = 8$ and $p = 5$ the state is inside its window at every round
+but the last, where it sits at the edge to four decimal places: the binds are ties, the clamp's
+shrink is 1.0000, and not one of the 168,000 calls exceeds 1.01 (95\% upper bound
+$2.3\times10^{-5}$). At $p = 2$ the third round is outside by a median 17\% on
+$99.74 \pm 0.14$\% of calls. Across the five seeds the per-round median moves by at most 0.011
+($p = 8$, round 3) and 0.008 ($p = 2$, round 2); seed 0 reproduces an earlier single-seed census
+exactly.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+condition & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+$p = 8$, $K = 6$, clamp & 0.974 & 0.836 & 0.739 & 0.975 & 1.00005 & 1.00007 \\
+$p = 5$, $K = 4$, clamp & 0.969 & 0.851 & 0.892 & 0.777 & -- & -- \\
+$p = 4$, $K = 4$, clamp & 0.964 & 0.869 & 0.926 & 0.796 & -- & -- \\
+$p = 2$, $K = 4$, clamp & 0.965 & 0.982 & 1.170 & 0.974 & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{The window census: estimated $\sigma_{\max}$ over the upper edge of each round, 120
+steps, all 28 matrices, five seeds; median over all calls. Fraction of calls above 1.01
+(mean $\pm$ sd over seeds): $p = 2$ rounds 1--4: $16.5 \pm 2.1$, $43.8 \pm 2.7$,
+$99.74 \pm 0.14$, $22.0 \pm 1.1$\%; $p = 4$ round 3: $0.51 \pm 0.14$\% and under 0.04\% in its
+other rounds; $p = 8$ and $p = 5$: 0 of 168,000. Largest ratio seen: 30.6 ($p = 2$, round 4).}
+\label{tab:census-rounds}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+quantity & seed 0 & seed 1 & seed 2 & seed 3 & seed 4 & mean $\pm$ sd \\
+\midrule
+$p = 2$ round 3, median ratio & 1.1708 & 1.1679 & 1.1696 & 1.1697 & 1.1710 & $1.1698 \pm 0.0013$ \\
+$p = 2$ round 3, above 1.01 (\%) & 99.76 & 99.70 & 99.70 & 99.58 & 99.97 & $99.74 \pm 0.14$ \\
+$p = 2$, all four rounds (\%) & 45.33 & 46.06 & 45.77 & 43.82 & 46.61 & $45.5 \pm 1.1$ \\
+$p = 4$ round 3, above 1.01 (\%) & 0.48 & 0.60 & 0.33 & 0.45 & 0.68 & $0.51 \pm 0.14$ \\
+\bottomrule
+\end{tabular}
+\caption{The same census per seed: 13,440 calls per seed at $K = 4$; median ratio and fraction of
+calls above 1.01 for the conditions that approach the edge.}
+\label{tab:census-seeds}
+\end{table}
+
+\paragraph{The horizon.}
+We repeated the census over the whole run and past it: 600 steps on seeds 0--2, 1,000 steps on
+seed 0 for all four conditions, and 1,200 steps on the same three seeds for $p = 8$ and $p = 2$;
+1.68 million clamp calls in all (28 matrices $\times$ the round counts of the four conditions over
+those legs; Table~\ref{tab:windowhorizon}). The excess does not fade; it moves.
+The third $p = 2$ round drifts slowly outwards (median 1.169 over steps 1--120, 1.186 over
+121--300, 1.191 over 301--600 and 1.204 over 601--1,200), with 99.7--100.0\% of calls above 1.01
+in every range. What grows is the number of rounds outside: the second round passes its edge
+between steps 121 and 300 and is at 1.15 on 80\% of calls after step 600, while the first climbs
+from 17 to 48\% of calls above 1.01. Pooled over all four rounds, 45.7\% of $p = 2$ calls are
+above 1.01 in the first 120 steps, 57.0\% over 600 and 59.6\% over 1,200. $p = 8$ and $p = 5$ do
+not move (0 of 302,400 and 0 of 201,600 calls over 600 steps, and $p = 8$ stays at 0 of 604,800
+to 1,200 steps, its third round still a quarter of the way inside the edge). $p = 4$ lies
+between them and grows.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+condition, round & 1--120 & 121--300 & 301--600 & 601--1,000 \\
+\midrule
+$p = 8$, 3 & 0.736 / 0 & 0.742 / 0 & 0.755 / 0 & 0.759 / 0 \\
+$p = 5$, 3 & 0.892 / 0 & 0.897 / 0 & 0.901 / 0 & 0.904 / 0 \\
+$p = 4$, 2 & 0.869 / 0.05 & 0.871 / 0.09 & 0.878 / 0.04 & 0.880 / 0.04 \\
+$p = 4$, 3 & 0.925 / 0.47 & 0.933 / 0.87 & 0.940 / 2.49 & 0.945 / 4.51 \\
+$p = 2$, 1 & 0.966 / 17.4 & 0.989 / 34.0 & 1.001 / 43.6 & 1.008 / 48.6 \\
+$p = 2$, 2 & 0.981 / 43.8 & 1.116 / 70.0 & 1.134 / 76.4 & 1.148 / 79.9 \\
+$p = 2$, 3 & 1.169 / 99.7 & 1.186 / 100.0 & 1.191 / 99.9 & 1.201 / 100.0 \\
+$p = 2$, 4 & 0.974 / 21.9 & 0.983 / 26.1 & 0.981 / 24.9 & 0.976 / 22.2 \\
+\bottomrule
+\end{tabular}
+\caption{The census past 120 steps: median of $\sigma_{\max}$ over the upper edge of the round,
+and after the slash the percentage of calls above 1.01, by step range. Steps 1--600 are three
+seeds; 601--1,000 are three seeds for $p = 4$ and $p = 5$ and one seed (seed 0) for $p = 8$ and
+$p = 2$, whose 601--1,200 entries are three-seed. On steps
+601--1,200 (three seeds, mean $\pm$ sd of per-seed values): $p = 2$ round 3,
+$1.204 \pm 0.001$ / $99.85 \pm 0.12$; round 2, $1.145 \pm 0.014$ / $79.3 \pm 1.9$; round 1,
+$1.006 \pm 0.005$ / $47.4 \pm 3.2$; round 4, $0.975 \pm 0.002$ / $22.0 \pm 0.9$; $p = 8$
+round 3, $0.764 \pm 0.003$ / 0.}
+\label{tab:windowhorizon}
+\end{table}
+
+The $p = 4$ and $p = 5$ rows of Table~\ref{tab:windowhorizon} were single-seed at 601--1,000
+steps when this census was first run; we repeated both legs on seeds 1 and 2 as full 1,000-step
+runs (112,000 clamp calls each), and checked by prefix that the legs are the same experiment as
+the stored one (the first 120 steps of every run agree to 0.0 over 16 series). Over 601--1,000 steps
+on three seeds the E4M3 third round is above 1.01 times the edge on no call at all (134,400
+calls, round medians $0.9688 \pm 0.0006$, $0.8548 \pm 0.0008$, $0.9039 \pm 0.0005$ and
+$0.7781 \pm 0.0002$, maximum ratio 1.0041), and the E5M2 third round is above it on
+$5.01 \pm 0.53$\% of calls (4.51, 5.57 and 4.96\% per seed, medians
+$0.9626 \pm 0.0008$, $0.8800 \pm 0.0011$, $0.9454 \pm 0.0006$ and $0.8015 \pm 0.0004$, maximum
+ratio 1.2416). We did not run either format to 1,200 steps: one four-round 1,200-step run takes
+290--313 seconds, beyond the per-session compute budget, while 1,000 steps stays inside it.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+condition & loss, 0.95 & loss, 0.90 & $\delta$ at 0.90 & round 3 at 0.90 \\
+\midrule
+$p = 8$, $K = 6$, clamp & $2.221 \pm 0.038$ & $2.157 \pm 0.090$ & $6.7\times10^{-2}$ & 0.759 / 0 \\
+$p = 5$, $K = 4$, clamp & $2.225 \pm 0.044$ & $2.177 \pm 0.016$ & $3.0\times10^{-1}$ & 0.895 / 0 \\
+$p = 4$, $K = 4$, clamp & $2.212 \pm 0.019$ & $2.147 \pm 0.024$ & $5.2\times10^{-1}$ & 0.931 / 1.14 \\
+$p = 2$, $K = 4$, clamp & $2.215 \pm 0.030$ & $2.102 \pm 0.024$ & $9.8\times10^{-1}$ & 1.185 / 99.7 \\
+$p = 2$, $K = 4$, no clamp & $3.404 \pm 0.028$ & $3.370 \pm 0.030$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{The same run at momentum 0.90 (three seeds per cell, 600 steps, everything else
+unchanged). Loss is the final validation loss, mean $\pm$ sd; $\delta$ the median precision-only
+error over 240 calls per run; the last column is the third round over the whole run, median
+ratio / percentage above 1.01. Without the clamp, at 0.90 all three runs diverge (steps 56, 175
+and 393); one ends on a non-finite loss (step 56) and the mean is over the two whose final loss is
+finite (3.349 and 3.391).}
+\label{tab:momablation}
+\end{table}

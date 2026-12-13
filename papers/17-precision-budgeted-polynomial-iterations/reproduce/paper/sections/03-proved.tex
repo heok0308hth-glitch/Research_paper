@@ -1,0 +1,155 @@
+\section{What is proved}
+\label{sec:proved}
+
+\begin{lemma}[Exact steps preserve the polar factor; standard]
+\label{lem:exact}
+Let $X = U\Sigma V^\top$ have full column rank and let $P$ be the step \eqref{eq:step}.
+Then $P(X) = U p(\Sigma) V^\top$. If $p(\sigma_i) > 0$ for all $i$, then
+$\polar(P(X)) = \polar(X)$. The same holds for any composition of such steps.
+\end{lemma}
+
+\begin{proof}
+$XX^\top = U\Sigma^2U^\top$ gives $(XX^\top)X = U\Sigma^3V^\top$ and
+$(XX^\top)^2X = U\Sigma^5V^\top$. Positivity of $p(\sigma_i)$ keeps $U$ and $V$ as the
+singular vectors; induct over the composition.
+\end{proof}
+
+The positivity condition is needed: if $p(\sigma_i) < 0$, the corresponding column of the
+polar factor changes sign. In exact arithmetic the polar factor of the reference iteration
+stays fixed to $4\times10^{-14}$ over all six steps at $\ell = 10^{-3}$.
+
+\begin{corollary}[The cast error is never removed]
+\label{cor:cast}
+Let $\hat{X}_0 = q_p(X_0)$ have full column rank, and suppose the subsequent steps are exact
+and positive on the spectrum of every iterate $\hat{X}_t$, not only of $\hat{X}_0$ (the
+hypothesis of Lemma~\ref{lem:exact}, applied in turn). Then $\polar(X_K) = \polar(\hat{X}_0)$ for every $K$ and
+every design, so the subspace error $\norm{\polar(\hat{X}_0) - \polar(X_0)}_2$ committed by
+the cast is carried unchanged to the output. With rounded steps, every additional
+contribution to $\mathrm{sub}_{\mathrm{err}}$ is created by the $2K$ in-loop roundings.
+\end{corollary}
+
+The corollary says nothing about how the contributions combine; that part is measured. At
+$d = 64$, $p = 8$, $\ell = 10^{-3}$ the floor is 0.394, 0.263 and 0.258 at $K = 5$, 6 and 7:
+it saturates in $K$. The $2K+1 = 13$ first-order responses at $K = 6$ add in quadrature, and
+84--86\% of their sum comes from the cast, which is the most expensive rounding because it is
+made while the spectrum still spans $[\ell,1]$.
+
+\begin{theorem}[First-order response of the polar factor]
+\label{thm:firstorder}
+Let $\hat{M} = U\Sigma V^\top \in \R^{m\times n}$, $m \ge n$, have full column rank, with
+$U \in \R^{m\times n}$ and $\sigma_{\min}(\hat{M}) = \ell$. For a perturbation $E$ let
+$F = U^\top E V \in \R^{n\times n}$ and $W_{ij} = 1/(\sigma_i+\sigma_j)$. Then
+\begin{equation}
+\polar(\hat{M}+E) - \polar(\hat{M}) =
+\underbrace{U\big(W \circ (F - F^\top)\big)V^\top}_{\text{inside range}(U)}
++ \underbrace{(I - UU^\top) E (\hat{M}^\top\hat{M})^{-1/2}}_{\text{in range}(U)^\perp}
++ O(\norm{E}_2^2).
+\label{eq:firstorder}
+\end{equation}
+\end{theorem}
+
+The proof (Appendix B) is the standard first-order SVD perturbation argument
+\citep{stewart1990perturbation} with the out-of-range term written separately. For square
+$\hat{M}$ the second term vanishes. Two consequences matter below. The symmetric part of $F$
+does not move the polar factor at all, so rounding is expensive only while the spectrum is
+wide. The out-of-range term is not damped pair by pair and carries $\norm{E}/\ell$ in any
+direction; on the rectangular momenta of \S\ref{sec:real-momenta} it exceeds the in-range term
+by a median factor of 2.77, so there the floor is set by the rotation of the column space.
+
+\begin{proposition}[First-order upper bounds]
+\label{prop:bound}
+Under the assumptions of Theorem~\ref{thm:firstorder}, to first order in $\norm{E}_2$,
+\begin{equation*}
+\mathrm{sub}_{\mathrm{err}} \le \frac{\norm{E}_2}{\ell}\quad (m = n),
+\qquad
+\mathrm{sub}_{\mathrm{err}} \le \frac{\sqrt{2}\,\norm{E}_2}{\ell}\quad (m > n).
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+$W$ is a Cauchy matrix and therefore positive semidefinite, with largest diagonal entry
+$1/(2\ell)$. By Schur's theorem on Hadamard products with a positive semidefinite matrix
+\citep[Ch.~5]{horn1991}, $\norm{W\circ Z}_2 \le \norm{Z}_2/(2\ell)$ for every $Z$. With
+$Z = F - F^\top$ and $\norm{F}_2 \le \norm{E}_2$, the first term of \eqref{eq:firstorder} has
+norm at most $\norm{E}_2/\ell$. The second term has norm at most
+$\norm{E}_2\norm{(\hat{M}^\top\hat{M})^{-1/2}}_2 = \norm{E}_2/\ell$. The two terms have column
+spaces in $\mathrm{range}(U)$ and its complement, so the squared norm of their sum is at most
+the sum of their squared norms. The entrywise bound $W_{ij} \le 1/(2\ell)$ alone would not
+suffice: a Hadamard product with bounded entries can increase the spectral norm, and positive
+semidefiniteness is what makes the argument work.
+\end{proof}
+
+\begin{remark}[The square constant fails for rectangular matrices]
+\label{rem:squarefails}
+Take $\hat{M} = [e_1,e_2] \in \R^{3\times2}$ and $E = t(e_1e_2^\top + e_3e_1^\top)$. Then
+$\norm{\polar(\hat{M}+E) - \polar(\hat{M})}_2 = \tfrac{\sqrt{5}}{2}t + O(t^2)$, while
+$2\norm{E}_2/(\sigma_{\min}(\hat{M}) + \sigma_{\min}(\hat{M}+E)) = t + O(t^2)$; at
+$t = 10^{-2}$ the ratio is 1.115 (1.093 and 1.118 at $t = 10^{-1}$ and $10^{-3}$; Appendix~\ref{app:independent}).
+A numerical search over $E$ raises the first-order ratio to
+1.155 for $4\times2$ and 1.154 for $6\times3$, within 0.5\% of $2/\sqrt3$, against 1.000 for square
+shapes, and we conjecture that $2/\sqrt3$ is the sharp first-order constant for
+$m>n$. The failure is specific to the spectral norm: in the Frobenius norm the square constant 1
+survives rectangular matrices, because the two terms of \eqref{eq:firstorder} are then
+orthogonal and the in-range bound loses a factor $\sqrt2$,
+$\norm{W\circ(F-F^\top)}_F \le \norm{F-F^\top}_F/(2\ell) \le \norm{F}_F/(\sqrt2\,\ell)$. The bound of
+\citet{li1995} quoted in Proposition~\ref{prop:li} is therefore stated for square matrices
+only; rectangular versions carry different constants \citep{li1995,lisun2006}.
+\end{remark}
+
+\begin{remark}[No matching lower bound]
+\label{rem:nolower}
+A lower bound of order $\norm{E}/\ell$ fails for general $E$: with $D$ diagonal and
+$E = UDV^\top$, $F = D$ is symmetric, both terms of \eqref{eq:firstorder} vanish, and
+$\polar(\hat{M}+E) = \polar(\hat{M})$ exactly. Any lower bound must assume that the rounding
+is non-degenerate in the skew and out-of-range channels. Measured, the floor constant
+$C(\ell) = \mathrm{sub}_{\mathrm{err}}/u$ follows \eqref{eq:firstorder} over four decades of
+$\ell$ (predicted/measured 0.49--1.06 at $d = 64$, $p = 12$), but its log--log slope rises
+from 0.2 to 1.17 across that range. The often-quoted exponent $-0.73$ is the chord of this
+crossover, not a local rate; we claim only the bound $O(u/\ell)$.
+\end{remark}
+
+Three further statements are proved in Appendix B and used only to delimit the calibrated
+part.
+
+\begin{proposition}[Matrix-free bound, square case]
+\label{prop:li}
+For square nonsingular $A$, $B$,
+$\norm{\polar(A) - \polar(B)}_2 \le 2\norm{A-B}_2/(\sigma_{\min}(A)+\sigma_{\min}(B))$
+\citep{li1995}.
+\end{proposition}
+
+With $A = q_p(\hat{M})$, $B = \hat{M}$ and $E = A-B$, this gives
+$\mathrm{sub}_{\mathrm{err}} \le 2\norm{E}_2/(2\ell - \norm{E}_2)$, with $\norm{E}_2$ from power
+iteration on $E^\top E$. Since $A$ is the input cast alone, what the proposition bounds is the
+contribution of that cast to the floor. Measured, the subspace error of the rounded iteration as a
+whole --- which also carries the $2K$ in-loop roundings --- stayed below the same bound in all 24
+cells, loose by 2.1--14.0$\times$ (median 5.7$\times$); that inclusion is an observation, not a
+consequence of the proposition. Replacing $\norm{E}_2$ by $\norm{E}_F$ keeps the bound valid but
+loose by 6.3--45$\times$. The bound needs no hypothesis beyond nonsingular $A$, $B$, and it is the
+only non-asymptotic one in the paper.
+
+\begin{proposition}[The best spectral-only bound is 2, and 2 is attained]
+\label{prop:spectral}
+Fix the spectrum $\sigma=\sigma(M)$ of a full-column-rank $M$. Over all $X$ with $\sigma(X)=\sigma$,
+$\norm{\polar(X)-\polar(M)}_2 \le 2$, and the value 2 is attained. Hence no function of
+$\sigma(X)$ alone gives a bound smaller than 2, for any spectrum.
+\end{proposition}
+
+\begin{proposition}[Scalar first-order envelope]
+\label{prop:envelope}
+Let the scalar orbit be perturbed by $\abs{\delta_t} \le \rho u$ at each of its $2K+1$
+roundings, with each $p_l$ continuously differentiable on a window containing all perturbed
+orbits. Then, as $u \to 0$, $\abs{x_K - \hat{x}_K} \le (2K+1)\rho u \max\{1,S(K)\} + O(u^2)$.
+Where in addition $\Sbar(K) \ge 1$ --- which holds in every cell we quote --- the bound also holds
+with $\Sbar(K)$ in place of $\max\{1,S(K)\}$.
+\end{proposition}
+
+At $\ell = 10^{-3}$, $p = 8$, $K = 6$ this envelope gives 31 where 0.263 is measured. It is
+valid in all 24 cells tested and loose by 16--1048$\times$ (median 41$\times$), because it
+replaces every signed response by its modulus. The second-order remainder already exceeds the
+first-order term at $p = 8$ (Appendix B), so at low precision the envelope is a first-order
+statement and nothing more. It also does not cover the subspace floor: the off-diagonal gain
+of a step is not dominated by $\abs{p'}$ near an interior zero of $p'$ (a Newton step has
+$p'(1) = 0$ but off-diagonal gain $1/2$ at $(1,1)$), and $E_K$ is a supremum over $[\ell,1]$
+while a matrix realizes finitely many singular values, so in the exact-dominated regime the
+prediction is an upper envelope rather than a rate. 

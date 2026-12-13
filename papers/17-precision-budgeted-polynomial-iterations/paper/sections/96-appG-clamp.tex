@@ -1,0 +1,82 @@
+\clearpage
+\section{The price of the clamp}
+\label{app:clamp}
+
+The clamp rescales the state into its window whenever an estimate of $\sigma_{\max}(X)$ exceeds
+the round's upper edge, after every round, six times per call. On 960\ intermediates of a digits
+run ($128\times128$ and $128\times64$) and 720 of diabetes, a warm-started power iteration that
+carries its vector per layer across rounds and steps returns 0.925 of the true $\sigma_{\max}$ at
+the median and 0.429 at worst with one iteration, 0.945 (0.495) with two and 0.963 (0.815) with
+four, and never exceeds the truth (Table~\ref{tab:clampest}). The two free bounds err the other
+way and by more (the maximum absolute row sum is 5.6$\times$ the truth at the median and the
+Frobenius norm 6.8$\times$), so they bind on 99--100\% of roundings and rescale the state by
+2.2--2.7$\times$ each time, which turns the clamp into a smaller step size.
+
+At the 400-step horizon (Table~\ref{tab:clamp400}), without the clamp digits loses 13 of 25 runs
+and diabetes 25 of 25, while every clamped variant loses none; the three iterated estimators are
+indistinguishable, which bounds each below 1 in 10,400 calls on digits and 1 in 7,800 on
+diabetes. They differ in how often the clamp fires (29\%, 39\%, 48\% of roundings for one, two,
+four iterations, with a mean trim of 1--2\%). We keep four iterations because a one-iteration
+estimate that is 57\% low misses exactly the call that lands far past the window.
+
+One power iteration costs $2mn$ multiply--adds, and the six rounds cost $6(2m^2n + m^3)$, so a
+four-iteration estimate at every round is $48mn$ multiply--adds: 2.1\% of the iteration's
+multiply--adds at $128\times128$ (two iterations 1.04\%, one 0.52\%) and 4.2\% at $64\times64$. In wall-clock
+the share is larger because the estimate is a chain of matrix--vector products: per training step
+the estimator takes 1.68\,ms of 27.5\,ms on digits (6.1\%) and 0.78\,ms of 6.0\,ms on diabetes
+(13.0\%), measured single-threaded over 200 steps and three seeds per mode. Wall-clock is the one
+number in this section that belongs to the machine rather than to the algorithm.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+task & estimate & median & range & within 5\% \\
+\midrule
+digits & power, 1 iteration & 0.925 & $[0.429, 0.988]$ & 14.3\% \\
+ & power, 2 iterations & 0.945 & $[0.724, 0.999]$ & 39.5\% \\
+ & power, 4 iterations & 0.963 & $[0.815, 1.000]$ & 74.5\% \\
+ & Gershgorin (row sum) & 5.598 & $[2.332, 8.844]$ & 0 \\
+ & Frobenius & 6.825 & $[2.152, 9.758]$ & 0 \\
+diabetes & power, 1 iteration & 0.929 & $[0.335, 1.000]$ & 29.7\% \\
+ & power, 2 iterations & 0.956 & $[0.495, 1.000]$ & 55.8\% \\
+ & power, 4 iterations & 0.977 & $[0.829, 1.000]$ & 84.6\% \\
+ & Gershgorin (row sum) & 4.367 & $[0.993, 6.553]$ & 0.7\% \\
+ & Frobenius & 3.083 & $[1.231, 6.627]$ & 0 \\
+\bottomrule
+\end{tabular}
+\caption{The clamp's estimate divided by the true $\sigma_{\max}$ of the same matrix:
+warm-started power iteration and two free bounds. Values below one under-clamp; the last column
+is the share of intermediates within 5\% of the truth.}
+\label{tab:clampest}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+task & clamp & div./runs & calls [95\% upper] & binds & trim & loss & 1 in \\
+\midrule
+digits & none & 13/25 & 35\,013 & -- & -- & $7.3\times10^{-5}$ & 2\,700 \\
+ & power, 1 & 0/25 & 40\,000 [$9.6\times10^{-5}$] & 28.6\% & 1.01 & $6.4\times10^{-5}$ & -- \\
+ & power, 2 & 0/25 & 40\,000 [$9.6\times10^{-5}$] & 39.2\% & 1.01 & $6.2\times10^{-5}$ & -- \\
+ & power, 4 & 0/25 & 40\,000 [$9.6\times10^{-5}$] & 48.1\% & 1.02 & $6.4\times10^{-5}$ & -- \\
+ & Gershgorin & 0/25 & 40\,000 [$9.6\times10^{-5}$] & 100.0\% & 2.73 & $2.1\times10^{-5}$ & -- \\
+ & Frobenius & 0/25 & 40\,000 [$9.6\times10^{-5}$] & 100.0\% & 2.61 & $2.5\times10^{-5}$ & -- \\
+diabetes & none & 25/25 & 2\,730 & -- & -- & $2.9\times10^{-1}$ & 109 \\
+ & power, 1 & 0/25 & 30\,000 [$1.3\times10^{-4}$] & 27.4\% & 1.02 & $1.65\times10^{-3}$ & -- \\
+ & power, 2 & 0/25 & 30\,000 [$1.3\times10^{-4}$] & 34.6\% & 1.02 & $1.66\times10^{-3}$ & -- \\
+ & power, 4 & 0/25 & 30\,000 [$1.3\times10^{-4}$] & 42.9\% & 1.02 & $1.63\times10^{-3}$ & -- \\
+ & Gershgorin & 0/25 & 30\,000 [$1.3\times10^{-4}$] & 99.1\% & 2.22 & $1.88\times10^{-3}$ & -- \\
+ & Frobenius & 0/25 & 30\,000 [$1.3\times10^{-4}$] & 99.9\% & 2.27 & $2.00\times10^{-3}$ & -- \\
+\bottomrule
+\end{tabular}
+\caption{The clamp at 400 steps and 25 seeds, $p = 4$, $s = 1.01$. ``Binds'' is the share of the
+240,000 (digits) or 180,000 (diabetes) roundings in which the estimate exceeded the edge;
+``trim'' the mean rescaling factor when it did.}
+\label{tab:clamp400}
+\end{table}

@@ -1,0 +1,42 @@
+\section{Limitations and the GPU reproduction}
+\label{sec:limits}
+
+\paragraph{What the emulation does not capture.}
+The kernel rounds the stored state and intermediate to $p$ bits and accumulates in float64.
+Tensor-core GEMMs accumulate in float32 or narrower, in a hardware-specific order and often with
+split-K reductions; fp8 GEMMs need scaling recipes the kernel models only in Table~\ref{tab:fp8}.
+The three alternative kernels of Appendix D
+move $c$ by up to 2.2$\times$ while preserving the $u$-scaling, but none is hardware, and the
+constant is a property of the spectrum family (\S\ref{sec:law}).
+
+\paragraph{What the training experiments do not establish.}
+The CPU runs stop at 0.8M parameters and $3.1\times10^5$ tokens, the GPU runs at 14.36M
+parameters and $4.2\times10^6$ tokens: at those scales a flat loss is expected and is not evidence
+about scale, and the escape mechanism might behave differently in large models, whose momenta have
+different spectra.
+
+\paragraph{A protocol for the GPU reproduction.}
+The predictions are fixed in advance, so that the experiment can falsify them.
+\begin{enumerate}\itemsep0pt
+\item \emph{Kernel replay, no training.} Replay momentum matrices recorded from an fp32 run of a
+GPT-2-small-class model ($\approx1.2\times10^8$ parameters) through the storage emulation, bf16
+GEMMs, fp8 GEMMs with per-tensor scaling and block-scaled formats, and report the hardware error
+over the emulated error at the matching index. H1: with bf16 storage the hardware floor matches the
+emulated $p = 9$ floor within the variants' spread (0.45--1.70$\times$, Table~\ref{tab:variants}),
+not the 1.3--1.7$\times$ larger $p = 8$ floor. H2: the $u$-scaling and the saturation in $K$
+persist, and a refit $c$ lies within 2.2$\times$ of 0.142.
+\item \emph{The escape on hardware.} Run the window census of \S\ref{sec:transformer} with E5M2
+storage at $s = 1.01$ and $s = 1.035$, with and without the clamp. Prediction H3: escapes occur at
+$s = 1.01$, vanish with the clamp, and are lowered but not removed by $s = 1.035$.
+\item \emph{Training at scale.} Train models of about $1.2\times10^8$ and $3.5\times10^8$ parameters
+on about $10^9$ tokens, three seeds per condition, with bf16, E4M3 and E5M2 storage, the two safety
+factors and the clamp.
+\end{enumerate}
+
+\paragraph{What of the protocol has been run.}
+A run on a free T4 (Appendix~\ref{app:gpu}) executed the storage model at $d$ up to 4096 and in
+real CUDA dtypes, and twenty-three training runs at 14M parameters. It confirms the $1/\sqrt{d}$
+normalization, the eightfold gap between bf16 and fp16, and the escape: at $K = 4$ the unclamped
+E2M1 seeds all diverge, clamped E2M1 ends within $+0.23\%$ of exact arithmetic, and the clamp
+leaves E4M3 at the same $K$ unchanged ($+0.0011$). H1--H3 remain untested at the scale they are
+posed for.

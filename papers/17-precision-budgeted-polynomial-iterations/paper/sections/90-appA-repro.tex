@@ -1,0 +1,86 @@
+\clearpage
+\section{Reproducibility}
+\label{app:repro}
+
+Each experiment is one script that writes one JSON file, and the text quotes the JSON. The
+scripts are pure NumPy/SciPy and run on a CPU; the whole sequence takes about five hours on one
+core, two of them for the Transformer of Appendix~\ref{app:transformer}, one more for its window
+census over the full run, and twenty minutes for the momentum ablation. Script names record the
+order in which experiments were run, not the order of the paper's sections. An anonymized
+archive with the scripts, their JSON outputs and logs, the paper's sources, and a checksum
+manifest that pins each result file is provided as supplementary material, so that every table
+can be compared with the code that produced it without re-running it. The scripts of our
+independent re-implementation (Appendix~\ref{app:independent}) are included separately, and the
+notebook of the GPU replication of Appendix~\ref{app:gpu} with them.
+
+\paragraph{Determinism.}
+The momentum sequence of \S\ref{sec:real-momenta} is reproduced bit for bit by rerunning the
+exact-arithmetic trajectory with the same seed (median dynamic range $0.1499$, best validation
+loss $0.6534$, accuracy $0.762$, all identical). The matrix of \S\ref{sec:law} is reproduced by
+seeding NumPy as in the single-step script; its exact error $E_1$ matches to seven digits. The
+1,200-step census writes no wall-clock field, so its JSON is a function of the seeds; wall-clock
+measurements are written to a separate file.
+
+\paragraph{Design generator.}
+The original coefficient generator (a Newton iteration on the equioscillation points of the
+fifth-degree problem) returns non-finite coefficients at five of three hundred grid values of
+$\ell$, between $3.2\times10^{-2}$ and $0.46$. The held-out grid that would have used
+$\ell = 3\times10^{-2}$ checks the design, raises instead of running the kernel with a
+non-finite design, and uses $5\times10^{-2}$ there. Our re-implementation uses a Remez exchange
+and has no such failures in the range we tested.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}
+                >{\raggedright\arraybackslash}p{0.40\linewidth}
+                >{\raggedright\arraybackslash}p{0.16\linewidth}@{}}
+\toprule
+script & what it measures & used in \\
+\midrule
+\texttt{pilot1\_polar\_precision} & exact vs.\ $p$-bit error of several designs & \S\ref{sec:experiments} \\
+\texttt{pilot1c\_precision\_scaling} & error against $K$ at fixed $p$ & \S\ref{sec:experiments} \\
+\texttt{pilot4\_precision\_placement} & two-operand table, equal-cost allocation & \S\ref{sec:bits}, App.~\ref{app:negative} \\
+\texttt{pilot4b\_k1\_separation}, \texttt{pilot4c\_k1\_highdeg} & the same for $K = 1,2,3,6$ and a degree-17 step & App.~\ref{app:negative} \\
+\texttt{pilot5\_lower\_bound}, \texttt{pilot5c\_composition\_design} & single-step LP frontier; design path & App.~\ref{app:negative} \\
+\texttt{pilot5b\_scaling} & $S_{\mathrm{peak}}(\ell)$, $K^\star(\ell)$, plateau constant & Table~\ref{tab:scalelaws} \\
+\texttt{pilot6\_s\_pert}, \texttt{pilot6b\_floor\_constant} & 192-cell comparison of indicators; injected rounding size & \S\ref{sec:floor} \\
+\texttt{pilot7\_pert\_aware\_design} & 37 designs, objective argmin, divergence census & App.~\ref{app:negative} \\
+\texttt{pilot7c\_table1} & law over $p = 4..24$; 90-cell sweeps & Table~\ref{tab:reftable} \\
+\texttt{pilot8\_muon\_mlp}, \texttt{pilot8b\_equilibrium} & coupled Muon runs, frozen replay; subspace/value split & \S\ref{sec:real-momenta} \\
+\texttt{pilot10\_subspace\_theory} & invariance, first-order formula, $C(\ell)$, matrix-free bound & \S\ref{sec:proved} \\
+\texttt{pilot10b\_first\_step\_schedule} & slot profile, 62-cell stopping, 48-cell schedule & \S\ref{sec:rules} \\
+\texttt{pilot11\_momentum\_subspace} & 500 real momenta: two-term formula & \S\ref{sec:real-momenta} \\
+\texttt{pilot12\_arithmetic\_variants} & three other kernels, refit of $c$ & App.~\ref{app:kernel} \\
+\texttt{pilot13\_ell\_sensitivity} & design and stopping under $\hat\ell = \alpha\ell$ & \S\ref{sec:rules} \\
+\texttt{pilot14\_real\_allocation} & graded schedule on real momenta & \S\ref{sec:rules} \\
+\texttt{pilot15\_fp8\_kernel} & E4M3/E5M2 with subnormals and saturation & \S\ref{sec:exp-budget} \\
+\texttt{pilot16\_stats\_and\_lp}, \texttt{pilot18b\_bootstrap} & bootstrap intervals, LP grid convergence, integer DP & Table~\ref{tab:bootstrap} \\
+\texttt{pilot17\_theory\_refinement} & family dependence of $c$, critical safety & \S\ref{sec:limits}, Table~\ref{tab:critical} \\
+\texttt{pilot18\_c\_scaling\_and\_e5m2\_fix} & dimension normalization; four-bit repair sweep & \S\ref{sec:floor}, Table~\ref{tab:repairs} \\
+\texttt{pilot19}, \texttt{pilot20}, \texttt{pilot24} & large-$d$ extrapolation; $2\sqrt{2}$ operator; multiplicity & App.~\ref{app:constant} \\
+\texttt{pilot21\_loss\_phase\_and\_scheduler}, \texttt{pilot21b\_kmin} & kernel inside training; step budget on 80 momenta; sensors & \S\ref{sec:mlp}, \S\ref{sec:exp-budget} \\
+\texttt{pilot22}, \texttt{pilot26} & profile factor $g$; pair-kernel integral & App.~\ref{app:constant} \\
+\texttt{pilot23\_divergence\_mechanism} & window, escape, counterfactuals, loop gain & App.~\ref{app:escape} \\
+\texttt{pilot25\_long\_census}, \texttt{pilot25b\_seed\_level} & 1,200 steps $\times$ 25 seeds; seed-level inference & App.~\ref{app:escape} \\
+\texttt{pilot27\_clamp\_cost} & estimator accuracy, clamp census, FLOPs, wall-clock & App.~\ref{app:clamp} \\
+\texttt{pilot28\_transformer\_train} & Transformer: 16 conditions $\times$ 5 seeds & App.~\ref{app:transformer} \\
+\texttt{pilot29}, \texttt{pilot30}, \texttt{pilot31} & window census over seeds, over the run, at momentum 0.90 & App.~\ref{app:transformer} \\
+\texttt{pilot32}, \texttt{pilot32b}, \texttt{pilot32c}, \texttt{pilot32d} & the law on rectangular shapes: 360 cells, strata, the two terms, the shape factor & \S\ref{sec:law}, App.~\ref{app:negative} \\
+\texttt{pilot33}, \texttt{pilot33b} & the 601--1,000-step census on three seeds & Table~\ref{tab:windowhorizon} \\
+\texttt{pilot34\_split\_validation} & five-fold fit and held-out evaluation of $c$ & \S\ref{sec:law} \\
+\texttt{spectral\_factor\_check} & $g(\rho)$ as an operator functional: closed limits, quadrature, the error's own profile & App.~\ref{app:constant} \\
+\texttt{pilot35\_grid\_convergence} & $\Sbar(K)$ against 100--64,000 grid points, both implementations & \S\ref{sec:setting} \\
+\texttt{colab\_gpu\_scaleup} & GPU: $d$ up to 4096, real CUDA dtypes, the first three 14M-parameter runs & App.~\ref{app:gpu} \\
+\texttt{colab\_gpu\_e1\_remaining7} & the seven training runs of that stage the first session did not reach & App.~\ref{app:gpu} \\
+\texttt{colab\_gpu\_e1\_e4m3\_clamp} & the fourth arm (E4M3 with the clamp) and seeds 2--3 of every condition & App.~\ref{app:gpu} \\
+\texttt{colab\_gpu\_e1\_4runs} & the four runs that completed the seed count: E2M1+clamp s3, bf16 s3, fp32 s3, E2M1 s2 & App.~\ref{app:gpu} \\
+\texttt{independent/*} & re-implementation of the design, the kernel and the checks & App.~\ref{app:independent} \\
+\bottomrule
+\end{tabular}
+\caption{Measurement scripts. A cell is one distinct (matrix, precision, step count)
+measurement.}
+\label{tab:scripts}
+\end{table}

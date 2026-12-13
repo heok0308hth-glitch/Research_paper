@@ -1,0 +1,1031 @@
+{
+ "meta": {
+  "device": "Tesla T4",
+  "vram_gb": 14.56,
+  "cc": "7.5",
+  "sm": 40,
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "numpy": "2.4.6",
+  "python": "3.13.18",
+  "tf32": false,
+  "started": "2026-12-10 09:58:19"
+ },
+ "smoke": {
+  "qbits_p2_maxdiff": 0.0,
+  "qbits_p4_maxdiff": 0.0,
+  "qbits_p5_maxdiff": 0.0,
+  "qbits_p8_maxdiff": 0.0,
+  "qbits_p11_maxdiff": 1.9073486328125e-06,
+  "qreal_e4m3_maxrel": 0.0,
+  "qreal_e5m2_maxrel": 0.0,
+  "polar_eigh_vs_svd_rel": 0.00033020100090652704,
+  "polar_vs_exact_ref": 5.406410855357535e-05,
+  "smoke_bf16_err": 0.03690621629357338,
+  "smoke_bf16_finite": true
+ },
+ "e1": {
+  "runs": {
+   "fp4_k4_clamp_s3": {
+    "mode": "fp4_k4_clamp",
+    "seed": 3,
+    "K": 4,
+    "cast": "fp4",
+    "clamp": true,
+    "bits": 10,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.505084991455078
+     ],
+     [
+      200,
+      2.475900948047638
+     ],
+     [
+      300,
+      2.467691421508789
+     ],
+     [
+      400,
+      2.460500180721283
+     ],
+     [
+      500,
+      2.464239716529846
+     ],
+     [
+      514,
+      2.460834264755249
+     ]
+    ],
+    "final_val": 2.460834264755249,
+    "last_train_loss": 2.42075514793396,
+    "tokens": 4210688,
+    "wall_s": 303.01492714881897,
+    "s_per_step": 0.5895232045696868,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 86352,
+    "binds": 27870,
+    "delta_mean": 1.1973647556521676,
+    "delta_max": 1.4393199682235718,
+    "delta_n": 22,
+    "window": {
+     "0": {
+      "n": 1092,
+      "median": 0.9524498739582585,
+      "max": 1.1153509511976267,
+      "frac_gt_101": 0.08058608058608059
+     },
+     "1": {
+      "n": 1092,
+      "median": 0.9066170333678225,
+      "max": 2.1744367597941965,
+      "frac_gt_101": 0.21794871794871795
+     },
+     "2": {
+      "n": 1092,
+      "median": 1.0561081567721065,
+      "max": 13.285523180100194,
+      "frac_gt_101": 0.7939560439560439
+     },
+     "3": {
+      "n": 1092,
+      "median": 0.9337150631618484,
+      "max": 2.267320967067452,
+      "frac_gt_101": 0.07967032967032966
+     }
+    }
+   },
+   "bf16_s3": {
+    "mode": "bf16",
+    "seed": 3,
+    "K": 6,
+    "cast": "bf16",
+    "clamp": false,
+    "bits": 56,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.4886594414711
+     ],
+     [
+      200,
+      2.4724050760269165
+     ],
+     [
+      300,
+      2.4544386863708496
+     ],
+     [
+      400,
+      2.448745608329773
+     ],
+     [
+      500,
+      2.437832832336426
+     ],
+     [
+      514,
+      2.4338676929473877
+     ]
+    ],
+    "final_val": 2.4338676929473877,
+    "last_train_loss": 2.3954339027404785,
+    "tokens": 4210688,
+    "wall_s": 198.3087387084961,
+    "s_per_step": 0.3858146667480469,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 0.043122763660821045,
+    "delta_max": 0.05676081404089928,
+    "delta_n": 22
+   },
+   "ns32_s3": {
+    "mode": "ns32",
+    "seed": 3,
+    "K": 6,
+    "cast": "fp32",
+    "clamp": false,
+    "bits": 168,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.4949920177459717
+     ],
+     [
+      200,
+      2.4717695713043213
+     ],
+     [
+      300,
+      2.458542227745056
+     ],
+     [
+      400,
+      2.4539524912834167
+     ],
+     [
+      500,
+      2.4558590054512024
+     ],
+     [
+      514,
+      2.458688974380493
+     ]
+    ],
+    "final_val": 2.458688974380493,
+    "last_train_loss": 2.419027805328369,
+    "tokens": 4210688,
+    "wall_s": 179.85977983474731,
+    "s_per_step": 0.34992175065125936,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 0.0,
+    "delta_max": 0.0,
+    "delta_n": 22
+   },
+   "fp4_k4_noclamp_s2": {
+    "mode": "fp4_k4_noclamp",
+    "seed": 2,
+    "K": 4,
+    "cast": "fp4",
+    "clamp": false,
+    "bits": 10,
+    "steps_run": 177,
+    "finished": false,
+    "budget_stopped": false,
+    "div_step": 177,
+    "val_curve": [
+     [
+      100,
+      3.143715262413025
+     ]
+    ],
+    "final_val": 3.143715262413025,
+    "last_train_loss": null,
+    "tokens": 1449984,
+    "wall_s": 81.11282396316528,
+    "s_per_step": 0.45826454216477563,
+    "params": 14362368,
+    "muon_calls": 7434,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 1.524002730846405,
+    "delta_max": 2.6578376293182373,
+    "delta_n": 8
+   }
+  },
+  "corpus": {
+   "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+   "name": "wikitext-103-raw (byte-level)",
+   "train_tokens": 15680000,
+   "val_tokens": 320000,
+   "encoding": "utf-8 bytes, vocab 256",
+   "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+  },
+  "config": {
+   "CFG": {
+    "d": 384,
+    "nh": 6,
+    "L": 6,
+    "d_ff": 1536,
+    "T": 256,
+    "B": 32,
+    "eps": 1e-05,
+    "n_val": 4,
+    "V": 256
+   },
+   "LR_MUON": 0.02,
+   "LR_ADAM": 0.006,
+   "MOM": 0.95,
+   "modes": {
+    "ns32": {
+     "K": 6,
+     "cast": "fp32",
+     "clamp": false
+    },
+    "bf16": {
+     "K": 6,
+     "cast": "bf16",
+     "clamp": false
+    },
+    "e4m3_k4": {
+     "K": 4,
+     "cast": "e4m3",
+     "clamp": false
+    },
+    "e4m3_k4_clamp": {
+     "K": 4,
+     "cast": "e4m3",
+     "clamp": true
+    },
+    "fp4_k4_clamp": {
+     "K": 4,
+     "cast": "fp4",
+     "clamp": true
+    },
+    "fp4_k4_noclamp": {
+     "K": 4,
+     "cast": "fp4",
+     "clamp": false
+    }
+   },
+   "ell0": 0.01,
+   "cushion": 0.02,
+   "safety": 1.01,
+   "cert": 0.142,
+   "params": 14362368,
+   "muon": "momentum 0.95 Nesterov, lr = 0.02*0.2*sqrt(max shape)",
+   "dtype": "model fp32; only the NS orbit storage is quantised"
+  },
+  "probe": {
+   "steps": 25,
+   "seconds": 8.412214279174805,
+   "s_per_step": 0.3364885711669922,
+   "chosen_steps": 514
+  },
+  "steps": 514,
+  "planned": [
+   "fp4_k4_clamp_s3",
+   "bf16_s3",
+   "ns32_s3",
+   "fp4_k4_noclamp_s2"
+  ],
+  "new_runs": {
+   "experiment": "E1 runs 16 finished: the fourth E2M1+clamp seed, the fourth fp32 and bf16 seeds, and the third E2M1 no-clamp seed",
+   "steps": 514,
+   "params": 14362368,
+   "corpus": {
+    "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+    "name": "wikitext-103-raw (byte-level)",
+    "train_tokens": 15680000,
+    "val_tokens": 320000,
+    "encoding": "utf-8 bytes, vocab 256",
+    "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+   },
+   "device": {
+    "device": "Tesla T4",
+    "vram_gb": 14.56,
+    "cc": "7.5",
+    "sm": 40,
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "numpy": "2.4.6",
+    "python": "3.13.18",
+    "tf32": false,
+    "started": "2026-12-10 09:58:19"
+   },
+   "planned": [
+    "fp4_k4_clamp_s3",
+    "bf16_s3",
+    "ns32_s3",
+    "fp4_k4_noclamp_s2"
+   ],
+   "rows": [
+    {
+     "run": "bf16_s3",
+     "mode": "bf16",
+     "seed": 3,
+     "source": "this session",
+     "arithmetic": "bf16, K=6",
+     "val": 2.4338676929473877,
+     "steps": 514,
+     "delta": 0.043122763660821045,
+     "delta_max": 0.05676081404089928,
+     "binds": 0,
+     "clamp_calls": 0,
+     "wall_s": 198.3,
+     "tokens": 4210688,
+     "finished": true,
+     "div_step": null,
+     "last_train": 2.3954339027404785,
+     "val_curve": [
+      [
+       100,
+       2.4886594414711
+      ],
+      [
+       200,
+       2.4724050760269165
+      ],
+      [
+       300,
+       2.4544386863708496
+      ],
+      [
+       400,
+       2.448745608329773
+      ],
+      [
+       500,
+       2.437832832336426
+      ],
+      [
+       514,
+       2.4338676929473877
+      ]
+     ],
+     "window": null
+    },
+    {
+     "run": "fp4_k4_clamp_s3",
+     "mode": "fp4_k4_clamp",
+     "seed": 3,
+     "source": "this session",
+     "arithmetic": "e2m1(fm4), K=4, clamp",
+     "val": 2.460834264755249,
+     "steps": 514,
+     "delta": 1.1973647556521676,
+     "delta_max": 1.4393199682235718,
+     "binds": 27870,
+     "clamp_calls": 86352,
+     "wall_s": 303.0,
+     "tokens": 4210688,
+     "finished": true,
+     "div_step": null,
+     "last_train": 2.42075514793396,
+     "val_curve": [
+      [
+       100,
+       2.505084991455078
+      ],
+      [
+       200,
+       2.475900948047638
+      ],
+      [
+       300,
+       2.467691421508789
+      ],
+      [
+       400,
+       2.460500180721283
+      ],
+      [
+       500,
+       2.464239716529846
+      ],
+      [
+       514,
+       2.460834264755249
+      ]
+     ],
+     "window": {
+      "0": {
+       "n": 1092,
+       "median": 0.9524498739582585,
+       "max": 1.1153509511976267,
+       "frac_gt_101": 0.08058608058608059
+      },
+      "1": {
+       "n": 1092,
+       "median": 0.9066170333678225,
+       "max": 2.1744367597941965,
+       "frac_gt_101": 0.21794871794871795
+      },
+      "2": {
+       "n": 1092,
+       "median": 1.0561081567721065,
+       "max": 13.285523180100194,
+       "frac_gt_101": 0.7939560439560439
+      },
+      "3": {
+       "n": 1092,
+       "median": 0.9337150631618484,
+       "max": 2.267320967067452,
+       "frac_gt_101": 0.07967032967032966
+      }
+     }
+    },
+    {
+     "run": "fp4_k4_noclamp_s2",
+     "mode": "fp4_k4_noclamp",
+     "seed": 2,
+     "source": "this session",
+     "arithmetic": "e2m1(fm4), K=4, no clamp",
+     "val": 3.143715262413025,
+     "steps": 177,
+     "delta": 1.524002730846405,
+     "delta_max": 2.6578376293182373,
+     "binds": 0,
+     "clamp_calls": 0,
+     "wall_s": 81.1,
+     "tokens": 1449984,
+     "finished": false,
+     "div_step": 177,
+     "last_train": null,
+     "val_curve": [
+      [
+       100,
+       3.143715262413025
+      ]
+     ],
+     "window": null
+    },
+    {
+     "run": "ns32_s3",
+     "mode": "ns32",
+     "seed": 3,
+     "source": "this session",
+     "arithmetic": "fp32, K=6",
+     "val": 2.458688974380493,
+     "steps": 514,
+     "delta": 0.0,
+     "delta_max": 0.0,
+     "binds": 0,
+     "clamp_calls": 0,
+     "wall_s": 179.9,
+     "tokens": 4210688,
+     "finished": true,
+     "div_step": null,
+     "last_train": 2.419027805328369,
+     "val_curve": [
+      [
+       100,
+       2.4949920177459717
+      ],
+      [
+       200,
+       2.4717695713043213
+      ],
+      [
+       300,
+       2.458542227745056
+      ],
+      [
+       400,
+       2.4539524912834167
+      ],
+      [
+       500,
+       2.4558590054512024
+      ],
+      [
+       514,
+       2.458688974380493
+      ]
+     ],
+     "window": null
+    }
+   ],
+   "by_mode": {
+    "bf16": {
+     "arithmetic": "bf16, K=6",
+     "n": 1,
+     "n_finished": 1,
+     "vals": [
+      2.4338676929473877
+     ],
+     "mean": 2.4338676929473877,
+     "sd": null,
+     "delta": [
+      0.043122763660821045
+     ],
+     "binds": [
+      0
+     ],
+     "clamp_calls": [
+      0
+     ],
+     "wall": [
+      198.3
+     ],
+     "binds_total": 0,
+     "window": [
+      null
+     ],
+     "penalty_vs_ns32": -0.02482128143310547,
+     "relative": -0.010095331980475297
+    },
+    "fp4_k4_clamp": {
+     "arithmetic": "e2m1(fm4), K=4, clamp",
+     "n": 1,
+     "n_finished": 1,
+     "vals": [
+      2.460834264755249
+     ],
+     "mean": 2.460834264755249,
+     "sd": null,
+     "delta": [
+      1.1973647556521676
+     ],
+     "binds": [
+      27870
+     ],
+     "clamp_calls": [
+      86352
+     ],
+     "wall": [
+      303.0
+     ],
+     "binds_total": 27870,
+     "window": [
+      {
+       "0": {
+        "n": 1092,
+        "median": 0.9524498739582585,
+        "max": 1.1153509511976267,
+        "frac_gt_101": 0.08058608058608059
+       },
+       "1": {
+        "n": 1092,
+        "median": 0.9066170333678225,
+        "max": 2.1744367597941965,
+        "frac_gt_101": 0.21794871794871795
+       },
+       "2": {
+        "n": 1092,
+        "median": 1.0561081567721065,
+        "max": 13.285523180100194,
+        "frac_gt_101": 0.7939560439560439
+       },
+       "3": {
+        "n": 1092,
+        "median": 0.9337150631618484,
+        "max": 2.267320967067452,
+        "frac_gt_101": 0.07967032967032966
+       }
+      }
+     ],
+     "penalty_vs_ns32": 0.0021452903747558594,
+     "relative": 0.0008725342640365508
+    },
+    "fp4_k4_noclamp": {
+     "arithmetic": "e2m1(fm4), K=4, no clamp",
+     "n": 1,
+     "n_finished": 0,
+     "vals": [
+      3.143715262413025
+     ],
+     "mean": 3.143715262413025,
+     "sd": null,
+     "delta": [
+      1.524002730846405
+     ],
+     "binds": [
+      0
+     ],
+     "clamp_calls": [
+      0
+     ],
+     "wall": [
+      81.1
+     ],
+     "binds_total": 0,
+     "window": [
+      null
+     ],
+     "penalty_vs_ns32": 0.6850262880325317,
+     "relative": 0.2786144547645093
+    },
+    "ns32": {
+     "arithmetic": "fp32, K=6",
+     "n": 1,
+     "n_finished": 1,
+     "vals": [
+      2.458688974380493
+     ],
+     "mean": 2.458688974380493,
+     "sd": null,
+     "delta": [
+      0.0
+     ],
+     "binds": [
+      0
+     ],
+     "clamp_calls": [
+      0
+     ],
+     "wall": [
+      179.9
+     ],
+     "binds_total": 0,
+     "window": [
+      null
+     ],
+     "penalty_vs_ns32": 0.0,
+     "relative": 0.0
+    }
+   },
+   "note": "Measured in this notebook on a fresh T4 runtime. Same corpus, model, optimiser hyper-parameters, K and quantiser as the nineteen E1 runs of rounds 14-15; each row differs from its neighbours only in seed."
+  }
+ },
+ "summary": {
+  "E1_new_runs": {
+   "experiment": "E1 runs 16 finished: the fourth E2M1+clamp seed, the fourth fp32 and bf16 seeds, and the third E2M1 no-clamp seed",
+   "steps": 514,
+   "params": 14362368,
+   "corpus": {
+    "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+    "name": "wikitext-103-raw (byte-level)",
+    "train_tokens": 15680000,
+    "val_tokens": 320000,
+    "encoding": "utf-8 bytes, vocab 256",
+    "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+   },
+   "device": {
+    "device": "Tesla T4",
+    "vram_gb": 14.56,
+    "cc": "7.5",
+    "sm": 40,
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "numpy": "2.4.6",
+    "python": "3.13.18",
+    "tf32": false,
+    "started": "2026-12-10 09:58:19"
+   },
+   "planned": [
+    "fp4_k4_clamp_s3",
+    "bf16_s3",
+    "ns32_s3",
+    "fp4_k4_noclamp_s2"
+   ],
+   "rows": [
+    {
+     "run": "bf16_s3",
+     "mode": "bf16",
+     "seed": 3,
+     "source": "this session",
+     "arithmetic": "bf16, K=6",
+     "val": 2.4338676929473877,
+     "steps": 514,
+     "delta": 0.043122763660821045,
+     "delta_max": 0.05676081404089928,
+     "binds": 0,
+     "clamp_calls": 0,
+     "wall_s": 198.3,
+     "tokens": 4210688,
+     "finished": true,
+     "div_step": null,
+     "last_train": 2.3954339027404785,
+     "val_curve": [
+      [
+       100,
+       2.4886594414711
+      ],
+      [
+       200,
+       2.4724050760269165
+      ],
+      [
+       300,
+       2.4544386863708496
+      ],
+      [
+       400,
+       2.448745608329773
+      ],
+      [
+       500,
+       2.437832832336426
+      ],
+      [
+       514,
+       2.4338676929473877
+      ]
+     ],
+     "window": null
+    },
+    {
+     "run": "fp4_k4_clamp_s3",
+     "mode": "fp4_k4_clamp",
+     "seed": 3,
+     "source": "this session",
+     "arithmetic": "e2m1(fm4), K=4, clamp",
+     "val": 2.460834264755249,
+     "steps": 514,
+     "delta": 1.1973647556521676,
+     "delta_max": 1.4393199682235718,
+     "binds": 27870,
+     "clamp_calls": 86352,
+     "wall_s": 303.0,
+     "tokens": 4210688,
+     "finished": true,
+     "div_step": null,
+     "last_train": 2.42075514793396,
+     "val_curve": [
+      [
+       100,
+       2.505084991455078
+      ],
+      [
+       200,
+       2.475900948047638
+      ],
+      [
+       300,
+       2.467691421508789
+      ],
+      [
+       400,
+       2.460500180721283
+      ],
+      [
+       500,
+       2.464239716529846
+      ],
+      [
+       514,
+       2.460834264755249
+      ]
+     ],
+     "window": {
+      "0": {
+       "n": 1092,
+       "median": 0.9524498739582585,
+       "max": 1.1153509511976267,
+       "frac_gt_101": 0.08058608058608059
+      },
+      "1": {
+       "n": 1092,
+       "median": 0.9066170333678225,
+       "max": 2.1744367597941965,
+       "frac_gt_101": 0.21794871794871795
+      },
+      "2": {
+       "n": 1092,
+       "median": 1.0561081567721065,
+       "max": 13.285523180100194,
+       "frac_gt_101": 0.7939560439560439
+      },
+      "3": {
+       "n": 1092,
+       "median": 0.9337150631618484,
+       "max": 2.267320967067452,
+       "frac_gt_101": 0.07967032967032966
+      }
+     }
+    },
+    {
+     "run": "fp4_k4_noclamp_s2",
+     "mode": "fp4_k4_noclamp",
+     "seed": 2,
+     "source": "this session",
+     "arithmetic": "e2m1(fm4), K=4, no clamp",
+     "val": 3.143715262413025,
+     "steps": 177,
+     "delta": 1.524002730846405,
+     "delta_max": 2.6578376293182373,
+     "binds": 0,
+     "clamp_calls": 0,
+     "wall_s": 81.1,
+     "tokens": 1449984,
+     "finished": false,
+     "div_step": 177,
+     "last_train": null,
+     "val_curve": [
+      [
+       100,
+       3.143715262413025
+      ]
+     ],
+     "window": null
+    },
+    {
+     "run": "ns32_s3",
+     "mode": "ns32",
+     "seed": 3,
+     "source": "this session",
+     "arithmetic": "fp32, K=6",
+     "val": 2.458688974380493,
+     "steps": 514,
+     "delta": 0.0,
+     "delta_max": 0.0,
+     "binds": 0,
+     "clamp_calls": 0,
+     "wall_s": 179.9,
+     "tokens": 4210688,
+     "finished": true,
+     "div_step": null,
+     "last_train": 2.419027805328369,
+     "val_curve": [
+      [
+       100,
+       2.4949920177459717
+      ],
+      [
+       200,
+       2.4717695713043213
+      ],
+      [
+       300,
+       2.458542227745056
+      ],
+      [
+       400,
+       2.4539524912834167
+      ],
+      [
+       500,
+       2.4558590054512024
+      ],
+      [
+       514,
+       2.458688974380493
+      ]
+     ],
+     "window": null
+    }
+   ],
+   "by_mode": {
+    "bf16": {
+     "arithmetic": "bf16, K=6",
+     "n": 1,
+     "n_finished": 1,
+     "vals": [
+      2.4338676929473877
+     ],
+     "mean": 2.4338676929473877,
+     "sd": null,
+     "delta": [
+      0.043122763660821045
+     ],
+     "binds": [
+      0
+     ],
+     "clamp_calls": [
+      0
+     ],
+     "wall": [
+      198.3
+     ],
+     "binds_total": 0,
+     "window": [
+      null
+     ],
+     "penalty_vs_ns32": -0.02482128143310547,
+     "relative": -0.010095331980475297
+    },
+    "fp4_k4_clamp": {
+     "arithmetic": "e2m1(fm4), K=4, clamp",
+     "n": 1,
+     "n_finished": 1,
+     "vals": [
+      2.460834264755249
+     ],
+     "mean": 2.460834264755249,
+     "sd": null,
+     "delta": [
+      1.1973647556521676
+     ],
+     "binds": [
+      27870
+     ],
+     "clamp_calls": [
+      86352
+     ],
+     "wall": [
+      303.0
+     ],
+     "binds_total": 27870,
+     "window": [
+      {
+       "0": {
+        "n": 1092,
+        "median": 0.9524498739582585,
+        "max": 1.1153509511976267,
+        "frac_gt_101": 0.08058608058608059
+       },
+       "1": {
+        "n": 1092,
+        "median": 0.9066170333678225,
+        "max": 2.1744367597941965,
+        "frac_gt_101": 0.21794871794871795
+       },
+       "2": {
+        "n": 1092,
+        "median": 1.0561081567721065,
+        "max": 13.285523180100194,
+        "frac_gt_101": 0.7939560439560439
+       },
+       "3": {
+        "n": 1092,
+        "median": 0.9337150631618484,
+        "max": 2.267320967067452,
+        "frac_gt_101": 0.07967032967032966
+       }
+      }
+     ],
+     "penalty_vs_ns32": 0.0021452903747558594,
+     "relative": 0.0008725342640365508
+    },
+    "fp4_k4_noclamp": {
+     "arithmetic": "e2m1(fm4), K=4, no clamp",
+     "n": 1,
+     "n_finished": 0,
+     "vals": [
+      3.143715262413025
+     ],
+     "mean": 3.143715262413025,
+     "sd": null,
+     "delta": [
+      1.524002730846405
+     ],
+     "binds": [
+      0
+     ],
+     "clamp_calls": [
+      0
+     ],
+     "wall": [
+      81.1
+     ],
+     "binds_total": 0,
+     "window": [
+      null
+     ],
+     "penalty_vs_ns32": 0.6850262880325317,
+     "relative": 0.2786144547645093
+    },
+    "ns32": {
+     "arithmetic": "fp32, K=6",
+     "n": 1,
+     "n_finished": 1,
+     "vals": [
+      2.458688974380493
+     ],
+     "mean": 2.458688974380493,
+     "sd": null,
+     "delta": [
+      0.0
+     ],
+     "binds": [
+      0
+     ],
+     "clamp_calls": [
+      0
+     ],
+     "wall": [
+      179.9
+     ],
+     "binds_total": 0,
+     "window": [
+      null
+     ],
+     "penalty_vs_ns32": 0.0,
+     "relative": 0.0
+    }
+   },
+   "note": "Measured in this notebook on a fresh T4 runtime. Same corpus, model, optimiser hyper-parameters, K and quantiser as the nineteen E1 runs of rounds 14-15; each row differs from its neighbours only in seed."
+  }
+ }
+}

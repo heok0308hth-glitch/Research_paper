@@ -1,0 +1,11 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Minimax coefficients for polar iterations are optimal in exact arithmetic; with low-precision
+storage the iteration acquires a floor that can be located exactly and bounded to first order, but
+whose size is only predicted by a calibrated law: exact steps never touch the singular subspaces,
+so the floor is a subspace error created by rounding whose cast part survives every later step,
+and its size follows $c\,u\,\Sbar(K)$ with one factor for rectangular shapes and a constant refit
+per kernel. In the emulation the safety factor is a margin against escapes, the fifth step reaches
+the plateau, and mixing precisions pays only inside a narrow window. Whether this holds on tensor
+cores and at Muon's scale, \S\ref{sec:limits} sets up; this paper does not answer.

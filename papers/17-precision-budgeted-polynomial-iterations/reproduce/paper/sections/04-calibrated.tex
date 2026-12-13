@@ -1,0 +1,129 @@
+\section{What is calibrated}
+\label{sec:calibrated}
+
+\subsection{The two-term law}
+\label{sec:law}
+
+\begin{empiricallaw}[Two-term law; calibrated, not proved]
+\label{law:two-term}
+For a design with exact error $E_K$ and prefix-maximal sensitivity $\Sbar(K)$, run in the
+storage model at index $p$ ($u = 2^{-p}$) with an exponent range that does not bind, on an
+$m\times n$ matrix with $m \ge n$,
+\begin{equation}
+\mathrm{err} \approx J(K) := E_K + c\,u\,\Sbar(K)\,\bigl(1 + \lambda\,\ind{m>n}\bigr),
+\qquad c = 0.142,\quad \lambda = 0.91.
+\label{eq:law}
+\end{equation}
+\end{empiricallaw}
+
+\paragraph{Calibration and validation.}
+The constant was fitted on the square synthetic family of \S\ref{sec:protocol}. Across its 192
+conditions the predicted/measured ratio runs from 0.63 to 1.46: 191 of the 192 cells lie within a
+factor 1.6 of the measurement and the worst is 1.60, at the rounding boundary (median 1.01, 95\% CI
+[1.00, 1.02]). Past the stopping point, on a sweep of
+$\ell \in [10^{-4},10^{-1}]$ and $p \in [4,24]$ with 90 cells per dimension, the measurement lies
+within 0.76--1.46$\times$ of the prediction, at a median predicted/measured ratio of 1.11 (95\% CI
+[1.07, 1.14]) at $d = 64$ and 1.10 ([1.08, 1.13]) at $d = 128$. On the reference cell
+($\ell = 10^{-3}$, $d = 64$, $K = 6$; $E_6 = 1.623\times10^{-3}$, $\Sbar(6) = 609.6$) the ratio over
+$p = 6,\dots,24$ is 0.82--1.34 (Table~\ref{tab:reftable}); the reference step counts sit at the interior minimum of
+$J$, where the floor dominates for $p \le 8$ and the exact error for $p \ge 20$.
+
+\paragraph{Fitted and held out.}
+The 192 conditions are not one fitting set reported on itself: in five folds, with $c$ fitted by
+least squares in log space on four and evaluated on the fifth, the fitted constant is
+$c = 0.1572 \pm 0.0008$ ([0.1565, 0.1585]) and the held-out fold is within a factor 1.6 in
+97.4--100\% of cells (mean 97.9\%, median predicted/measured 1.02--1.04). The published
+$c = 0.142$ is the relative-least-squares fit (0.1426) and does the same without refitting
+(97.4--100\%, median 1.00--1.03), so the residual factor 1.6 is not an artefact of one fitting set
+--- while $c$ itself follows the objective: 0.1426 relative, 0.1572 in log space, and the
+cell-wise implied constant has median 0.113. What the split does not validate is the other
+shapes: out of family, and without the shape factor below, the law predicts a median 0.43 of the
+rectangular measurement, i.e.\ it is optimistic by a factor 2.3 there.
+
+\paragraph{Shape: one measured factor.}
+The law scalarizes the rounding into $u\Sbar(K)$, and that step is what fails on $m > n$. On 360
+synthetic cells over six shapes (\S\ref{sec:synthetic}), 43 floor-dominated cells are square and
+80 rectangular. The published law is accurate on the square ones (predicted/measured median
+0.82, within 1.6 in all 43) and optimistic on the rectangular ones (median 0.43, within 1.6 in
+none), and the implied constant is $0.331$ rectangular against $0.173$ square, a ratio of 1.91.
+The cause is in \eqref{eq:firstorder}: for square matrices the $(I-UU^\top)$ term is identically
+zero, while for rectangular ones it carries 3.74 times the in-range term and grows like
+$\sqrt{2}\norm{E}_2/\ell$, so the floor is set by the rotation of the column space and $u$ alone
+no longer sizes it. With $\lambda = 0.91$ --- the measured ratio minus one, fitted on these same
+123 cells --- all 123 lie within a factor 1.6 of the measurement (median 0.82, range 0.67--1.29;
+the per-shape breakdown is in Appendix C). The factor is not tuned to the reported cells: refitting
+it on four folds of the 123 and evaluating on the fifth gives $\lambda = 0.897$--$0.915$ and keeps
+every held-out cell within 1.6 in all five folds. One factor suffices: the four rectangular shapes of the family (aspect
+ratios 2 and 4) give implied constants of 0.319--0.367, within 11\% of the median.
+
+
+\paragraph{What the law is not.}
+It is not a bound: the proved envelope of the same shape (Proposition~\ref{prop:envelope}) is two
+orders of magnitude larger, and the factor between them is a cancellation property of the data.
+Nor is $c$ a property of the design alone: across a 37-design family the implied
+$(\mathrm{err}-E_K)/(u\Sbar)$ ranges from $-0.08$ to $0.30$ (Appendix C), and three other kernel arithmetics (float32 accumulation, rounding after every
+product, stochastic rounding) keep the $u$-scaling and the $K$-dependence but move $c$ by up to
+2.2$\times$ (Appendix D). Within the reference design family $c$ is stable enough to use; across
+designs it is not, and we do not use the law for design comparison. A user of a different kernel
+should refit $c$: eight runs suffice to predict a held-out grid to 0.58--1.19$\times$ (median
+0.85). Nor does the law design: its argmin over the coefficients lies on the boundary of the search
+space and is 1.58$\times$ worse than the reference design at $p = 8$ (Appendix C).
+
+\subsection{The size of the subspace floor}
+\label{sec:floor}
+
+\begin{observation}[The first-order formula predicts the floor; measured]
+\label{obs:floor}
+Evaluated with the actual cast perturbation $E = q_p(\hat{M}) - \hat{M}$,
+Theorem~\ref{thm:firstorder} predicts the measured subspace error within 10\% in 52 of 54 square
+synthetic cells (Table~\ref{tab:casttable}). The two cells outside are one that saturates at
+$\mathrm{sub}_{\mathrm{err}} = 2$ (a reversed polar factor) and one 15\% above its prediction. On the
+same 123 floor-dominated cells of the rectangular sweep the two-term formula needs no fitted
+constant and predicts the measurement at a median 0.93 (range 0.77--1.20), 0.89 square and 0.94
+rectangular. On the 500 rectangular momentum matrices of \S\ref{sec:real-momenta} it is within
+0.6\% in all 500 cells at $p = 8$ and within 0.1\% at $p = 16$; the in-range term alone gives
+0.35$\times$ the measurement.
+\end{observation}
+
+A spectrum-only proxy explains most of the floor's size. For an exchangeable perturbation with
+entry rms $\hat{v} = \norm{\hat{M}}_F/\sqrt{3d}$ the first term of \eqref{eq:firstorder} has norm
+$2\sqrt{2}\,\hat{v}\norm{W}_F/\sqrt{d}$; divided by this proxy, the measured floor is a median
+$6.07\,u$ over 240 cells (95\% CI [5.98, 6.14]) and $6.04\,u$ on
+64 held-out cells (Table~\ref{tab:floorconst}). The constant factors as
+$6.07 = 1.471 \times 2\sqrt{2} \times 1.46$. The first factor is the cast rms relative to
+$u/\sqrt{3}$: for a log-uniform mantissa on $[\tfrac12,1)$, $\mathbb{E}[m^{-2}] = 3/(2\ln 2)$ and
+$\sqrt{3/(2\ln 2)} = 1.471$ reproduces it to 0.6\%; the second is the norm of the operator
+$T(e_{ij}) = (\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$ of Theorem~\ref{thm:firstorder} on an
+exchangeable perturbation; the third is $g(\rho)\,m$, where $g$ is a functional of the spectrum
+alone, the peak-to-mean ratio $\sqrt{\lambda_{\max}(T_\rho)/\langle T_\rho\rangle}$ of the
+pair-kernel operator, with two limits in closed form, the second up to the quadrature value of
+$\lambda(\infty)$: $g \to a^{-1/2}$
+at a corner of mass $a$ ($\sqrt2$ for two-plateau) and $g \approx 0.771\sqrt{\ln(1/\ell)}$ for a log-uniform spectrum, which
+reproduce the measured 1.66 and 2.03 within 0.2\% and 1.23 to 4.5\%. The residual $m$ (median
+1.11) is the non-commutation of the cast error, not a loop multiplicity: the same-rms Gaussian
+reproduces the cast's response to 1.00--1.37 across spectra (Appendix E). With
+$C(\rho) = 4.161\,g(\rho)\,m$ the ratio of the two families follows from $g$ alone: 1.17--1.26 for
+the two widths the T4 ran at $\ell = 10^{-2}$ and 1.43--1.52 at $\ell = 10^{-3}$ (quadrature to
+realized norm), on the realized norm it measures 1.36 on the matched cells and 1.50 on
+the pooled medians.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig1-ratchet-floor}
+\caption{Why the law uses the prefix maximum. Both panels are the independent
+re-implementation of Appendix J. (a) Prefix sensitivities of the $K = 7$ reference design at
+$\ell = 10^{-3}$: $S(t)$ peaks at $t = 5$ and the Newton-type seventh step collapses it.
+(b) Measured floor at $d = 64$ (median over six matrices) for $p = 8$ and $p = 11$, against the
+law with $\Sbar(K)$ (dashed) and with the terminal value $\max\{1,S(K)\}$ (dotted); the latter
+falls by three decades while the floor stays flat.}
+\label{fig:ratchet}
+\end{figure}
+
+\subsection{Margins}
+\label{sec:margins}
+The safety factor is the remaining constant, and it is a policy rather than a measurement:
+multiplying the argument of each step by $1/s$ lowers that step's upper edge, so $s$ buys tolerance
+of a start that is slightly too large, not a smaller floor. In the kernel at $p = 4$ the largest
+excess $\delta^\star$ of the starting top singular value for which the six-step orbit stays below 10
+is 0.0075 at $s = 1.01$ and 0.048 at $s = 1.035$ (0.010 and 0.035 at $p = 5$);
+\S\ref{sec:mlp} measures what that tolerance is worth end to end.

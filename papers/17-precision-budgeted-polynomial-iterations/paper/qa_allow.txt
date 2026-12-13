@@ -1,0 +1,1 @@
+# project terms the spell checker does not know (one per line)

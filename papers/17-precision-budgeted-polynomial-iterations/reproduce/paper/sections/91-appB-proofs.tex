@@ -1,0 +1,96 @@
+\clearpage
+\section{Proofs and supporting derivations}
+\label{app:proofs}
+
+\paragraph{The sign condition in Lemma~\ref{lem:exact}.}
+If $p(\sigma_i) < 0$, then $P(X) = U\operatorname{diag}(p(\sigma_i))V^\top$ and
+$\polar(P(X)) = U\operatorname{diag}(\operatorname{sgn} p(\sigma_i))V^\top$: the corresponding
+column of $U$ is reversed. The invariance is a statement about the sign of the polynomial on
+the window, not about its monotonicity.
+
+\paragraph{Proof of Corollary~\ref{cor:cast}.}
+Apply Lemma~\ref{lem:exact} to $\hat{X}_0$ and each exact step in turn. For rounded steps,
+write each stored iterate as the exact image of the previous one plus a rounding; by
+Lemma~\ref{lem:exact} the exact part leaves the polar factor of its argument unchanged, so any
+change of polar between consecutive iterates is due to that step's roundings.
+
+\paragraph{Proof of Theorem~\ref{thm:firstorder}.}
+First consider $E$ with $(I - UU^\top)E = 0$, so that $E = UFV^\top$. Perturb
+$\Sigma \to \Sigma + tF$ and write the first-order SVD as
+$(I + t\Omega_u)(\Sigma + tD)(I + t\Omega_v)^\top$ with $\Omega_u, \Omega_v$ skew and $D$
+diagonal. Matching off-diagonal entries gives the Sylvester equation
+$(\Omega_u - \Omega_v)_{ij} = (F_{ij} - F_{ji})/(\sigma_i + \sigma_j)$, which is well posed
+even when singular values coincide, unlike the term-by-term expansion of individual singular
+vectors; the polar factor is then
+$(I + t\Omega_u)(I + t\Omega_v)^\top = I + t(\Omega_u - \Omega_v) + O(t^2)$ in these
+coordinates, which gives the first term. For the complement, note first that
+$\hat{M}^\top P^\perp E = 0$, so a perturbation outside $\mathrm{range}(U)$ produces no
+first-order in-range effect; this is why the two channels are separate. With
+$\polar(A) = A(A^\top A)^{-1/2}$, $A = \hat{M} + E$ and $P^\perp = I - UU^\top$,
+$P^\perp\hat{M} = 0$, so
+$P^\perp\polar(\hat{M}+E) = P^\perp E(\hat{M}^\top\hat{M})^{-1/2} + O(\norm{E}^2)$, which is
+the second term. The two parts add to first order because they live in orthogonal subspaces.
+
+\paragraph{Proof of Proposition~\ref{prop:li}.}
+The inequality for square nonsingular matrices and every unitarily invariant norm is the main
+result of \citet{li1995}. By Weyl's inequality
+$\sigma_{\min}(q_p(\hat{M})) \ge \ell - \norm{E}_2$, so the denominator is at least
+$2\ell - \norm{E}_2$. Power iteration on $E^\top E$ reproduces the SVD value of $\norm{E}_2$ to
+a relative $1.2\times10^{-15}$ in all 24 cells tested.
+
+\paragraph{Proof of Proposition~\ref{prop:spectral}.}
+Take $X = -\polar(M)$, which has the same singular values as $M$. Then
+$\polar(X) - \polar(M) = -2\polar(M)$, whose spectral norm is exactly 2 because $\polar(M)$ has
+orthonormal columns. Both polar factors have orthonormal columns, so 2 is also an upper bound for
+every $X$, and the best spectral-only bound is therefore the constant 2 itself, for every
+spectrum: no spectral argument can see the difference. The constant is not tight in practice ---
+on our grid $\norm{XX^\top - I}$ and $\mathrm{sub}_{\mathrm{err}}$ co-vary (Spearman $+0.83$ over
+32 cells), but only because both grow with the dynamic range, and the level of the floor follows
+the rounding, not the spectrum (\S\ref{sec:floor}).
+
+\paragraph{Proof of Proposition~\ref{prop:envelope}, and its remainder.}
+Write the perturbed scalar orbit as $\hat{x}_t = \phi_t(\hat{x}_{t-1}) + \delta_t$,
+$\abs{\delta_t} \le \rho u$, with $2K+1$ injections in all (one cast and two per step). The
+first-order response at the output to an injection before step $j < K$ is
+$\delta_j\prod_{l>j}p'_l(x_{l-1})$, whose modulus is one of the products that $S_K(\sigma)$
+maximizes over, hence at most $S(K)$; for the last injection the product is empty and equals
+one. Summing the moduli over the $2K+1$ injections gives $(2K+1)\rho u\max\{1,S(K)\}$, and
+$\Sbar(K)\ge\max\{1,S(K)\}$ whenever $\Sbar(K)\ge1$. The second-order remainder
+can be given its own coefficient. With $M_2 = \max_W \abs{p''_l}$, the
+recursion $e_t = p'_t(x_{t-1})e_{t-1} + \delta_t + \tfrac12p''_t(\xi_t)e_{t-1}^2$ with
+$\abs{e_{t-1}} \le (2t-1)\rho u\Sbar(t-1)$ propagates the quadratic parts through the same prefix
+products, so
+\begin{equation*}
+\abs{x_K - \hat{x}_K} \le (2K+1)\rho u\Sbar(K)
++ \tfrac12 M_2 \rho^2 u^2 \Sbar(K)\sum_{t=1}^{K}(2t-1)^2\Sbar(t-1)^2 + o(u^2).
+\end{equation*}
+At $\ell = 10^{-3}$, $K = 7$, $u = 2^{-8}$, $\rho = 1$ and $M_2 = 2.0\times10^{3}$ over the
+visited window, the quadratic coefficient exceeds the first-order term by orders of magnitude.
+At low precision the envelope is therefore certified by measurement (24 of 24 cells, slack
+$16$--$1048\times$), not by the remainder bound.
+
+\paragraph{Why the scalar channel collapses and the subspace channel does not.}
+The off-diagonal gain of a step on a pair of singular values $(x,y)$ is
+$\gamma_l(x,y) = a_l + b_l(x^2+y^2) + c_l(x^4+x^2y^2+y^4)$; it reduces to $p'_l(x)$ only when
+$x = y$ in a limit that does not commute with $p'(1) = 0$. For the reference design at
+$\ell = 10^{-3}$, the last step is $(1.875, -1.250, 0.375)$, with $p'(1) = 0$ but
+$\gamma(1,1) = 1/2$. The prefixes give $S(t) = 609$, 60 and $2.5\times10^{-3}$ for
+$t = 5, 6, 7$, while the pair envelope $G(t)$, defined like $S(t)$ with $\gamma_l$ in place of
+$\abs{p'_l}$, is 737, 735 and 735. So the subspace floor survives a Newton-type last step, and
+the terminal scalar sensitivity cannot predict it. Over 24 cells ($d = 64$, $p = 8$,
+$K \in \{6,7\}$, four spectrum families, three values of $\ell$), $G(K)/\Sbar(K)$ is
+0.62--1.21, and the constant it leaves, $\mathrm{err}/(uG(K))$, is 0.011--0.912 (median 0.44),
+below one in every cell. Domination of $\gamma_l$ by $\max\abs{p'_l}$ on the reachable pairs,
+which would make $\Sbar$ a rigorous bound for the floor, fails for all nine designs tested: the
+worst ratio is $1.8\times10^{3}$ at $\ell = 10^{-3}$ and $9\times10^{9}$ at
+$\ell = 10^{-1}$. This is why $\Sbar$ enters the law with a calibrated constant rather than as
+a bound.
+
+\paragraph{The rectangular constant.}
+For $\hat{M} = Q$ with orthonormal columns, Theorem~\ref{thm:firstorder} reduces to
+$D\polar(Q)[E] = Q\operatorname{skew}(F) + P^\perp E$ with
+$\operatorname{skew}(F) = (F - F^\top)/2$. The example of Remark~\ref{rem:squarefails} gives
+$\norm{D\polar(Q)[E]}_2/\norm{E}_2 = \sqrt{5}/2$, which is already above the square constant 1. The
+finite-$t$ ratios to the bound $2\norm{E}_2/(\sigma_{\min}(\hat{M})+\sigma_{\min}(\hat{M}+E))$ are
+1.093, 1.115 and 1.118 at $t = 10^{-1}$, $10^{-2}$ and $10^{-3}$ (Appendix~\ref{app:independent}),
+approaching $\sqrt5/2 = 1.118$ from below as $t \to 0$.

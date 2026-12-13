@@ -9,3 +9,11 @@ scikit-learn==1.9.1
 # (scripts/pilot28_corpus.txt, 1,115,394 bytes, sha256
 # 86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed) is the public-domain
 # Tiny Shakespeare file, redistributed here so that no download is required.
+
+# The checks of the manuscript's sources:
+#   paper/verify_numbers.py   - standard library only
+#   paper/build.sh            - needs PyMuPDF to read the compiled PDF and the vendored
+#                               tectonic binary (or $TECTONIC) to compile it
+pymupdf==1.26.4
+# The independent checks of Appendix J additionally need the hardware-cast grids:
+ml_dtypes==0.7.0

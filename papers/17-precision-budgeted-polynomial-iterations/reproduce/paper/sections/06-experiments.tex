@@ -1,0 +1,217 @@
+\section{Experiments in the storage emulation}
+\label{sec:experiments}
+
+\subsection{Protocol}
+\label{sec:protocol}
+
+Every number in this section is a field of a JSON file written by one of the scripts of
+Appendix~\ref{app:repro}; the sequence takes about five CPU hours, two of them for the
+Transformer. An independent re-implementation of the design, the sensitivity and the kernel,
+reusing none of the original scripts (Appendix~\ref{app:independent}), reproduces $\Sbar(6) = 609.6$,
+the peak 76.9 at $t = 3$, the bf16/$q_9$ identity bit for bit and the terminal-value law's
+$5.5\times10^{-4}$; the numbers of that appendix are its own. The synthetic family is $M = U\Sigma V^\top$ with random
+orthogonal $U$, $V$ and logarithmically spaced singular values from 1 to $\ell$, for
+$d \in \{32,64,128\}$, $\ell \in [3\cdot10^{-5}, 3\cdot10^{-1}]$ and $p \in \{4,\dots,24\}$. In the
+training experiments the error is read on the design window, the directions with
+$\sigma \ge 0.05\norm{M}_F$, because over the full spectrum it is dominated by truncation that no
+precision can remove.
+
+\subsection{The floor on synthetic spectra}
+\label{sec:synthetic}
+
+The floor is nearly flat in $K$ (1.5$\times$ from five to seven steps) and linear in $u$
+(3.75$\times$ for a 4$\times$ change of $u$ at $\ell = 10^{-2}$). The terminal sensitivity is
+unusable as a predictor: the last step of the $K = 7$ design is of Newton type and
+$S(7) = 2.5\times10^{-3}$ would put the law $470\times$ too low (Figure~\ref{fig:ratchet}). The 360-cell rectangular sweep of \S\ref{sec:law} ($(m,n) \in \{(128,32),(128,64),(256,64),
+(256,128)\}$, $\ell \in \{10^{-1},10^{-2},10^{-3}\}$, two seeds) stratifies, before any ratio is
+quoted, into 141 diverged cells (the iterate has left its design window, $p = 4$ at small $\ell$
+among them), 84 with an unconverged design ($E_K > 10^{-2}$), 12 exact-dominated
+($E_K > c\,u\Sbar$) and 123 floor-dominated.
+
+\subsection{Real momenta}
+\label{sec:real-momenta}
+
+A two-layer MLP (input 32, hidden 128, 10 classes) is trained for 500 steps with Muon on the
+hidden weight, and all 500 momentum matrices ($128\times32$, median dynamic range 0.150) are
+replayed through the kernel. The first-order formula with both terms reproduces the measured
+subspace error within 0.6\% in every cell at $p = 8$; the residual of the in-range-only
+prediction scales as $u^{2.04}$ (Table~\ref{tab:firstorder500}).
+
+\subsection{Training with the emulated kernel: MLPs}
+\label{sec:mlp}
+
+We ran the kernel inside training on the scikit-learn digits and diabetes datasets
+\citep{pedregosa2011}: on digits a five-layer MLP with four hidden layers of width 128 and a
+two-block residual MLP (eight seed-runs in total), on diabetes a four-layer MLP (three seeds),
+with Muon on every hidden weight and seven precision conditions (Table~\ref{tab:realtrain}). The loss barely moves:
+on digits the final training loss spans $5.77$--$7.39\times10^{-5}$ at accuracy 0.977--0.980. What
+moves is stability. At the reference safety $s = 1.01$ the $p = 4$ (E5M2) kernel blew up in 6 of
+11 seed-runs within 400 steps and the $p = 5$ (E4M3) kernel once; over 1,200 steps and 25 seeds,
+every $p = 4$ run at $s = 1.01$ failed (Table~\ref{tab:census}).
+
+\paragraph{How a run escapes.}
+The failure is not an optimizer instability. The weights move by 1--2\% per step, and then,
+inside a single call, the iterate's largest singular value grows by some forty orders of magnitude
+(to $4.9\times10^{44}$ in the trace of Appendix~\ref{app:escape}). In exact
+arithmetic the largest singular value lands on the upper edge of each of the six rounds; at
+$p = 4$ a rounding moves a singular value by up to $2^{-4} = 6$\%, against the $0.75$\% excess the
+window tolerates at $s = 1.01$, so the round that first passes its edge returns the iterate 14\%
+above it instead of below (1.96 against 1.71), and the quintic,
+whose gain beyond the edge is 2.2$\times$ at 1.5 times the edge and 9.3$\times$ at twice the edge,
+does the rest (Appendix F); the same trace appears in all four instrumented failures. A
+Hessian-based estimate of the loop gain stays below one on five of six trajectories (maximum
+0.83) and exceeds it once (7.3), so the usual training-dynamics explanation is not supported.
+
+\paragraph{Safety and clamping.}
+Rescaling the iterate into its window whenever an estimate of $\sigma_{\max}$ exceeds the round's
+upper edge (the clamp) let all 50 long runs finish, while cutting the learning rate by 10\% left
+7 of 11 short runs failing. Per call, the failure rate at $s = 1.01$ is 1 in 1,600 on digits and
+1 in 109 on diabetes; at $s = 1.035$ it is 1 in 5,872 on digits and zero in 90,000 calls on
+diabetes, and with the clamp there was no failure in 210,000 calls (Table~\ref{tab:census}). Calls within a run
+are dependent, so inference uses seeds: on digits 25 of 25 runs failed at $s = 1.01$ against 17 of
+25 at 1.035 (Fisher $p = 4.0\times10^{-3}$), and on diabetes 25 of 25 against 0 of 25
+($p = 1.6\times10^{-14}$; Table~\ref{tab:seedlevel}). A run that has survived a few hundred steps
+fails more slowly, not never. A four-iteration power estimate for the clamp costs 2.1\% of the iteration's
+FLOPs and 6.0\% of step time at $128\times128$; one iteration costs 0.52\% of the FLOPs and was
+not resolved as worse at this horizon (Appendix G).
+
+\subsection{A character-level Transformer}
+\label{sec:transformer}
+
+The MLPs are not sequence models and their matrices are small, so we trained a pre-norm
+decoder-only Transformer (four layers, $d_{\mathrm{model}} = 128$, four heads, SwiGLU, tied
+embeddings; 0.805M parameters) on character-level Tiny Shakespeare \citep{karpathy2015}, with
+Muon on all 28 body matrices and AdamW elsewhere, for 600 steps of 512 tokens (307,200 tokens),
+five seeds and sixteen conditions (Appendix I). The experiment is small on every axis
+(\S\ref{sec:limits}); it shows that the kernel-level phenomena survive in a sequence model whose
+momenta are mostly outside the design window.
+
+\paragraph{The loss does not separate the precisions.}
+Fifteen of the sixteen conditions end with validation loss between 2.19 and 2.28; the reference
+$p = 24$ kernel ends at $2.2197 \pm 0.023$, and no clamped run diverges
+(Table~\ref{tab:transformer}). Over the twelve conditions whose budget is a single integer below
+the reference and which do not diverge (all but the exact SVD, the $p = 24$ reference, the mixed
+allocation and the unclamped $p = 2$ arm), the rank correlation between budget and final loss is
+$+0.67$; over all fifteen budgeted conditions it is $+0.26$, so the ordering is not stable. Either
+way the cheaper kernels end nominally lower,
+with a seed spread of $\pm0.02$--$0.05$. This is a failure to detect a difference at this scale,
+not evidence of equivalence: five seeds, a paired spread the size of the largest difference
+between conditions, and a difference up to about 0.05 compatible with every condition we ran.
+
+\paragraph{The update error does.}
+Per sampled call we measure the precision-only error
+$\delta = \norm{X_{\mathrm{mode}} - X_{24}}_F/\norm{X_{24}}_F$ against the same design at
+$p = 24$. It is $7.3\times10^{-3}$ at $p = 11$, $5.8\times10^{-2}$ at $p = 8$, 0.27 at $p = 5$,
+0.49 at $p = 4$ and 0.98 at $p = 2$, in the order of $u$. With the design's $\Sbar = 76.9$, the
+value $c\,u\Sbar$ is within 0.72--1.36$\times$ of $\delta$ for the six format and step-count
+combinations from $p = 11$ to $p = 4$; it overestimates $\delta$ by 2.8$\times$ at $p = 2$, where
+$\delta$ saturates near one, and by 3.8$\times$ for the hybrid schedule, whose wider early slots
+the single-format prediction ignores. Since $\delta$ is a relative Frobenius error and
+\eqref{eq:law} was calibrated on the spectral error, this agreement is an observation, not a test
+of the law.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+condition & budget & validation loss & $\delta$ & $\delta/(c\,u\Sbar)$ \\
+\midrule
+$p = 24$ (reference), $K = 6$ & 168 & $2.2197 \pm 0.023$ & 0 & -- \\
+$p = 8$, $K = 6$ & 56 & $2.2384 \pm 0.022$ & $5.8\times10^{-2}$ & 1.35 \\
+$p = 5$ (E4M3), $K = 4$ & 25 & $2.2165 \pm 0.017$ & $2.7\times10^{-1}$ & 0.79 \\
+$p = 4$ (E5M2), $K = 4$ & 20 & $2.2122 \pm 0.019$ & $4.9\times10^{-1}$ & 0.72 \\
+$p = 2$, $K = 4$, clamp & 10 & $2.1994 \pm 0.037$ & $9.8\times10^{-1}$ & 0.36 \\
+$p = 2$, $K = 4$, no clamp & 10 & $3.4136 \pm 0.022$ & $3.1\times10^{13}$ & -- \\
+\bottomrule
+\end{tabular}
+\caption{Character-level Transformer, five seeds per condition, 600 steps of 512 tokens, 0.805M
+parameters. Budget $\sum_t p_t$ counts the cast and every step. $\delta$ is the precision-only
+update error against the same design at $p = 24$ (median over 240 sampled calls); the last column
+divides it by $c\,u\Sbar$ with $c = 0.142$, $\Sbar = 76.9$. All sixteen conditions are in
+Table~\ref{tab:conditions}.}
+\label{tab:transformer}
+\end{table}
+
+\paragraph{The clamp decides survival at $p = 2$.}
+At $p = 2$ the third round's estimated $\sigma_{\max}$ exceeds its upper edge by a median 17\% on
+$99.74 \pm 0.14$\% of calls (five seeds, 99.58--99.97\% per seed; Table~\ref{tab:census-rounds}). With the clamp the
+five seeds end at $2.199 \pm 0.037$; without it all five fail at $3.414 \pm 0.022$. The excess
+does not fade with training: the second round, inside its edge in the first 120 steps, is 15\%
+outside it on 80\% of calls after step 600, and the share of $p = 2$ calls above 1.01 times the
+edge rises from 46\% to 60\%. At $p = 8$ and $p = 5$ not one of 302,400 and 201,600 calls exceeds
+1.01; there the clamp only repairs ties at the converged edge (median 1.00008) and changes no
+loss. At momentum 0.90 instead of 0.95 the four clamped conditions end within 0.08 of each other
+and the split between $p = 2$ and the rest is unchanged (Table~\ref{tab:momablation}). Over three seeds and the whole
+$K = 4$ horizon (601--1,000 steps) the same census removes the one-seed limitation of that
+measurement: for E5M2 the third round is above $1.01$ times the edge on $5.01 \pm 0.53$\% of
+calls (4.51, 5.57 and 4.96\% per seed, maximum ratio 1.2416), while for E4M3 no call in any round
+exceeds 1.01 (maximum 1.0041), and the first 120 steps of every run reproduce the stored
+single-seed trace exactly (largest difference 0.0 over 16 series; Table~\ref{tab:windowhorizon}). We did not run
+$K = 4$ to 1,200 steps: one such run exceeds the compute budget of a single session,
+while 1,000 steps stays inside it.
+
+\paragraph{The window is a minority of the update.}
+The normalized momentum's $\ell$ ranges from $2.1\times10^{-9}$ (attention output) to
+$4.0\times10^{-4}$ (up and gate projections), far below the design's $\ell_0 = 10^{-2}$: 9--62\%
+of directions fall below $\ell_0$ and only 17--53\% lie inside the design window (Table~\ref{tab:spectra}). The
+law describes the part of the update that the polynomial keeps. Accordingly, an $\ell$-based
+allocation at matched budget does not beat uniform precision here, and $K = 5$ raises $\delta$ by
+1.1--1.2$\times$ over $K = 4$, because the truncation the fifth step removes
+($E_4 = 1.5\times10^{-2}$ against $E_5 = 3.6\times10^{-6}$) is already below the floor.
+
+\paragraph{Fourteen million parameters on a GPU.}
+The same kernel, on a free T4, in a 14.36M-parameter byte-level model on wikitext-103 (514 steps,
+4.21M tokens, Appendix~\ref{app:gpu}): twenty-three runs, six conditions, three to four seeds
+each. The exact-arithmetic reference is $2.4575 \pm 0.0027$ and bf16 at $K = 6$ ends $0.0053$ below
+it, inside its own seed spread ($0.012$). At
+$K = 4$ the two grids separate only through the clamp: without it E4M3 costs $+0.0150$ and E2M1
+diverges in all three seeds (steps 177, 255, 256); with it E4M3 costs $+0.0161$, the clamp moving the loss by
+$+0.0011$, while E2M1 costs $+0.0056$ and binds on 32\% of its calls against 0.07\% for E4M3. So
+the clamp does work only where the grid cannot stay in the window, and there it is the difference
+between a loss and no run at all. Its FLOP share is 2--4\% (Appendix~\ref{app:clamp}), yet the
+clamped E4M3 runs take 22\% longer than unclamped E4M3 and 46\% longer than bf16, because the estimate
+is a chain of matrix--vector products that leaves the tensor units idle: survival is bought with
+throughput, and only outside the window. The losses still do not rank the update error: the
+clamped E2M1 run has $\delta = 1.24$ against 0.35 for E4M3 at the same $K = 4$ and ends 0.0106
+\emph{lower}, 1.8 times the pooled seed s.d., which does not resolve the two formats.
+
+\subsection{Step budget, fp8 exponent range, and mixed precision}
+\label{sec:exp-budget}
+
+Table~\ref{tab:steps} sweeps the step count on 80 momentum matrices of a five-layer digits run at
+$\ell_0 = 10^{-2}$, and Figure~\ref{fig:pareto} plots the same data against the budget. In every
+format the window error stops falling at $K = 5$: the sixth step costs one more stored width
+(eight bits at $p = 8$) for less than 1.5\%, and the smallest step count within $1.15\times$ of
+each matrix's best error is $K = 5$ for 69 of the 80 matrices and $K = 4$ for the other 11. A
+hybrid schedule with a $p = 4$ body and a budget of 40 errs by 0.145, six times more than
+$p = 8$ at four steps for the same budget (0.0243): outside a narrow window, mixing precisions is
+dominated by spending the bits on steps.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig2-pareto}
+\caption{Budget against window error on the 80 momentum matrices of Table~\ref{tab:steps}: three uniform
+precisions at $K = 2$--$6$, the two hybrid schedules at $K = 6$, and the frontier (grey) of the
+plotted points, which bends at $(p = 5$, 25$)$ and $(p = 8$, 40$)$ and is nearly flat between
+them. All values are medians from Table~\ref{tab:steps}.}
+\label{fig:pareto}
+\end{figure}
+
+\paragraph{The fp8 exponent range.}
+In the normal range each fp8 grid is the kernel's: E4M3 coincides with $q_5$ and E5M2 with $q_4$ on
+every one of 4000 window points checked. With subnormals and saturation modelled, at $d = 64$,
+$K = 6$ and five seeds, the E4M3 floor is within 0.3--3.2\% of the unlimited-exponent $q_5$ floor
+at four dynamic ranges, and the E5M2 floor is 1.86--2.09$\times$ the E4M3 floor, the factor two that
+one significand bit predicts (Table~\ref{tab:fp8}). From $\ell = 1.3\times10^{-2}$ downwards some stored
+directions are subnormal, and below $\ell \approx 6\times10^{-4}$ every format sits at the cap.
+
+\paragraph{Where precision pays.}
+At $p = 4$ and $\ell = 10^{-3}$ the reference safety blows up in 12 of 12 runs of a 12-spectrum
+census, and the smallest safety that prevents it, 1.0313, still leaves the floor at the cap.
+Spending bits on the first slots works inside the window: with the cast and the first step at
+$p = 8$ and the other five steps at $p = 4$, at $\ell = 10^{-2}$ the blow-ups fall from 4 to 0
+and the floor from 0.877 to 0.243 (3.6$\times$); with the cast and the first two steps at $p = 8$
+(budget 40) the floor is 0.146, against 0.411 for $p = 5$ throughout (budget 35; Table~\ref{tab:repairs}).
+Table~\ref{tab:rules} collects the four rules and their price.

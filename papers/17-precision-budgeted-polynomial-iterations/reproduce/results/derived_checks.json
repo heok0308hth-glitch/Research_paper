@@ -1,0 +1,432 @@
+{
+ "a100_hours": {
+  "note": "8: 'about two A100-hours' for 1.2e8 parameters",
+  "value": 1.6025641025641026
+ },
+ "c_base": {
+  "note": "4.2 and App. E: '4.161 g(rho) m'",
+  "value": 4.160616300501646
+ },
+ "c_design_range": {
+  "d128": {
+   "hi": 0.30212980232123876,
+   "lo": -0.09586572195106222,
+   "n": 218,
+   "n_ceil": 2,
+   "n_designs": 37
+  },
+  "d64": {
+   "hi": 0.30441632792041984,
+   "lo": -0.07714817601266173,
+   "n": 220,
+   "n_ceil": 2,
+   "n_designs": 37
+  },
+  "hi": 0.30441632792041984,
+  "lo": -0.07714817601266173,
+  "note": "4.1 and App. C: 'from -0.08 to 0.30' over the 37 designs at d = 64, the implied c of the two-term law with E_K subtracted; divergent designs (err > 1) and the two non-minimax reference designs (NS5, LSQ5) excluded, as in the scan"
+ },
+ "c_move_max": {
+  "note": "abstract, 1, 4.1: 'up to 2.2x'",
+  "per_variant": {
+   "eager": 0.4498611571330705,
+   "fp32acc": 0.8443698210461505,
+   "kernel": 0.8195593830575786,
+   "sr": 0.5581136073267966
+  },
+  "value": 2.222908077623151
+ },
+ "c_t4_means": {
+  "logspace": 8.131333333333334,
+  "note": "4.2: '1.36 on matched cells (8.13 against 5.97)'",
+  "plateau": 5.971333333333334,
+  "pooled_ratio": 1.3617282572289828,
+  "ratio": 1.3617282572289828
+ },
+ "c_t4_pooled": {
+  "logspace": 8.963,
+  "note": "4.2: '1.50 on its pooled medians (8.96 against 5.98)'; the pooled medians are the by-spectrum fields of the E2 summary",
+  "plateau": 5.981,
+  "ratio": 1.498578832971075
+ },
+ "clamp_calls": {
+  "note": "6.4: 'no failure in 210,000 calls'",
+  "per_task": {
+   "diabetes_e5m2": 2730,
+   "diabetes_e5m2_clamp": 90000,
+   "diabetes_e5m2_s1035": 90000,
+   "digits_e5m2": 40002,
+   "digits_e5m2_clamp": 120000,
+   "digits_e5m2_s1035": 99822
+  },
+  "value": 210000
+ },
+ "clamp_flops": {
+  "model": "4 iterations x 2mn multiply-adds per round, against 6(2m^2 n + m^3) multiply-adds",
+  "note": "6.4 and App. G: estimator and iteration counted in the same unit (multiply-adds); the earlier 1.04% / 2.08% halved the iteration cost by counting its FLOPs",
+  "share_128": 2.0833333333333335,
+  "share_64": 4.166666666666667
+ },
+ "cross_cost": {
+  "by_p": {
+   "11": {
+    "K_argmin": 7,
+    "K_cross": 5,
+    "cost": 16.685123861488915,
+    "plateau_u": 16.032364618454366
+   },
+   "16": {
+    "K_argmin": 7,
+    "K_cross": 6,
+    "cost": 6.676123902792375,
+    "plateau_u": 15.96008000682064
+   },
+   "24": {
+    "K_argmin": 7,
+    "K_cross": 7,
+    "cost": 1.0,
+    "plateau_u": 16.072192008088926
+   },
+   "6": {
+    "K_argmin": 6,
+    "K_cross": 2,
+    "cost": 4.012963057475837,
+    "plateau_u": 15.817168905687307
+   },
+   "8": {
+    "K_argmin": 6,
+    "K_cross": 4,
+    "cost": 9.109687674990765,
+    "plateau_u": 15.955573436891553
+   }
+  },
+  "max": 16.685123861488915,
+  "note": "5.1: crossing rule 'costs up to 16.7x in error', recomputed from pilot8's frozen curves and the design's E_K, S_pert"
+ },
+ "e1_2x2": {
+  "binds_e4m3": 226,
+  "calls_e4m3": 345408,
+  "clamp_bind_rate_e2m1_pct": 32.11101074671114,
+  "clamp_bind_rate_e4m3_pct": 0.06542986844543265,
+  "clamp_effect_e4m3": 0.0011348128318786621,
+  "clamp_effect_e4m3_pct": 0.04589659679230529,
+  "format_gap_with_clamp": -0.010570719838142395,
+  "format_gap_with_clamp_abs": 0.010570719838142395,
+  "format_gap_with_clamp_pct": -0.42732817499546716,
+  "gap_over_pooled_sd": 1.8015657053454597,
+  "note": "6.5 and App. K: the clamp moves E4M3 by +0.0011 and E2M1 from divergence to +0.0056; the two formats with the clamp differ by 0.0106, 1.8 pooled s.d.",
+  "pooled_sd": 0.005867518351830196
+ },
+ "e1_wall": {
+  "by_mode": {
+   "bf16": 201.15675481557844,
+   "e4m3_k4": 241.19486957788467,
+   "e4m3_k4_clamp": 293.41942298412323,
+   "fp4_k4_clamp": 308.59625910520555,
+   "fp4_k4_noclamp": 109.96666666666665,
+   "ns32": 180.17308614253997
+  },
+  "clamp_e4m3_over_bf16": 45.866055183248356,
+  "clamp_over_bf16": 53.41083593644578,
+  "clamp_over_e4m3": 21.65243128829266,
+  "note": "6.5 and App. K: the clamped runs against bf16 and against the same grid unclamped"
+ },
+ "e5m2_over_e4m3": {
+  "by_ell": {
+   "0.013": 6.49105938722001,
+   "0.036": 2.0935574786531572,
+   "0.1": 1.9330227578497066,
+   "0.15": 1.8630751005028439
+  },
+  "max": 2.0935574786531572,
+  "min": 1.8630751005028439,
+  "note": "6.6: '1.86-2.09x the E4M3 floor'"
+ },
+ "ell_median_by_matrix": {
+  "by_matrix": {
+   "W1": 0.0004027478701909141,
+   "W2": 5.886431237243796e-09,
+   "W3": 0.00040783691436494635,
+   "Wk": 1.3424891816515871e-05,
+   "Wo": 2.1449321042156323e-09,
+   "Wq": 1.0855970975105642e-05,
+   "Wv": 7.833898665870385e-06
+  },
+  "note": "6.5 and the per-matrix table: median ell per matrix"
+ },
+ "escape_decades": {
+  "note": "6.4 and App. F: 'some forty orders of magnitude'",
+  "trace_max": 4.916733233850502e+44,
+  "value": 44.69167664550603
+ },
+ "g_ratio": {
+  "note": "4.2 and App E: the 1.30-1.52 bracket from g alone",
+  "three_decade_meas": 1.5232786717778257,
+  "three_decade_quad": 1.4333506746609994,
+  "two_decade_meas": 1.2612396833217032,
+  "two_decade_quad": 1.1714936550817296
+ },
+ "g_sqrt_n": {
+  "note": "App. E, eq. (7): g ~ 0.7707 sqrt(ln(1/ell)) = 1.17 sqrt(n) for n decades",
+  "value": 1.1694810886171325
+ },
+ "gpu_dtype_law": {
+  "note": "App. K, Table 42: predicted = E_K + c u Sbar with u = 2^-p",
+  "rows": [
+   {
+    "EK": 2.8199664825478976e-14,
+    "K": 6,
+    "Sbar": 76.9339446035595,
+    "diverged": false,
+    "ell": 0.01,
+    "fmt": "fp32",
+    "measured": 0.000551,
+    "p": 25,
+    "predicted": 3.2557907938746164e-07,
+    "predicted_over_measured": 0.0005908876213928524,
+    "u": 2.9802322387695312e-08
+   },
+   {
+    "EK": 2.8199664825478976e-14,
+    "K": 6,
+    "Sbar": 76.9339446035595,
+    "diverged": false,
+    "ell": 0.01,
+    "fmt": "bf16",
+    "measured": 0.03763,
+    "p": 9,
+    "predicted": 0.021337148698671652,
+    "predicted_over_measured": 0.5670249454868895,
+    "u": 0.001953125
+   },
+   {
+    "EK": 0.0016226854396080848,
+    "K": 6,
+    "Sbar": 609.6154109949886,
+    "diverged": false,
+    "ell": 0.001,
+    "fmt": "bf16",
+    "measured": 0.2349,
+    "p": 9,
+    "predicted": 0.17069570958274943,
+    "predicted_over_measured": 0.726673944583863,
+    "u": 0.001953125
+   },
+   {
+    "EK": 2.8199664825478976e-14,
+    "K": 6,
+    "Sbar": 76.9339446035595,
+    "diverged": false,
+    "ell": 0.01,
+    "fmt": "fp16",
+    "measured": 0.00473,
+    "p": 12,
+    "predicted": 0.002667143587358631,
+    "predicted_over_measured": 0.5638781368622899,
+    "u": 0.000244140625
+   },
+   {
+    "EK": 0.0016226854396080848,
+    "K": 6,
+    "Sbar": 609.6154109949886,
+    "diverged": false,
+    "ell": 0.001,
+    "fmt": "fp16",
+    "measured": 0.02891,
+    "p": 12,
+    "predicted": 0.022756813457500753,
+    "predicted_over_measured": 0.7871606176928658,
+    "u": 0.000244140625
+   },
+   {
+    "EK": 2.8199664825478976e-14,
+    "K": 6,
+    "Sbar": 76.9339446035595,
+    "diverged": false,
+    "ell": 0.01,
+    "fmt": "e4m3",
+    "measured": 0.4571,
+    "p": 5,
+    "predicted": 0.34139437917832344,
+    "predicted_over_measured": 0.746870223536039,
+    "u": 0.03125
+   },
+   {
+    "EK": 0.0016226854396080848,
+    "K": 6,
+    "Sbar": 609.6154109949886,
+    "diverged": false,
+    "ell": 0.001,
+    "fmt": "e4m3",
+    "measured": 2.0002,
+    "p": 5,
+    "predicted": 2.7067910717298695,
+    "predicted_over_measured": 1.3532602098439503,
+    "u": 0.03125
+   },
+   {
+    "EK": 0.014995894346777172,
+    "K": 4,
+    "Sbar": 76.9339446035595,
+    "diverged": false,
+    "ell": 0.01,
+    "fmt": "e5m2",
+    "measured": 0.9376,
+    "p": 4,
+    "predicted": 0.6977846527033676,
+    "predicted_over_measured": 0.7442242456307249,
+    "u": 0.0625
+   },
+   {
+    "EK": 2.8199664825478976e-14,
+    "K": 6,
+    "Sbar": 76.9339446035595,
+    "diverged": true,
+    "ell": 0.01,
+    "fmt": "e5m2",
+    "measured": 2.0002,
+    "p": 4,
+    "predicted": 0.6827887583566187,
+    "predicted_over_measured": 0.34136024315399394,
+    "u": 0.0625
+   },
+   {
+    "EK": 0.014995894346777172,
+    "K": 4,
+    "Sbar": 76.9339446035595,
+    "diverged": false,
+    "ell": 0.01,
+    "fmt": "fp4",
+    "measured": 2.0002,
+    "p": 3,
+    "predicted": 1.3805734110599581,
+    "predicted_over_measured": 0.6902176837616029,
+    "u": 0.125
+   },
+   {
+    "EK": 0.566258093665742,
+    "K": 4,
+    "Sbar": 421.61577496196463,
+    "diverged": false,
+    "ell": 0.001,
+    "fmt": "fp4",
+    "measured": 2.0002,
+    "p": 3,
+    "predicted": 8.049938099240613,
+    "predicted_over_measured": 4.02456659296101,
+    "u": 0.125
+   }
+  ],
+  "summary": {
+   "binary_max": 0.7871606176928658,
+   "binary_min": 0.5638781368622899,
+   "fp8_max": 0.746870223536039,
+   "fp8_min": 0.7442242456307249,
+   "note": "Table 42 of Appendix K; the ratio quoted in the text is predicted/measured"
+  }
+ },
+ "highest_ell_transformer": {
+  "note": "6.5: 4.0e-4 (up and gate projections)",
+  "value": 0.00040783691436494635
+ },
+ "horizon_clamp_calls": {
+  "legs": {
+   "p4_p5_to_1000": [
+    268800
+   ],
+   "p8_p2_to_1200": [
+    504000
+   ],
+   "six_hundred_steps": [
+    907200
+   ]
+  },
+  "note": "App. I: '1.68 million clamp calls in all', counted as 28 matrices x rounds x steps x seeds over the legs described",
+  "value": 1680000
+ },
+ "lambda_cv": {
+  "cells": 123,
+  "coverage_mean": 1.0,
+  "coverage_min": 1.0,
+  "folds": 5,
+  "lambda_all": 0.9113488367574483,
+  "lambda_fold_max": 0.9145632416036313,
+  "lambda_fold_min": 0.8973717850437355,
+  "note": "4.1: 'lambda = 0.91 fitted on the 123 cells; refitted on four folds it stays 0.897-0.915 and keeps every held-out cell within 1.6'"
+ },
+ "law_1p6": {
+  "cells": 192,
+  "note": "abstract and 4.1: '191 of 192 within a factor 1.6, worst 1.60'; the published c = 0.142, ratio = predicted/measured",
+  "ratio_max": 1.459680432462913,
+  "ratio_min": 0.6246803137627511,
+  "within_1p6": 0.9947916666666666,
+  "within_count": 191,
+  "worst": 1.600818815589877
+ },
+ "log_law_pct": {
+  "note": "4.2: '1.66 and 2.03 within 0.2% and 1.23 to 4.5%'",
+  "one_decade": 4.541287014289763,
+  "per_decade": [
+   -4.541287014289763,
+   -0.1256254520737965,
+   -0.025972615244262975,
+   -0.024362080751449966,
+   -0.024297288994001853,
+   -0.02424420145544781
+  ]
+ },
+ "lowest_ell_transformer": {
+  "note": "6.5: 2.1e-9 (attention output)",
+  "value": 2.1449321042156323e-09
+ },
+ "premium_bits_1e3": {
+  "note": "5.2: 'premium of 5.77 bits at 1e-3'",
+  "profile": [
+   59.30277443822326,
+   29.03521594362792,
+   9.806437216284351,
+   6.391472377010705,
+   2.146193818057996,
+   1.3430190942073608,
+   1.0903626519128045
+  ],
+  "value": 5.765219645093971
+ },
+ "sbar_transformer": {
+  "design": "../reproduce/independent/results_design.json",
+  "note": "6.5 and the Transformer table: Sbar = 76.9 at ell_0 = 1e-2",
+  "value": 76.9339446035588
+ },
+ "scale_gap": {
+  "note": "8: 'eight times the width and two hundred times the tokens'",
+  "tokens": 237.49088035019454,
+  "width": 8.355168172824982
+ },
+ "spearman_budget_val": {
+  "all_fifteen": 0.25517126418064684,
+  "all_fifteen_cells": 15,
+  "all_integer_budget": 0.31008683647302115,
+  "all_integer_budget_cells": 14,
+  "excluded_twelve": [
+   "adapt",
+   "fp4_k4",
+   "ns32",
+   "svd"
+  ],
+  "note": "6.5: 'the twelve conditions whose budget is a single integer below the reference and which do not diverge: +0.67; over all fifteen budgeted conditions +0.26' (the fifteen include the mixed allocation at 24.3 bits)",
+  "twelve": 0.6714158181032085,
+  "twelve_cells": 12
+ },
+ "target_worst": {
+  "cells": 62,
+  "median": 0.45094210513714295,
+  "note": "5.1: 'err <= 1.16 eps in all 62 cells'",
+  "value": 1.152592228986474,
+  "within_1p0": 60,
+  "within_1p5": 62
+ },
+ "tokens": {
+  "note": "6.5: 307,200 = 600 steps x 512 tokens",
+  "value": 307200
+ }
+}

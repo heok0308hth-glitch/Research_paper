@@ -1,0 +1,43 @@
+\clearpage
+\section{Is the kernel model the arithmetic?}
+\label{app:kernel}
+
+We re-ran the reference design under three other emulated kernels on 12 cells each
+($\ell \in \{10^{-2},10^{-3},10^{-4}\}$, $d \in \{64,128\}$, $p \in \{8,11,16\}$;
+Table~\ref{tab:variants}). Float32 accumulation gives predicted/measured ratios of 0.84--1.70
+(median 1.13) and the same $2.629\times10^{-1}$ at the reference cell as the float64 kernel, so
+the wide accumulator is not what $c$ measures. Rounding after every product raises the floor by
+up to 2.2$\times$ (ratios 0.45--1.68), and stochastic rounding gives 0.56--1.70. The constant
+moves by about a factor of two across kernels while the $u$-scaling and the $K$-dependence do
+not. A caller who does not trust 0.142 can fit it: $\hat{c} = 0.109$ from eight cells predicts a
+held-out grid to 0.58--1.19$\times$ (median 0.85, 95\% CI [0.64, 1.12]), and the plan it enables
+takes 0.47\,ms against 2.3\,ms for the iteration. None of these kernels is a hardware GEMM; see
+\S\ref{sec:limits} and Appendix~\ref{app:gpu}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrcrrr@{}}
+\toprule
+$\ell$ & $d$ & $p$ & reference & eager & fp32 acc. & stochastic \\
+\midrule
+$10^{-2}$ & 64 & 8 & 0.83 & 0.45 & 0.84 & 0.62 \\
+$10^{-2}$ & 64 & 11 & 0.94 & 0.47 & 0.92 & 0.61 \\
+$10^{-2}$ & 64 & 16 & 0.82 & 0.50 & 0.86 & 0.56 \\
+$10^{-3}$ & 64 & 8 & 1.29 & 0.65 & 1.29 & 0.75 \\
+$10^{-3}$ & 64 & 11 & 1.29 & 0.76 & 1.29 & 0.82 \\
+$10^{-3}$ & 64 & 16 & 1.28 & 1.04 & 1.24 & 1.21 \\
+$10^{-3}$ & 128 & 8 & 0.98 & 0.58 & 0.98 & 0.65 \\
+$10^{-3}$ & 128 & 11 & 0.94 & 0.64 & 0.93 & 0.72 \\
+$10^{-3}$ & 128 & 16 & 1.33 & 0.93 & 1.32 & 1.07 \\
+$10^{-4}$ & 64 & 8 & 1.70 & 1.68 & 1.70 & 1.70 \\
+$10^{-4}$ & 64 & 11 & 1.45 & 1.14 & 1.43 & 1.12 \\
+$10^{-4}$ & 64 & 16 & 1.03 & 1.02 & 1.03 & 1.02 \\
+\bottomrule
+\end{tabular}
+\caption{Predicted/measured error of the reference design under four emulated kernels at
+$K = 6$, one matrix per $(\ell,d)$. ``Eager'' rounds every matrix product; ``fp32 acc.''
+accumulates in float32; ``stochastic'' uses stochastic rounding (mean of three seeds).}
+\label{tab:variants}
+\end{table}

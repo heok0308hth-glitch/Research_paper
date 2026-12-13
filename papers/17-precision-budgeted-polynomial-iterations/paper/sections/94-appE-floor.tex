@@ -1,0 +1,231 @@
+\clearpage
+\section{The floor constant across families and dimensions}
+\label{app:constant}
+
+\paragraph{The cast factor.}
+Measured against $\rho = u/\sqrt{3}$, the kernel's own cast rms is 1.472 times larger, and
+$\sqrt{3/(2\ln 2)} = 1.471$ for a log-uniform mantissa on $[\tfrac12,1)$, which reproduces the
+measured cast error to 0.6\% at every $d$ tested (our re-implementation gives 1.461--1.474 for
+$p \in \{4,5,8,11\}$). What remains is the response to an incoherent perturbation. On sixteen
+cells the channel factor is 4.53, carried 3.8 by the input cast and 2.3 by the in-loop
+roundings in quadrature (4.43, 2\% low), so the 240-cell constant is
+$6.07 = 1.471 \times 4.13$. Gaussian noise of the same rms reproduces the cast channel to
+1.00$\times$, and a rank-one perturbation of the same norm is 4$\times$ larger, so the
+incoherence is real.
+
+\paragraph{Extrapolation in $d$.}
+Extending the grid to $d = 384$ and 512 (four times the top of the fit, 96 cells) leaves the
+constant at 6.48 ($+6.8$\%, with 88\% of cells inside $\pm40$\%), and the trend fitted on
+$d \le 256$ extrapolates to within 11\% of them. Over 32 cells at $d = 768$ and 1024 (two
+flat-start families, two $\ell$, two $p$, two seeds) the median is 6.99, 1.01$\times$ the pooled
+median of the same two families at $d = 512$; every cell is inside $\pm40$\% of 6.07, and the
+trend fitted on $d \le 512$ extrapolates to 0.93--1.00 of the measurement on all 16 predictions
+(Table~\ref{tab:floorconst}). The replication of Appendix~\ref{app:gpu} repeats the same cells
+on a GPU at $d = 1024$--4096 and finds the normalization intact while the constant is
+family-dependent there: 5.98 for the two-plateau family, which reproduces 6.07, against 8.96 for
+logspace. That ratio, 1.50 on the pooled medians, is what the closed form below derives for the
+same two spectra (1.17--1.26 at $\ell = 10^{-2}$ and 1.43--1.52 at $\ell = 10^{-3}$, quadrature
+to realized norm); the two numbers are one law read on two spectra.
+
+\paragraph{The participation factor.}
+Of the response factor 4.13, the part $2\sqrt{2} = 2.83$ is derived. On matrix units the first
+term of \eqref{eq:firstorder} is the fixed operator
+$T(e_{ij}) = (\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$, checked against finite differences over
+all 992 units of a $d = 32$ cell to a residual of $10^{-6}$. An exchangeable perturbation is
+answered by $2\sqrt{2}\,\rho\norm{W}_F/\sqrt{d}$ (a Wigner factor 2 and a skew factor $\sqrt2$),
+and a flat spectrum realizes it (2.81 against 2.83 at $d = 1024$). A real spectrum breaks
+exchangeability, and the surviving factor $g$ is measured over 180 cells at 1.31 (range
+0.98--2.10). It closes as the edge of a coarse-grained variance-profile operator: with
+$V = 2D^2$ and $K'$ contiguous blocks of equal index count, $B_{kl} = \bar{V}_{kl}\sqrt{m_k m_l}$,
+the prediction $2\sqrt{\lambda_{\max}(B)}$ is within 1.2\% of the measurement at the median for
+$K' = 4$ and within $\pm10$\% in 97\% of 120 cells. The one-step formula and the full $K$-step
+propagation of the same error agree to 0.95--1.07 (median 0.998), so the loop is not a second
+factor.
+
+\paragraph{The profile factor as an integral of the spectrum.}
+For a spectrum with density $\rho$, the edge of the skew matrix $(F-F^\top)\circ D$ is
+$2\sqrt{d}\,\mu$, where $\mu$ is the top eigenvalue of the pair-kernel operator
+$(T_\rho f)(s) = \int 2\rho(t)(s+t)^{-2}f(t)\,\mathrm{d}t$; with
+$A = \iint\rho(s)\rho(t)(s+t)^{-2}$, this gives $g_\infty = \sqrt{\mu/(2A)}$. Written instead as
+\begin{equation}
+g(\rho) = \sqrt{\lambda_{\max}(T_\rho)\,/\,\langle T_\rho\rangle},
+\qquad \langle T_\rho\rangle = 2A,
+\label{eq:g}
+\end{equation}
+it is the peak-to-mean ratio of an exchangeable response: $g = 1$ when the flat vector is the top
+eigenvector, and $g > 1$ otherwise. No matrix and no fitted constant enter. The corner limit is
+elementary; the log-uniform one is closed up to $\lambda(\infty)$, a quadrature value.
+
+The quadrature grid is not a free parameter either. $\Sbar(K)$ is a maximum over $\sigma\in[\ell,1]$
+and it sits on an end of that interval in every $(\ell,K)$ we quote (at $\sigma = 1$ for
+$\ell = 10^{-2}$, at $\sigma = \ell$ for $\ell = 10^{-3}$), so the 400-point log grid used
+everywhere agrees with 4,000 and 64,000 points to 0.0000\%, while a grid that excludes both ends
+loses up to 19.6\% (the grid check of Appendix~\ref{app:repro}). Both implementations of $\Sbar$
+agree to the last digit.
+
+\emph{A corner of mass $a$.} If a fraction $1-a$ of the spectrum sits at 1 and $a$ at $\ell \to 0$,
+then $\lambda_{\max} \sim a/(2\ell^2)$ and $\langle T_\rho\rangle \sim a^2/(2\ell^2)$, so
+$g \to a^{-1/2}$ and a fixed mass stays bounded as $\ell \to 0$. Our code reproduces $a^{-1/2}$ to
+0.1\% for $a = 0.1,\dots,0.98$ at $\ell = 10^{-6}$, and the two-plateau family is the corner
+$a = 1/2$, $g = \sqrt2$, which it measures at 0.97--1.00 of the closed value for $d \ge 256$; the gap family reaches $g_\infty = 1.403$ and
+$1.413$ at $\ell = 10^{-2}$ and $10^{-3}$ (Table~\ref{tab:ginf}), the same corner, and the power
+family is the other end of the law, with 98\% of its mass at $\ell$ and $g = 1.01$.
+
+\emph{A log-uniform spectrum.} Substituting $s = \ell^u$ turns the density into the uniform
+measure and the kernel into $(\ell(e^a+e^b))^{-2}$ with $a = L(1-u)$, $L = \ln(1/\ell)$, so
+$\langle T_\rho\rangle = 2J(L)/(\ell^2L^2)$ and $\lambda_{\max} = 2\lambda(L)/(\ell^2L)$, giving
+$g^2 = \lambda(L)L/J(L)$ with $J(\infty) = \ln 2 - \tfrac12 = 0.193147$ exactly and
+$\lambda(\infty) = 0.11473$ the kernel's own top eigenvalue, which we evaluate by quadrature to
+six digits (it saturates after $L = 6.9$). Hence
+\begin{equation}
+g^2 = \frac{\lambda(\infty)}{\ln 2 - \frac12}\,\ln\frac1\ell = 0.5940\,\ln\frac1\ell,
+\qquad g \approx 0.7707\sqrt{\ln(1/\ell)},
+\label{eq:glog}
+\end{equation}
+which is \emph{not} bounded in $\ell$: $n$ decades of dynamic range give $g \approx 1.17\sqrt n$,
+so the constant of a wide spectrum is larger than a narrow one's by a factor that grows with the
+width. The law reproduces the quadrature values 1.225, 1.656, 2.026, 2.340, 2.616 and 2.865 (for
+one to six decades) within 0.2\% at $\ell \le 10^{-2}$ and 4.5\% low at $\ell = 0.1$.
+
+Both limits are one statement, and it prices the T4's two families: with
+$C(\rho) = 1.471 \times 2\sqrt2 \times g(\rho) \times m = 4.161\,g(\rho)\,m$, the two-plateau
+reading ($g = \sqrt2$, $C = 5.88$) and the logspace reading at $\ell = 10^{-2}$ ($g = 1.66$,
+$C = 6.89$) are in ratio 1.17--1.26 depending on whether the quadrature or the realized norm is used, and
+one more decade takes it to 1.43--1.52; the T4 measures 1.36 on its matched cells (8.13/5.97) and
+1.50 on the pooled medians (8.96/5.98), both inside that bracket, and the
+CPU table reads 1.26 (7.75/6.13). Table~\ref{tab:ginf}
+compares the integral with the measured $g$: at $d = 2048$ the ratio is 0.99--1.07 (median 1.00).
+Two things stay open. The continuous logspace spectrum does not fully close at finite $d$: the
+realized norm exceeds the integral by 1.022, 1.056, 1.064 and 1.069 at $d = 512$, 1024, 2048 and
+4096, i.e.\ it saturates at 7\% rather than closing, which is the next-order term of a Wigner edge
+for a concentrated profile and is why any quoted constant carries a $\pm7\%$ band. And a moment
+ratio, $\langle\phi^2\rangle/\langle\phi\rangle$ with
+$\phi(s) = \int V(s,t)\rho(t)\,\mathrm{d}t$, is within 2.6\% of $g_\infty$ on all twelve cells
+without an eigensolve.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+family & $\ell$ & $g_\infty$ & $d = 64$ & 256 & 1024 & 2048 & ratio \\
+\midrule
+logspace & $10^{-1}$ & 1.225 & 1.135 & 1.242 & 1.291 & 1.301 & 1.06 \\
+ & $10^{-2}$ & 1.656 & 1.411 & 1.662 & 1.744 & 1.769 & 1.07 \\
+ & $10^{-3}$ & 2.026 & 1.636 & 2.001 & 2.112 & 2.160 & 1.07 \\
+two-plateau & $10^{-1}$ & 1.364 & 1.260 & 1.335 & 1.357 & 1.365 & 1.00 \\
+ & $10^{-2}$ & 1.414 & 1.291 & 1.372 & 1.395 & 1.403 & 0.99 \\
+ & $10^{-3}$ & 1.414 & 1.291 & 1.373 & 1.395 & 1.404 & 0.99 \\
+gap & $10^{-1}$ & 1.278 & 1.203 & 1.266 & 1.288 & 1.295 & 1.01 \\
+ & $10^{-2}$ & 1.403 & 1.285 & 1.364 & 1.387 & 1.395 & 0.99 \\
+ & $10^{-3}$ & 1.413 & 1.291 & 1.372 & 1.394 & 1.403 & 0.99 \\
+power & $10^{-1}$ & 1.001 & 0.973 & 0.982 & 0.993 & 0.995 & 0.99 \\
+ & $10^{-2}$ & 1.010 & 1.123 & 1.057 & 1.011 & 1.004 & 0.99 \\
+ & $10^{-3}$ & 1.104 & 1.123 & 1.184 & 1.216 & 1.114 & 1.01 \\
+\bottomrule
+\end{tabular}
+\caption{The profile factor as an integral of the spectrum. $g_\infty$ is evaluated by Nystr\"om
+quadrature; the next four columns are the measured $g$ of a skew Gaussian realization (median of
+four seeds) at that $d$; ratio is $d = 2048$ over $g_\infty$. The power family's shape moves with
+$d$, so its row is not a convergence test.}
+\label{tab:ginf}
+\end{table}
+
+\paragraph{The composite and the residual.}
+On the sixteen loop cells of the per-injection pass ($d \in \{64,96\}$, four families, two
+windows), the measured floor in units of the cast's rms is 1.46 at the median (range
+1.26--1.86); $g_\infty$ on the same cells is 1.32, and what remains is $m = 1.11$ (range
+0.89--1.86). The product of the medians is 1.465 and the median of the products 1.463, so
+$1.46 = 1.32 \times 1.11$ holds at the median, but the factors are not independent cell by cell,
+because $m$ is defined as the residual. What $m$ is can be measured: replace the cast error by
+Gaussian noise of the same rms on the same cells and the response ratio is 1.00 on the
+two-plateau family, 1.02 on logspace and 1.37 on the power family, and $m$ on the CPU
+table's cells is 1.04, 1.01 and 1.76 in the same order of families. The cast error is not exchangeable with the
+state's spectrum, and it is that non-commutation, not a loop multiplicity, that $g(\rho)$ alone
+cannot carry. A second profile, of the error itself, would be needed; a regression of $m^2 - 1$ on
+the trajectory's mean squared scale ratio gives $R^2 = 0.06$, so $m$ is measured and not reduced.
+
+\paragraph{What the loop adds, counted.}
+The kernel injects one cast and two errors per step. Their first-order responses add in
+quadrature to 0.92--1.12 of the measured floor over 96 cells, with 84\% of the total on the cast.
+Giving every injection the one-step law of the state it enters over-predicts the floor by
+1.27--2.36$\times$, because a rounding injected into the intermediate $B$ is not a rounding of
+the state (Table~\ref{tab:injection}). Over 96 cells to $d = 512$, the ratio of the quadrature
+sum to the measured floor is 0.92--1.12 (median 1.03; 97\% within $\pm10$\%), and the mean
+$\abs{\cos}$ between the 13 response matrices falls with $d$ (0.023, 0.015, 0.012, 0.011 from
+$d = 64$ to 512), as incoherent responses should.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+group & min & Q1 & median & Q3 & max \\
+\midrule
+all injections & 0.003 & 0.103 & 0.569 & 0.931 & 2.64 \\
+input cast & 0.878 & 0.944 & 0.990 & 1.011 & 1.10 \\
+in-loop, $X$ & 0.469 & 0.715 & 0.890 & 0.959 & 2.64 \\
+in-loop, $B$ & 0.003 & 0.012 & 0.054 & 0.236 & 2.21 \\
+$\ell = 10^{-1}$ & 0.003 & 0.038 & 0.696 & 0.902 & 1.10 \\
+$\ell = 10^{-2}$ & 0.010 & 0.149 & 0.539 & 0.951 & 2.64 \\
+logspace & 0.003 & 0.149 & 0.536 & 0.900 & 1.05 \\
+two-plateau & 0.003 & 0.103 & 0.720 & 0.958 & 2.64 \\
+gap & 0.003 & 0.103 & 0.541 & 0.910 & 1.04 \\
+power & 0.003 & 0.050 & 0.533 & 0.896 & 1.10 \\
+\bottomrule
+\end{tabular}
+\caption{The per-injection coefficient as quartiles (208 injections, $p = 8$, $K = 6$,
+$d \in \{64,96\}$): the response of one rounding divided by
+$2\sqrt{2}\,g(s_t)\operatorname{rms}(E)\operatorname{scale}_t$, so that 1 is the one-step law of
+the state the rounding enters. ``$X$'' is the rounding of the state, ``$B$'' that of the
+intermediate.}
+\label{tab:injection}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+family & $d = 32$ & 48 & 64 & 128 & 256 & 384 & 512 & held out \\
+\midrule
+logspace & 6.64 & 6.77 & 6.96 & 7.33 & 7.64 & 7.76 & 7.75 & 6.96 \\
+two-plateau & 4.85 & 5.14 & 5.63 & 5.89 & 5.96 & 6.04 & 6.13 & 5.37 \\
+gap & 5.44 & 5.56 & 5.85 & 6.11 & 6.27 & 6.40 & 6.40 & 5.96 \\
+power & 5.30 & 6.00 & 6.50 & 7.35 & 7.25 & 7.49 & 7.74 & 6.26 \\
+\bottomrule
+\end{tabular}
+\caption{Floor constant with the pair operator normalized by $\sqrt{d}$: measured
+$(\mathrm{err} - E_K)/(u\hat{v}\norm{W}_F/\sqrt{d})$ with $W = [1/(\sigma_i+\sigma_j)]$ and
+$\hat{v} = \norm{\hat{M}}_F/\sqrt{3d}$, median over two $\ell$, two $p$ and three seeds per cell.
+The last column is the held-out grid ($\ell \in \{5\cdot10^{-2}, 3\cdot10^{-3}\}$,
+$p \in \{6,16\}$, other seeds, $d \in \{48,128\}$). At $d = 768$ and 1024 the two flat-start
+families read 7.94/7.93 and 6.11/6.17. Without the $\sqrt{d}$ these ratios fall with exponent
+$-0.42$ in $d$.}
+\label{tab:floorconst}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$\ell$ & $S_{\mathrm{peak}}$ & $K^\star$ & local slope & $C$ ($d = 32$) & $C$ ($d = 64$) & $C$ ($d = 128$) \\
+\midrule
+$10^{-2}$ & 76.9 & 3 & $-1.67$ & 10.1 & 12.2 & 13.4 \\
+$10^{-3}$ & 609 & 5 & $-1.88$ & 48.5 & 82.9 & 93.1 \\
+$10^{-4}$ & $5.63\times10^{3}$ & 6 & $-1.81$ & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Scale laws of the indicator and the floor (synthetic logspace spectra, reference design,
+$p = 10$). $S_{\mathrm{peak}}$ is the maximum of $S(K)$ over $K$, with its local log--log slope
+against $\ell$; $C = \mathrm{err}/u$ is the plateau constant, blank where the design has not
+converged by $K = 8$. Beside these, $\norm{\delta X}_2/u = 1.26$--1.86 and
+$\norm{\delta B}_2/u = 0.96$--5.5 carry no $\sqrt{d}$ component, while $\mathrm{err}/u$ grows
+$1:1.07:1.16$ from $d = 32$ to 128 against $1:1.41:2.00$ for a bare $\sqrt{d}$ law.}
+\label{tab:scalelaws}
+\end{table}

@@ -1,0 +1,96 @@
+\section{Setting}
+\label{sec:setting}
+
+\paragraph{Polar iterations and designs.}
+Let $M \in \R^{m\times n}$ have full column rank, $m \ge n$ (otherwise transpose), and let
+$X_0 = M/\norm{M}_2$, so that $\sigma(X_0) \subset [\ell,1]$ with $\ell = \sigma_{\min}(X_0)$.
+A step with coefficients $(a,b,c)$ is
+\begin{equation}
+X \mapsto aX + b\,(XX^\top)X + c\,(XX^\top)^2X,
+\qquad p(x) = ax + bx^3 + cx^5,
+\label{eq:step}
+\end{equation}
+and a design is a sequence $(a_t,b_t,c_t)_{t\le K}$ with composite $P_K$. Unless stated
+otherwise the design is the greedy minimax quintic sequence of \citet{amsel2025polar} on
+$[\ell,1]$, with cushion 0.02 and safety factor $s = 1.01$ applied to every step but the last
+(the safety factor replaces $p(x)$ by $p(x/s)$). We call this the \emph{reference design}.
+Its exact-arithmetic error is the scalar
+$E_K = \max_{\sigma\in[\ell,1]} \abs{p_K(\cdots p_1(\sigma)) - 1}$. Each step maps the
+interval $[\ell_{t-1},u_{t-1}]$ that contains the singular values to a new interval
+$[\ell_t,u_t]$; we call $u_t$ the \emph{upper edge} of round $t$ and the interval its
+\emph{design window}. When $m>n$ the implementation applies the same step to $X^\top$, so that
+the Gram is the smaller $n\times n$ matrix; the singular values and the update on the weight are
+unchanged, and the analysis is written in the $m\ge n$ orientation of \eqref{eq:step}, where the
+rectangular channel appears as $(I-UU^\top)$.
+
+\paragraph{Storage model and precision index.}
+We emulate storage, not arithmetic. With $\mathrm{mant}(x) \in [\tfrac12,1)$ and
+$\exp(x)$ from \texttt{frexp},
+\begin{equation}
+q_p(x) = \mathrm{ldexp}\big(\mathrm{round}(\mathrm{mant}(x)\,2^{p-1})\,2^{1-p},\ \exp(x)\big).
+\label{eq:kernel}
+\end{equation}
+The rounding $q_p$ keeps $p-1$ significant bits, so its unit roundoff is $2^{1-p}$. We write
+$u = 2^{-p}$ for the scale that appears in the formulas; all constants below are quoted in
+units of this $u$, which is half the unit roundoff. One kernel step computes
+$A = XX^\top$, $B = q_p(bA + cA^2)$ and $X \leftarrow q_p(aX + BX)$, with products
+accumulated in float64, after an input cast $X_0 \leftarrow q_p(X_0)$. A schedule
+$(p_0,\dots,p_K)$ assigns a precision to the cast and to each step, and its budget is
+$\sum_t p_t$. The exponent range is unlimited except in the fp8 experiments of
+\S\ref{sec:exp-budget}. Conditions are named by their index $p$, and Table~\ref{tab:index}
+records which index matches which hardware significand (checked pointwise, Appendix J);
+$p = 8$, used for most ``high-precision'' runs, has one significand bit fewer than bf16, and
+$p = 2$ is a grid of signed powers of two.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$p$ & significant bits & unit roundoff & identical grid \\
+\midrule
+2 & 1 & $2^{-1}$ & none (signed powers of two) \\
+3 & 2 & $2^{-2}$ & E2M1 \\
+4 & 3 & $2^{-3}$ & E5M2 \\
+5 & 4 & $2^{-4}$ & E4M3 \\
+8 & 7 & $2^{-7}$ & none (one bit below bf16) \\
+9 & 8 & $2^{-8}$ & bf16 \\
+11 & 10 & $2^{-10}$ & none (one bit below fp16) \\
+12 & 11 & $2^{-11}$ & fp16 \\
+24 & 23 & $2^{-23}$ & none (used as the reference) \\
+\bottomrule
+\end{tabular}
+\caption{Precision index $p$ of the kernel \eqref{eq:kernel} and the hardware significands it
+reproduces on the normal range (checked on $2\times10^5$ samples per format, Appendix J). Only
+$p \in \{2,4,5,8,11,24\}$ appear in the experiments.}
+\label{tab:index}
+\end{table}
+
+\paragraph{Orbit sensitivity.}
+For $\sigma \in [\ell,1]$ let $x_0 = \sigma$ and $x_t = p_t(x_{t-1})$, and set
+\begin{equation}
+S_K(\sigma) = \max_{1\le j\le K} \prod_{l=j}^{K}\abs{p'_l(x_{l-1})},
+\qquad S(K) = \max_{\sigma\in[\ell,1]} S_K(\sigma).
+\label{eq:sens}
+\end{equation}
+$S_K(\sigma)$ is the largest factor by which a scalar perturbation injected before step $j$
+is amplified on its way to the output. It needs no matrix: $O(K)$ operations per grid point,
+on a grid of 400 values of $\sigma$ (refining it to 64,000 changes nothing, Appendix~\ref{app:constant}).
+
+\begin{definition}[Prefix-maximal sensitivity]
+$\Sbar(K) = \max_{1\le t\le K} S(t)$.
+\end{definition}
+
+The prefix maximum is a modelling device, not part of any bound. The terminal value $S(K)$ is
+what a first-order bound needs (Proposition~\ref{prop:envelope}), but it cannot index a law
+across $K$: a final step of Newton type has $p'(1) = 0$ and multiplies every suffix product by
+a number near zero. For the reference design at $\ell = 10^{-3}$ the prefixes give
+$S(5) = 609$, $S(6) = 60$ and $S(7) = 2.5\times10^{-3}$, so a law built on $S(7)$ would predict
+an error $470\times$ below the measured one (Figure~\ref{fig:ratchet}).
+
+\paragraph{Error decomposition.}
+We write $\mathrm{err} = \norm{X_K - \polar(M)}_2$ and split off the subspace error
+$\mathrm{sub}_{\mathrm{err}} = \norm{\polar(X_K) - \polar(M)}_2$; the rest is error in the
+singular values. Over 12 cells, $\mathrm{sub}_{\mathrm{err}}$ accounts for 86--100\% of
+$\mathrm{err}$.

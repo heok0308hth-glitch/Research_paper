@@ -1,0 +1,63 @@
+{
+ "bfloat16": {
+  "frac_exact": 1.0,
+  "max_rel": 0.0,
+  "n_mismatch": 0,
+  "p": 9
+ },
+ "cast_rms": {
+  "p11": {
+   "max_rel_over_2mpp": 0.9985225103549621,
+   "rms_over_u_root3": 1.4707050428543673,
+   "u_root3": 0.000281909311127747
+  },
+  "p4": {
+   "max_rel_over_2mpp": 0.8888798698641689,
+   "rms_over_u_root3": 1.4618685267800904,
+   "u_root3": 0.036084391824351615
+  },
+  "p5": {
+   "max_rel_over_2mpp": 0.9411671287646509,
+   "rms_over_u_root3": 1.4686043806411613,
+   "u_root3": 0.018042195912175808
+  },
+  "p8": {
+   "max_rel_over_2mpp": 0.9918787336388522,
+   "rms_over_u_root3": 1.47239147393248,
+   "u_root3": 0.002255274489021976
+  }
+ },
+ "cast_rms_closed_form": 1.471068510074716,
+ "e2m1": {
+  "frac_exact": 1.0,
+  "max_rel": 0.0,
+  "n_mismatch": 0,
+  "p": 3
+ },
+ "e2m1_minus_one_index": 0.52922,
+ "e4m3": {
+  "frac_exact": 1.0,
+  "max_rel": 0.0,
+  "n_mismatch": 0,
+  "p": 5
+ },
+ "e5m2": {
+  "frac_exact": 1.0,
+  "max_rel": 0.0,
+  "n_mismatch": 0,
+  "p": 4
+ },
+ "float16": {
+  "frac_exact": 1.0,
+  "max_rel": 0.0,
+  "n_mismatch": 0,
+  "p": 12
+ },
+ "float32": {
+  "frac_exact": 1.0,
+  "max_rel": 0.0,
+  "n_mismatch": 0,
+  "p": 25
+ },
+ "samples_per_format": 200000
+}

@@ -1,0 +1,222 @@
+{
+ "e1": {
+  "cfg": {
+   "B": 32,
+   "T": 256,
+   "d": 384,
+   "d_ff": 1536,
+   "heads": 6,
+   "layers": 6
+  },
+  "corpus": "wikitext-103-raw byte level, 15,680,000 train / 320,000 val tokens",
+  "finished_runs": 3,
+  "model_params": "14.36M",
+  "note": "seven runs not executed; the session was terminated",
+  "planned_runs": 10,
+  "runs": [
+   {
+    "binds": 0,
+    "delta": 0.0,
+    "name": "ns32_s0",
+    "val": 2.455,
+    "wall_s": 179
+   },
+   {
+    "binds": 0,
+    "delta": 0.0,
+    "name": "ns32_s1",
+    "val": 2.4556,
+    "wall_s": 177
+   },
+   {
+    "binds": 0,
+    "delta": 0.0471,
+    "name": "bf16_s0",
+    "val": 2.4603,
+    "wall_s": 197
+   }
+  ],
+  "s_per_step": 0.428,
+  "steps": 514,
+  "tokens_per_run": 4210688
+ },
+ "e2": {
+  "all_finite": true,
+  "by_maxdim": {
+   "1024": 7.028,
+   "2048": 7.085,
+   "4096": 10.047
+  },
+  "by_p": {
+   "12": 7.057,
+   "8": 9.603
+  },
+  "by_spectrum": {
+   "logspace": 8.963,
+   "plateau": 5.981
+  },
+  "cells": 64,
+  "escape_cells_over_101": 0,
+  "escape_max": 1.0004,
+  "ratio_max": 53.711,
+  "ratio_median": 8.199,
+  "ratio_min": 5.012,
+  "rect_logspace": [
+   43.8,
+   53.7
+  ],
+  "rect_plateau": [
+   10.4,
+   21.0
+  ],
+  "seconds_range": [
+   46.5,
+   50.7
+  ],
+  "square_logspace": {
+   "1024": 8.103,
+   "2048": 8.143,
+   "4096": 8.148
+  },
+  "square_plateau": {
+   "1024": 5.894,
+   "2048": 6.028,
+   "4096": 5.992
+  },
+  "within_25pct": 0.391,
+  "within_2x": 0.813
+ },
+ "e3": {
+  "cells_done": 48,
+  "err_ratio_bf16_over_fp16": 7.955602536997885,
+  "native_mm": {
+   "bf16": true,
+   "e4m3": false,
+   "e5m2": false,
+   "fp16": true,
+   "fp4": false
+  },
+  "rows": [
+   {
+    "K": 6,
+    "delta": 0.0,
+    "ell": 0.01,
+    "err": 0.000551,
+    "fmt": "fp32",
+    "pred": 6.5e-07,
+    "ratio": 846
+   },
+   {
+    "K": 6,
+    "delta": 0.01285,
+    "ell": 0.01,
+    "err": 0.03763,
+    "fmt": "bf16",
+    "pred": 0.04267,
+    "ratio": 0.882
+   },
+   {
+    "K": 6,
+    "delta": 0.057,
+    "ell": 0.001,
+    "err": 0.2349,
+    "fmt": "bf16",
+    "pred": 0.3398,
+    "ratio": 0.691
+   },
+   {
+    "K": 6,
+    "delta": 0.001615,
+    "ell": 0.01,
+    "err": 0.00473,
+    "fmt": "fp16",
+    "pred": 0.005334,
+    "ratio": 0.887
+   },
+   {
+    "K": 6,
+    "delta": 0.00712,
+    "ell": 0.001,
+    "err": 0.02891,
+    "fmt": "fp16",
+    "pred": 0.04389,
+    "ratio": 0.659
+   },
+   {
+    "K": 6,
+    "delta": 0.1456,
+    "ell": 0.01,
+    "err": 0.4571,
+    "fmt": "e4m3",
+    "pred": 0.3414,
+    "ratio": 1.339
+   },
+   {
+    "K": 6,
+    "delta": 0.559,
+    "ell": 0.001,
+    "err": 2.0002,
+    "fmt": "e4m3",
+    "pred": 2.707,
+    "ratio": 0.739
+   },
+   {
+    "K": 4,
+    "delta": 0.295,
+    "ell": 0.01,
+    "err": 0.9376,
+    "fmt": "e5m2",
+    "pred": 0.6978,
+    "ratio": 1.344
+   },
+   {
+    "K": 6,
+    "delta": 10900.0,
+    "diverged": true,
+    "ell": 0.01,
+    "err": 2.0002,
+    "fmt": "e5m2",
+    "pred": 0.6828,
+    "ratio": 2.929
+   },
+   {
+    "K": 4,
+    "delta": 4300000.0,
+    "delta_alt": 3500000.0,
+    "ell": 0.01,
+    "err": 2.0002,
+    "fmt": "fp4",
+    "pred": 2.746,
+    "ratio": 0.728
+   },
+   {
+    "K": 4,
+    "delta": 37000000000.0,
+    "ell": 0.001,
+    "err": 2.0002,
+    "fmt": "fp4",
+    "pred": 15.53,
+    "ratio": 0.129
+   }
+  ],
+  "seconds": 14,
+  "size": [
+   1024,
+   1024
+  ],
+  "u_ratio_bf16_over_fp16": 7.96
+ },
+ "meta": {
+  "cc": "7.5",
+  "cuda": "13.0",
+  "device": "Tesla T4",
+  "driver": "580.82.07",
+  "numpy": "2.4.6",
+  "python": "3.13.16",
+  "sm": 40,
+  "tf32": false,
+  "torch": "2.14.1+cu130",
+  "vram_gb": 14.56
+ },
+ "provenance": "Transcribed from the cell output of reproduce/colab_gpu_scaleup.ipynb on a free Colab Tesla T4 session (2026-12-10).  The session's own /content/gpu_scaleup_results.json was lost when the runtime was reassigned; every value here was read from the printed cell output of that session and is reproduced by re-running the notebook."
+}

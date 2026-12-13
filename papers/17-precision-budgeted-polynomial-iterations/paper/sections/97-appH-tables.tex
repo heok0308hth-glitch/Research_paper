@@ -1,0 +1,473 @@
+\clearpage
+\section{Additional tables}
+\label{app:tables}
+
+\paragraph{Status of the main claims.}
+Table~\ref{tab:claims} lists every main claim with its status; it is placed here so that the body
+stays within the page budget.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.16\textwidth}p{0.29\textwidth}@{}}
+\toprule
+Claim & Status & Evidence and range \\
+\midrule
+Exact odd polynomial steps leave $\polar(X)$ unchanged & proved & Lemma~\ref{lem:exact} (standard) \\
+The input cast's error is never removed by later exact steps & proved & Corollary~\ref{cor:cast} \\
+Two-term first-order response of the polar factor & proved & Theorem~\ref{thm:firstorder}; finite differences agree to $<10^{-8}$ (Appendix J) \\
+$\mathrm{sub}_{\mathrm{err}} \le \norm{E}_2/\ell$ (square), $\le \sqrt{2}\norm{E}_2/\ell$ (rectangular) to first order & proved & Proposition~\ref{prop:bound}, and its Frobenius form for any shape \\
+Non-asymptotic matrix-free bound, square matrices & proved & Proposition~\ref{prop:li}, from \citet{li1995}; bounds the cast's share, loose by 2.1--14$\times$ \\
+No spectral-only bound below 2, and 2 is attained & proved & Proposition~\ref{prop:spectral} (one line: $X = -\polar(M)$) \\
+Scalar first-order envelope $(2K+1)\rho u \max\{1,S(K)\}$ & proved ($u\to0$) & Proposition~\ref{prop:envelope}; compared with the matrix error, loose by 16--1048$\times$ \\
+$\mathrm{err} \approx E_K + c\,u\,\Sbar(K)(1+\lambda\ind{m>n})$, $c = 0.142$, $\lambda = 0.91$ & calibrated & within $1.6\times$ on 191/192 square conditions and 123/123 floor cells (43 square, 80 rectangular); $c$ moves $\le2.2\times$ across kernels \\
+First-order formula predicts the measured floor & measured & 52/54 square cells within 10\%; 500/500 momenta within 0.6\% \\
+Floor scales like $u/\ell$ & not proved & upper bound only; observed growth is slower (chord exponent 0.73 over four decades, local slope up to 1.17) \\
+Target-accuracy stopping rule & calibrated & error $\le 1.16\,\varepsilon$ in 62/62 cells \\
+Max-form bit allocation & calibrated & median gain $3.06\times$ (synthetic), 1.000 (real momenta) \\
+Clamping prevents in-call escapes; safety 1.035 makes them rarer & measured & clamp: 0 failures in every run; 1.035: 25/25 to 17/25 on digits (two MLP tasks, 25 seeds, 1,200 steps) \\
+Validation loss does not resolve storage precision at this scale & measured & 0.8M and 14.4M parameters, $\le 4.2\times10^6$ tokens; a difference of 0.05 is compatible with every condition \\
+GPU storage at 14M parameters; tensor cores, LLM scale & partly tested & Appendix~\ref{app:gpu}; protocol in \S\ref{sec:limits} \\
+\bottomrule
+\end{tabular}
+\caption{Status of the main claims. Proved: holds for all inputs satisfying the hypotheses.
+Calibrated: contains a fitted constant; accuracy is stated where it was measured. Measured: an
+observation in the stated setting only. Every measurement in the main text except those of the
+last two rows uses the CPU storage emulation of \S\ref{sec:setting}; Appendix~\ref{app:gpu} reports
+the GPU replication.}
+\label{tab:claims}
+\end{table}
+
+\paragraph{The two-term law on the reference cell.}
+Table~\ref{tab:reftable} is Empirical law~\ref{law:two-term} at $\ell = 10^{-3}$, $d = 64$,
+$K = 6$ from $p = 6$ to 24. The prediction is $E_6 + c\,u\Sbar(6)$ with $E_6 = 1.623\times10^{-3}$
+and $\Sbar(6) = 609.6$, and the ratio moves between 0.82 and 1.34 without trend: the exact
+error dominates at the high indices and the floor at the low ones, and the law interpolates
+between them.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$p$ & measured & predicted & ratio \\
+\midrule
+6 & 1.66 & 1.35 & 0.82 \\
+7 & $6.15\times10^{-1}$ & $6.78\times10^{-1}$ & 1.10 \\
+8 & $2.63\times10^{-1}$ & $3.40\times10^{-1}$ & 1.29 \\
+9 & $1.98\times10^{-1}$ & $1.71\times10^{-1}$ & 0.86 \\
+10 & $8.36\times10^{-2}$ & $8.62\times10^{-2}$ & 1.03 \\
+11 & $3.39\times10^{-2}$ & $4.39\times10^{-2}$ & 1.29 \\
+12 & $1.89\times10^{-2}$ & $2.28\times10^{-2}$ & 1.20 \\
+14 & $5.14\times10^{-3}$ & $6.91\times10^{-3}$ & 1.34 \\
+16 & $2.31\times10^{-3}$ & $2.94\times10^{-3}$ & 1.28 \\
+20 & $1.64\times10^{-3}$ & $1.71\times10^{-3}$ & 1.04 \\
+24 & $1.62\times10^{-3}$ & $1.63\times10^{-3}$ & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{The two-term law against measurement on the reference cell: $\ell = 10^{-3}$,
+$d = 64$, $K = 6$, $E_6 = 1.623\times10^{-3}$, $\Sbar(6) = 609.6$; the cast and both in-loop
+roundings at index $p$. Ratio is predicted/measured.}
+\label{tab:reftable}
+\end{table}
+
+\paragraph{The two-term formula on the real momenta, a table of cells.}
+Table~\ref{tab:firstorder500} is Theorem~\ref{thm:firstorder} on the 500 momentum matrices of
+a Muon loop ($128\times32$, $K = 8$, window $0.150$); ``two-term'' adds
+$(I-UU^\top)E(\hat{M}^\top\hat{M})^{-1/2}$, and direction error is
+$\norm{\Delta_{\mathrm{pred}} - \Delta_{\mathrm{true}}}_2/\norm{\Delta_{\mathrm{true}}}_2$.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$p$ & in-range & two-term & within 10\% & direction error & $\norm{\text{term}_2}/\norm{\text{term}_1}$ & median $C\ell$ \\
+\midrule
+8 & 0.352 & $1.000\ [0.994,1.006]$ & 500/500 & 0.011 & 2.77 & 0.351 \\
+11 & 0.352 & $1.000\ [0.999,1.001]$ & 500/500 & 0.001 & 2.77 & 0.350 \\
+16 & 0.353 & $1.000\ [1.000,1.000]$ & 500/500 & 0.000 & 2.75 & 0.348 \\
+\bottomrule
+\end{tabular}
+\caption{Theorem~\ref{thm:firstorder} on the 500 momentum matrices of a Muon loop
+($128\times32$, $K = 8$, window 0.150). ``In-range'' uses only the first term of
+\eqref{eq:firstorder}, ``two-term'' both; direction error is
+$\norm{\Delta_{\mathrm{pred}} - \Delta_{\mathrm{true}}}_2/\norm{\Delta_{\mathrm{true}}}_2$.}
+\label{tab:firstorder500}
+\end{table}
+
+\paragraph{The (format, step-count) grid.}
+On diabetes (three seeds, 1,200 steps) the training MSE at $K = 2$ is $1.71\times10^{-3}$ for
+$p = 8$ (budget 24, update error 0.71), $1.46\times10^{-3}$ for $p = 5$ (15, 0.71) and
+$2.14\times10^{-3}$ for $p = 4$ at $s = 1.035$ (12, 0.73); at $K = 4$ they are 1.58, 1.60 and
+$1.62\times10^{-3}$, and no cell with $K \le 4$ diverges. Against the $p = 24$ value
+$1.299\times10^{-3}$ the spread over the grid is a factor 1.65, while the update error spans two
+orders of magnitude.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrccc@{}}
+\toprule
+$d$ & $\ell$ & $p$ & $C$ measured & $C_{\mathrm{pred}}$ & ratio \\
+\midrule
+32 & $10^{-1}$ & 8 & 2.24 & 2.24 & 1.00 \\
+32 & $10^{-3}$ & 8 & 58.96 & 57.92 & 0.98 \\
+32 & $3\cdot10^{-4}$ & 8 & $512.0^{\dagger}$ & 181.5 & $0.35^{\dagger}$ \\
+64 & $10^{-1}$ & 8 & 2.14 & 2.14 & 1.00 \\
+64 & $10^{-2}$ & 8 & 11.50 & 11.48 & 1.00 \\
+64 & $10^{-3}$ & 8 & 59.30 & 58.04 & 0.98 \\
+64 & $10^{-3}$ & 16 & 76.28 & 76.26 & 1.00 \\
+64 & $3\cdot10^{-4}$ & 11 & 230.25 & 225.74 & 0.98 \\
+128 & $10^{-3}$ & 8 & 77.51 & 77.05 & 0.99 \\
+128 & $3\cdot10^{-4}$ & 8 & 207.79 & 238.66 & 1.15 \\
+\bottomrule
+\end{tabular}
+\caption{Theorem~\ref{thm:firstorder} against measurement at the input cast.
+$C = \mathrm{sub}_{\mathrm{err}}/u$ measured; $C_{\mathrm{pred}}$ from \eqref{eq:firstorder}
+with $E = q_p(\hat{M}) - \hat{M}$. The cell marked $\dagger$ saturates at
+$\mathrm{sub}_{\mathrm{err}} = 2$.}
+\label{tab:casttable}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrc@{}}
+\toprule
+$\ell$ & $p$ & $\varepsilon$ & $K(\varepsilon)$ & measured & ratio \\
+\midrule
+$10^{-2}$ & 12 & 0.3 & 3 & $2.80\times10^{-1}$ & 0.93 \\
+$10^{-2}$ & 12 & 0.1 & 4 & $1.67\times10^{-2}$ & 0.17 \\
+$10^{-2}$ & 12 & 0.01 & 5 & $3.46\times10^{-3}$ & 0.35 \\
+$10^{-3}$ & 12 & 0.3 & 5 & $1.36\times10^{-1}$ & 0.45 \\
+$10^{-3}$ & 12 & 0.1 & 6 & $1.89\times10^{-2}$ & 0.19 \\
+$10^{-3}$ & 16 & 0.003 & 6 & $2.21\times10^{-3}$ & 0.74 \\
+$10^{-4}$ & 16 & 0.3 & 7 & $4.50\times10^{-2}$ & 0.15 \\
+$10^{-4}$ & 16 & 0.03 & 8 & $9.55\times10^{-3}$ & 0.32 \\
+\midrule
+\multicolumn{4}{r}{all 62 cells} & \multicolumn{2}{l}{ratio 0.020--1.153, median 0.451} \\
+\multicolumn{4}{r}{within $1.5\times$} & \multicolumn{2}{l}{62/62} \\
+\multicolumn{4}{r}{below target} & \multicolumn{2}{l}{60/62} \\
+\bottomrule
+\end{tabular}
+\caption{Rule~\ref{rule:stop} against measurement: eight representative rows of the 62 defined
+cells. Ratio is measured error over target.}
+\label{tab:rule1}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+$\alpha$ & met & missed & refused & $\mathrm{err}/\varepsilon$ median & max & understatement \\
+\midrule
+0.1 & 18 & 0 & 16 & 0.30 & 0.99 & 1.0 \\
+0.25 & 18 & 0 & 16 & 0.53 & 0.99 & 1.0 \\
+0.5 & 26 & 0 & 8 & 0.32 & 0.98 & 1.0 \\
+1 & 36 & 0 & 0 & 0.59 & 1.09 & 1.3 \\
+2 & 20 & 16 & 0 & 1.25 & 59 & 101 \\
+4 & 14 & 22 & 0 & 2.52 & 121 & 614 \\
+10 & 12 & 24 & 0 & 3.11 & 244 & 1275 \\
+\bottomrule
+\end{tabular}
+\caption{The stopping rule with a wrong dynamic range, $\hat\ell = \alpha\ell$: 12 cells and
+three targets each, i.e.\ 36 targets per row, of which two are refused honestly
+in each of the first three rows (no step count meets the target) and are not counted; ``missed'': the measured error
+exceeds $1.5\varepsilon$; ``refused'': the rule refuses a target that some step count of the
+true design meets within $1.5\varepsilon$; ``understatement'': $\max\mathrm{err}/J(K)$ on the
+believed window.}
+\label{tab:wrongell}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrccc@{}}
+\toprule
+$\ell$ & $K$ & $B$ & uniform $p$ & schedule $(p_0,\dots,p_K)$ & error & gain \\
+\midrule
+$10^{-2}$ & 6 & 56 & 8 & $(10,9,9,7,7,7,7)$ & $2.54\times10^{-2}$ & 2.02 \\
+$10^{-3}$ & 6 & 70 & 10 & $(14,12,11,10,8,8,7)$ & $2.03\times10^{-2}$ & 4.12 \\
+$10^{-3}$ & 8 & 90 & 10 & $(14,13,11,10,9,8,8,8,8)$ & $1.32\times10^{-2}$ & 6.29 \\
+$10^{-4}$ & 8 & 90 & 10 & $(16,14,12,11,9,8,7,7,6)$ & $4.30\times10^{-2}$ & 15.8 \\
+$10^{-4}$ & 6 & 84 & 12 & $(17,15,13,12,10,9,8)$ & $3.99\times10^{-1}$ & 1.22 \\
+\bottomrule
+\end{tabular}
+\caption{Equal total bits, uniform precision against the graded schedule ($d = 64$). Entries are
+$(p_0,\dots,p_K)$; gain is uniform error over graded error. In the last row the exact error, not
+the floor, sets the total, and allocation cannot buy back a step.}
+\label{tab:schedule}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+$\ell$ & input & step 0 & step 1 & step 2 & step 3 & step 4 & step 5 \\
+\midrule
+$10^{-2}$ & 11.5 & 6.2 & 3.1 & 1.6 & 1.1 & 1.1 & 1.1 \\
+$10^{-3}$ & 59.3 & 29.0 & 9.8 & 6.4 & 2.1 & 1.3 & 1.1 \\
+$10^{-4}$ & 512 & 222 & 55.5 & 18.0 & 8.7 & 4.1 & 1.9 \\
+\bottomrule
+\end{tabular}
+\caption{Per-slot gain profile of the subspace channel, $d = 64$, $p = 8$, $K = 6$. The
+profile does not depend on $K$: the input gain is 11.5 and 59.3 at $\ell = 10^{-2},10^{-3}$ for
+every $K \in \{4,6,8,10\}$ tested.}
+\label{tab:profile}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+spectrum & premium (bits) & $K = 6$, 8 bits & $K = 6$, 12 bits & $K = 8$, 12 bits \\
+\midrule
+real $128\times32$ & 0.9 & 1.00 & 1.00 & 1.00 \\
+logspace $10^{-1}$ & 1.6--1.7 & 1.09--1.19 & 1.07--1.16 & 1.05--1.13 \\
+logspace $10^{-2}$ & 4.3--4.5 & 3.17--3.71 & 3.22--3.59 & 4.23--4.86 \\
+logspace $10^{-3}$ & 7.3--7.5 & 6.38--8.10 & 9.13--9.79 & 10.2--15.4 \\
+logspace $10^{-4}$ & 8.8--9.8 & 2.25--2.32 & 1.30--1.46 & 20.7--29.1 \\
+\bottomrule
+\end{tabular}
+\caption{Graded schedule against uniform precision at equal total bits, as a function of the
+first-slot premium. First row: the real momentum sample; other rows: logspace spectra of the same
+$128\times32$ shape, two seeds, $K \in \{6,8\}$. At $\ell = 10^{-4}$ the exact error $E_K$
+dominates at the two smaller budgets. Over 60 of the 500 real momenta ($K \in \{4,6,8\}$, four
+budgets) the gain is 1.000 at the median (10th--90th percentile 0.887--1.309).}
+\label{tab:premium}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p$ & plateau ($u$) & $K_{\arg\min}$ & $K_{\mathrm{cross}}$ & cost & $K_{\mathrm{target}}$ & cost \\
+\midrule
+6 & 15.8 & 6 & 2 & $4.01\times$ & 10 & $1.002\times$ \\
+8 & 16.0 & 6 & 4 & $9.11\times$ & 10 & $1.001\times$ \\
+11 & 16.0 & 7 & 5 & $16.7\times$ & 10 & $1.001\times$ \\
+16 & 16.0 & 7 & 6 & $6.68\times$ & 10 & $1.001\times$ \\
+24 & 16.1 & 7 & 7 & $1.00\times$ & 10 & $1.006\times$ \\
+\bottomrule
+\end{tabular}
+\caption{The crossing rule and Rule~\ref{rule:stop} on frozen real momentum spectra (500
+matrices, design window $\ell = 10^{-3}$, $K$ swept to 10). Cost is the measured error at the
+selected $K$ over the smallest measured error in $K$. At $p = 24$ the crossing lands on the
+argmin while the target rule with the default $c$ stops three steps later, on the plateau.
+Stopping late is cheap: $6.237\times10^{-2}$ at $K = 10$ against $6.229\times10^{-2}$ at
+$K = 6$.}
+\label{tab:crossing}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$p$ & $\ell = 10^{-1}$ & $\ell = 10^{-2}$ & $\ell = 10^{-3}$ & $(s^\star-1)/u$ \\
+\midrule
+4 & 1.0028 & 1.0164 & 1.0313 & 0.04--0.50 \\
+5 & -- & 1.0053 & 1.0060 & 0.17--0.19 \\
+6 & -- & 1.0032 & 1.0047 & 0.20--0.30 \\
+8 & -- & 1.0002 & 1.0005 & 0.05--0.12 \\
+10 & -- & -- & 1.0001 & 0.08 \\
+12 & -- & -- & 1.00001 & 0.04 \\
+16 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Critical safety $s^\star$: the smallest safety factor at which no run of the
+12-spectrum census diverges ($d \in \{48,64\}$, six seeds, $K = 6$). A dash marks a cell already
+stable at $s = 1.0$; the last column is $(s^\star - 1)/2^{-p}$.}
+\label{tab:critical}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+rule & \multicolumn{1}{c}{blow-up} & \multicolumn{1}{c}{floor} & \multicolumn{1}{c}{floor} & \multicolumn{1}{c}{blow-up} & \multicolumn{1}{c}{floor} & \multicolumn{1}{c}{$s^\star$} \\
+ & $\ell{=}10^{-2}$ & $10^{-2}$ & $10^{-1}$ & $\ell{=}10^{-3}$ & $10^{-3}$ & $10^{-3}$ \\
+\midrule
+$p = 4$, $s = 1.01$ & 4/12 & 0.877 & 0.217 & 12/12 & 2.00 & 1.0313 \\
+$p = 4$, $s = 1.035$ & 0/12 & 0.841 & 0.221 & 0/12 & 2.00 & 1.0313 \\
+cast at $p = 8$ & 5/12 & 0.419 & 0.165 & 10/12 & 2.00 & 1.0235 \\
+cast, step 1 at $p = 8$ & 0/12 & 0.243 & 0.133 & 10/12 & 2.00 & 1.0221 \\
+cast, steps 1--2 at $p = 8$ & 0/12 & 0.146 & 0.114 & 5/12 & 0.537 & 1.0238 \\
+cast, step 1 at $p = 5$ & 1/12 & 0.469 & 0.157 & 9/12 & 2.00 & 1.0219 \\
+cast, steps 1--2 at $p = 5$ & 0/12 & 0.416 & 0.140 & 9/12 & 2.00 & 1.0221 \\
+$p = 5$ throughout & 0/12 & 0.411 & 0.107 & 0/12 & 1.92 & 1.0060 \\
+$p = 8$ throughout & 0/12 & 0.049 & 0.014 & 0/12 & 0.283 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Repairs at $p = 4$, $K = 6$, reference design, 12-spectrum census
+($d \in \{48,64\}$, six seeds). ``Blow-up'' counts runs with
+$\norm{X_K - UV^\top}_2 > 5$; ``floor'' is the median subspace error of the census (cap 2);
+$s^\star$ is the smallest safety with no blow-up. Each row names the index of the slots;
+``cast'' is the input rounding.}
+\label{tab:repairs}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+condition & budget & upd.\ err. & digits train & acc. & div. & diabetes train \\
+\midrule
+$p = 24$ & 168 & $2.8\times10^{-14}$ & $5.84\times10^{-5}$ & 0.980 & 0/5 & $1.30\times10^{-3}$ \\
+$p = 8$ & 56 & $1.6\times10^{-2}$ & $5.79\times10^{-5}$ & 0.977 & 0/5 & $1.38\times10^{-3}$ \\
+$p = 5$ (E4M3) & 35 & $1.2\times10^{-1}$ & $6.07\times10^{-5}$ & 0.980 & 0/5 & $1.46\times10^{-3}$ \\
+$p = 4$ (E5M2), $s = 1.01$ & 28 & $2.4\times10^{-1}$ & $7.39\times10^{-5}$ & 0.977 & 2/5 & -- \\
+$p = 4$ (E5M2), $s = 1.035$ & 28 & $2.5\times10^{-1}$ & $6.22\times10^{-5}$ & 0.980 & 0/5 & $1.57\times10^{-3}$ \\
+hybrid, $p = 4$ body & 40 & $1.4\times10^{-1}$ & $5.77\times10^{-5}$ & 0.980 & 0/5 & $1.44\times10^{-3}$ \\
+hybrid, $p = 5$ body & 44 & $7.3\times10^{-2}$ & $5.83\times10^{-5}$ & 0.977 & 0/5 & $1.42\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\caption{The kernel inside MLP training. Update error is the window error at the last probe,
+median over seeds; ``div.''\ counts weight blow-up ($\max\abs{W} > 10^{3}$). Budget is the cast
+plus one stored width per step. All rows are 400 steps; the 1,200-step census is
+Table~\ref{tab:census}. Digits columns report the five-layer MLP (five seeds); the 11 seed-runs
+quoted in \S\ref{sec:mlp} also include three seeds of the residual MLP. The $p = 4$,
+$s = 1.01$ row has no diabetes loss because all three runs stopped.}
+\label{tab:realtrain}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+condition & $K$ & budget & window error & \\
+\midrule
+$p = 24$ & 6 & 168 & $2.8\times10^{-14}$ & \\
+\midrule
+$p = 4$ (E5M2) & 2 & 12 & $7.35\times10^{-1}$ & \\
+ & 3 & 16 & $3.64\times10^{-1}$ & \\
+ & 4 & 20 & $2.49\times10^{-1}$ & \\
+ & 5 & 24 & $2.41\times10^{-1}$ & plateau \\
+ & 6 & 28 & $2.38\times10^{-1}$ & \\
+\midrule
+$p = 5$ (E4M3) & 3 & 20 & $3.13\times10^{-1}$ & \\
+ & 4 & 25 & $1.29\times10^{-1}$ & knee \\
+ & 5 & 30 & $1.24\times10^{-1}$ & plateau \\
+ & 6 & 35 & $1.25\times10^{-1}$ & \\
+\midrule
+$p = 8$ & 2 & 24 & $7.17\times10^{-1}$ & \\
+ & 3 & 32 & $2.96\times10^{-1}$ & \\
+ & 4 & 40 & $2.43\times10^{-2}$ & knee \\
+ & 5 & 48 & $1.60\times10^{-2}$ & plateau \\
+ & 6 & 56 & $1.62\times10^{-2}$ & \\
+\midrule
+hybrid, $p = 4$ body & 6 & 40 & $1.45\times10^{-1}$ & \\
+hybrid, $p = 5$ body & 6 & 44 & $7.36\times10^{-2}$ & \\
+\bottomrule
+\end{tabular}
+\caption{Step count against precision on 80 real momentum matrices, design window
+$\ell_0 = 10^{-2}$; the error is the window error, median over the matrices. The last two rows
+are hybrid schedules at $K = 6$.}
+\label{tab:steps}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}
+                >{\raggedright\arraybackslash}p{0.35\linewidth}
+                >{\raggedright\arraybackslash}p{0.15\linewidth}
+                >{\raggedright\arraybackslash}p{0.20\linewidth}@{}}
+\toprule
+decision & measurement & window error & cost \\
+\midrule
+stop at the plateau ($K \le 5$) & flat from $K = 5$ in every format; sixth step $<1.5\%$; $K = 5$ suffices for 69/80 matrices and $K = 4$ for the other 11 & $1.60\times10^{-2}$ ($p = 8$) & one stored width more for no gain at $K = 6$ \\
+buy steps, not precision & 40-bit hybrid $1.45\times10^{-1}$ against $p = 8$, $K = 4$ at $2.43\times10^{-2}$; one downgraded slot 2.7--12.6$\times$ worse & 6$\times$ at equal budget & saves bits per slot \\
+$p = 4$ only with $s \ge 1.035$ & census blow-up $12/12 \to 0/12$ at $\ell = 10^{-3}$ (cap 2.00 in both); MLPs $6/11 \to 0/11$ at 400 steps, 17/25 at 1,200 & -- & $+1.9$\% at $10^{-1}$, $-4.1$\% at $10^{-2}$ \\
+$\hat\ell \le \ell$ (halve $\sigma_{\min}$) & error $\le 0.98\,\varepsilon$ on all 36 targets (at most 1.07$\times$ the $\alpha = 1$ error), at most one extra step & -- & one extra step \\
+\bottomrule
+\end{tabular}
+\caption{The four rules of \S\ref{sec:exp-budget}, the measurement behind each and its price.
+Budget is the cast plus one stored width per step; a named dynamic range refers to the logspace
+census at $d = 64$.}
+\label{tab:rules}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrccccc@{}}
+\toprule
+$\ell$ & $q_5$ & E4M3 & E4M3 scaled & $q_4$ & E5M2 & sub \\
+\midrule
+0.15 & $9.86\times10^{-2}$ & $9.89\times10^{-2}$ & $1.03\times10^{-1}$ & $1.85\times10^{-1}$ & $1.84\times10^{-1}$ & 0 \\
+0.1 & $1.08\times10^{-1}$ & $1.11\times10^{-1}$ & $1.14\times10^{-1}$ & $2.15\times10^{-1}$ & $2.15\times10^{-1}$ & 0 \\
+$3.6\cdot10^{-2}$ & $1.69\times10^{-1}$ & $1.71\times10^{-1}$ & $1.71\times10^{-1}$ & $3.48\times10^{-1}$ & $3.58\times10^{-1}$ & 0 \\
+$1.3\cdot10^{-2}$ & $3.00\times10^{-1}$ & $3.08\times10^{-1}$ & $8.08\times10^{-1}$ & $2.00^{\dagger}$ & $2.00^{\dagger}$ & 5 \\
+$4.8\cdot10^{-3}$ & $7.21\times10^{-1}$ & $7.67\times10^{-1}$ & $1.40$ & $2.00^{\dagger}$ & $2.00^{\dagger}$ & 14 \\
+\bottomrule
+\end{tabular}
+\caption{fp8 against the same kernel with unlimited exponent at the matched index (median of five
+seeds, $d = 64$, $K = 6$). ``E4M3 scaled'' uses per-tensor power-of-two scales; ``sub'' counts
+the stored singular directions of the start that fall below the format's smallest normal number.
+$\dagger$ marks errors at the cap 2; at $\ell = 1.3\times10^{-2}$ E5M2 saturates 8192 stored
+values.}
+\label{tab:fp8}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+quantity & cells & point & interval \\
+\midrule
+two-term law, predicted/measured, median & 192 & 1.01 & $[1.00, 1.02]$ \\
+two-term law, worst deviation & 192 & 1.60 & one cell, at the boundary \\
+past the stopping point, predicted/measured ($d = 64$) & 90 & 1.11 & $[1.07, 1.14]$ \\
+past the stopping point, predicted/measured ($d = 128$) & 90 & 1.10 & $[1.08, 1.13]$ \\
+two-term formula, predicted/measured ($p = 8$) & 500 & 1.0000 & $[0.9999, 1.0001]$ \\
+refit $\hat{c}$, held-out prediction & 9 & 0.85 & $[0.64, 1.12]$ \\
+graded schedule, gain over uniform & 48 & 3.06 & $[2.24, 4.76]$ \\
+two-term law with the shape factor, floor cells & 123 & 0.82 & range [0.67, 1.29] \\
+dimension-normalized constant, fit & 240 & 6.07 & $[5.98, 6.14]$ \\
+the same, held-out cells & 64 & 6.04 & $[5.78, 6.26]$ \\
+\bottomrule
+\end{tabular}
+\caption{Bootstrap 95\% percentile intervals (10,000 resamples, fixed seed) on the ratios and
+constants quoted in the main text; ``point'' is the statistic on the observed sample, and the row
+of the shape factor gives the observed range instead. The
+500-cell intervals are narrow because the formula reproduces that grid to three digits.}
+\label{tab:bootstrap}
+\end{table}
+
+\paragraph{Discretization checks.}
+Two quantities come from linear programs and one from integer rounding. The minimax single-step
+error at $\ell = 10^{-3}$ moves by $7.5\times10^{-4}$ (degree 5) and $2.2\times10^{-3}$ (degree 9)
+between 50 and 3200 grid points and by $2\times10^{-5}$ between 1600 and 3200; degree 17 needs at
+least 400 points, and the tables use at least 400. The last-step family's coefficients at
+$p'(1) = \lambda$ move by $5\times10^{-5}$ between 100 and 1600 points, and the argmin of $J$ over
+$\lambda$ is the same grid point for 100, 400 and 1600 points. Against the exact integer optimum
+from a dynamic program over the $K+1$ slots, the largest-remainder schedule is optimal in 44 of
+48 cells and within 1.47$\times$ in the rest.

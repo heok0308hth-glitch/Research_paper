@@ -1,0 +1,1006 @@
+{
+ "experiment": "E1 \u2014 14.36M-parameter causal LM trained with Muon, accuracy conditions x seeds",
+ "steps": 514,
+ "params": 14362368,
+ "corpus": {
+  "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+  "name": "wikitext-103-raw (byte-level)",
+  "train_tokens": 15680000,
+  "val_tokens": 320000,
+  "encoding": "utf-8 bytes, vocab 256",
+  "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+ },
+ "n_runs": 19,
+ "design": "2x2 over grid (E4M3 / E2M1) x clamp at K=4, plus fp32 and bf16 references at K=6",
+ "rows": [
+  {
+   "run": "ns32_s0",
+   "mode": "ns32",
+   "seed": 0,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "fp32, K=6",
+   "val": 2.455,
+   "steps": 514,
+   "delta": 0.0,
+   "delta_max": null,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 179,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": null
+  },
+  {
+   "run": "ns32_s1",
+   "mode": "ns32",
+   "seed": 1,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "fp32, K=6",
+   "val": 2.4556,
+   "steps": 514,
+   "delta": 0.0,
+   "delta_max": null,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 177,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": null
+  },
+  {
+   "run": "ns32_s2",
+   "mode": "ns32",
+   "seed": 2,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "fp32, K=6",
+   "val": 2.4608227014541626,
+   "steps": 514,
+   "delta": 0.0,
+   "delta_max": 0.0,
+   "binds": 0,
+   "clamp_calls": 0,
+   "wall_s": 184.7923445701599,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.527030825614929
+    ],
+    [
+     200,
+     2.4838014245033264
+    ],
+    [
+     300,
+     2.4709224104881287
+    ],
+    [
+     400,
+     2.4645365476608276
+    ],
+    [
+     500,
+     2.4519721269607544
+    ],
+    [
+     514,
+     2.4608227014541626
+    ]
+   ]
+  },
+  {
+   "run": "bf16_s0",
+   "mode": "bf16",
+   "seed": 0,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "bf16, K=6",
+   "val": 2.4603,
+   "steps": 514,
+   "delta": 0.0471,
+   "delta_max": null,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 197,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": null
+  },
+  {
+   "run": "bf16_s1",
+   "mode": "bf16",
+   "seed": 1,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "bf16, K=6",
+   "val": 2.4572001099586487,
+   "steps": 514,
+   "delta": 0.04837204719131643,
+   "delta_max": 0.059944793581962585,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 206.3,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5663206577301025
+    ],
+    [
+     200,
+     2.4936243295669556
+    ],
+    [
+     300,
+     2.4874220490455627
+    ],
+    [
+     400,
+     2.4698679447174072
+    ],
+    [
+     500,
+     2.464623987674713
+    ],
+    [
+     514,
+     2.4572001099586487
+    ]
+   ]
+  },
+  {
+   "run": "bf16_s2",
+   "mode": "bf16",
+   "seed": 2,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "bf16, K=6",
+   "val": 2.4575080275535583,
+   "steps": 514,
+   "delta": 0.04703425472094254,
+   "delta_max": 0.060046274214982986,
+   "binds": 0,
+   "clamp_calls": 0,
+   "wall_s": 203.02701926231384,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5046122670173645
+    ],
+    [
+     200,
+     2.4736692905426025
+    ],
+    [
+     300,
+     2.4628047943115234
+    ],
+    [
+     400,
+     2.4545283913612366
+    ],
+    [
+     500,
+     2.4513058066368103
+    ],
+    [
+     514,
+     2.4575080275535583
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_s0",
+   "mode": "e4m3_k4",
+   "seed": 0,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "e4m3, K=4, no clamp",
+   "val": 2.471608877182007,
+   "steps": 514,
+   "delta": 0.3754932995546948,
+   "delta_max": 0.7309173345565796,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 247.5,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5987067818641663
+    ],
+    [
+     200,
+     2.5329002737998962
+    ],
+    [
+     300,
+     2.4941218495368958
+    ],
+    [
+     400,
+     2.4930853843688965
+    ],
+    [
+     500,
+     2.474889874458313
+    ],
+    [
+     514,
+     2.471608877182007
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_s1",
+   "mode": "e4m3_k4",
+   "seed": 1,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "e4m3, K=4, no clamp",
+   "val": 2.470066547393799,
+   "steps": 514,
+   "delta": 0.3578304465521466,
+   "delta_max": 0.5221365690231323,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 247.0,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.545359969139099
+    ],
+    [
+     200,
+     2.5008624792099
+    ],
+    [
+     300,
+     2.489032030105591
+    ],
+    [
+     400,
+     2.479688346385956
+    ],
+    [
+     500,
+     2.472530961036682
+    ],
+    [
+     514,
+     2.470066547393799
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_s2",
+   "mode": "e4m3_k4",
+   "seed": 2,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e4m3, K=4, no clamp",
+   "val": 2.478871762752533,
+   "steps": 514,
+   "delta": 0.31264432113278995,
+   "delta_max": 0.38753625750541687,
+   "binds": 0,
+   "clamp_calls": 0,
+   "wall_s": 235.56971096992493,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.537542700767517
+    ],
+    [
+     200,
+     2.4948766827583313
+    ],
+    [
+     300,
+     2.4842312932014465
+    ],
+    [
+     400,
+     2.479521870613098
+    ],
+    [
+     500,
+     2.471831202507019
+    ],
+    [
+     514,
+     2.478871762752533
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_s3",
+   "mode": "e4m3_k4",
+   "seed": 3,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e4m3, K=4, no clamp",
+   "val": 2.469622552394867,
+   "steps": 514,
+   "delta": 0.3351022594354369,
+   "delta_max": 0.3669443130493164,
+   "binds": 0,
+   "clamp_calls": 0,
+   "wall_s": 234.70976734161377,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5769967436790466
+    ],
+    [
+     200,
+     2.50497967004776
+    ],
+    [
+     300,
+     2.4835418462753296
+    ],
+    [
+     400,
+     2.4719237089157104
+    ],
+    [
+     500,
+     2.4681931734085083
+    ],
+    [
+     514,
+     2.469622552394867
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_clamp_s0",
+   "mode": "e4m3_k4_clamp",
+   "seed": 0,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e4m3, K=4, clamp",
+   "val": 2.4774861335754395,
+   "steps": 514,
+   "delta": 0.369336221028458,
+   "delta_max": 0.651310384273529,
+   "binds": 79,
+   "clamp_calls": 86352,
+   "wall_s": 287.8028197288513,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.594125747680664
+    ],
+    [
+     200,
+     2.5174033641815186
+    ],
+    [
+     300,
+     2.49010169506073
+    ],
+    [
+     400,
+     2.4845030307769775
+    ],
+    [
+     500,
+     2.4880481958389282
+    ],
+    [
+     514,
+     2.4774861335754395
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_clamp_s1",
+   "mode": "e4m3_k4_clamp",
+   "seed": 1,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e4m3, K=4, clamp",
+   "val": 2.467398166656494,
+   "steps": 514,
+   "delta": 0.3537339520725337,
+   "delta_max": 0.5221365690231323,
+   "binds": 35,
+   "clamp_calls": 86352,
+   "wall_s": 295.7623550891876,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5435431003570557
+    ],
+    [
+     200,
+     2.50644052028656
+    ],
+    [
+     300,
+     2.4852266907691956
+    ],
+    [
+     400,
+     2.48000168800354
+    ],
+    [
+     500,
+     2.4695116877555847
+    ],
+    [
+     514,
+     2.467398166656494
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_clamp_s2",
+   "mode": "e4m3_k4_clamp",
+   "seed": 2,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e4m3, K=4, clamp",
+   "val": 2.471887707710266,
+   "steps": 514,
+   "delta": 0.3090133538300341,
+   "delta_max": 0.38753625750541687,
+   "binds": 58,
+   "clamp_calls": 86352,
+   "wall_s": 295.5788793563843,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5410008430480957
+    ],
+    [
+     200,
+     2.495395600795746
+    ],
+    [
+     300,
+     2.4842991828918457
+    ],
+    [
+     400,
+     2.4753562211990356
+    ],
+    [
+     500,
+     2.4686023592948914
+    ],
+    [
+     514,
+     2.471887707710266
+    ]
+   ]
+  },
+  {
+   "run": "e4m3_k4_clamp_s3",
+   "mode": "e4m3_k4_clamp",
+   "seed": 3,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e4m3, K=4, clamp",
+   "val": 2.4779369831085205,
+   "steps": 514,
+   "delta": 0.3383443999019536,
+   "delta_max": 0.3778688907623291,
+   "binds": 54,
+   "clamp_calls": 86352,
+   "wall_s": 294.5336377620697,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5822260975837708
+    ],
+    [
+     200,
+     2.5033133029937744
+    ],
+    [
+     300,
+     2.4746487736701965
+    ],
+    [
+     400,
+     2.4710613489151
+    ],
+    [
+     500,
+     2.4755313992500305
+    ],
+    [
+     514,
+     2.4779369831085205
+    ]
+   ]
+  },
+  {
+   "run": "fp4_k4_clamp_s0",
+   "mode": "fp4_k4_clamp",
+   "seed": 0,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "e2m1(fm4), K=4, clamp",
+   "val": 2.460116446018219,
+   "steps": 514,
+   "delta": 1.2735622633587231,
+   "delta_max": 1.876936435699463,
+   "binds": 29221,
+   "clamp_calls": null,
+   "wall_s": 314.9,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.56842964887619
+    ],
+    [
+     200,
+     2.492107570171356
+    ],
+    [
+     300,
+     2.4674865007400513
+    ],
+    [
+     400,
+     2.465811848640442
+    ],
+    [
+     500,
+     2.4687147736549377
+    ],
+    [
+     514,
+     2.460116446018219
+    ]
+   ]
+  },
+  {
+   "run": "fp4_k4_clamp_s1",
+   "mode": "fp4_k4_clamp",
+   "seed": 1,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "e2m1(fm4), K=4, clamp",
+   "val": 2.457047760486603,
+   "steps": 514,
+   "delta": 1.1951371729373932,
+   "delta_max": 1.6695069074630737,
+   "binds": 27089,
+   "clamp_calls": null,
+   "wall_s": 314.8,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.5349984169006348
+    ],
+    [
+     200,
+     2.488469898700714
+    ],
+    [
+     300,
+     2.477005183696747
+    ],
+    [
+     400,
+     2.4637593030929565
+    ],
+    [
+     500,
+     2.4578818678855896
+    ],
+    [
+     514,
+     2.457047760486603
+    ]
+   ]
+  },
+  {
+   "run": "fp4_k4_clamp_s2",
+   "mode": "fp4_k4_clamp",
+   "seed": 2,
+   "source": "round 15 (2026-12-10, T4)",
+   "arithmetic": "e2m1(fm4), K=4, clamp",
+   "val": 2.47442764043808,
+   "steps": 514,
+   "delta": 1.2824914184483616,
+   "delta_max": 2.5374743938446045,
+   "binds": 26734,
+   "clamp_calls": 86352,
+   "wall_s": 301.68503642082214,
+   "tokens": 4210688,
+   "finished": true,
+   "div_step": null,
+   "val_curve": [
+    [
+     100,
+     2.656743288040161
+    ],
+    [
+     200,
+     2.5068675875663757
+    ],
+    [
+     300,
+     2.4863895773887634
+    ],
+    [
+     400,
+     2.476663053035736
+    ],
+    [
+     500,
+     2.4724660515785217
+    ],
+    [
+     514,
+     2.47442764043808
+    ]
+   ]
+  },
+  {
+   "run": "fp4_k4_noclamp_s0",
+   "mode": "fp4_k4_noclamp",
+   "seed": 0,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "e2m1(fm4), K=4, no clamp",
+   "val": 3.1789847016334534,
+   "steps": 255,
+   "delta": 1.6467331250508626,
+   "delta_max": 2.5891432762145996,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 124.2,
+   "tokens": 2088960,
+   "finished": false,
+   "div_step": 255,
+   "val_curve": [
+    [
+     100,
+     3.349833846092224
+    ],
+    [
+     200,
+     3.1789847016334534
+    ]
+   ]
+  },
+  {
+   "run": "fp4_k4_noclamp_s1",
+   "mode": "fp4_k4_noclamp",
+   "seed": 1,
+   "source": "first sessions (2026-12-10, <=08:37)",
+   "arithmetic": "e2m1(fm4), K=4, no clamp",
+   "val": 3.376042604446411,
+   "steps": 256,
+   "delta": 1.519817719856898,
+   "delta_max": 2.7340447902679443,
+   "binds": 0,
+   "clamp_calls": null,
+   "wall_s": 124.6,
+   "tokens": 2097152,
+   "finished": false,
+   "div_step": 256,
+   "val_curve": [
+    [
+     100,
+     3.128273367881775
+    ],
+    [
+     200,
+     3.376042604446411
+    ]
+   ]
+  }
+ ],
+ "by_mode": {
+  "ns32": {
+   "arithmetic": "fp32, K=6",
+   "n": 3,
+   "n_finished": 3,
+   "vals": [
+    2.455,
+    2.4556,
+    2.4608227014541626
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "div_steps": [],
+   "diverged": [],
+   "delta": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "binds": [
+    0,
+    0,
+    0
+   ],
+   "clamp_calls": [
+    null,
+    null,
+    0
+   ],
+   "wall": [
+    179,
+    177,
+    184.7923445701599
+   ],
+   "mean": 2.457140900484721,
+   "sd": 0.0032026151476467475,
+   "delta_median": 0.0,
+   "binds_total": 0,
+   "n_diverged": 0,
+   "penalty_vs_ns32": 0.0,
+   "relative": 0.0
+  },
+  "bf16": {
+   "arithmetic": "bf16, K=6",
+   "n": 3,
+   "n_finished": 3,
+   "vals": [
+    2.4603,
+    2.4572001099586487,
+    2.4575080275535583
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "div_steps": [],
+   "diverged": [],
+   "delta": [
+    0.0471,
+    0.04837204719131643,
+    0.04703425472094254
+   ],
+   "binds": [
+    0,
+    0,
+    0
+   ],
+   "clamp_calls": [
+    null,
+    null,
+    0
+   ],
+   "wall": [
+    197,
+    206.3,
+    203.02701926231384
+   ],
+   "mean": 2.4583360458374024,
+   "sd": 0.0017077881238322674,
+   "delta_median": 0.0471,
+   "binds_total": 0,
+   "n_diverged": 0,
+   "penalty_vs_ns32": 0.0011951453526815037,
+   "relative": 0.0004863967517880763
+  },
+  "e4m3_k4": {
+   "arithmetic": "e4m3, K=4, no clamp",
+   "n": 4,
+   "n_finished": 4,
+   "vals": [
+    2.471608877182007,
+    2.470066547393799,
+    2.478871762752533,
+    2.469622552394867
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "div_steps": [],
+   "diverged": [],
+   "delta": [
+    0.3754932995546948,
+    0.3578304465521466,
+    0.31264432113278995,
+    0.3351022594354369
+   ],
+   "binds": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "clamp_calls": [
+    null,
+    null,
+    0,
+    0
+   ],
+   "wall": [
+    247.5,
+    247.0,
+    235.56971096992493,
+    234.70976734161377
+   ],
+   "mean": 2.4725424349308014,
+   "sd": 0.004304557811778086,
+   "delta_median": 0.34646635299379175,
+   "binds_total": 0,
+   "n_diverged": 0,
+   "penalty_vs_ns32": 0.0154015344460805,
+   "relative": 0.006268071335690184
+  },
+  "e4m3_k4_clamp": {
+   "arithmetic": "e4m3, K=4, clamp",
+   "n": 4,
+   "n_finished": 4,
+   "vals": [
+    2.4774861335754395,
+    2.467398166656494,
+    2.471887707710266,
+    2.4779369831085205
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "div_steps": [],
+   "diverged": [],
+   "delta": [
+    0.369336221028458,
+    0.3537339520725337,
+    0.3090133538300341,
+    0.3383443999019536
+   ],
+   "binds": [
+    79,
+    35,
+    58,
+    54
+   ],
+   "clamp_calls": [
+    86352,
+    86352,
+    86352,
+    86352
+   ],
+   "wall": [
+    287.8028197288513,
+    295.7623550891876,
+    295.5788793563843,
+    294.5336377620697
+   ],
+   "mean": 2.47367724776268,
+   "sd": 0.0050094001466741474,
+   "delta_median": 0.34603917598724365,
+   "binds_total": 226,
+   "n_diverged": 0,
+   "penalty_vs_ns32": 0.016536347277959162,
+   "relative": 0.00672991413504076
+  },
+  "fp4_k4_clamp": {
+   "arithmetic": "e2m1(fm4), K=4, clamp",
+   "n": 3,
+   "n_finished": 3,
+   "vals": [
+    2.460116446018219,
+    2.457047760486603,
+    2.47442764043808
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "div_steps": [],
+   "diverged": [],
+   "delta": [
+    1.2735622633587231,
+    1.1951371729373932,
+    1.2824914184483616
+   ],
+   "binds": [
+    29221,
+    27089,
+    26734
+   ],
+   "clamp_calls": [
+    null,
+    null,
+    86352
+   ],
+   "wall": [
+    314.9,
+    314.8,
+    301.68503642082214
+   ],
+   "mean": 2.463863948980967,
+   "sd": 0.009276200225512246,
+   "delta_median": 1.2735622633587231,
+   "binds_total": 83044,
+   "n_diverged": 0,
+   "penalty_vs_ns32": 0.0067230484962461645,
+   "relative": 0.002736126566823982
+  },
+  "fp4_k4_noclamp": {
+   "arithmetic": "e2m1(fm4), K=4, no clamp",
+   "n": 2,
+   "n_finished": 0,
+   "vals": [
+    3.1789847016334534,
+    3.376042604446411
+   ],
+   "seeds": [
+    0,
+    1
+   ],
+   "div_steps": [
+    255,
+    256
+   ],
+   "diverged": [
+    "fp4_k4_noclamp_s0",
+    "fp4_k4_noclamp_s1"
+   ],
+   "delta": [
+    1.6467331250508626,
+    1.519817719856898
+   ],
+   "binds": [
+    0,
+    0
+   ],
+   "clamp_calls": [
+    null,
+    null
+   ],
+   "wall": [
+    124.2,
+    124.6
+   ],
+   "mean": 3.2775136530399323,
+   "sd": 0.13934097936544207,
+   "delta_median": 1.5832754224538803,
+   "binds_total": 0,
+   "n_diverged": 2,
+   "penalty_vs_ns32": 0.8203727525552114,
+   "relative": 0.3338728977216472
+  }
+ },
+ "note": "Runs from the earlier T4 sessions (seeds 0/1 of ns32, bf16, e4m3_k4, fp4_k4_clamp, fp4_k4_noclamp) and from the round-15 notebook (reproduce/colab_gpu_e1_e4m3_clamp.ipynb: e4m3_k4_clamp s0/s1, then seeds 2 and 3 of the other conditions). Same corpus, model, optimizer settings and step count in every row; the rows carry which session produced them."
+}

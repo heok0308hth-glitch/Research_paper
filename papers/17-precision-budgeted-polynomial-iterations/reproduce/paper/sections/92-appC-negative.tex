@@ -1,0 +1,155 @@
+\clearpage
+\section{Negative results}
+\label{app:negative}
+
+\paragraph{No lower bound of the form $S \ge c\,\varepsilon^{-\alpha}$.}
+Three measurements, all from linear programs over odd polynomials of degree
+$d \in \{3,5,7,9,13,17\}$ with the constraint $\max_{[\ell,1]}\abs{P-1} = \varepsilon$ and the
+coefficient $\ell_1$ norm as objective. (i) At fixed error the minimal sensitivity decreases
+monotonically in the degree: $S_{\min} = 1.178$, $0.937$, $0.648$, $0.371$, $0.114$, $0.0363$
+for $d = 3,\dots,17$ at $\ell = 0.3$, $\varepsilon = 0.6$, a factor of 32 across the family.
+Small $\varepsilon$ and small $S$ are achievable together. (ii) The local exponent of
+$S_{\min}(\varepsilon)$ is not constant and depends on $\ell$ by two orders of magnitude
+(Table~\ref{tab:alpha}). (iii) Along a design path at fixed $(\ell,K,d)$ the error falls by
+$500\times$ while the sensitivity is non-monotone: $\varepsilon = 0.843$, 0.782, 0.705, 0.612,
+0.505, 0.386, 0.263, 0.150, 0.061, 0.021, 0.0016 against $S = 155.6$, 215.0, 286.4, 366.7,
+448.5, 516.8, 548.8, 517.1, 404.3, 228.0, 60.4; the local slope
+$\mathrm{d}\log S/\mathrm{d}\log\varepsilon$ runs from $-4.26$ to $+0.53$. A lower bound would
+have to act in the boundary layer $[0,\ell]$, where the polynomial leaves its value at the
+origin, while the sensitivity is measured on $[\ell,1]$ only. At $\ell = 10^{-3}$ a single step
+cannot reach an error below 0.873 even at degree 65, so iteration is mandatory in the regime of
+this paper.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\ell$ & $d = 3$ & $d = 5$ & $d = 7$ & $d = 9$ & $d = 13$ & $d = 17$ \\
+\midrule
+0.3 & 1.43 & 0.81 & 0.56 & 0.45 & 0.32 & 0.22 \\
+0.1 & 7.50 & 3.55 & 2.39 & 1.78 & 1.13 & 0.77 \\
+0.03 & 21.4 & 13.1 & 7.11 & 5.02 & 4.60 & 3.13 \\
+\bottomrule
+\end{tabular}
+\caption{Local exponent $\alpha$ of $S_{\min} \propto \varepsilon^{-\alpha}$ from the linear
+program (log--log fit over the admissible range of $\varepsilon$; fit residual 0.19--0.26 in
+$\log$).}
+\label{tab:alpha}
+\end{table}
+
+\paragraph{The design axis is empty.}
+The law invites one more use, minimizing $J(K)$ over the coefficients. Three measurements on a
+37-design family (cushion, safety, first-step damping $\tau$; $d = 64$) say no. (i) The argmin
+over $(\text{cushion}, \text{safety}, \tau, K)$ sits on the boundary of the scan ($K = 12$,
+$\tau = 2.2$) in every cell, because a step costs arithmetic and $J$ does not count it. (ii) The
+last step's derivative is not a handle: with $p'(1) = \lambda$ fixed, $J$ is minimized at
+$\lambda^\star = -0.0353$, the reference step's own value, while $\Sbar$ is identical (609.6)
+for all $\abs{\lambda} \le 0.5$. (iii) At $\ell = 10^{-3}$, $K = 8$, $p = 8$ the 35
+non-divergent designs span errors 0.232--0.768; the reference design reaches 0.2578
+(1.112$\times$ the best) and the argmin of $J$ is 1.58$\times$ worse. The reason is in
+\eqref{eq:firstorder}: the subspace gain is set by the whole spectrum while $\Sbar$ is a scalar
+of the one-dimensional recurrence, so $c$ is not design-independent; over the 37 designs the
+implied $(\mathrm{err}-E_K)/(u\Sbar)$ ranges from $-0.08$ to $0.30$ ($-0.10$ to $0.30$ at
+$d = 128$), with Spearman correlation between $\Sbar$ and the error between $-0.84$ and $-0.91$. Designs with safety 1.0 diverge at $p = 8$ in six of the 37 cells, so the
+reference value 1.01 acts as a divergence margin.
+
+\paragraph{Two operands.}
+Table~\ref{tab:operands} sweeps the precision of the state $p_X$ against that of the
+intermediate $p_B$. The whole row from $p_B = 6$ to 24 is worth 1.12$\times$ at $p_X = 8$ and
+71.7$\times$ at $p_X = 16$: the bottleneck is whichever operand is coarser, and at equal total
+bits $(16,16)$ gives $2.14\times10^{-3}$ against $2.90\times10^{-2}$ for $(24,8)$. The operands
+are interchangeable to 1\% at $K = 1$ and separate by 2.5$\times$ at $K = 2$, and the quintic
+keeps that separation at $K = 6$ (Table~\ref{tab:equalbudget}). On real spectra the separation
+is larger: $(24,8)$ gives $5.74\times10^{-2}$ against $2.44\times10^{-4}$ for $(16,16)$, a
+factor of 236.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+$p_X \backslash p_B$ & 6 & 8 & 10 & 11 & 13 & 16 & 24 \\
+\midrule
+6 & $1.52$ & $1.45$ & $1.39$ & $1.41$ & $1.40$ & $1.41$ & $1.40$ \\
+8 & $3.53\times10^{-1}$ & $3.38\times10^{-1}$ & $3.07\times10^{-1}$ & $3.00\times10^{-1}$ & $3.19\times10^{-1}$ & $3.17\times10^{-1}$ & $3.15\times10^{-1}$ \\
+10 & $1.78\times10^{-1}$ & $9.48\times10^{-2}$ & $9.58\times10^{-2}$ & $8.96\times10^{-2}$ & $8.91\times10^{-2}$ & $9.15\times10^{-2}$ & $9.21\times10^{-2}$ \\
+11 & $1.55\times10^{-1}$ & $4.26\times10^{-2}$ & $3.48\times10^{-2}$ & $3.73\times10^{-2}$ & $3.43\times10^{-2}$ & $3.49\times10^{-2}$ & $3.51\times10^{-2}$ \\
+13 & $1.57\times10^{-1}$ & $2.97\times10^{-2}$ & $1.13\times10^{-2}$ & $1.07\times10^{-2}$ & $1.09\times10^{-2}$ & $9.96\times10^{-3}$ & $9.77\times10^{-3}$ \\
+16 & $1.52\times10^{-1}$ & $2.87\times10^{-2}$ & $8.33\times10^{-3}$ & $4.83\times10^{-3}$ & $2.37\times10^{-3}$ & $2.14\times10^{-3}$ & $2.12\times10^{-3}$ \\
+24 & $1.56\times10^{-1}$ & $2.90\times10^{-2}$ & $8.62\times10^{-3}$ & $4.81\times10^{-3}$ & $1.90\times10^{-3}$ & $1.64\times10^{-3}$ & $1.62\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\caption{Error $\norm{X_K - UV^\top}_2$ against the state index $p_X$ (rows) and intermediate
+index $p_B$ (columns); reference design, $\ell = 10^{-3}$, $d = 64$, $K = 6$. Each row and
+column is flat over a range and then falls steeply, the signature of a bottleneck that moves.}
+\label{tab:operands}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.145\linewidth}ccccc c@{}}
+\toprule
+setting & $\ell$, $d$ & balanced & intermediate richer & state richer & ratios & asym. \\
+\midrule
+degree 17, $K{=}1$, 16 bits & 0.3, 64 & $(8,8)$ $1.13\times10^{-2}$ & $(6,10)$ $3.29\times10^{-2}$ & $(10,6)$ $3.33\times10^{-2}$ & 2.90, 2.94 & $1.01\times$ \\
+degree 17, $K{=}2$, 16 bits & 0.3, 64 & $(8,8)$ $1.03\times10^{-2}$ & $(6,10)$ $3.38\times10^{-2}$ & $(10,6)$ $8.32\times10^{-2}$ & 3.29, 8.11 & $2.46\times$ \\
+quintic, $K{=}2$, 16 bits & 0.3, 64 & $(8,8)$ $1.09\times10^{-2}$ & $(6,10)$ $3.79\times10^{-2}$ & $(10,6)$ $1.67\times10^{-2}$ & 3.48, 1.53 & $2.27\times$ \\
+quintic, $K{=}6$, 16 bits & 0.3, 64 & $(8,8)$ $1.21\times10^{-2}$ & $(6,10)$ $4.04\times10^{-2}$ & $(10,6)$ $1.78\times10^{-2}$ & 3.33, 1.47 & $2.27\times$ \\
+real, $K{=}8$, 32 bits & 0.15, $128\!\times\!32$ & $(16,16)$ $2.44\times10^{-4}$ & $(8,24)$ $2.82\times10^{-2}$ & $(24,8)$ $5.74\times10^{-2}$ & 116, 236 & $2.03\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Equal-total-bit comparison of the two operands as a function of the step count. Rows
+1--2 fix the design and the matrix and change only $K$; rows 3--4 are the reference quintic at
+$\ell = 0.3$, $d = 64$; the last row is the frozen real-spectrum replay at $K = 8$. Entries are
+$(p_X,p_B)$ errors; ``asym.''\ is the ratio of the two unbalanced entries.}
+\label{tab:equalbudget}
+\end{table}
+
+\paragraph{The shape factor in full.}
+Table~\ref{tab:shapes} is the measurement behind the factor $(1 + \lambda\ind{m>n})$ of
+Empirical law~\ref{law:two-term}. The 123 floor-dominated cells of the rectangular sweep are
+split by shape; the prediction is the law with $c = 0.142$ and no shape factor, and the implied
+constant is $(\mathrm{err} - E_K)/(u\Sbar)$ cell by cell. On the square shapes the law is
+accurate and every cell is within a factor 1.6; on the rectangular ones it is optimistic by
+about 2.3$\times$ and no cell is. One factor, measured on the ratio of the implied constants,
+repairs all 123 cells: with $\lambda = 0.91$ the median predicted/measured is 0.82
+(range 0.67--1.29) and every cell is within 1.6 of the measurement. The two-term formula
+\eqref{eq:firstorder} needs no such factor and explains the split: evaluated with the actual
+cast perturbation it predicts the measurement at a median 0.89 on the square cells and 0.94 on
+the rectangular ones, and the out-of-range term that the square case does not have carries 3.7
+times the in-range term on the rectangular cells.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+shape & cells & \multicolumn{3}{c}{published law} & \multicolumn{2}{c}{two-term formula} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+ & & med.\ pred./meas. & within 1.6 & implied $c$ & med.\ pred./meas. & term 2 / term 1 \\
+\midrule
+$64\times64$ & 21 & 0.836 & 100\% & 0.170 & 0.891 & 0 \\
+$128\times128$ & 22 & 0.817 & 100\% & 0.174 & 0.901 & 0 \\
+$128\times32$ & 20 & 0.392 & 0\% & 0.367 & 0.946 & 5.13 \\
+$128\times64$ & 20 & 0.443 & 0\% & 0.322 & 0.931 & 2.70 \\
+$256\times64$ & 20 & 0.417 & 0\% & 0.346 & 0.947 & 4.81 \\
+$256\times128$ & 20 & 0.449 & 0\% & 0.319 & 0.934 & 2.72 \\
+\midrule
+square & 43 & 0.821 & 100\% & 0.173 & 0.893 & 0 \\
+rectangular & 80 & 0.430 & 0\% & 0.331 & 0.937 & 3.74 \\
+all & 123 & 0.459 & 35\% & -- & 0.926 & 2.71 \\
+\bottomrule
+\end{tabular}
+\caption{The shape factor on the 123 floor-dominated cells of the rectangular sweep (six
+shapes, three dynamic ranges, five precisions, two step counts, two seeds; 360 cells stratified
+into diverged, unconverged, exact-dominated and floor-dominated). ``Implied $c$'' is the median
+of $(\mathrm{err} - E_K)/(u\Sbar)$ over the cells of the row. The published law has no shape
+factor; one factor $\lambda = 0.91$ brings all 123 cells within a factor 1.6.}
+\label{tab:shapes}
+\end{table}

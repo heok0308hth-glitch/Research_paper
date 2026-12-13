@@ -1,0 +1,31 @@
+\begin{abstract}
+Muon replaces each momentum matrix by its polar factor, which in practice is approximated by a
+few steps of a polynomial iteration whose coefficients are optimized for exact arithmetic. When
+the iteration stores its iterates in low precision, published designs add hand-set margins whose
+effect has not been quantified. We separate what can be proved about this setting from what can
+only be calibrated. Proved: an exact odd polynomial step leaves the polar factor unchanged, so
+the error in the output's singular subspaces is created entirely by rounding; the error
+committed by the input cast is never removed by later steps if those steps are exact; and no
+argument that sees only the singular values bounds that error below the trivial constant 2, which
+is attained. A first-order formula for the polar
+factor's response bounds this subspace error by $\norm{E}_2/\ell$ for square matrices and by
+$\sqrt{2}\norm{E}_2/\ell$ for rectangular ones, where $E$ is the rounding perturbation and
+$\ell$ the smallest normalized singular value; the square constant does not extend to
+rectangular matrices. Calibrated: a matrix-free indicator, the prefix maximum $\Sbar(K)$ of the
+coefficients' orbit sensitivity, enters the empirical law
+$\mathrm{err} \approx E_K + c\,u\,\Sbar(K)(1+\lambda\ind{m>n})$ with one fitted constant,
+$c = 0.142$, and one measured shape factor, $\lambda = 0.91$; it stays within a factor 1.6 of
+the measured error on 191 of the 192 square conditions of the design family and on all 123
+floor-dominated cells (43 square, 80 rectangular), and other kernel arithmetics shift $c$ by up to 2.2$\times$. All low-precision arithmetic in the CPU experiments
+emulates storage rounding; on a T4 GPU, twenty-three training runs at 14M parameters use the hardware
+casts, three to four seeds per condition. Within that setting three rules are supported, each by a
+different measurement rather than by the law alone: raise the safety factor from 1.01 to 1.035 at
+$p = 4$, where the escape census is the evidence; stop after four or five steps, where the measured
+plateau is; and mix precisions only inside a narrow spectral window, where the equal-budget
+comparison is. In small MLPs and in a 0.8M-parameter character-level
+Transformer trained for 600 steps ($3.1\times10^5$ tokens), the loss does not separate the
+storage precisions at this scale, where the seed spread is $\pm0.02$--$0.05$, whereas clamping
+the iterate to its design window decides whether the coarsest runs survive (final loss 2.20
+against 3.41, at $p = 2$ in the emulation and at E2M1, index 3, on the GPU). Tensor-core GEMMs and large-scale training are not tested; we state falsifiable
+predictions for that test.
+\end{abstract}

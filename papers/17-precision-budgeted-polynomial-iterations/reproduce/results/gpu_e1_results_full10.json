@@ -1,0 +1,1008 @@
+{
+ "meta": {
+  "device": "Tesla T4",
+  "vram_gb": 14.56,
+  "cc": "7.5",
+  "sm": 40,
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "numpy": "2.4.6",
+  "python": "3.13.18",
+  "tf32": false,
+  "started": "2026-12-09 22:44:34"
+ },
+ "smoke": {
+  "qbits_p2_maxdiff": 0.0,
+  "qbits_p4_maxdiff": 0.0,
+  "qbits_p5_maxdiff": 0.0,
+  "qbits_p8_maxdiff": 0.0,
+  "qbits_p11_maxdiff": 1.9073486328125e-06,
+  "qreal_e4m3_maxrel": 0.0,
+  "qreal_e5m2_maxrel": 0.0,
+  "polar_eigh_vs_svd_rel": 0.00033020100090652704,
+  "polar_vs_exact_ref": 5.406410855357535e-05,
+  "smoke_bf16_err": 0.03690621629357338,
+  "smoke_bf16_finite": true
+ },
+ "e1": {
+  "runs": {
+   "bf16_s1": {
+    "mode": "bf16",
+    "seed": 1,
+    "K": 6,
+    "cast": "bf16",
+    "clamp": false,
+    "bits": 56,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.5663206577301025
+     ],
+     [
+      200,
+      2.4936243295669556
+     ],
+     [
+      300,
+      2.4874220490455627
+     ],
+     [
+      400,
+      2.4698679447174072
+     ],
+     [
+      500,
+      2.464623987674713
+     ],
+     [
+      514,
+      2.4572001099586487
+     ]
+    ],
+    "final_val": 2.4572001099586487,
+    "last_train_loss": 2.440434217453003,
+    "tokens": 4210688,
+    "wall_s": 206.3277051448822,
+    "s_per_step": 0.40141576876436225,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 0.04837204719131643,
+    "delta_max": 0.059944793581962585,
+    "delta_n": 22
+   },
+   "e4m3_k4_s0": {
+    "mode": "e4m3_k4",
+    "seed": 0,
+    "K": 4,
+    "cast": "e4m3",
+    "clamp": false,
+    "bits": 25,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.5987067818641663
+     ],
+     [
+      200,
+      2.5329002737998962
+     ],
+     [
+      300,
+      2.4941218495368958
+     ],
+     [
+      400,
+      2.4930853843688965
+     ],
+     [
+      500,
+      2.474889874458313
+     ],
+     [
+      514,
+      2.471608877182007
+     ]
+    ],
+    "final_val": 2.471608877182007,
+    "last_train_loss": 2.4956417083740234,
+    "tokens": 4210688,
+    "wall_s": 247.4599850177765,
+    "s_per_step": 0.48143965956765855,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 0.3754932995546948,
+    "delta_max": 0.7309173345565796,
+    "delta_n": 22
+   },
+   "e4m3_k4_s1": {
+    "mode": "e4m3_k4",
+    "seed": 1,
+    "K": 4,
+    "cast": "e4m3",
+    "clamp": false,
+    "bits": 25,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.545359969139099
+     ],
+     [
+      200,
+      2.5008624792099
+     ],
+     [
+      300,
+      2.489032030105591
+     ],
+     [
+      400,
+      2.479688346385956
+     ],
+     [
+      500,
+      2.472530961036682
+     ],
+     [
+      514,
+      2.470066547393799
+     ]
+    ],
+    "final_val": 2.470066547393799,
+    "last_train_loss": 2.450510025024414,
+    "tokens": 4210688,
+    "wall_s": 247.04635047912598,
+    "s_per_step": 0.48063492311114003,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 0.3578304465521466,
+    "delta_max": 0.5221365690231323,
+    "delta_n": 22
+   },
+   "fp4_k4_clamp_s0": {
+    "mode": "fp4_k4_clamp",
+    "seed": 0,
+    "K": 4,
+    "cast": "fp4",
+    "clamp": true,
+    "bits": 10,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.56842964887619
+     ],
+     [
+      200,
+      2.492107570171356
+     ],
+     [
+      300,
+      2.4674865007400513
+     ],
+     [
+      400,
+      2.465811848640442
+     ],
+     [
+      500,
+      2.4687147736549377
+     ],
+     [
+      514,
+      2.460116446018219
+     ]
+    ],
+    "final_val": 2.460116446018219,
+    "last_train_loss": 2.4709901809692383,
+    "tokens": 4210688,
+    "wall_s": 314.9427649974823,
+    "s_per_step": 0.6127291147810939,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 86352,
+    "binds": 29221,
+    "delta_mean": 1.2735622633587231,
+    "delta_max": 1.876936435699463,
+    "delta_n": 22,
+    "window": {
+     "0": {
+      "n": 1092,
+      "median": 0.9395371335610352,
+      "max": 1.1064703717432682,
+      "frac_gt_101": 0.08791208791208792
+     },
+     "1": {
+      "n": 1092,
+      "median": 0.9462429185089007,
+      "max": 2.2239345381588596,
+      "frac_gt_101": 0.27106227106227104
+     },
+     "2": {
+      "n": 1092,
+      "median": 1.0805863490100887,
+      "max": 5.540716741441713,
+      "frac_gt_101": 0.8223443223443223
+     },
+     "3": {
+      "n": 1092,
+      "median": 0.9266720959672685,
+      "max": 1.2761230366708096,
+      "frac_gt_101": 0.09065934065934066
+     }
+    }
+   },
+   "fp4_k4_clamp_s1": {
+    "mode": "fp4_k4_clamp",
+    "seed": 1,
+    "K": 4,
+    "cast": "fp4",
+    "clamp": true,
+    "bits": 10,
+    "steps_run": 514,
+    "finished": true,
+    "budget_stopped": false,
+    "div_step": null,
+    "val_curve": [
+     [
+      100,
+      2.5349984169006348
+     ],
+     [
+      200,
+      2.488469898700714
+     ],
+     [
+      300,
+      2.477005183696747
+     ],
+     [
+      400,
+      2.4637593030929565
+     ],
+     [
+      500,
+      2.4578818678855896
+     ],
+     [
+      514,
+      2.457047760486603
+     ]
+    ],
+    "final_val": 2.457047760486603,
+    "last_train_loss": 2.4346437454223633,
+    "tokens": 4210688,
+    "wall_s": 314.83908128738403,
+    "s_per_step": 0.6125273955007472,
+    "params": 14362368,
+    "muon_calls": 21588,
+    "clamp_calls": 86352,
+    "binds": 27089,
+    "delta_mean": 1.1951371729373932,
+    "delta_max": 1.6695069074630737,
+    "delta_n": 22,
+    "window": {
+     "0": {
+      "n": 1092,
+      "median": 0.9446078179346884,
+      "max": 1.9877368257975196,
+      "frac_gt_101": 0.08333333333333333
+     },
+     "1": {
+      "n": 1092,
+      "median": 0.9214743896132223,
+      "max": 1.7760072507911153,
+      "frac_gt_101": 0.21886446886446886
+     },
+     "2": {
+      "n": 1092,
+      "median": 1.0606736687357565,
+      "max": 4.424451059678717,
+      "frac_gt_101": 0.7628205128205128
+     },
+     "3": {
+      "n": 1092,
+      "median": 0.9336128460560684,
+      "max": 1.2263035782377425,
+      "frac_gt_101": 0.11721611721611722
+     }
+    }
+   },
+   "fp4_k4_noclamp_s0": {
+    "mode": "fp4_k4_noclamp",
+    "seed": 0,
+    "K": 4,
+    "cast": "fp4",
+    "clamp": false,
+    "bits": 10,
+    "steps_run": 255,
+    "finished": false,
+    "budget_stopped": false,
+    "div_step": 255,
+    "val_curve": [
+     [
+      100,
+      3.349833846092224
+     ],
+     [
+      200,
+      3.1789847016334534
+     ]
+    ],
+    "final_val": 3.1789847016334534,
+    "last_train_loss": null,
+    "tokens": 2088960,
+    "wall_s": 121.66050267219543,
+    "s_per_step": 0.47710001047919776,
+    "params": 14362368,
+    "muon_calls": 10710,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 1.6467331250508626,
+    "delta_max": 2.5891432762145996,
+    "delta_n": 12
+   },
+   "fp4_k4_noclamp_s1": {
+    "mode": "fp4_k4_noclamp",
+    "seed": 1,
+    "K": 4,
+    "cast": "fp4",
+    "clamp": false,
+    "bits": 10,
+    "steps_run": 256,
+    "finished": false,
+    "budget_stopped": false,
+    "div_step": 256,
+    "val_curve": [
+     [
+      100,
+      3.128273367881775
+     ],
+     [
+      200,
+      3.376042604446411
+     ]
+    ],
+    "final_val": 3.376042604446411,
+    "last_train_loss": null,
+    "tokens": 2097152,
+    "wall_s": 124.9799735546112,
+    "s_per_step": 0.4882030216977,
+    "params": 14362368,
+    "muon_calls": 10752,
+    "clamp_calls": 0,
+    "binds": 0,
+    "delta_mean": 1.519817719856898,
+    "delta_max": 2.7340447902679443,
+    "delta_n": 12
+   }
+  },
+  "corpus": {
+   "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+   "name": "wikitext-103-raw (byte-level)",
+   "train_tokens": 15680000,
+   "val_tokens": 320000,
+   "encoding": "utf-8 bytes, vocab 256",
+   "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+  },
+  "config": {
+   "CFG": {
+    "d": 384,
+    "nh": 6,
+    "L": 6,
+    "d_ff": 1536,
+    "T": 256,
+    "B": 32,
+    "eps": 1e-05,
+    "n_val": 4,
+    "V": 256
+   },
+   "LR_MUON": 0.02,
+   "LR_ADAM": 0.006,
+   "MOM": 0.95,
+   "modes": {
+    "ns32": {
+     "K": 6,
+     "cast": "fp32",
+     "clamp": false
+    },
+    "bf16": {
+     "K": 6,
+     "cast": "bf16",
+     "clamp": false
+    },
+    "e4m3_k4": {
+     "K": 4,
+     "cast": "e4m3",
+     "clamp": false
+    },
+    "fp4_k4_clamp": {
+     "K": 4,
+     "cast": "fp4",
+     "clamp": true
+    },
+    "fp4_k4_noclamp": {
+     "K": 4,
+     "cast": "fp4",
+     "clamp": false
+    }
+   },
+   "ell0": 0.01,
+   "cushion": 0.02,
+   "safety": 1.01,
+   "cert": 0.142,
+   "params": 14362368,
+   "muon": "momentum 0.95 Nesterov, lr = 0.02*0.2*sqrt(max shape)",
+   "dtype": "model fp32; only the NS orbit storage is quantised"
+  },
+  "probe": {
+   "steps": 25,
+   "seconds": 8.317816257476807,
+   "s_per_step": 0.33271265029907227,
+   "chosen_steps": 514
+  },
+  "skipped": [
+   "fp4_k4_noclamp_s0",
+   "fp4_k4_noclamp_s1"
+  ],
+  "steps": 514,
+  "combined": {
+   "steps": 514,
+   "n_runs": 10,
+   "params": 14362368,
+   "corpus": {
+    "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+    "name": "wikitext-103-raw (byte-level)",
+    "train_tokens": 15680000,
+    "val_tokens": 320000,
+    "encoding": "utf-8 bytes, vocab 256",
+    "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+   },
+   "rows": [
+    {
+     "run": "ns32_s0",
+     "mode": "ns32",
+     "seed": 0,
+     "source": "first session (transcribed)",
+     "val": 2.455,
+     "steps": 514,
+     "delta": 0.0,
+     "binds": 0,
+     "wall_s": 179,
+     "tokens": 4210688,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "ns32_s1",
+     "mode": "ns32",
+     "seed": 1,
+     "source": "first session (transcribed)",
+     "val": 2.4556,
+     "steps": 514,
+     "delta": 0.0,
+     "binds": 0,
+     "wall_s": 177,
+     "tokens": 4210688,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "bf16_s0",
+     "mode": "bf16",
+     "seed": 0,
+     "source": "first session (transcribed)",
+     "val": 2.4603,
+     "steps": 514,
+     "delta": 0.0471,
+     "binds": 0,
+     "wall_s": 197,
+     "tokens": 4210688,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "bf16_s1",
+     "mode": "bf16",
+     "seed": 1,
+     "source": "this session",
+     "val": 2.4572001099586487,
+     "steps": 514,
+     "delta": 0.04837204719131643,
+     "binds": 0,
+     "wall_s": 206.3,
+     "tokens": 4210688,
+     "last_train": 2.440434217453003,
+     "window": null
+    },
+    {
+     "run": "e4m3_k4_s0",
+     "mode": "e4m3_k4",
+     "seed": 0,
+     "source": "this session",
+     "val": 2.471608877182007,
+     "steps": 514,
+     "delta": 0.3754932995546948,
+     "binds": 0,
+     "wall_s": 247.5,
+     "tokens": 4210688,
+     "last_train": 2.4956417083740234,
+     "window": null
+    },
+    {
+     "run": "e4m3_k4_s1",
+     "mode": "e4m3_k4",
+     "seed": 1,
+     "source": "this session",
+     "val": 2.470066547393799,
+     "steps": 514,
+     "delta": 0.3578304465521466,
+     "binds": 0,
+     "wall_s": 247.0,
+     "tokens": 4210688,
+     "last_train": 2.450510025024414,
+     "window": null
+    },
+    {
+     "run": "fp4_k4_clamp_s0",
+     "mode": "fp4_k4_clamp",
+     "seed": 0,
+     "source": "this session",
+     "val": 2.460116446018219,
+     "steps": 514,
+     "delta": 1.2735622633587231,
+     "binds": 29221,
+     "wall_s": 314.9,
+     "tokens": 4210688,
+     "last_train": 2.4709901809692383,
+     "window": {
+      "0": {
+       "n": 1092,
+       "median": 0.9395371335610352,
+       "max": 1.1064703717432682,
+       "frac_gt_101": 0.08791208791208792
+      },
+      "1": {
+       "n": 1092,
+       "median": 0.9462429185089007,
+       "max": 2.2239345381588596,
+       "frac_gt_101": 0.27106227106227104
+      },
+      "2": {
+       "n": 1092,
+       "median": 1.0805863490100887,
+       "max": 5.540716741441713,
+       "frac_gt_101": 0.8223443223443223
+      },
+      "3": {
+       "n": 1092,
+       "median": 0.9266720959672685,
+       "max": 1.2761230366708096,
+       "frac_gt_101": 0.09065934065934066
+      }
+     }
+    },
+    {
+     "run": "fp4_k4_clamp_s1",
+     "mode": "fp4_k4_clamp",
+     "seed": 1,
+     "source": "this session",
+     "val": 2.457047760486603,
+     "steps": 514,
+     "delta": 1.1951371729373932,
+     "binds": 27089,
+     "wall_s": 314.8,
+     "tokens": 4210688,
+     "last_train": 2.4346437454223633,
+     "window": {
+      "0": {
+       "n": 1092,
+       "median": 0.9446078179346884,
+       "max": 1.9877368257975196,
+       "frac_gt_101": 0.08333333333333333
+      },
+      "1": {
+       "n": 1092,
+       "median": 0.9214743896132223,
+       "max": 1.7760072507911153,
+       "frac_gt_101": 0.21886446886446886
+      },
+      "2": {
+       "n": 1092,
+       "median": 1.0606736687357565,
+       "max": 4.424451059678717,
+       "frac_gt_101": 0.7628205128205128
+      },
+      "3": {
+       "n": 1092,
+       "median": 0.9336128460560684,
+       "max": 1.2263035782377425,
+       "frac_gt_101": 0.11721611721611722
+      }
+     }
+    },
+    {
+     "run": "fp4_k4_noclamp_s0",
+     "mode": "fp4_k4_noclamp",
+     "seed": 0,
+     "source": "this session",
+     "val": 3.1789847016334534,
+     "steps": 255,
+     "delta": 1.6467331250508626,
+     "binds": 0,
+     "wall_s": 121.7,
+     "tokens": 2088960,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "fp4_k4_noclamp_s1",
+     "mode": "fp4_k4_noclamp",
+     "seed": 1,
+     "source": "this session",
+     "val": 3.376042604446411,
+     "steps": 256,
+     "delta": 1.519817719856898,
+     "binds": 0,
+     "wall_s": 125.0,
+     "tokens": 2097152,
+     "last_train": null,
+     "window": null
+    }
+   ],
+   "by_mode": {
+    "ns32": {
+     "n": 2,
+     "mean": 2.4553000000000003,
+     "sd": 0.00042426406871188177,
+     "vals": [
+      2.455,
+      2.4556
+     ],
+     "arithmetic": "fp32, K=6",
+     "penalty_vs_ns32": 0.0,
+     "relative": 0.0
+    },
+    "bf16": {
+     "n": 2,
+     "mean": 2.4587500549793244,
+     "sd": 0.002191953269172273,
+     "vals": [
+      2.4603,
+      2.4572001099586487
+     ],
+     "arithmetic": "bf16, K=6",
+     "penalty_vs_ns32": 0.0034500549793241575,
+     "relative": 0.0014051460022499462
+    },
+    "e4m3_k4": {
+     "n": 2,
+     "mean": 2.470837712287903,
+     "sd": 0.001090591852067894,
+     "vals": [
+      2.471608877182007,
+      2.470066547393799
+     ],
+     "arithmetic": "e4m3, K=4, no clamp",
+     "penalty_vs_ns32": 0.015537712287902572,
+     "relative": 0.00632823373433089
+    },
+    "fp4_k4_clamp": {
+     "n": 2,
+     "mean": 2.458582103252411,
+     "sd": 0.0021698883487348683,
+     "vals": [
+      2.460116446018219,
+      2.457047760486603
+     ],
+     "arithmetic": "e2m1(fm4), K=4, clamp",
+     "penalty_vs_ns32": 0.0032821032524106286,
+     "relative": 0.0013367422524377393
+    },
+    "fp4_k4_noclamp": {
+     "n": 2,
+     "mean": 3.2775136530399323,
+     "sd": 0.13934097936544207,
+     "vals": [
+      3.1789847016334534,
+      3.376042604446411
+     ],
+     "arithmetic": "e2m1(fm4), K=4, no clamp",
+     "penalty_vs_ns32": 0.822213653039932,
+     "relative": 0.33487299028221873
+    }
+   },
+   "note": "3 of the 10 runs (ns32 s0/s1, bf16 s0) were measured in the first T4 session; their per-run JSON was lost with the runtime and only the printed cell output survives, which is what PRIOR transcribes. The other seven rows were measured here."
+  }
+ },
+ "summary": {
+  "E1": {
+   "steps": 514,
+   "n_runs": 10,
+   "params": 14362368,
+   "corpus": {
+    "source": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+    "name": "wikitext-103-raw (byte-level)",
+    "train_tokens": 15680000,
+    "val_tokens": 320000,
+    "encoding": "utf-8 bytes, vocab 256",
+    "sha_check": "first 16000000 bytes of shard 00000-of-00002"
+   },
+   "rows": [
+    {
+     "run": "ns32_s0",
+     "mode": "ns32",
+     "seed": 0,
+     "source": "first session (transcribed)",
+     "val": 2.455,
+     "steps": 514,
+     "delta": 0.0,
+     "binds": 0,
+     "wall_s": 179,
+     "tokens": 4210688,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "ns32_s1",
+     "mode": "ns32",
+     "seed": 1,
+     "source": "first session (transcribed)",
+     "val": 2.4556,
+     "steps": 514,
+     "delta": 0.0,
+     "binds": 0,
+     "wall_s": 177,
+     "tokens": 4210688,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "bf16_s0",
+     "mode": "bf16",
+     "seed": 0,
+     "source": "first session (transcribed)",
+     "val": 2.4603,
+     "steps": 514,
+     "delta": 0.0471,
+     "binds": 0,
+     "wall_s": 197,
+     "tokens": 4210688,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "bf16_s1",
+     "mode": "bf16",
+     "seed": 1,
+     "source": "this session",
+     "val": 2.4572001099586487,
+     "steps": 514,
+     "delta": 0.04837204719131643,
+     "binds": 0,
+     "wall_s": 206.3,
+     "tokens": 4210688,
+     "last_train": 2.440434217453003,
+     "window": null
+    },
+    {
+     "run": "e4m3_k4_s0",
+     "mode": "e4m3_k4",
+     "seed": 0,
+     "source": "this session",
+     "val": 2.471608877182007,
+     "steps": 514,
+     "delta": 0.3754932995546948,
+     "binds": 0,
+     "wall_s": 247.5,
+     "tokens": 4210688,
+     "last_train": 2.4956417083740234,
+     "window": null
+    },
+    {
+     "run": "e4m3_k4_s1",
+     "mode": "e4m3_k4",
+     "seed": 1,
+     "source": "this session",
+     "val": 2.470066547393799,
+     "steps": 514,
+     "delta": 0.3578304465521466,
+     "binds": 0,
+     "wall_s": 247.0,
+     "tokens": 4210688,
+     "last_train": 2.450510025024414,
+     "window": null
+    },
+    {
+     "run": "fp4_k4_clamp_s0",
+     "mode": "fp4_k4_clamp",
+     "seed": 0,
+     "source": "this session",
+     "val": 2.460116446018219,
+     "steps": 514,
+     "delta": 1.2735622633587231,
+     "binds": 29221,
+     "wall_s": 314.9,
+     "tokens": 4210688,
+     "last_train": 2.4709901809692383,
+     "window": {
+      "0": {
+       "n": 1092,
+       "median": 0.9395371335610352,
+       "max": 1.1064703717432682,
+       "frac_gt_101": 0.08791208791208792
+      },
+      "1": {
+       "n": 1092,
+       "median": 0.9462429185089007,
+       "max": 2.2239345381588596,
+       "frac_gt_101": 0.27106227106227104
+      },
+      "2": {
+       "n": 1092,
+       "median": 1.0805863490100887,
+       "max": 5.540716741441713,
+       "frac_gt_101": 0.8223443223443223
+      },
+      "3": {
+       "n": 1092,
+       "median": 0.9266720959672685,
+       "max": 1.2761230366708096,
+       "frac_gt_101": 0.09065934065934066
+      }
+     }
+    },
+    {
+     "run": "fp4_k4_clamp_s1",
+     "mode": "fp4_k4_clamp",
+     "seed": 1,
+     "source": "this session",
+     "val": 2.457047760486603,
+     "steps": 514,
+     "delta": 1.1951371729373932,
+     "binds": 27089,
+     "wall_s": 314.8,
+     "tokens": 4210688,
+     "last_train": 2.4346437454223633,
+     "window": {
+      "0": {
+       "n": 1092,
+       "median": 0.9446078179346884,
+       "max": 1.9877368257975196,
+       "frac_gt_101": 0.08333333333333333
+      },
+      "1": {
+       "n": 1092,
+       "median": 0.9214743896132223,
+       "max": 1.7760072507911153,
+       "frac_gt_101": 0.21886446886446886
+      },
+      "2": {
+       "n": 1092,
+       "median": 1.0606736687357565,
+       "max": 4.424451059678717,
+       "frac_gt_101": 0.7628205128205128
+      },
+      "3": {
+       "n": 1092,
+       "median": 0.9336128460560684,
+       "max": 1.2263035782377425,
+       "frac_gt_101": 0.11721611721611722
+      }
+     }
+    },
+    {
+     "run": "fp4_k4_noclamp_s0",
+     "mode": "fp4_k4_noclamp",
+     "seed": 0,
+     "source": "this session",
+     "val": 3.1789847016334534,
+     "steps": 255,
+     "delta": 1.6467331250508626,
+     "binds": 0,
+     "wall_s": 121.7,
+     "tokens": 2088960,
+     "last_train": null,
+     "window": null
+    },
+    {
+     "run": "fp4_k4_noclamp_s1",
+     "mode": "fp4_k4_noclamp",
+     "seed": 1,
+     "source": "this session",
+     "val": 3.376042604446411,
+     "steps": 256,
+     "delta": 1.519817719856898,
+     "binds": 0,
+     "wall_s": 125.0,
+     "tokens": 2097152,
+     "last_train": null,
+     "window": null
+    }
+   ],
+   "by_mode": {
+    "ns32": {
+     "n": 2,
+     "mean": 2.4553000000000003,
+     "sd": 0.00042426406871188177,
+     "vals": [
+      2.455,
+      2.4556
+     ],
+     "arithmetic": "fp32, K=6",
+     "penalty_vs_ns32": 0.0,
+     "relative": 0.0
+    },
+    "bf16": {
+     "n": 2,
+     "mean": 2.4587500549793244,
+     "sd": 0.002191953269172273,
+     "vals": [
+      2.4603,
+      2.4572001099586487
+     ],
+     "arithmetic": "bf16, K=6",
+     "penalty_vs_ns32": 0.0034500549793241575,
+     "relative": 0.0014051460022499462
+    },
+    "e4m3_k4": {
+     "n": 2,
+     "mean": 2.470837712287903,
+     "sd": 0.001090591852067894,
+     "vals": [
+      2.471608877182007,
+      2.470066547393799
+     ],
+     "arithmetic": "e4m3, K=4, no clamp",
+     "penalty_vs_ns32": 0.015537712287902572,
+     "relative": 0.00632823373433089
+    },
+    "fp4_k4_clamp": {
+     "n": 2,
+     "mean": 2.458582103252411,
+     "sd": 0.0021698883487348683,
+     "vals": [
+      2.460116446018219,
+      2.457047760486603
+     ],
+     "arithmetic": "e2m1(fm4), K=4, clamp",
+     "penalty_vs_ns32": 0.0032821032524106286,
+     "relative": 0.0013367422524377393
+    },
+    "fp4_k4_noclamp": {
+     "n": 2,
+     "mean": 3.2775136530399323,
+     "sd": 0.13934097936544207,
+     "vals": [
+      3.1789847016334534,
+      3.376042604446411
+     ],
+     "arithmetic": "e2m1(fm4), K=4, no clamp",
+     "penalty_vs_ns32": 0.822213653039932,
+     "relative": 0.33487299028221873
+    }
+   },
+   "note": "3 of the 10 runs (ns32 s0/s1, bf16 s0) were measured in the first T4 session; their per-run JSON was lost with the runtime and only the printed cell output survives, which is what PRIOR transcribes. The other seven rows were measured here."
+  }
+ }
+}

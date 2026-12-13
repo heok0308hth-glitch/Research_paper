@@ -1,0 +1,33 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Orthogonalized updates and polar iterations.}
+Muon \citep{jordan2024muon} replaces the momentum by its polar factor and has been scaled to large
+language models \citep{liu2025muon}; Shampoo is the other main line of matrix preconditioning
+\citep{gupta2018shampoo}. The polynomial iterations descend from Newton--Schulz \citep{bjorck1971}
+and from rational iterations for the polar decomposition and the matrix sign function
+\citep{higham1986polar,kenney1991,higham2008functions}. \citet{amsel2025polar} derive the minimax
+coefficients and introduce the safety and cushion constants studied here;
+\citet{shulgin2026inexact} derive the step size an inexact Muon oracle demands, and the $\delta$ of
+\S\ref{sec:transformer} measures that inexactness; \citet{nguyen2026flattening} attribute Muon's
+stability to spectral flattening, which Lemma~\ref{lem:exact} states locally in exact arithmetic;
+\citet{du2026polarswitch} trade quintic chains for polynomial circuits, which buy FLOPs at a fixed
+singular-value error while the subspace error is not a function of the singular values
+(Proposition~\ref{prop:spectral}) and no polynomial at fixed precision removes it
+(Corollary~\ref{cor:cast}); and \citet{huang2026orthogonalization} find training quality not
+monotone in orthogonalization accuracy, consistent in shape with our flat losses.
+
+\paragraph{Perturbation theory and low precision.}
+Bounds for the polar factor are classical \citep{mathias1993,li1995,lisun2006}, as are first-order
+SVD perturbation \citep{stewart1990perturbation,golub2013matrix} and the backward stability of
+scaled Newton iterations \citep{byers2008}. That line assumes a fixed unit roundoff, a known
+spectrum and a map that is monotone near the solution; here $K = 4$--6 non-monotone quintics are
+re-rounded at every slot and can leave the interval they were fitted on, which is why the orbit's
+sensitivity, not conditioning alone, orders the error. The fp8 formats are standardized
+\citep{micikevicius2022fp8}, the 4-bit E2M1 format appears in block-scaled microscaling formats
+\citep{rouhani2023}, and \citet{higham2019lowprec} show how to simulate such formats; we use their
+storage-versus-accumulation separation, as does mixed-precision training
+\citep{micikevicius2018mixed,gupta2015limited}. Quantization of Muon's state at the block level
+\citep{celente2026}, distributed implementations \citep{dmuon2026} and bit allocation across
+blocks, tensors or layers \citep{dettmers2022optimizers,hariri2026} are neighbouring problems;
+ours is inside one call, across its $K+1$ slots.

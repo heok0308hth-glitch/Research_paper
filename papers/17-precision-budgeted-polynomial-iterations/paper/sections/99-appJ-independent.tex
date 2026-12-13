@@ -1,0 +1,77 @@
+\clearpage
+\section{Independent checks}
+\label{app:independent}
+
+The checks in this section were written from the descriptions in the paper as a separate
+implementation that reuses none of the original scripts. They are included with the
+supplementary material (\texttt{independent/}), together with the JSON file each of them writes.
+
+\paragraph{Format correspondence.}
+We implemented \eqref{eq:kernel} and compared it with hardware casts (\texttt{ml\_dtypes} for E2M1,
+E5M2, E4M3 and bf16; NumPy for fp16 and fp32) on $2\times10^{5}$ log-uniform samples inside each
+format's normal range. $q_4$ equals E5M2, $q_5$ equals E4M3, $q_9$ equals bf16, $q_{12}$ equals
+fp16 and $q_{25}$ equals fp32 on every sample, and $q_3$ equals E2M1 on every sample in
+$[1, 5.9]$; the next-lower index agrees on only 52.9\% of samples. The rms of the relative cast
+error divided by $u/\sqrt{3}$ is 1.462, 1.469, 1.472 and 1.471 for $p = 4, 5, 8, 11$, against
+$\sqrt{3/(2\ln 2)} = 1.471$, and the largest relative rounding error stays below $2^{1-p}$.
+
+\paragraph{Perturbation theory.}
+The two-term formula of Theorem~\ref{thm:firstorder} agrees with central finite differences to a
+relative residual between $1.2\times10^{-10}$ and $4.1\times10^{-10}$ for shapes
+$32\times32$, $48\times16$ and $128\times32$ at $\ell \in \{10^{-1},10^{-2}\}$. Over 2000 random
+Cauchy matrices, $\norm{W\circ X}_2/(\max_i W_{ii}\norm{X}_2)$ never exceeded 0.877. A
+hill-climbing search for the first-order constant
+$\sup_E\norm{D\polar(Q)[E]}_2/\norm{E}_2$ at $\sigma \equiv 1$ returned 0.999 for $4\times4$
+(the square bound is 1) and 1.154 for $6\times3$; a Nelder--Mead search returned 1.155 for
+$4\times2$, 1.147 for $6\times3$ and 1.136 for $8\times4$, all below the proved $\sqrt{2}$. A
+symmetric perturbation $E = UDV^\top$ of norm $9.9\times10^{-4}$ changed the polar factor by
+$2.1\times10^{-15}$.
+
+\paragraph{Design, sensitivity and floor.}
+A Remez solver for each minimax quintic, with cushion 0.02 and the safety factor on all steps but
+the last, gives at $\ell = 10^{-3}$ the prefix sensitivities 22.2, 55.5, 173, 418, 610, 69 and
+$2.5\times10^{-3}$ for $t = 1,\dots,7$, $E_7 = 1.02\times10^{-8}$ (the exact error of the
+seven-step design), and a last step of
+$(1.875, -1.250, 0.375)$. The original reports $S(5) = 609$, $S(6) = 60$,
+$S(7) = 2.5\times10^{-3}$ and $\Sbar(6) = 609.6$: the peak and the collapse agree to three digits,
+while the interior values differ in size but not in behaviour. At $\ell = 10^{-2}$ the peak is 76.9
+at $t = 3$ and the upper edges are 1.00, 1.92, 1.71, 1.29, 1.02, 1.00. Table~\ref{tab:reimpl}
+compares floors; the matrices of the re-implementation are its own random draws, so the medians
+move within the spread that the original's six matrices show.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrcrc@{}}
+\toprule
+kernel & $K$ & re-implementation & matrices & original \\
+\midrule
+$q_8$ & 5 & 0.392 [0.353, 0.488] & 6 & 0.394 \\
+$q_8$ & 6 & 0.316 [0.263, 0.369] & 6 & 0.263 \\
+$q_8$ (matrices of the $q_9$ rows) & 6 & 0.301 [0.263, 0.369] & 4 & 0.263 \\
+$q_8$ & 7 & 0.311 [0.258, 0.370] & 6 & 0.258 \\
+$q_{11}$ & 6 & 0.0355 [0.0339, 0.0422] & 6 & 0.0339 \\
+$q_9$ & 6 & 0.150 [0.136, 0.198] & 4 & 0.198 \\
+hardware bf16 & 6 & 0.150 [0.136, 0.198] & 4 & -- \\
+$q_5$ & 6 & 1.96 [1.92, 3.58] & 4 & -- \\
+hardware E4M3 & 6 & 1.88 [1.88, 1.91] & 4 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Re-implemented kernel error $\norm{X_K - UV^\top}_2$ at $d = 64$, $\ell = 10^{-3}$ (median
+and range over the matrices) against the original. The hardware bf16 cast gives results
+bit-identical to $q_9$ (largest difference 0.0).}
+\label{tab:reimpl}
+\end{table}
+
+At $\ell = 10^{-3}$ the E4M3 cast differs from $q_5$ because the smallest stored values are
+subnormal in E4M3, consistent with Table~\ref{tab:fp8}. With the re-implemented $E_K$ and $\Sbar$,
+the law \eqref{eq:law} predicts 0.47, 0.34 and 0.34 at $p = 8$ for $K = 5, 6, 7$ (ratios to the
+re-implemented error 1.20, 1.07 and 1.09), and the terminal-value variant falls to
+$5.5\times10^{-4}$ at $K = 7$.
+
+\paragraph{What was not checked.}
+The re-implementation does not read the original JSON files, and it does not re-run the training
+experiments, the census, or the Transformer. Every number in Section~\ref{sec:experiments} other
+than those of \S\ref{sec:protocol}, Figure~\ref{fig:ratchet} and Table~\ref{tab:reimpl} is taken
+from the original measurement scripts.

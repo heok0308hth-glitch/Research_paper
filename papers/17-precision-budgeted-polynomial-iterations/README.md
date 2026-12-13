@@ -1,10 +1,10 @@
 # Muon의 저정밀 극분해 반복 — 증명된 부분공간 바닥과 보정된 감도 법칙
 
-> *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-01, 개정판)
+> *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-13, TMLR 투고본 v2)
 >
 > 이전 제목: *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-30)
 
-📄 [`paper.pdf`](paper.pdf) · [`paper/`](paper/main.tex) · [`paper/checks/`](paper/checks/) · [`reproduce/`](reproduce/README.md) · 그림 2장 · 표 39개 · 33쪽(본문 13쪽 + 부록) · TMLR 양식, 익명 심사본
+📄 [`paper.pdf`](paper.pdf) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 2장 · 표 43개 · 40쪽(본문 정확히 12.00쪽 + 부록 A–K) · TMLR 양식(프리프린트 옵션, 단독저자)
 
 ## 한 줄 요약
 
@@ -18,11 +18,12 @@ Muon은 매 스텝 모멘텀 행렬의 극분해 인자 $UV^\top$를 몇 번의 
 
 - **정확한 스텝은 극분해 인자를 바꾸지 않습니다**(Lemma 1). 그러므로 부분공간 오차는 전부 반올림이 만들고, 입력 캐스트가 만든 오차는 이후 어떤 스텝으로도 지워지지 않습니다(Corollary 1).
 - **1차 응답 공식**(Theorem 1)은 오차를 $\mathrm{range}(U)$ 안쪽 항과 바깥쪽 항으로 나눕니다. 이 공식에서 1차 상한이 나옵니다. 정방 행렬은 $\|E\|_2/\ell$, 직사각 행렬은 $\sqrt2\,\|E\|_2/\ell$입니다(Proposition 1).
-- **정방 행렬용 상수는 직사각 행렬에 그대로 쓸 수 없습니다.** 비율 $\sqrt5/2$인 명시적 반례를 제시합니다(수치 탐색으로는 1.1547).
+- **정방 행렬용 상수는 직사각 행렬에 그대로 쓸 수 없습니다.** 비율 $\sqrt5/2$인 명시적 반례를 제시합니다(유한 $t$에서 1.093/1.115/1.118, 수치 탐색 최대 1.155 ≈ $2/\sqrt3$을 추측으로). 반면 Frobenius 노름에서는 직사각도 상수 1이 증명됩니다.
+- **특이값만 보는 어떤 논변도 상한을 2 밑으로 내릴 수 없습니다**(명제 3). $X=-\polar(M)$ 한 줄로 2가 달성됩니다.
 
 ## 보정한 것
 
-- 경험 법칙 $\mathrm{err}\approx E_K+c\,u\,\bar S(K)$, $c=0.142$. 합성 조건 192개 모두에서 측정값의 1.6배 이내입니다. 다른 커널 산술에서는 $c$가 최대 2.2배 움직이므로 **증명된 상한이 아니라 보정된 예측식**입니다. 논문의 Table 1에 모든 주장의 지위(증명 / 보정 / 측정 / 미검증)를 정리했습니다.
+- 경험 법칙 $\mathrm{err}\approx E_K+c\,u\,\bar S(K)$, $c=0.142$. 합성 192개 조건 중 **191개**와 바닥 지배 123개 셀 **전부**가 측정값의 1.6배 이내입니다(최악 셀 1.60, 반올림 경계). 다른 커널 산술에서는 $c$가 최대 2.2배 움직이므로 **증명된 상한이 아니라 보정된 예측식**입니다. 논문의 Table 1에 모든 주장의 지위(증명 / 보정 / 측정 / 미검증)를 정리했습니다.
 - 이 법칙을 바탕으로 한 규칙: 목표 정확도 정지 규칙은 62개 셀 전부에서 측정값이 목표의 1.16배 이내였습니다. 비트 배분은 넓은 합성 스펙트럼에서 중앙값 3.06배 이득이 있었고, 실제 모멘텀에서는 이득이 없었습니다.
 
 ## 측정한 것 (CPU 저장 에뮬레이션, 소규모)
@@ -40,14 +41,29 @@ Muon은 매 스텝 모멘텀 행렬의 극분해 인자 $UV^\top$를 몇 번의 
 - 초록·본문·표 사이의 수치 불일치와 그림 캡션 오기를 고쳤고, 학습 실험의 기준 커널 표기(MLP는 float64, Transformer는 float32)를 코드와 맞췄습니다. 참고문헌 서지 정보를 교정하고 Muon 원전 등 빠진 문헌을 추가했습니다.
 - 원본 스크립트를 쓰지 않는 독립 재구현을 추가했습니다(`paper/checks/`, 부록 J). 그 결과 $\bar S(6)=604$(원본 609.6)이고, 창 경계는 소수 둘째 자리까지 같으며, 실제 bf16 반올림의 바닥은 $q_9$와 비트 단위로 같았습니다.
 
+## TMLR v2 (2026-12-13)에서 바뀐 것
+
+외부 검토(OPUS 5.5, 128줄)의 지적을 전수 반영했습니다.
+
+- **명제 3 재진술**: "특이값만으로는 상한을 만들 수 없다"를 "**최선의 특이값 전용 상한은 2이고 2가 달성된다**"로 바꾸고, 증명을 $X=-\polar(M)$ 한 줄로 줄였습니다.
+- **명제 2의 적용 범위**: $A=q_p(\hat M)$이므로 **입력 캐스트 기여분의 상한**임을 명시하고, 반올림 반복 전체의 부분공간 오차가 상한 안에 든 것은 관찰로 분리했습니다.
+- **표 42 재계산**: 형식별 커널 지수(bf16 9, fp16 12, E2M1 3, fp32 25)로 $u=2^{-p}$, $E_K$ 포함, 비율을 예측/측정으로 통일했습니다. 이진 형식에서 법칙이 측정의 0.56–0.79배(즉 1.3–1.8배 과소)라는 사실을 숨기지 않고 적었습니다.
+- **191/192**: "192개 전부 1.6배 이내"를 정확한 수치로 정정하고, $c$가 상대 최소제곱(0.1426)인지 로그공간(0.1572)인지 밝혔습니다.
+- **λ=0.91**: 같은 123셀에서 적합했다는 점을 명시하고, 4겹 적합·1겹 평가를 5회 반복해 λ=0.897–0.915·held-out 100%를 확인했습니다.
+- **증명 세부**: 정리 1에 $\hat M^\top P^\perp E=0$와 Sylvester 유도, Remark 1에 유한 $t$ 비율(1.093/1.115/1.118)·$2/\sqrt3$ 추측·Frobenius 상수 1, 따름정리에 반복별 양수 조건, 명제 4에 $\bar S(K)\ge1$ 가정.
+- **수치 교정**: Spearman(+0.67은 12개 조건, 15예산조건은 +0.26), 6.48/6.07=+6.8%, 벽시계 비율을 팔별로 분리, $S_{\rm peak}$ 76.9, 부록 K logspace 7.64–7.76, family ratio 단일 표기, 표 22/31 정합, 탈출 44자릿수, 부록 G FLOP 2.1%/4.2%·13.0%, clamp 호출 1.68M.
+- **익명성·작업 흔적**: 부록 K의 라운드 표기·JSON 파일명·환경 문구·노트북 이름을 제거했고, 부록 H에 옮긴 주장 지위표를 포함해 전체 스캔을 통과합니다.
+- **참고문헌**: Li & Sun 2006(13(4):327–338, DOI 10.1002/nla.463), DMuon 저자를 실제 표기(X Square Robot Team)로, Hariri DOI 추가. 2026 arXiv 넷은 arXiv abs로 확인했습니다.
+
 ## 빌드
 
-    cd paper && ./build.sh                 # pdflatex + bibtex, TMLR 양식
+    cd paper && ./build.sh                 # tectonic, TMLR 양식 preprint 옵션(저자명 표기)
+    cd paper && python3 verify_numbers.py  # 본문 수치 270항목을 결과 JSON과 대조
+    cd paper && python3 qa_text.py         # 기계 결함·참조 검사
 
-그림을 다시 그리고 부록 J의 검증을 다시 돌리려면 다음을 실행합니다(한 코어로 몇 분).
+부록 J의 독립 재구현을 다시 돌리려면 다음을 실행합니다(한 코어로 몇 분).
 
-    cd paper/checks && python3 check_formats.py && python3 check_theory.py \
-        && python3 check_design.py && python3 check_extra.py && python3 make_figures.py
+    cd reproduce/independent && ./run_all.sh
 
 ## 재현
 
@@ -56,4 +72,4 @@ Muon은 매 스텝 모멘텀 행렬의 극분해 인자 $UV^\top$를 몇 번의 
     cd reproduce && ./run_all.sh
     cd reproduce && sha256sum -c MANIFEST.sha256 && sha256sum -c MANIFEST-paper.sha256
 
-`reproduce/paper/`는 `paper/`와 바이트 단위로 같은 사본입니다.
+`reproduce/paper/`는 익명 심사용 사본이고 `paper/`는 프리프린트 사본입니다(다른 곳은 tmlr.sty의 preprint 옵션과 저자 블록뿐).

@@ -1,0 +1,2688 @@
+{
+ "note": "Body numbers of tmlr/main.tex against the result JSONs. kind=value: resolved through a dotted pointer and compared numerically. kind=token: the printed digits are searched in the raw JSON of the cited file (weaker: it proves the value is a field somewhere in that file, not that it is the same quantity). kind=derived: produced by a named script from the cited files. Appendix tables (P2) are not yet in this ledger.",
+ "entries": [
+  {
+   "id": "1.3.06",
+   "where": "1, 5.2",
+   "claim": "median allocation gain",
+   "printed": "3.06",
+   "file": "pilot16_results.json",
+   "token": "3.06",
+   "kind": "token"
+  },
+  {
+   "id": "1.3.7",
+   "where": "1",
+   "claim": "per-call failure rate cut on one task",
+   "printed": "3.7",
+   "file": "pilot25_results.json",
+   "token": "3.7",
+   "kind": "token"
+  },
+  {
+   "id": "1.500",
+   "where": "1, 4.2, 6.3",
+   "claim": "momentum matrices replayed",
+   "printed": "500",
+   "file": "pilot11_results.json",
+   "token": "500",
+   "kind": "token"
+  },
+  {
+   "id": "1.52of54",
+   "where": "1, 4.2",
+   "claim": "square cells within 10%",
+   "printed": "52",
+   "file": "pilot10_results.json",
+   "token": "52",
+   "kind": "token"
+  },
+  {
+   "id": "1.62of62",
+   "where": "1, 5.1",
+   "claim": "defined cells of the stopping rule",
+   "printed": "62",
+   "file": "pilot10b_results.json",
+   "token": "62",
+   "kind": "token"
+  },
+  {
+   "id": "1.86-100",
+   "where": "1, 2",
+   "claim": "subspace share of the error over 12 cells",
+   "printed": "86",
+   "file": "pilot10_results.json",
+   "token": "86",
+   "kind": "token"
+  },
+  {
+   "id": "2.4",
+   "where": "2",
+   "claim": "grid points of the sensitivity indicator",
+   "printed": "400",
+   "file": "pilot24_results.json",
+   "token": "400",
+   "kind": "token"
+  },
+  {
+   "id": "2.S5",
+   "where": "2",
+   "claim": "prefix sensitivity S(5)",
+   "printed": "609",
+   "file": "pilot24_results.json",
+   "pointer": "c_design.L0.001_K7.prefix_curve.4",
+   "kind": "value",
+   "tol": 1.0
+  },
+  {
+   "id": "2.S7",
+   "where": "2, 6.2",
+   "claim": "prefix sensitivity S(7)",
+   "printed": "2.5e-3",
+   "file": "pilot24_results.json",
+   "pointer": "c_design.L0.001_K7.prefix_curve.6",
+   "kind": "value",
+   "tol": 0.0005
+  },
+  {
+   "id": "3.0.258",
+   "where": "3",
+   "claim": "floor at K=7, d=64, p=8, ell=1e-3",
+   "printed": "0.258",
+   "file": "pilot5c_results.json",
+   "pointer": "grid_K7.shipped.err8",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "3.0.263",
+   "where": "3, 4.1, 6.7",
+   "claim": "floor at K=6, d=64, p=8, ell=1e-3",
+   "printed": "0.263",
+   "file": "pilot5c_results.json",
+   "pointer": "grid_K6.shipped.err8",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "3.0.394",
+   "where": "3, 5.2 (fig 1)",
+   "claim": "floor at K=5, d=64, p=8, ell=1e-3",
+   "printed": "0.394",
+   "file": "pilot5c_results.json",
+   "pointer": "grid_K5.shipped.err8",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "3.0.49-1.06",
+   "where": "3 (Rem 2)",
+   "claim": "predicted/measured over four decades",
+   "printed": "0.49",
+   "file": "pilot19_results.json",
+   "token": "0.49",
+   "kind": "token"
+  },
+  {
+   "id": "3.1.115",
+   "where": "3 (Rem 1)",
+   "claim": "finite-t ratio at t=1e-2",
+   "printed": "1.115",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "remark1.t0.01.ratio",
+   "tol": 0.002
+  },
+  {
+   "id": "3.1.1547",
+   "where": "3 (Rem 1)",
+   "claim": "numerical-search ratio",
+   "printed": "1.1547",
+   "file": "pilot10_results.json",
+   "token": "1.1547",
+   "kind": "token"
+  },
+  {
+   "id": "3.16-1048",
+   "where": "3, Table 1",
+   "claim": "envelope looseness",
+   "printed": "1048",
+   "file": "pilot19_results.json",
+   "token": "1048",
+   "kind": "token"
+  },
+  {
+   "id": "3.2.1-14",
+   "where": "3, Table 1",
+   "claim": "Li bound looseness",
+   "printed": "2.1",
+   "file": "pilot10_results.json",
+   "token": "2.1",
+   "kind": "token"
+  },
+  {
+   "id": "3.2.77",
+   "where": "3, 6.3",
+   "claim": "out-of-range over in-range term on real momenta",
+   "printed": "2.77",
+   "file": "pilot11_results.json",
+   "token": "2.77",
+   "kind": "token"
+  },
+  {
+   "id": "3.84-86",
+   "where": "3",
+   "claim": "cast share of the 13 first-order responses",
+   "printed": "84",
+   "file": "pilot17_results.json",
+   "token": "84",
+   "kind": "token"
+  },
+  {
+   "id": "4.0.08",
+   "where": "4.1",
+   "claim": "c across a 37-design family",
+   "printed": "-0.08",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "note": "implied (err - E_K)/(u Sbar) over the 37 designs at d = 64",
+   "pointer": "c_design_range.lo",
+   "tol": 0.005
+  },
+  {
+   "id": "4.0.58-1.19",
+   "where": "4.1, 8",
+   "claim": "eight-run refit on a held-out grid",
+   "printed": "0.58",
+   "file": "pilot12_results.json",
+   "token": "0.58",
+   "kind": "token"
+  },
+  {
+   "id": "4.0.82-1.34",
+   "where": "4.1",
+   "claim": "ratio over p=6..24 on the reference cell",
+   "printed": "0.82",
+   "file": "pilot7c_results.json",
+   "token": "0.82",
+   "kind": "token"
+  },
+  {
+   "id": "4.1.58",
+   "where": "4.1",
+   "claim": "argmin worse than the reference design",
+   "printed": "1.58",
+   "file": "pilot7_results.json",
+   "token": "1.58",
+   "kind": "value",
+   "pointer": "cells.L0.001_K8_p8_d64.objective_over_shipped",
+   "tol": 0.005
+  },
+  {
+   "id": "4.89pct",
+   "where": "4.2",
+   "claim": "cells within +-25% of the proxy",
+   "printed": "89",
+   "file": "pilot18b_results.json",
+   "pointer": "fit.share_25",
+   "kind": "value",
+   "tol": 0.2,
+   "percent": 100
+  },
+  {
+   "id": "4.E6",
+   "where": "4.1",
+   "claim": "exact error at the reference cell",
+   "printed": "1.623e-3",
+   "file": "pilot7c_results.json",
+   "token": "0.0016226854396080848",
+   "kind": "token"
+  },
+  {
+   "id": "4.S6",
+   "where": "4.1, 6.7",
+   "claim": "Sbar(6) at ell=1e-3",
+   "printed": "609.6",
+   "file": "pilot24_results.json",
+   "pointer": "c_design.L0.001_K6.S_pert",
+   "kind": "value",
+   "tol": 0.5
+  },
+  {
+   "id": "4.amend.cov",
+   "where": "4.1, Table 1",
+   "claim": "amended law within 1.6",
+   "printed": "100",
+   "file": "pilot32d_analysis.json",
+   "pointer": "amended.all.within_1_6",
+   "kind": "value",
+   "tol": 1e-09,
+   "percent": 100
+  },
+  {
+   "id": "4.amend.med",
+   "where": "4.1",
+   "claim": "amended law, all floor cells, median",
+   "printed": "0.821",
+   "file": "pilot32d_analysis.json",
+   "pointer": "amended.all.median",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.amend.range",
+   "where": "4.1",
+   "claim": "amended law, range",
+   "printed": "0.669",
+   "file": "pilot32d_analysis.json",
+   "pointer": "amended.all.min",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.amend.range2",
+   "where": "4.1",
+   "claim": "amended law, range upper",
+   "printed": "1.29",
+   "file": "pilot32d_analysis.json",
+   "pointer": "amended.all.max",
+   "kind": "value",
+   "tol": 0.005
+  },
+  {
+   "id": "4.c.rc",
+   "where": "4.1",
+   "claim": "implied c, rectangular",
+   "printed": "0.331",
+   "file": "pilot32b_analysis.json",
+   "pointer": "transfer.implied_c_rectangular",
+   "kind": "value",
+   "tol": 0.002
+  },
+  {
+   "id": "4.c.sq",
+   "where": "4.1",
+   "claim": "implied c, square",
+   "printed": "0.173",
+   "file": "pilot32b_analysis.json",
+   "pointer": "transfer.implied_c_square",
+   "kind": "value",
+   "tol": 0.002
+  },
+  {
+   "id": "4.cv",
+   "where": "4.1",
+   "claim": "five-fold fitted constant",
+   "printed": "0.1572",
+   "file": "pilot34_results.json",
+   "pointer": "cv.c_fit_mean",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.cv.cov",
+   "where": "4.1",
+   "claim": "worst held-out coverage within 1.6",
+   "printed": "97.4",
+   "file": "pilot34_results.json",
+   "pointer": "cv.coverage_min",
+   "kind": "value",
+   "tol": 0.05,
+   "percent": 100
+  },
+  {
+   "id": "4.cv.covmean",
+   "where": "4.1",
+   "claim": "mean held-out coverage",
+   "printed": "97.9",
+   "file": "pilot34_results.json",
+   "pointer": "cv.coverage_mean",
+   "kind": "value",
+   "tol": 0.05,
+   "percent": 100
+  },
+  {
+   "id": "4.cv.hi",
+   "where": "4.1",
+   "claim": "largest fold fit",
+   "printed": "0.1585",
+   "file": "pilot34_results.json",
+   "pointer": "cv.c_fit_max",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.cv.lo",
+   "where": "4.1",
+   "claim": "smallest fold fit",
+   "printed": "0.1565",
+   "file": "pilot34_results.json",
+   "pointer": "cv.c_fit_min",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.cv.sd",
+   "where": "4.1",
+   "claim": "five-fold standard deviation",
+   "printed": "0.0008",
+   "file": "pilot34_results.json",
+   "pointer": "cv.c_fit_sd",
+   "kind": "value",
+   "tol": 0.0001
+  },
+  {
+   "id": "4.dstar",
+   "where": "4.3",
+   "claim": "largest excess at s=1.01, p=4",
+   "printed": "0.0075",
+   "file": "pilot23_results.json",
+   "token": "0.0075",
+   "kind": "token"
+  },
+  {
+   "id": "4.dstar2",
+   "where": "4.3",
+   "claim": "largest excess at s=1.035, p=4",
+   "printed": "0.048",
+   "file": "pilot23_results.json",
+   "token": "0.048",
+   "kind": "token"
+  },
+  {
+   "id": "4.fits.log",
+   "where": "4.1",
+   "claim": "log-space least-squares c",
+   "printed": "0.1572",
+   "file": "pilot34_results.json",
+   "pointer": "fits.log_least_squares",
+   "kind": "value",
+   "tol": 0.0005
+  },
+  {
+   "id": "4.fits.rel",
+   "where": "4.1",
+   "claim": "relative least-squares c",
+   "printed": "0.1426",
+   "file": "pilot34_results.json",
+   "pointer": "fits.relative_least_squares",
+   "kind": "value",
+   "tol": 0.0005
+  },
+  {
+   "id": "4.g",
+   "where": "4.2",
+   "claim": "profile factor g",
+   "printed": "1.31",
+   "file": "pilot22_results.json",
+   "token": "1.31",
+   "kind": "token"
+  },
+  {
+   "id": "4.held",
+   "where": "4.1",
+   "claim": "held-out median predicted/measured",
+   "printed": "1.02",
+   "file": "pilot34_results.json",
+   "pointer": "folds_detail.0.test_pred_over_meas.median",
+   "kind": "value",
+   "tol": 0.02
+  },
+  {
+   "id": "4.implied",
+   "where": "4.1",
+   "claim": "median cell-wise implied c",
+   "printed": "0.113",
+   "file": "pilot34_results.json",
+   "pointer": "implied_c_spread.median",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.in.cov",
+   "where": "4.1, Table 1",
+   "claim": "in-sample coverage within 1.6",
+   "printed": "99.5",
+   "file": "pilot34_results.json",
+   "pointer": "in_sample_c_published.within_1_6",
+   "kind": "value",
+   "tol": 0.05,
+   "percent": 100
+  },
+  {
+   "id": "4.in.max",
+   "where": "4.1",
+   "claim": "in-sample maximum",
+   "printed": "1.460",
+   "file": "pilot34_results.json",
+   "pointer": "in_sample_c_published.max",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.in.median",
+   "where": "4.1",
+   "claim": "in-sample median with published c",
+   "printed": "1.01",
+   "file": "pilot34_results.json",
+   "pointer": "in_sample_c_published.median",
+   "kind": "value",
+   "tol": 0.02
+  },
+  {
+   "id": "4.in.min",
+   "where": "4.1",
+   "claim": "in-sample minimum",
+   "printed": "0.625",
+   "file": "pilot34_results.json",
+   "pointer": "in_sample_c_published.min",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.m",
+   "where": "4.2",
+   "claim": "residual multiplicity",
+   "printed": "1.11",
+   "file": "pilot22_results.json",
+   "token": "1.11",
+   "kind": "token"
+  },
+  {
+   "id": "4.mant",
+   "where": "4.2",
+   "claim": "mantissa factor",
+   "printed": "1.471",
+   "file": "pilot19_results.json",
+   "pointer": "b1_mantissa.closed_form",
+   "kind": "value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.obs.0.93",
+   "where": "4.2, 1 (Contributions)",
+   "claim": "two-term formula on the 123 cells",
+   "printed": "0.93",
+   "file": "pilot32c_results.json",
+   "pointer": "summary.all.first_median",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "4.obs.rc",
+   "where": "4.2",
+   "claim": "two-term formula, rectangular cells",
+   "printed": "0.94",
+   "file": "pilot32c_results.json",
+   "pointer": "summary.rectangular.first_median",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "4.obs.sq",
+   "where": "4.2",
+   "claim": "two-term formula, square cells",
+   "printed": "0.89",
+   "file": "pilot32c_results.json",
+   "pointer": "summary.square.first_median",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "4.obs.t21",
+   "where": "4.1, 4.2",
+   "claim": "out-of-range over in-range term (synthetic)",
+   "printed": "3.74",
+   "file": "pilot32c_results.json",
+   "pointer": "summary.rectangular.term2_over_term1_median",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "4.proxy.604",
+   "where": "4.2",
+   "claim": "held-out median floor over the proxy",
+   "printed": "6.04",
+   "file": "pilot18_results.json",
+   "token": "6.04",
+   "kind": "token"
+  },
+  {
+   "id": "4.proxy.607",
+   "where": "4.2",
+   "claim": "median floor over the proxy",
+   "printed": "6.07",
+   "file": "pilot19_results.json",
+   "pointer": "config.C18",
+   "kind": "value",
+   "tol": 0.005
+  },
+  {
+   "id": "4.ratio",
+   "where": "4.1",
+   "claim": "ratio of implied constants",
+   "printed": "1.91",
+   "file": "pilot32b_analysis.json",
+   "pointer": "transfer.ratio_rect_over_square",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "4.rc.med",
+   "where": "4.1",
+   "claim": "rectangular floor cells, published law",
+   "printed": "0.43",
+   "file": "pilot32b_analysis.json",
+   "pointer": "transfer.pred_over_meas_rectangular",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "4.rc_shapes",
+   "where": "4.1",
+   "claim": "implied constants of the four rectangular shapes",
+   "printed": "0.319",
+   "file": "pilot32b_analysis.json",
+   "pointer": "by_shape.256x128.floor.implied_c.median",
+   "kind": "value",
+   "tol": 0.005
+  },
+  {
+   "id": "4.sq.med",
+   "where": "4.1",
+   "claim": "square floor cells, published law",
+   "printed": "0.82",
+   "file": "pilot32b_analysis.json",
+   "pointer": "transfer.pred_over_meas_square",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "5.0.0845",
+   "where": "5.1",
+   "claim": "predicted floor at ell=1e-3, p=10",
+   "printed": "0.0845",
+   "file": "pilot10b_results.json",
+   "token": "0.0845",
+   "kind": "token"
+  },
+  {
+   "id": "5.0.90",
+   "where": "5.2",
+   "claim": "premium on real momenta, bits",
+   "printed": "0.90",
+   "file": "pilot14_results.json",
+   "token": "0.90",
+   "kind": "token"
+  },
+  {
+   "id": "5.1.16",
+   "where": "5.1",
+   "claim": "worst error over the 62 cells",
+   "printed": "1.16",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "target_worst.value",
+   "tol": 0.02
+  },
+  {
+   "id": "5.1275",
+   "where": "5.1",
+   "claim": "low prediction at alpha=10",
+   "printed": "1275",
+   "file": "pilot13_results.json",
+   "token": "1275",
+   "kind": "token"
+  },
+  {
+   "id": "5.16.7",
+   "where": "5.1",
+   "claim": "crossing rule cost",
+   "printed": "16.7",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "note": "recomputed from pilot8 frozen curves and the design E_K, S_pert",
+   "pointer": "cross_cost.max",
+   "tol": 0.05
+  },
+  {
+   "id": "5.2.2",
+   "where": "5.2",
+   "claim": "per-slot fall",
+   "printed": "2.2",
+   "file": "pilot10b_results.json",
+   "token": "2.2",
+   "kind": "token"
+  },
+  {
+   "id": "5.2.24-4.76",
+   "where": "5.2",
+   "claim": "bootstrap interval of the gain",
+   "printed": "2.24",
+   "file": "pilot16_results.json",
+   "token": "2.24",
+   "kind": "token"
+  },
+  {
+   "id": "5.244",
+   "where": "5.1",
+   "claim": "missed target at alpha=10",
+   "printed": "244",
+   "file": "pilot13_results.json",
+   "token": "244",
+   "kind": "token"
+  },
+  {
+   "id": "5.2627",
+   "where": "5.2",
+   "claim": "share of the format gain recovered",
+   "printed": "26",
+   "file": "pilot21_results.json",
+   "token": "0.26",
+   "kind": "token"
+  },
+  {
+   "id": "5.26of44",
+   "where": "5.1",
+   "claim": "monotone target pairs",
+   "printed": "26",
+   "file": "pilot10b_results.json",
+   "token": "26",
+   "kind": "token"
+  },
+  {
+   "id": "5.3.35",
+   "where": "5.2",
+   "claim": "first-slot premium at ell=1e-2",
+   "printed": "3.35",
+   "file": "pilot10b_results.json",
+   "token": "3.35",
+   "kind": "token"
+  },
+  {
+   "id": "5.44of48",
+   "where": "5.2",
+   "claim": "integer rounding optimality",
+   "printed": "44",
+   "file": "pilot16_results.json",
+   "token": "44",
+   "kind": "token"
+  },
+  {
+   "id": "5.5.77",
+   "where": "5.2",
+   "claim": "first-slot premium at ell=1e-3",
+   "printed": "5.77",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "premium_bits_1e3.value",
+   "tol": 0.01
+  },
+  {
+   "id": "5.60of62",
+   "where": "5.1",
+   "claim": "cells meeting the target exactly",
+   "printed": "60",
+   "file": "pilot10b_results.json",
+   "token": "60",
+   "kind": "token"
+  },
+  {
+   "id": "5.real",
+   "where": "5.2",
+   "claim": "per-slot responses on real momenta",
+   "printed": "2.36",
+   "file": "pilot14_results.json",
+   "token": "2.36",
+   "kind": "token"
+  },
+  {
+   "id": "5.wait",
+   "where": "5.2",
+   "claim": "err/max vs err/sum",
+   "printed": "1.21",
+   "file": "pilot10b_results.json",
+   "token": "1.21",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.0243",
+   "where": "6.6",
+   "claim": "p=8 at four steps",
+   "printed": "0.0243",
+   "file": "pilot21_results.json",
+   "pointer": "D.ksweep.bf16@K4.err_med",
+   "kind": "value",
+   "tol": 0.0005
+  },
+  {
+   "id": "6.0.145",
+   "where": "6.6",
+   "claim": "hybrid error at budget 40",
+   "printed": "0.145",
+   "file": "pilot21_results.json",
+   "token": "0.145",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.146",
+   "where": "6.6",
+   "claim": "floor with two leading high-precision slots",
+   "printed": "0.146",
+   "file": "pilot23_results.json",
+   "token": "0.146",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.150",
+   "where": "6.3",
+   "claim": "median dynamic range of the 500 momenta",
+   "printed": "0.150",
+   "file": "pilot11_results.json",
+   "token": "0.150",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.178",
+   "where": "6.7, App J",
+   "claim": "re-implemented error, q9",
+   "printed": "0.150",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.5.median",
+   "tol": 0.002
+  },
+  {
+   "id": "6.0.198",
+   "where": "6.7",
+   "claim": "original p=9 floor",
+   "printed": "0.198",
+   "file": "pilot5c_results.json",
+   "token": "0.198",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.243",
+   "where": "6.6",
+   "claim": "floor after the repair",
+   "printed": "0.243",
+   "file": "pilot23_results.json",
+   "token": "0.243",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.29",
+   "where": "6.7, App J",
+   "claim": "re-implemented error, q8 K=6",
+   "printed": "0.316",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.1.median",
+   "tol": 0.002
+  },
+  {
+   "id": "6.0.3-3.2",
+   "where": "6.6",
+   "claim": "E4M3 floor against q5",
+   "printed": "0.3",
+   "file": "pilot15_results.json",
+   "token": "0.3",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.411",
+   "where": "6.6",
+   "claim": "floor for p=5 throughout",
+   "printed": "0.411",
+   "file": "pilot23_results.json",
+   "token": "0.411",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.67",
+   "where": "6.5",
+   "claim": "rank correlation over the twelve conditions",
+   "printed": "0.67",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "spearman_budget_val.twelve",
+   "tol": 0.01
+  },
+  {
+   "id": "6.0.83-7.3",
+   "where": "6.4",
+   "claim": "loop-gain estimates",
+   "printed": "0.83",
+   "file": "pilot23_results.json",
+   "token": "0.83",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.877",
+   "where": "6.6",
+   "claim": "floor before the repair",
+   "printed": "0.877",
+   "file": "pilot23_results.json",
+   "token": "0.877",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.977",
+   "where": "6.4",
+   "claim": "accuracy span",
+   "printed": "0.977",
+   "file": "pilot21_results.json",
+   "token": "0.977",
+   "kind": "token"
+  },
+  {
+   "id": "6.0.99",
+   "where": "6.4",
+   "claim": "one-iteration clamp cost",
+   "printed": "0.99",
+   "file": "pilot27_results.json",
+   "token": "0.99",
+   "kind": "token"
+  },
+  {
+   "id": "6.1.00008",
+   "where": "6.5",
+   "claim": "ties at the converged edge, median",
+   "printed": "1.00008",
+   "file": "pilot28_results.json",
+   "kind": "value",
+   "pointer": "window_census.bf16_clamp.rounds.5.median",
+   "tol": 5e-06
+  },
+  {
+   "id": "6.1.0041",
+   "where": "6.5",
+   "claim": "maximum ratio, E4M3",
+   "printed": "1.0041",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e4m3_k4_clamp.0.per_seed.0.max",
+   "kind": "value",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.1.0313",
+   "where": "6.6",
+   "claim": "smallest safety that prevents the blow-up",
+   "printed": "1.0313",
+   "file": "pilot23_results.json",
+   "token": "1.0313",
+   "kind": "token"
+  },
+  {
+   "id": "6.1.2416",
+   "where": "6.5",
+   "claim": "maximum ratio, E5M2",
+   "printed": "1.2416",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e5m2_k4_clamp.2.per_seed.2.max",
+   "kind": "value",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.1.86-2.09",
+   "where": "6.6",
+   "claim": "E5M2 floor over E4M3, lower",
+   "printed": "1.86",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e5m2_over_e4m3.min",
+   "tol": 0.01
+  },
+  {
+   "id": "6.10-4",
+   "where": "6.5",
+   "claim": "lowest median ell of the momentum spectrum",
+   "printed": "2.1e-9",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "lowest_ell_transformer.value",
+   "tol": 1e-10
+  },
+  {
+   "id": "6.109",
+   "where": "6.4",
+   "claim": "per-call failure rate on diabetes",
+   "printed": "1 in 109",
+   "file": "pilot25_results.json",
+   "token": "109",
+   "kind": "token",
+   "pattern": 109.0
+  },
+  {
+   "id": "6.1600",
+   "where": "6.4",
+   "claim": "per-call failure rate on digits",
+   "printed": "1 in 1,600",
+   "file": "pilot25_results.json",
+   "token": "1600",
+   "kind": "token",
+   "pattern": 1600.0
+  },
+  {
+   "id": "6.17",
+   "where": "6.5",
+   "claim": "median excess of the third round at p=2",
+   "printed": "17",
+   "file": "pilot29_results.json",
+   "kind": "value",
+   "pointer": "summary.fp4_k4_clamp.rounds.2.excess_pooled",
+   "tol": 0.5,
+   "percent": 100
+  },
+  {
+   "id": "6.2.04",
+   "where": "6.3",
+   "claim": "residual exponent",
+   "printed": "2.04",
+   "file": "pilot11_results.json",
+   "token": "2.04",
+   "kind": "token"
+  },
+  {
+   "id": "6.2.1994",
+   "where": "6.5, Table 3",
+   "claim": "loss at p=2 with the clamp",
+   "printed": "2.199",
+   "file": "pilot28_results.json",
+   "kind": "value",
+   "pointer": "summary.fp4_k4_clamp.val_mean",
+   "tol": 0.0005
+  },
+  {
+   "id": "6.2.2197",
+   "where": "6.5, Table 3",
+   "claim": "p=24 validation loss",
+   "printed": "2.2197",
+   "file": "pilot28_results.json",
+   "token": "2.2197",
+   "kind": "value",
+   "pointer": "summary.ns32.val_mean",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.2.2x9.3x",
+   "where": "6.4",
+   "claim": "gain beyond the edge",
+   "printed": "9.3",
+   "file": "pilot23_results.json",
+   "token": "9.3",
+   "kind": "token"
+  },
+  {
+   "id": "6.20orders",
+   "where": "6.4",
+   "claim": "growth inside one call",
+   "printed": "20",
+   "file": "pilot23_results.json",
+   "token": "20",
+   "kind": "token"
+  },
+  {
+   "id": "6.210k",
+   "where": "6.4",
+   "claim": "calls without a failure under the clamp",
+   "printed": "210000",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "clamp_calls.value",
+   "tol": 0
+  },
+  {
+   "id": "6.3.414",
+   "where": "6.5",
+   "claim": "loss without the clamp",
+   "printed": "3.414",
+   "file": "pilot28_results.json",
+   "token": "3.414",
+   "kind": "value",
+   "pointer": "summary.fp4_k4.val_mean",
+   "tol": 0.0005
+  },
+  {
+   "id": "6.3.98",
+   "where": "6.4, App G",
+   "claim": "clamp cost in FLOPs at 128x128",
+   "printed": "2.1",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "clamp_flops.share_128",
+   "tol": 0.05
+  },
+  {
+   "id": "6.307200",
+   "where": "6.5",
+   "claim": "tokens seen by the Transformer",
+   "printed": "307200",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "tokens.value",
+   "tol": 0
+  },
+  {
+   "id": "6.4.51",
+   "where": "6.5",
+   "claim": "first seed share",
+   "printed": "4.51",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e5m2_k4_clamp.2.per_seed.0.frac_gt",
+   "kind": "value",
+   "tol": 0.006,
+   "percent": 100
+  },
+  {
+   "id": "6.4.96",
+   "where": "6.5",
+   "claim": "third seed share",
+   "printed": "4.96",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e5m2_k4_clamp.2.per_seed.2.frac_gt",
+   "kind": "value",
+   "tol": 0.006,
+   "percent": 100
+  },
+  {
+   "id": "6.4000",
+   "where": "6.6",
+   "claim": "window points checked against the fp8 grids",
+   "printed": "4000",
+   "file": "pilot15_results.json",
+   "token": "4000",
+   "kind": "token"
+  },
+  {
+   "id": "6.46-60",
+   "where": "6.5",
+   "claim": "share of p=2 calls above 1.01, early and late",
+   "printed": "46",
+   "file": "pilot29_results.json",
+   "token": "46",
+   "kind": "token"
+  },
+  {
+   "id": "6.5.01",
+   "where": "6.5, Table 1",
+   "claim": "E5M2 third round above 1.01 on three seeds",
+   "printed": "5.01",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e5m2_k4_clamp.2.frac_mean",
+   "kind": "value",
+   "tol": 0.006,
+   "percent": 100
+  },
+  {
+   "id": "6.5.01.sd",
+   "where": "6.5",
+   "claim": "spread over the three seeds",
+   "printed": "0.53",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e5m2_k4_clamp.2.frac_sd",
+   "kind": "value",
+   "tol": 0.006,
+   "percent": 100
+  },
+  {
+   "id": "6.5.57",
+   "where": "6.5",
+   "claim": "second seed share",
+   "printed": "5.57",
+   "file": "pilot33b_analysis.json",
+   "pointer": "summary.e5m2_k4_clamp.2.per_seed.1.frac_gt",
+   "kind": "value",
+   "tol": 0.006,
+   "percent": 100
+  },
+  {
+   "id": "6.5.6e-4",
+   "where": "6.7, App J",
+   "claim": "terminal-value law at K=7",
+   "printed": "5.5e-4",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "law.rows.2.terminal_predicted",
+   "tol": 1e-05
+  },
+  {
+   "id": "6.5.77e-5",
+   "where": "6.4",
+   "claim": "digits final training loss span",
+   "printed": "5.77",
+   "file": "pilot21_results.json",
+   "token": "5.77",
+   "kind": "token"
+  },
+  {
+   "id": "6.5872",
+   "where": "6.4",
+   "claim": "per-call failure rate at s=1.035 on digits",
+   "printed": "1 in 5,872",
+   "file": "pilot25_results.json",
+   "token": "5872",
+   "kind": "value",
+   "pointer": "census.digits_e5m2_s1035.calls_per_divergence",
+   "tol": 1.0,
+   "pattern": 5872.0
+  },
+  {
+   "id": "6.6.0",
+   "where": "6.4",
+   "claim": "clamp cost in step time",
+   "printed": "6.0",
+   "file": "pilot27_results.json",
+   "token": "6.0",
+   "kind": "token"
+  },
+  {
+   "id": "6.604",
+   "where": "6.7, App J",
+   "claim": "re-implemented Sbar(6)",
+   "printed": "609.6",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "design.l0.001_K6.Sbar.5",
+   "tol": 0.6
+  },
+  {
+   "id": "6.69of80",
+   "where": "6.6",
+   "claim": "matrices whose smallest step count is K=5",
+   "printed": "69",
+   "file": "pilot21_results.json",
+   "token": "69",
+   "kind": "token"
+  },
+  {
+   "id": "6.6of11",
+   "where": "6.4",
+   "claim": "p=4 runs that blew up within 400 steps",
+   "printed": "6",
+   "file": "pilot21_results.json",
+   "token": "6",
+   "kind": "token"
+  },
+  {
+   "id": "6.7.39e-5",
+   "where": "6.4",
+   "claim": "digits final training loss span, upper",
+   "printed": "7.39",
+   "file": "pilot21_results.json",
+   "token": "7.39",
+   "kind": "token"
+  },
+  {
+   "id": "6.7.3e-3",
+   "where": "6.5",
+   "claim": "delta at p=11",
+   "printed": "7.3e-3",
+   "file": "pilot28_results.json",
+   "token": "0.0073",
+   "kind": "token"
+  },
+  {
+   "id": "6.76.3",
+   "where": "6.7, App J",
+   "claim": "re-implemented peak at ell=1e-2",
+   "printed": "76.9",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "design.l0.01_K6.peak",
+   "tol": 0.2
+  },
+  {
+   "id": "6.76.9",
+   "where": "6.5, Table 3",
+   "claim": "Sbar of the Transformer design",
+   "printed": "76.9",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "sbar_transformer.value",
+   "tol": 0.1
+  },
+  {
+   "id": "6.99.74",
+   "where": "6.5",
+   "claim": "share of calls with the third round outside",
+   "printed": "99.74",
+   "file": "pilot29_results.json",
+   "token": "99.74",
+   "kind": "value",
+   "note": null,
+   "pointer": "summary.fp4_k4_clamp.rounds.2.frac_mean",
+   "tol": 0.01,
+   "percent": 100
+  },
+  {
+   "id": "6.E4E5",
+   "where": "6.5",
+   "claim": "truncation of the fourth and fifth steps",
+   "printed": "1.5e-2",
+   "file": "pilot28_results.json",
+   "token": "0.015",
+   "kind": "token"
+  },
+  {
+   "id": "6.d168",
+   "where": "Table 3",
+   "claim": "budget of the p=24 reference",
+   "printed": "168",
+   "file": "pilot28_results.json",
+   "kind": "value",
+   "pointer": "summary.ns32.bits",
+   "tol": 0.0
+  },
+  {
+   "id": "6.fisher1",
+   "where": "6.4",
+   "claim": "Fisher p on digits",
+   "printed": "4.0e-3",
+   "file": "pilot25b_seedlevel_results.json",
+   "token": "0.004",
+   "kind": "value",
+   "pointer": "pairs.digits:e5m2_vs_e5m2_s1035.fisher_p",
+   "tol": 0.0002
+  },
+  {
+   "id": "6.fisher2",
+   "where": "6.4",
+   "claim": "Fisher p on diabetes",
+   "printed": "1.6e-14",
+   "file": "pilot25b_seedlevel_results.json",
+   "token": "1.6",
+   "kind": "value",
+   "pointer": "pairs.diabetes:e5m2_vs_e5m2_s1035.fisher_p",
+   "tol": 5e-16
+  },
+  {
+   "id": "6.prefix0",
+   "where": "6.5",
+   "claim": "prefix check, largest difference",
+   "printed": "0.0",
+   "file": "pilot33b_analysis.json",
+   "pointer": "prefix_check.e5m2_k4_clamp_s1_r0.max_abs_diff",
+   "kind": "value",
+   "tol": 1e-12
+  },
+  {
+   "id": "6.sd",
+   "where": "Table 3",
+   "claim": "seed sd at p=2 with the clamp",
+   "printed": "0.037",
+   "file": "pilot28_results.json",
+   "kind": "value",
+   "pointer": "summary.fp4_k4_clamp.val_sd",
+   "tol": 0.0005
+  },
+  {
+   "id": "8.0.43-0.97",
+   "where": "8",
+   "claim": "law coverage on logspace spectra",
+   "printed": "0.43",
+   "file": "pilot16_results.json",
+   "token": "0.43",
+   "kind": "token"
+  },
+  {
+   "id": "8.0.45-1.70",
+   "where": "8",
+   "claim": "spread of the emulated kernel variants",
+   "printed": "0.45",
+   "file": "pilot12_results.json",
+   "token": "0.45",
+   "kind": "token"
+  },
+  {
+   "id": "8.2e-10",
+   "where": "8",
+   "claim": "median dynamic range of the frontier momenta",
+   "printed": "2e-10",
+   "file": "pilot21_results.json",
+   "token": "2e-10",
+   "kind": "token"
+  },
+  {
+   "id": "8.4-5",
+   "where": "8",
+   "claim": "optimism on a two-plateau family",
+   "printed": "4",
+   "file": "pilot16_results.json",
+   "token": "4",
+   "kind": "token"
+  },
+  {
+   "id": "A.0.02",
+   "where": "abstract, 6.5",
+   "claim": "seed spread of the Transformer loss",
+   "printed": "0.02",
+   "file": "pilot28_results.json",
+   "token": "0.02",
+   "kind": "token"
+  },
+  {
+   "id": "A.123",
+   "where": "abstract, 4.1, 4.2",
+   "claim": "floor-dominated cells",
+   "printed": "123",
+   "file": "pilot32b_analysis.json",
+   "pointer": "strata.floor.cells",
+   "kind": "value"
+  },
+  {
+   "id": "A.192",
+   "where": "abstract, 4.1",
+   "claim": "design-family conditions",
+   "printed": "192",
+   "file": "pilot34_results.json",
+   "pointer": "n_cells",
+   "kind": "value"
+  },
+  {
+   "id": "A.2.2",
+   "where": "abstract, 1, 4.1",
+   "claim": "kernel arithmetics move c by up to",
+   "printed": "2.2",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "c_move_max.value",
+   "tol": 0.03
+  },
+  {
+   "id": "A.2.20",
+   "where": "abstract, 6.5",
+   "claim": "final loss with clamp at p=2",
+   "printed": "2.1994",
+   "file": "pilot28_results.json",
+   "token": "2.1994",
+   "kind": "token"
+  },
+  {
+   "id": "A.3.41",
+   "where": "abstract, 6.5",
+   "claim": "final loss without clamp at p=2",
+   "printed": "3.4136",
+   "file": "pilot28_results.json",
+   "token": "3.4136",
+   "kind": "token"
+  },
+  {
+   "id": "A.c",
+   "where": "abstract, (1), Table 1",
+   "claim": "fitted constant c",
+   "printed": "0.142",
+   "file": "pilot32b_analysis.json",
+   "pointer": "c",
+   "kind": "value"
+  },
+  {
+   "id": "A.lam",
+   "where": "abstract, (1), 4.1",
+   "claim": "shape factor lambda",
+   "printed": "0.91",
+   "file": "pilot32d_analysis.json",
+   "pointer": "lam",
+   "kind": "value",
+   "tol": 0.01
+  },
+  {
+   "id": "J.bf16",
+   "where": "App J",
+   "claim": "hardware bf16 vs q9, max difference",
+   "printed": "0.0",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "bf16_equals_q9.max_abs_diff",
+   "tol": 1e-12
+  },
+  {
+   "id": "J.cast11",
+   "where": "App J",
+   "claim": "cast rms over u/sqrt3, p=11",
+   "printed": "1.471",
+   "file": "../reproduce/independent/results_formats.json",
+   "kind": "value",
+   "pointer": "cast_rms.p11.rms_over_u_root3",
+   "tol": 0.002
+  },
+  {
+   "id": "J.cast4",
+   "where": "App J",
+   "claim": "cast rms over u/sqrt3, p=4",
+   "printed": "1.462",
+   "file": "../reproduce/independent/results_formats.json",
+   "kind": "value",
+   "pointer": "cast_rms.p4.rms_over_u_root3",
+   "tol": 0.002
+  },
+  {
+   "id": "J.cast5",
+   "where": "App J",
+   "claim": "cast rms over u/sqrt3, p=5",
+   "printed": "1.469",
+   "file": "../reproduce/independent/results_formats.json",
+   "kind": "value",
+   "pointer": "cast_rms.p5.rms_over_u_root3",
+   "tol": 0.002
+  },
+  {
+   "id": "J.cast8",
+   "where": "App J",
+   "claim": "cast rms over u/sqrt3, p=8",
+   "printed": "1.472",
+   "file": "../reproduce/independent/results_formats.json",
+   "kind": "value",
+   "pointer": "cast_rms.p8.rms_over_u_root3",
+   "tol": 0.002
+  },
+  {
+   "id": "J.cauchy",
+   "where": "App J",
+   "claim": "Cauchy bound, max ratio over 2000 trials",
+   "printed": "0.877",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "cauchy_bound.max_ratio",
+   "tol": 0.002
+  },
+  {
+   "id": "J.e2m1minus",
+   "where": "App J",
+   "claim": "next-lower index vs E2M1, exact fraction",
+   "printed": "52.9",
+   "file": "../reproduce/independent/results_formats.json",
+   "kind": "value",
+   "pointer": "e2m1_minus_one_index",
+   "percent": 100,
+   "tol": 0.05
+  },
+  {
+   "id": "J.e4m3",
+   "where": "App J",
+   "claim": "re-implemented error, hardware E4M3",
+   "printed": "1.88",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.8.median",
+   "tol": 0.02
+  },
+  {
+   "id": "J.ek7",
+   "where": "App J",
+   "claim": "E_K at ell=1e-3, K=7",
+   "printed": "1.02e-8",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "design.l0.001_K7.E_K",
+   "tol": 1e-09
+  },
+  {
+   "id": "J.fd",
+   "where": "App J",
+   "claim": "finite-difference residual, smallest",
+   "printed": "1.2e-10",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "finite_differences.32x32_l0.1.min",
+   "tol": 5e-11
+  },
+  {
+   "id": "J.fdmax",
+   "where": "App J",
+   "claim": "finite-difference residual, largest",
+   "printed": "4.1e-10",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "finite_differences.128x32_l0.01.max",
+   "tol": 1e-10
+  },
+  {
+   "id": "J.law5",
+   "where": "App J",
+   "claim": "law prediction at K=5",
+   "printed": "0.47",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "law.rows.0.predicted",
+   "tol": 0.005
+  },
+  {
+   "id": "J.law6",
+   "where": "App J",
+   "claim": "law prediction at K=6",
+   "printed": "0.34",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "law.rows.1.predicted",
+   "tol": 0.005
+  },
+  {
+   "id": "J.law7",
+   "where": "App J",
+   "claim": "law prediction at K=7",
+   "printed": "0.34",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "law.rows.2.predicted",
+   "tol": 0.005
+  },
+  {
+   "id": "J.q11",
+   "where": "App J",
+   "claim": "re-implemented error, q11",
+   "printed": "0.0355",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.4.median",
+   "tol": 0.0005
+  },
+  {
+   "id": "J.q5",
+   "where": "App J",
+   "claim": "re-implemented error, q5",
+   "printed": "1.96",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.7.median",
+   "tol": 0.02
+  },
+  {
+   "id": "J.s4",
+   "where": "App J",
+   "claim": "prefix sensitivity S(4)",
+   "printed": "418",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "design.l0.001_K7.S.3",
+   "tol": 2
+  },
+  {
+   "id": "J.s6",
+   "where": "App J",
+   "claim": "prefix sensitivity S(6)",
+   "printed": "60.4",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "design.l0.001_K6.S.5",
+   "tol": 0.5
+  },
+  {
+   "id": "J.s7",
+   "where": "App J",
+   "claim": "prefix sensitivity S(7)",
+   "printed": "2.5e-3",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "design.l0.001_K7.S.6",
+   "tol": 0.0001
+  },
+  {
+   "id": "J.sq5",
+   "where": "App J",
+   "claim": "re-implemented error, q8 K=5",
+   "printed": "0.392",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.0.median",
+   "tol": 0.002
+  },
+  {
+   "id": "J.sq7",
+   "where": "App J",
+   "claim": "re-implemented error, q8 K=7",
+   "printed": "0.311",
+   "file": "../reproduce/independent/results_design.json",
+   "kind": "value",
+   "pointer": "floors.3.median",
+   "tol": 0.002
+  },
+  {
+   "id": "J.sup42",
+   "where": "App J",
+   "claim": "first-order constant, 4x2 Nelder-Mead",
+   "printed": "1.155",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "first_order_constant.4x2_neldermead",
+   "tol": 0.002
+  },
+  {
+   "id": "J.sup44",
+   "where": "App J",
+   "claim": "first-order constant, 4x4 hill climb",
+   "printed": "0.999",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "first_order_constant.4x4_hill",
+   "tol": 0.002
+  },
+  {
+   "id": "J.sup63",
+   "where": "App J",
+   "claim": "first-order constant, 6x3 hill climb",
+   "printed": "1.154",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "first_order_constant.6x3_hill",
+   "tol": 0.002
+  },
+  {
+   "id": "J.sym",
+   "where": "App J",
+   "claim": "symmetric perturbation, change of polar",
+   "printed": "2.1e-15",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "symmetric_perturbation.change",
+   "tol": 1e-15
+  },
+  {
+   "id": "K.e1.r0",
+   "where": "App K",
+   "claim": "E1 ns32 seed 0 validation loss",
+   "printed": "2.4550",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e1.runs.0.val",
+   "tol": 0.0001
+  },
+  {
+   "id": "K.e1.r2",
+   "where": "App K",
+   "claim": "E1 bf16 seed 0 validation loss",
+   "printed": "2.4603",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e1.runs.2.val",
+   "tol": 0.0001
+  },
+  {
+   "id": "K.e1.tokens",
+   "where": "App K",
+   "claim": "tokens per E1 run",
+   "printed": "4210688",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e1.tokens_per_run",
+   "tol": 0
+  },
+  {
+   "id": "K.e2.esc",
+   "where": "App K",
+   "claim": "E2 largest escape ratio",
+   "printed": "1.0004",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.escape_max",
+   "tol": 1e-06
+  },
+  {
+   "id": "K.e2.log1024",
+   "where": "App K",
+   "claim": "E2 square logspace at d=1024",
+   "printed": "8.103",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.square_logspace.1024",
+   "tol": 0.002
+  },
+  {
+   "id": "K.e2.logspace",
+   "where": "App K",
+   "claim": "E2 median, logspace family",
+   "printed": "8.963",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.by_spectrum.logspace",
+   "tol": 0.002
+  },
+  {
+   "id": "K.e2.med",
+   "where": "App K",
+   "claim": "E2 ratio median over 64 cells",
+   "printed": "8.199",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.ratio_median",
+   "tol": 0.002
+  },
+  {
+   "id": "K.e2.plateau",
+   "where": "App K",
+   "claim": "E2 median, two-plateau family",
+   "printed": "5.981",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.by_spectrum.plateau",
+   "tol": 0.002
+  },
+  {
+   "id": "K.e3.bf16",
+   "where": "App K",
+   "claim": "E3 bf16 error, ell=1e-2",
+   "printed": "3.763e-2",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e3.rows.1.err",
+   "tol": 1e-05
+  },
+  {
+   "id": "K.e3.bf16ratio",
+   "where": "App K",
+   "claim": "bf16/fp16 error ratio",
+   "printed": "7.96",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e3.err_ratio_bf16_over_fp16",
+   "tol": 0.01
+  },
+  {
+   "id": "K.e3.fp16",
+   "where": "App K",
+   "claim": "E3 fp16 error, ell=1e-2",
+   "printed": "4.730e-3",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e3.rows.3.err",
+   "tol": 1e-06
+  },
+  {
+   "id": "S.128.med",
+   "where": "Table 8",
+   "claim": "median pred/meas, 128x128",
+   "printed": "0.817",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.128x128.floor.pred_over_meas.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.128x32.c",
+   "where": "Table 8",
+   "claim": "implied c, 128x32",
+   "printed": "0.367",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.128x32.floor.implied_c.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.128x32.med",
+   "where": "Table 8",
+   "claim": "median pred/meas, 128x32",
+   "printed": "0.392",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.128x32.floor.pred_over_meas.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.128x64.med",
+   "where": "Table 8",
+   "claim": "median pred/meas, 128x64",
+   "printed": "0.443",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.128x64.floor.pred_over_meas.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.256x128.c",
+   "where": "Table 8",
+   "claim": "implied c, 256x128",
+   "printed": "0.319",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.256x128.floor.implied_c.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.256x128.med",
+   "where": "Table 8",
+   "claim": "median pred/meas, 256x128",
+   "printed": "0.449",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.256x128.floor.pred_over_meas.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.256x64.med",
+   "where": "Table 8",
+   "claim": "median pred/meas, 256x64",
+   "printed": "0.417",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.256x64.floor.pred_over_meas.median",
+   "tol": 0.002
+  },
+  {
+   "id": "S.64.cells",
+   "where": "Table 8",
+   "claim": "cells, 64x64",
+   "printed": "21",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.64x64.floor.cells",
+   "tol": 0
+  },
+  {
+   "id": "S.64.med",
+   "where": "Table 8",
+   "claim": "median pred/meas, 64x64",
+   "printed": "0.836",
+   "file": "pilot32b_analysis.json",
+   "kind": "value",
+   "pointer": "by_shape.64x64.floor.pred_over_meas.median",
+   "tol": 0.002
+  },
+  {
+   "id": "4.0.30",
+   "where": "4.1, App C",
+   "claim": "c across a 37-design family, upper",
+   "printed": "0.30",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "c_design_range.hi",
+   "tol": 0.005
+  },
+  {
+   "id": "4.g123",
+   "where": "4.2",
+   "claim": "g(rho) of the one-decade logspace spectrum",
+   "printed": "1.23",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "b_loglaw.0.g_inf",
+   "tol": 0.005
+  },
+  {
+   "id": "4.g166",
+   "where": "4.2",
+   "claim": "g(rho) two decades",
+   "printed": "1.66",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "b_loglaw.1.g_inf",
+   "tol": 0.005
+  },
+  {
+   "id": "4.g203",
+   "where": "4.2",
+   "claim": "g(rho) three decades",
+   "printed": "2.03",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "b_loglaw.2.g_inf",
+   "tol": 0.005
+  },
+  {
+   "id": "4.g0771",
+   "where": "4.2, App E",
+   "claim": "coefficient of the log-uniform law",
+   "printed": "0.771",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "b_kernel.sqrt_coef",
+   "tol": 0.001
+  },
+  {
+   "id": "4.m100",
+   "where": "4.2, App E",
+   "claim": "m, lower end",
+   "printed": "1.00",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "f_profile.0.ratio",
+   "tol": 0.005
+  },
+  {
+   "id": "4.m137",
+   "where": "4.2, App E",
+   "claim": "m, power family",
+   "printed": "1.37",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "f_profile.2.ratio",
+   "tol": 0.01
+  },
+  {
+   "id": "4.c4161",
+   "where": "4.2, App E",
+   "claim": "C = 4.161 g m",
+   "printed": "4.161",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "c_base.value",
+   "tol": 0.001
+  },
+  {
+   "id": "4.130",
+   "where": "4.2, App E, 8",
+   "claim": "ratio of the two families at two decades, quadrature g",
+   "printed": "1.17",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "g_ratio.two_decade_quad",
+   "tol": 0.005
+  },
+  {
+   "id": "4.139",
+   "where": "4.2, App E, 8",
+   "claim": "ratio at two decades, realized norm",
+   "printed": "1.26",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "g_ratio.two_decade_meas",
+   "tol": 0.005
+  },
+  {
+   "id": "4.136",
+   "where": "4.2, App E",
+   "claim": "T4 measured ratio of the two spectra",
+   "printed": "1.36",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "c_t4.ratio_meas",
+   "tol": 0.005
+  },
+  {
+   "id": "4.8.96",
+   "where": "8, App K",
+   "claim": "T4 logspace constant",
+   "printed": "8.96",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.by_spectrum.logspace",
+   "tol": 0.005
+  },
+  {
+   "id": "4.5.98",
+   "where": "8, App K",
+   "claim": "T4 two-plateau constant",
+   "printed": "5.98",
+   "file": "gpu_results_transcribed.json",
+   "kind": "value",
+   "pointer": "e2.by_spectrum.plateau",
+   "tol": 0.005
+  },
+  {
+   "id": "6.2.4553",
+   "where": "6.5, App K",
+   "claim": "E1 exact-arithmetic mean validation loss (four seeds)",
+   "printed": "2.4575",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.ns32.mean",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0004",
+   "where": "6.5, App K",
+   "claim": "E1 exact-arithmetic seed sd (four seeds)",
+   "printed": "0.0027",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.ns32.sd",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0035",
+   "where": "6.5, App K",
+   "claim": "E1 bf16 offset from the exact-arithmetic mean",
+   "printed": "-0.0053",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.bf16.penalty_vs_ns32",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0155",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 K=4 penalty",
+   "printed": "0.0150",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.e4m3_k4.penalty_vs_ns32",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0033",
+   "where": "6.5, App K",
+   "claim": "E1 E2M1 K=4 clamped penalty",
+   "printed": "0.0056",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_clamp.penalty_vs_ns32",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.29221",
+   "where": "6.5, App K",
+   "claim": "E1 clamp binds, seed 0",
+   "printed": "29221",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_clamp.binds.0",
+   "tol": 0
+  },
+  {
+   "id": "6.27089",
+   "where": "6.5, App K",
+   "claim": "E1 clamp binds, seed 1",
+   "printed": "27089",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_clamp.binds.1",
+   "tol": 0
+  },
+  {
+   "id": "6.56",
+   "where": "6.5, App K",
+   "claim": "E1 clamped fp4 wall-clock over bf16, percent",
+   "printed": "53.4",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_wall.clamp_over_bf16",
+   "tol": 0.1
+  },
+  {
+   "id": "6.1.23",
+   "where": "6.5, App K",
+   "claim": "E1 clamped E2M1 update error (median, four seeds)",
+   "printed": "1.24",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_clamp.delta_median",
+   "tol": 0.005
+  },
+  {
+   "id": "6.0.37",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 update error",
+   "printed": "0.35",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.e4m3_k4.delta_median",
+   "tol": 0.005
+  },
+  {
+   "id": "6.255",
+   "where": "6.5, App K",
+   "claim": "E1 unclamped fp4 divergence step, seed 0",
+   "printed": "255",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_noclamp.div_steps.0",
+   "tol": 0
+  },
+  {
+   "id": "6.256",
+   "where": "6.5, App K",
+   "claim": "E1 unclamped fp4 divergence step, seed 1",
+   "printed": "256",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_noclamp.div_steps.1",
+   "tol": 0
+  },
+  {
+   "id": "8.0.13",
+   "where": "8, App K",
+   "claim": "E1 clamped fp4 penalty, percent",
+   "printed": "0.23",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_clamp.relative",
+   "tol": 0.005,
+   "percent": 100
+  },
+  {
+   "id": "8.8",
+   "where": "8",
+   "claim": "protocol width over the GPU run",
+   "printed": "8",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "scale_gap.width",
+   "tol": 0.5
+  },
+  {
+   "id": "8.200",
+   "where": "8",
+   "claim": "protocol tokens over the GPU run",
+   "printed": "237",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "scale_gap.tokens",
+   "tol": 0.5
+  },
+  {
+   "id": "4.1.43",
+   "where": "4.2, App E",
+   "claim": "ratio at three decades, quadrature",
+   "printed": "1.43",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "g_ratio.three_decade_quad",
+   "tol": 0.005
+  },
+  {
+   "id": "4.1.52",
+   "where": "4.2, App E, 8",
+   "claim": "ratio at three decades, realized norm",
+   "printed": "1.52",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "g_ratio.three_decade_meas",
+   "tol": 0.005
+  },
+  {
+   "id": "4.1.50",
+   "where": "4.2, App E, App K",
+   "claim": "T4 pooled median ratio",
+   "printed": "1.50",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "c_t4_pooled.ratio",
+   "tol": 0.005
+  },
+  {
+   "id": "4.8.13",
+   "where": "App E",
+   "claim": "T4 matched-cell logspace constant",
+   "printed": "8.13",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "c_t4_means.logspace",
+   "tol": 0.005
+  },
+  {
+   "id": "4.5.97",
+   "where": "App E",
+   "claim": "T4 matched-cell plateau constant",
+   "printed": "5.97",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "c_t4_means.plateau",
+   "tol": 0.005
+  },
+  {
+   "id": "4.4.5",
+   "where": "4.2",
+   "claim": "log law low by, percent, at one decade",
+   "printed": "4.5",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "log_law_pct.one_decade",
+   "tol": 0.05
+  },
+  {
+   "id": "4.1.11",
+   "where": "4.2, App E",
+   "claim": "median residual multiplicity",
+   "printed": "1.11",
+   "file": "spectral_factor_results.json",
+   "kind": "value",
+   "pointer": "d_m.median",
+   "tol": 0.005
+  },
+  {
+   "id": "6.2.4737",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 K=4 clamped mean",
+   "printed": "2.4737",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.e4m3_k4_clamp.mean",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0050",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 K=4 clamped seed sd",
+   "printed": "0.0050",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.e4m3_k4_clamp.sd",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0165",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 K=4 clamped penalty",
+   "printed": "0.0161",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.e4m3_k4_clamp.penalty_vs_ns32",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.226",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 clamp binds, four seeds",
+   "printed": "226",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_2x2.binds_e4m3",
+   "tol": 0
+  },
+  {
+   "id": "6.0.07",
+   "where": "6.5, App K",
+   "claim": "E1 E4M3 clamp bind rate, percent",
+   "printed": "0.07",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_2x2.clamp_bind_rate_e4m3_pct",
+   "tol": 0.005
+  },
+  {
+   "id": "6.32",
+   "where": "6.5, App K",
+   "claim": "E1 E2M1 clamp bind rate, percent",
+   "printed": "32",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_2x2.clamp_bind_rate_e2m1_pct",
+   "tol": 0.5
+  },
+  {
+   "id": "6.0.0011",
+   "where": "6.5, App K",
+   "claim": "loss the clamp moves E4M3 by",
+   "printed": "0.0011",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_2x2.clamp_effect_e4m3",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.0.0098",
+   "where": "6.5, App K",
+   "claim": "format gap with the clamp held fixed (four seeds)",
+   "printed": "0.0106",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_2x2.format_gap_with_clamp_abs",
+   "tol": 5e-05
+  },
+  {
+   "id": "6.1.5sd",
+   "where": "6.5, App K",
+   "claim": "that gap in pooled seed s.d.",
+   "printed": "1.8",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_2x2.gap_over_pooled_sd",
+   "tol": 0.05
+  },
+  {
+   "id": "6.21",
+   "where": "6.5, App K",
+   "claim": "clamped E4M3 wall-clock over unclamped, percent",
+   "printed": "21.6",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_wall.clamp_over_e4m3",
+   "tol": 0.2
+  },
+  {
+   "id": "6.45",
+   "where": "6.5, App K",
+   "claim": "clamped E4M3 wall-clock over bf16, percent",
+   "printed": "46",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_wall.clamp_e4m3_over_bf16",
+   "tol": 0.5
+  },
+  {
+   "id": "K.54",
+   "where": "App K",
+   "claim": "clamped E2M1 wall-clock over bf16, percent",
+   "printed": "53.4",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "e1_wall.clamp_over_bf16",
+   "tol": 0.1
+  },
+  {
+   "id": "K.19",
+   "where": "6.5, App K, 8",
+   "claim": "E1 runs",
+   "printed": "23",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "n_runs",
+   "tol": 0
+  },
+  {
+   "id": "2.0.0000",
+   "where": "App E",
+   "claim": "Sbar change from refining the 400-point grid",
+   "printed": "0.0000",
+   "file": "pilot35_grid_convergence.json",
+   "kind": "value",
+   "pointer": "summary.max_abs_rel_400",
+   "tol": 5e-06,
+   "percent": 100
+  },
+  {
+   "id": "2.19.6",
+   "where": "App E",
+   "claim": "Sbar lost by a grid without the window ends, percent",
+   "printed": "19.6",
+   "file": "pilot35_grid_convergence.json",
+   "kind": "value",
+   "pointer": "summary.drop_if_endpoint_excluded",
+   "tol": 0.05,
+   "percent": 100
+  },
+  {
+   "id": "2.endpoint",
+   "where": "App E",
+   "claim": "Sbar maximum sits on an end of the window",
+   "printed": "1",
+   "file": "pilot35_grid_convergence.json",
+   "kind": "value",
+   "pointer": "summary.argmax_is_an_endpoint",
+   "tol": 0
+  },
+  {
+   "id": "K.3.144",
+   "where": "App K",
+   "claim": "E1 unclamped E2M1 loss, seed 2",
+   "printed": "3.144",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_noclamp.vals.2",
+   "tol": 0.0005
+  },
+  {
+   "id": "K.177",
+   "where": "App K",
+   "claim": "E1 unclamped E2M1 divergence step, seed 2",
+   "printed": "177",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_noclamp.div_steps.2",
+   "tol": 0
+  },
+  {
+   "id": "K.27870",
+   "where": "App K",
+   "claim": "E1 clamped E2M1 clamp binds, seed 3",
+   "printed": "27870",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.fp4_k4_clamp.binds.3",
+   "tol": 0
+  },
+  {
+   "id": "K.2.4339",
+   "where": "App K",
+   "claim": "E1 bf16 validation loss, seed 3",
+   "printed": "2.4339",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.bf16.vals.3",
+   "tol": 5e-05
+  },
+  {
+   "id": "K.2.4587",
+   "where": "App K",
+   "claim": "E1 fp32 validation loss, seed 3",
+   "printed": "2.4587",
+   "file": "gpu_e1_e1_summary.json",
+   "kind": "value",
+   "pointer": "by_mode.ns32.vals.3",
+   "tol": 5e-05
+  },
+  {
+   "id": "3.1.093",
+   "where": "3 (Rem 1)",
+   "claim": "finite-t ratio at t=1e-1",
+   "printed": "1.093",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "remark1.t0.1.ratio",
+   "tol": 0.002
+  },
+  {
+   "id": "3.1.118",
+   "where": "3 (Rem 1)",
+   "claim": "finite-t ratio at t=1e-3",
+   "printed": "1.118",
+   "file": "../reproduce/independent/results_perturbation.json",
+   "kind": "value",
+   "pointer": "remark1.t0.001.ratio",
+   "tol": 0.002
+  },
+  {
+   "id": "4.191",
+   "where": "abstract, 4.1",
+   "claim": "square conditions within 1.6",
+   "printed": "191",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "law_1p6.within_count",
+   "pattern": "191",
+   "tol": 0.5,
+   "note": "0.99479 x 192 = 191"
+  },
+  {
+   "id": "4.1.60",
+   "where": "abstract, 4.1",
+   "claim": "worst cell, predicted/measured",
+   "printed": "1.60",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "law_1p6.worst",
+   "tol": 0.01
+  },
+  {
+   "id": "4.lam.cv.lo",
+   "where": "4.1",
+   "claim": "lambda refitted on four folds, low",
+   "printed": "0.897",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "lambda_cv.lambda_fold_min",
+   "tol": 0.002
+  },
+  {
+   "id": "4.lam.cv.hi",
+   "where": "4.1",
+   "claim": "lambda refitted on four folds, high",
+   "printed": "0.915",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "lambda_cv.lambda_fold_max",
+   "tol": 0.002
+  },
+  {
+   "id": "6.0.26",
+   "where": "6.5",
+   "claim": "rank correlation over all fifteen budgeted conditions",
+   "printed": "0.26",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "spearman_budget_val.all_fifteen",
+   "tol": 0.01
+  },
+  {
+   "id": "6.4.17",
+   "where": "6.4, App G",
+   "claim": "clamp cost in FLOPs at 64x64",
+   "printed": "4.2",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "clamp_flops.share_64",
+   "tol": 0.05
+  },
+  {
+   "id": "6.1.17",
+   "where": "App E eq. (7)",
+   "claim": "g coefficient for n decades",
+   "printed": "1.17",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "g_sqrt_n.value",
+   "tol": 0.005
+  },
+  {
+   "id": "6.44",
+   "where": "6.4, App F",
+   "claim": "orders of magnitude in the escape trace",
+   "printed": "44.7",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "escape_decades.value",
+   "tol": 0.2
+  },
+  {
+   "id": "I.1.68",
+   "where": "App I",
+   "claim": "clamp calls over the census horizon",
+   "printed": "1680000",
+   "file": "derived_checks.json",
+   "kind": "value",
+   "pointer": "horizon_clamp_calls.value",
+   "tol": 0
+  },
+  {
+   "id": "K.t42.0",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, fp32 p25 K6 ell 0.01",
+   "printed": "3.3e-7",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.0.predicted",
+   "pattern": "3.2557907938746164e-07",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.1",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, bf16 p9 K6 ell 0.01",
+   "printed": "2.134e-2",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.1.predicted",
+   "pattern": "0.021337148698671652",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.2",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, bf16 p9 K6 ell 0.001",
+   "printed": "1.707e-1",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.2.predicted",
+   "pattern": "0.17069570958274943",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.3",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, fp16 p12 K6 ell 0.01",
+   "printed": "2.667e-3",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.3.predicted",
+   "pattern": "0.002667143587358631",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.4",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, fp16 p12 K6 ell 0.001",
+   "printed": "2.276e-2",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.4.predicted",
+   "pattern": "0.022756813457500753",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.5",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, e4m3 p5 K6 ell 0.01",
+   "printed": "3.414e-1",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.5.predicted",
+   "pattern": "0.34139437917832344",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.6",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, e4m3 p5 K6 ell 0.001",
+   "printed": "2.707",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.6.predicted",
+   "pattern": "2.7067910717298695",
+   "tol": 2.7067910717298696e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.7",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, e5m2 p4 K4 ell 0.01",
+   "printed": "6.978e-1",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.7.predicted",
+   "pattern": "0.6977846527033676",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.8",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, e5m2 p4 K6 ell 0.01",
+   "printed": "6.828e-1",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.8.predicted",
+   "pattern": "0.6827887583566187",
+   "tol": 1e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.9",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, fp4 p3 K4 ell 0.01",
+   "printed": "1.381",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.9.predicted",
+   "pattern": "1.3805734110599581",
+   "tol": 1.380573411059958e-06,
+   "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "K.t42.10",
+   "where": "App K, Table 42",
+   "claim": "predicted = E_K + c u Sbar, fp4 p3 K4 ell 0.001",
+   "printed": "8.05",
+   "file": "gpu_dtype_law.json",
+   "kind": "value",
+   "pointer": "rows.10.predicted",
+   "pattern": "8.049938099240613",
+   "tol": 8.049938099240612e-06,
+   "note": "pattern checked against the printed digit string below"
+  }
+ ]
+}

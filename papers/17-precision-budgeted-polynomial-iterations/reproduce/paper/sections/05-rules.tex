@@ -1,0 +1,85 @@
+\section{Decision rules built on the law}
+\label{sec:rules}
+
+\subsection{Stopping at a target accuracy}
+\label{sec:stopping}
+
+Two readings of \eqref{eq:law} suggest a stopping rule. The crossing rule
+$K_{\mathrm{cross}} = \min\{K : E_K \le u\Sbar(K)\}$ asks where the precision term overtakes the
+exact term. On frozen real momentum spectra it stops one to four steps before the error minimum
+and costs up to $16.7\times$ in error (Table~\ref{tab:crossing}), because it compares the levels of the two terms
+rather than their slopes. The rule we recommend asks for the first $K$ that meets a stated
+accuracy.
+
+\begin{decisionrule}[Target-accuracy stopping; calibrated]
+\label{rule:stop}
+Given $\varepsilon$ and a maximal step count $K_{\max}$, return
+$K(\varepsilon) = \min\{K \le K_{\max} : J(K) \le \varepsilon\}$, or refuse if
+$\varepsilon < \min_{K\le K_{\max}} J(K)$.
+\end{decisionrule}
+
+That the rule returns a finite $K$ when it does not refuse is immediate; its value lies in how well
+$J$ tracks the measurement. Over $d \in \{64,128\}$, three values of $\ell$, four precisions and
+eight targets from 0.3 to $10^{-4}$, the returned step count met $\mathrm{err} \le 1.16\,\varepsilon$
+in all 62 defined cells (median $0.45\,\varepsilon$) and $\mathrm{err} \le \varepsilon$ in 60 of 62
+(Table~\ref{tab:rule1}). The rule is not monotone in $\varepsilon$ (it moves as expected for 26 of 44 consecutive
+pairs), but both members of every inverted pair still meet their targets. At
+$\ell = 10^{-3}$, $p = 10$ the predicted floor is 0.0845 and smaller targets are refused.
+
+The rule needs $\ell$, which a caller does not know. Over 12 cells with three targets each
+(36 targets; Table~\ref{tab:wrongell}), under-estimating $\ell$ is safe and costs arithmetic: with
+$\hat{\ell} = \alpha\ell$, $\alpha \le 0.5$, no target was missed and the error stayed below
+$0.99\,\varepsilon$. Over-estimating is neither safe nor visible: at $\alpha = 10$ targets were
+missed by up to $244\,\varepsilon$ and the caller's own prediction was low by up to $1275\times$,
+because a design fitted to $[\hat{\ell},1]$ leaves the polynomial outside its minimax interval
+below $\hat{\ell}$. The minimal singular value should be passed as a lower bound.
+
+Where such a bound comes from is priced, not solved, here. Power iteration gives the top of the
+spectrum (\S\ref{sec:bits}), while the bottom needs inverse or shift-and-invert iteration on the
+momentum's Gram: a few orbit rounds per call, and no certificate at a fixed cost. The safe recipe
+is to run it to a tolerance, divide by a safety factor (any $\alpha\le0.5$ cost arithmetic only),
+and pass the result as a lower bound, since an over-estimate misses the target by up to
+$244\times$ rather than by a percentage.
+
+\subsection{Allocating bits across slots}
+\label{sec:bits}
+
+Given $K$ steps and a budget of $B$ bits over the $K+1$ slots (cast and steps), which slot
+deserves them? Let $\kappa_t = \mathrm{err}(\text{only slot } t \text{ rounded at } p)/u$ be the
+response to slot $t$ alone.
+
+\begin{empiricallaw}[Max form; calibrated]
+\label{law:max}
+$\mathrm{err} \approx \max_{0\le t\le K} \kappa_t 2^{-p_t}$, with best allocation
+$p^\star_t = \log_2\kappa_t + \frac{1}{n}\bigl(B - \sum_s \log_2\kappa_s\bigr)$, $n = K+1$.
+\end{empiricallaw}
+
+The gain over uniform precision at equal budget is then at most
+$\max_t\kappa_t/(\prod_t\kappa_t)^{1/n}$. The measured ratios
+$\mathrm{err}/\max_t(\text{slot}) = 1.00$--$1.21$ against
+$\mathrm{err}/\sum_t(\text{slot}) = 0.71$--$1.00$ on synthetic cells support the maximum over the
+sum. On synthetic logspace spectra the per-slot responses fall by about 2.2 per slot to a plateau
+near $1.1u$, with a first-slot premium of 3.35 bits at $\ell = 10^{-2}$ and 5.77 bits at
+$10^{-3}$ (Table~\ref{tab:profile}). Fitting $\kappa_t \approx \max\{(\kappa/\ell)\rho^t, 1.1\}$ with
+$\kappa \approx 0.06$, $\rho \approx 0.45$ gives a matrix-free schedule: the first slot takes
+$\log_2(1/\ell) - 4.2$ bits more than the tail and each later slot 1.2 bits fewer than the one
+before. Over 48 synthetic cells it gains a median $3.06\times$ over uniform precision (95\% CI
+[2.24, 4.76]), and its integer rounding is exactly optimal in 44 of 48 (Table~\ref{tab:schedule}).
+
+The mechanism is the width of the spectrum, not the step index, and real momenta are narrow. On
+the 500 real momentum matrices the per-slot responses at $p = 8$, $K = 6$ are $2.36u$, $1.57u$,
+$1.37u$ and a $1.27u$ plateau, a premium of 0.90 bits, and the graded schedule gains nothing
+(median 1.000; Table~\ref{tab:premium}). Under the max form, moving one bit from a tail slot to
+the first pays only if the premium exceeds one bit (two bits under a sum), so a premium of 0.90
+buys nothing here.
+
+\paragraph{Negative result: online sensing.}
+Four matrix-free sensors (progress $\norm{X_t - X_{t-1}}_F$, injected noise, the defect
+$\norm{X_tX_t^\top - I}_F/\norm{X_tX_t^\top}_F$, and a two-iteration estimate of
+$\lambda_{\max}$) with an exit rule that widens a slot while progress exceeds its noise changed
+nothing: each run ended at the error of the format it started from. The plateau is set by
+$\ell = \sigma_{\min}/\sigma_{\max}$, and a few-vector estimate of its bottom has neither a bound
+nor a small variance (\S\ref{sec:stopping}). Per
+matrix there is also little to allocate: on 80 real momenta the best quarter by any measurable
+feature recovers 26--27\% of the gain of E4M3 over E5M2, as does a random quarter, and every matrix
+is within $1.15\times$ of its best error at $K = 4$ or 5.

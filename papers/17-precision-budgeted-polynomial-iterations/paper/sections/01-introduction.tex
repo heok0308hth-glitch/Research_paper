@@ -1,0 +1,49 @@
+\section{Introduction}
+\label{sec:intro}
+
+Muon \citep{jordan2024muon,liu2025muon} updates each weight matrix along the polar factor
+$\polar(M) = UV^\top$ of its momentum $M = U\Sigma V^\top$. An SVD per step is too expensive, so
+the factor is approximated by a fixed number $K$ of odd polynomial steps, a family that goes back
+to the Newton--Schulz iteration \citep{bjorck1971,higham2008functions}, with coefficients chosen to
+minimize the worst-case deviation from one over the singular-value interval that remains
+\citep{amsel2025polar}. That optimality holds in exact arithmetic. In practice the iteration stores
+its iterates in bf16 and is a natural candidate for fp8 \citep{micikevicius2022fp8}, and the
+published designs protect themselves with constants chosen by hand: a safety factor of about 1.01
+that shrinks each polynomial's argument, and a cushion of about 0.02 on the lower end of the design
+interval. Nothing records what these constants buy, or how large the error that remains is.
+
+This paper gives such an account, organized around one distinction kept explicit from the title to
+the tables: proved statements, and statements calibrated on measurements. The proved part concerns
+the geometry of the error: an exact step acts on singular values only, so the singular subspaces of
+the output are those of the input, every error in them is created by rounding, and the error
+committed when the input is cast to low precision is carried unchanged to the output
+(\S\ref{sec:proved}). A first-order perturbation formula then bounds that subspace error. The
+calibrated part concerns its size: we introduce a scalar indicator, computed from the coefficients
+alone in $O(K)$ operations, and fit one constant that turns it into a predictive law for the error
+at a given precision (\S\ref{sec:calibrated}). The law is accurate to a factor of about 1.6 where it
+was calibrated, but its constant is not derived and moves by up to 2.2$\times$ across emulated
+arithmetics, so we never call it a certificate. Table~\ref{tab:claims} in
+Appendix~\ref{app:tables} lists every main claim with its status.
+
+\paragraph{Contributions.}
+(1) \emph{Where the error lives} [proved]: exact odd polynomial steps preserve the polar factor
+(Lemma~\ref{lem:exact}), so the subspace error is created by the $2K+1$ roundings, and the input
+cast's share is invariant under later steps (Corollary~\ref{cor:cast}); measured, the subspace
+part is 86--100\% of the error. (2) \emph{How large it can be} [proved, first order]: the polar
+factor's response to a perturbation $E$ has an in-range and an out-of-range term
+(Theorem~\ref{thm:firstorder}), giving $\mathrm{sub}_{\mathrm{err}} \le \norm{E}_2/\ell$ for
+square and $\le\sqrt{2}\norm{E}_2/\ell$ for rectangular matrices (Proposition~\ref{prop:bound}),
+and the square constant fails for rectangular matrices explicitly; on the actual rounding the
+formula predicts the measured floor within 10\% in 52 of 54 synthetic cells and within 0.6\% on
+500 real momentum matrices. (3) \emph{A calibrated law} [calibrated]: the two-term law
+$\mathrm{err} \approx E_K + c\,u\,\Sbar(K)(1+\lambda\ind{m>n})$ (Empirical
+law~\ref{law:two-term}) predicts the error from the coefficients, the shape and the precision, met
+62 of 62 accuracy targets to within $1.16\times$ as a stopping rule, and motivates a matrix-free
+bit allocation that gains a median $3.06\times$ on wide synthetic spectra and nothing on real ones
+(\S\ref{sec:rules}). (4) \emph{What training exposes} [measured, small scale]: the loss barely
+moves across precisions, while a failure inside a single call (the iterate leaves its design
+window and the quintic amplifies it) decides whether runs survive; safety 1.035 cuts the per-call
+failure rate by $3.7\times$ on one task and removes all observed failures on the other, and
+clamping removes them in every run (\S\ref{sec:experiments}). (5) \emph{Scope}: storage rounding, on CPU and in
+23 GPU runs at 14M parameters; \S\ref{sec:limits} states what would have to hold on tensor cores
+and gives falsifiable predictions.
