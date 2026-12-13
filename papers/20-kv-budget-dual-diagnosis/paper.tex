@@ -1,25 +1,19 @@
 % ---------------------------------------------------------------------------
-% Preprint. Typeset from numbers.tex + paper.tex (the body is identical to the
-% anonymised submission; title block, author and disclosure differ).
-%   tectonic paper.tex
+% ICML submission, final version (anonymised).
+%   Build:  cd paper_icml && ./build.sh
+%   Every \n<name> macro is generated from results/*.json by make_assets.py and
+%   re-checked by verify_numbers.py; no measured number is typed in this file.
 % ---------------------------------------------------------------------------
-\documentclass[10pt,twocolumn]{article}
-\usepackage[letterpaper,margin=0.72in]{geometry}
+\documentclass{article}
 \usepackage{fontspec}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{unicode-math}
-\usepackage[round,authoryear]{natbib}
-\usepackage{array}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{
-  pdftitle={Where the Damage Lives: Two Axes, Two Rates, and a Band},
-  pdfauthor={Taehyeok Heo},
-  pdfsubject={Layer budgets for KV-cache eviction, measured on five models},
-  pdfkeywords={KV cache, cache compression, layer budget, induction heads, negative results}
-}
+\usepackage[preprint]{icml2026}
+\usepackage{array}
 \setmainfont{texgyretermes}[Extension=.otf,
   UprightFont=*-regular,BoldFont=*-bold,
   ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
@@ -31,11 +25,13 @@
   ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.94]
 \setmathfont{texgyretermes-math.otf}
 
+\icmltitlerunning{Where the Damage Lives}
+
 \input{numbers.tex}
 
-\setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
-\setlength{\floatsep}{4pt plus 1pt minus 1pt}
-\setlength{\intextsep}{3pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{2.5pt plus 1pt minus 1pt}
 \setlength{\abovecaptionskip}{2pt}
 \setlength{\belowcaptionskip}{0pt}
 \newcommand{\SnapKV}{SnapKV}
@@ -51,6 +47,7 @@
 \newcommand{\dual}{\textsf{dual2}}
 \newcommand{\dualfl}{\textsf{dual2-fl}}
 \newcommand{\dualhi}{\textsf{dual2-hi}}
+% float that stays where it is written
 \makeatletter
 \newenvironment{nontable}{\par\addvspace{\intextsep}%
   \noindent\begin{minipage}{\columnwidth}\def\@captype{table}}%
@@ -63,14 +60,21 @@
 \begin{document}
 
 \twocolumn[
-  \begin{center}
-  {\LARGE\bfseries Where the Damage Lives: Two Axes, Two Rates,\\[2pt] and a Band\par}
-  \vspace{10pt}
-  {\large Taehyeok Heo\par}
-  \end{center}
-  \vspace{6pt}
+  \icmltitle{Where the Damage Lives: Two Axes, Two Rates,\\ and a Band}
+  \begin{icmlauthorlist}
+    \icmlauthor{Taehyeok Heo}{heo}
+  \end{icmlauthorlist}
+  \icmlaffiliation{heo}{Independent researcher}
+  \icmlkeywords{KV cache, cache compression, layer budget, induction heads, negative results}
+  \vskip 0.2in
 ]
-\noindent\textit{Preprint.}
+
+\makeatletter\gdef\icmlcorrespondingauthor@text{Taehyeok Heo}\makeatother
+\printAffiliationsAndNotice{}
+\hypersetup{pdfsubject={KV-cache compression},pdfauthor={Taehyeok Heo},pdfcreator={LaTeX}}
+\makeatletter
+\gdef\@icmltitlerunning{Where the Damage Lives}
+\makeatother
 
 \begin{abstract}
 A KV cache is compressed by choosing which slots to keep, and every method for
@@ -111,13 +115,23 @@ gain in all twelve cells we ran (\p{\nnatLo} to \p{\nnatHi} nats). On real Qwen2
 models in fp16 (36 and 28 layers; the 7B split over two T4s) the depth result
 survives and the win does not transfer evenly. Margins below are in $-\log p$ of the
 answer, so negative is better: with Qwen2.5-7B and the unseen query the rule is
-\nqnSevenTwoGD{} nats against \SnapKV{} at $2\times$ ($t=\nqnSevenTwoGDT$) and
-\nqnSevenThreeGD{} at $3\times$ ($t=\nqnSevenThreeGDT$, not significant), and only the
-floored variant holds the prompt-end cells (\p{\nqnSevenTwoPF}, \nqnSevenThreePF{} nats).
-With Qwen2.5-3B its only significant win is $4\times$ (\nqnThreeFourGD,
-$t=\nqnThreeFourGDT$) and it loses every prompt-end cell. The cross-entropy axis,
+\nqnSevenTwoGD{} nats against \SnapKV{} at $2\times$ ($t=\nqnSevenTwoGDT$),
+\nqnSevenThreeGD{} at $3\times$ ($t=\nqnSevenThreeGDT$, not significant) and
+\nqnSevenFourGD{} at $4\times$ ($t=\nqnSevenFourGDT$), and only the floored variant
+holds the prompt-end cells (\p{\nqnSevenTwoPF}, \nqnSevenThreePF{} nats). Three
+item draws keep the $3\times$ margin negative in every draw
+(\nqnSeedThreeDerFOne/\nqnSeedThreeDerFTwo/\nqnSeedThreeDerFThree{},
+pooled \nqnSeedThreeDerFPool, $p=\nqnSeedThreeDerFPoolP$) but no single draw is
+significant and the $2\times$ margin reverses on one ($\p{\nqnSeedTwoDerDTwo}$), so we
+report the $2\times$ 7B cell as a single-draw observation. With Qwen2.5-3B the only
+significant win is $4\times$ (\nqnThreeFourGD, $t=\nqnThreeFourGDT$) and it loses
+every prompt-end cell; one layer carries \nqnWTopSeven{}\% of the 7B recall damage
+at $2\times$ against \nqnWTopThree{}\% of the 3B's. The cross-entropy axis,
 legible in \texttt{distilgpt2} (\ncurveLax{} nats at $5\%$), is flat in both Qwen
-models, so the rule reads recall alone; why that suffices at 7B and not at 3B is open.
+models, so the rule reads recall alone. An ablation of the rule at 7B leaves both
+axes earning their place (recall only: \p{\nqnAbSevenRonly} nats), and a real
+long-document QA benchmark, whose headroom at $2\times$ is \nqnQaTwoHead{} nats, is
+not where the gain lives.
 \end{abstract}
 
 \section{Introduction}
@@ -139,7 +153,7 @@ Table~\ref{tab:setup}). Three results organize it. First, six operators that wou
 make the budget cheaper than eviction --- signed superposition, a learned
 demodulator, cross-layer map sharing, a uniform head split, folding, and cutting
 the token count by score --- are priced on the same cache, prompt and items, and
-five of the six do not pay (Table~\ref{tab:price}). Second, the positive result: the damage of
+five of the six do not pay (Table~\ref{tab:price}). Second, the damage of
 eviction is not one quantity. It is at least two, they live in different layers,
 each is visible only at its own compression rate, and the budget therefore has an
 address even though it has no single score. Third, the address changes shape with
@@ -194,8 +208,9 @@ key sentence's key/value span.
 (iii) A two-rate diagnostic that turns the dissociation into a slot profile with
 no task tuning, and a fair contest at equal total slots, five models (three at or
 below 135M on CPU, Qwen2.5-3B and -7B on GPUs) and two query protocols: positive in
-all six $2\times$ cells of the small models and, at 7B, with the unseen query at
-$2\times$ (at 3B only at $4\times$), with the corrections and both inference units reported.
+all six $2\times$ cells of the small models and, at 7B, with the unseen query at all
+three rates (at 3B only at $4\times$), with both inference units reported and the 7B
+$2\times$ cell demoted to a single item draw by Section~\ref{sec:repl}.
 (iv) A depth result: the address is a layer at six and twelve layers and a widening
 band at thirty --- no single layer costs more than \nisoSmallMax{} nats of
 recall there at $2\times$, five consecutive ones cost \nblkFourSmall{} at $4\times$ against
@@ -205,19 +220,24 @@ layers question-time attention jumps threefold in \nqnSevenJumpN{} of
 \nqnSevenJumpLayers{}.
 (v) A transfer test on natural prose, which reproduces the gain in all twelve
 cells, and an honest statement of what that test does not cover.
+(vi) Three robustness checks of the rule and of the claim: an item-seed
+replication, a floor $\times$ mixing $\times$ transfer ablation, and a real
+long-document QA benchmark on which the gain does not transfer.
 
-\paragraph{Reading guide.} Section~\ref{sec:price} prices the operators that would
-avoid a budget; Sections~\ref{sec:axes}--\ref{sec:rule} turn the two axes into one;
-Sections~\ref{sec:contest}--\ref{sec:scale} are the contests and
-Section~\ref{sec:natural} repeats them on prose. Every number in the body is generated
-from the raw result files and re-checked against them (Appendix~\ref{app:repro}).
+\paragraph{Reading guide.} Sections~\ref{sec:price}--\ref{sec:rule} price the
+operators and turn the two axes into one; Sections~\ref{sec:contest}--\ref{sec:repl}
+are the contests, their replication and their ablation; Section~\ref{sec:natural}
+repeats the contest on prose. Every number in the body is generated from the raw
+result files and re-checked against them (Appendix~\ref{app:repro}).
 
 \paragraph{What we do not claim.} Layers, not heads, are allocated here, and the score
 inside a layer is the method's own (attention mass over the last window throughout).
 We measure $2\times$, $3\times$ and $4\times$ and nothing above, the needles are mostly
-synthetic, the item counts are 16--48, the seed is one, and nothing is trained. The
-7B runs in fp16 split over two T4s with one seed, no $4\times$ cell and no reference
-forward to gate it against, and the Qwen models show only one of the two axes.
+synthetic, the item counts are 16--48, and nothing is trained. The 7B runs in fp16
+split over two T4s with three item draws, a $4\times$ cell added after the first
+write-up, and no reference forward to gate it against; its $2\times$ margin comes
+from one draw and reverses on another. The Qwen models show only one of the two
+axes, and the real-document test is a negative result.
 
 \section{Related work}
 
@@ -329,57 +349,29 @@ items are used to set a budget.
 \label{sec:price}
 
 Before the positive result, the negative one, because it fixes what the budget is
-allowed to be. Table~\ref{tab:price} collects six operators that would let a cache
-hold more than it has slots.
+allowed to be. Table~\ref{tab:price} (Appendix~\ref{app:price}) collects six operators that would let
+a cache hold more than it has slots.
 
 \emph{Superposition is not compression.} Two tokens signed into one slot with a
-Rademacher key ($g=2$, $\alpha=1$) do not carry two tokens. The unit member is
-delivered almost losslessly (\nsingleImp, against \ntopkEvict{} for plain selection
-of the same 192), but the second is lost (\nsecondMember{} nats at its own
-position) and taxes the first: adding the signed 192 to the same 192 costs
-\ntaxInterf{} nats ($t=-\ntaxInterfT{}$, 0 of 12 items won). One slot, one token;
-importance ordering only moves the loss (\nclashImp{} best, \nfoldNaive{} for
-position order).
+Rademacher key ($g=2$, $\alpha=1$) do not carry two tokens: the unit member is
+delivered almost losslessly (\nsingleImp, against \ntopkEvict{} for plain selection),
+but the second is lost (\nsecondMember{} nats) and taxes the first by \ntaxInterf{}
+nats ($t=-\ntaxInterfT{}$, 0 of 12 items won). One slot, one token; importance
+ordering only moves the loss (\nclashImp{} best, \nfoldNaive{} for position order).
 
 \emph{A demodulator reconstructs the reader, not the state.} A two-layer head
 predicting stream~2's state from the pair channel reaches a cross-validated CE of
 \ncvPair{} against a constant-state floor of \ncvConst{}, with a sign that flips
-between folds, while the true state scores \ncvOracle{}. The channel does carry
-aligned information (\m{\ncvSSdupMinusConst} nats, in every fold) but cannot be
-turned back into a state, and the failure is complete inside one block
-(\nerrTwoLo--\nerrTwoHi{} whichever block the streams first share).
+between folds, while the true state scores \ncvOracle{}; the channel carries aligned
+information (\m{\ncvSSdupMinusConst} nats) but cannot be turned back into a state.
 
 \emph{Routing is not shareable, and folding is bounded by multiplicity.} Letting one
 layer use another's attention map costs \p{\nshareLoss} nats at a $13.9\%$ saving,
 more than deleting attention from five layers altogether (\p{\nshareNorm} at
-$27.8\%$), and the loss grows with the distance (\p{\nshareLbx} at one layer,
-\p{\nshareLcxfromLa} at two). Folding two tokens per slot is nearly free while the
-recent window is kept whole (\nfoldbjcx) and collapses at four (\nfoldGex), and
-again when the window itself is folded. Selecting $1.6\times$ fewer tokens by
-importance is almost free (\ntopkEvict, CE \p{\ntopkCe}) --- the one operator of the
-six that survives.
-
-\begin{nontable}
-\caption{The price list. Each row is a way of buying cache capacity, the best
-number we could obtain for it, and what it costs on the same cache, prompt and
-items. Negative log-probability is over 12 recall items; $\Delta$CE over 12
-windows.}
-\label{tab:price}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{0.40\columnwidth}rr@{}}
-\toprule
-operator & best result & cost of it \\
-\midrule
-signed superposition, $g{=}2$ & \nsingleImp & \ntaxInterf{} nats tax \\
-learned demodulator & \ncvPair & floor \ncvConst \\
-attention-map sharing & \p{\nshareLoss} & \p{\nshareNorm} to delete \\
-uniform head split & \p{\nbudgetUniformgx} & \p{\nbudgetdaix} unequal \\
-folding $g{=}2$, recent kept & \nfoldbjcx & $g{=}4$: \nfoldGex \\
-importance selection & \ntopkEvict & CE \p{\ntopkCe} \\
-\bottomrule
-\end{tabular}
-\end{nontable}
+$27.8\%$), and the loss grows with the distance. Folding two tokens per slot is
+nearly free while the recent window is kept whole (\nfoldbjcx) and collapses at four
+(\nfoldGex). Selecting $1.6\times$ fewer tokens by importance is almost free
+(\ntopkEvict, CE \p{\ntopkCe}) --- the one operator of the six that survives.
 
 Appendix~\ref{app:price} prices three more measurements in the same envelope (a
 forward-pass estimate of a backward pass, folding against pruning at equal compute,
@@ -390,7 +382,7 @@ gives up its slots.
 \label{sec:axes}
 
 \begin{nonfigure}
-\includegraphics[width=0.95\columnwidth]{figures/profiles.pdf}
+\includegraphics[width=0.84\columnwidth]{figs/profiles.pdf}
 \caption{One layer compressed, the rest full. (a) Cross-entropy damage at a $5\%$
 budget; (b) recall damage at $2\times$ (24 items). Both axes are plotted against
 relative depth so that the three models share an axis. The peak of (b) sits at
@@ -399,37 +391,18 @@ peak.}
 \label{fig:profiles}
 \end{nonfigure}
 
-\paragraph{Isolation.} Table~\ref{tab:iso} compresses one layer at a time and reads
-both axes. In \texttt{distilgpt2} cutting layer~0 costs \nisoCeLax{} nats of
-cross-entropy, every other layer at most \nisoCeOtherDistil{}, and cutting layer~3
-costs \nisoRecLdx{} nats of recall with \nisoCeLdx{} of cross-entropy. Layer~0 is not
-recall-free --- it costs \nisoRecLax{} nats --- so the dissociation is one recall-only
-layer on top of a front block that carries both axes, not two cleanly separated
-columns. The $5\%$ curve sharpens the cross-entropy axis and relocates it: layer~0
-costs \ncurveLax{}, layer~3 \ncurveLdx{}, layer~4 \ncurveLex{}, layer~2 \ncurveLcx{}.
+\paragraph{Isolation.} Table~\ref{tab:iso} (Appendix~\ref{app:full}) compresses one layer at a time. In
+\texttt{distilgpt2} cutting layer~0 costs \nisoCeLax{} nats of cross-entropy, every
+other layer at most \nisoCeOtherDistil{}, and cutting layer~3 costs \nisoRecLdx{} nats
+of recall with \nisoCeLdx{} of cross-entropy. Layer~0 is not recall-free --- it costs
+\nisoRecLax{} nats --- so the dissociation is one recall-only layer on top of a front
+block that carries both axes, not two cleanly separated columns. The $5\%$ curve
+sharpens the cross-entropy axis and relocates it: layer~0 costs \ncurveLax{}, layer~3
+\ncurveLdx{}, layer~4 \ncurveLex{}.
 
-\begin{nontable}
-\caption{One layer compressed, the rest full; damage is oriented so that larger
-is worse. Cross-entropy is the mean over 12 windows, recall over 24 items; the $5\%$ rows are the same probe at a $5\%$ budget on 4 windows, where
-cross-entropy damage is large enough to rank layers.}
-\label{tab:iso}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-model & CE & layer & recall & layer \\
-\midrule
-\texttt{distilgpt2} & \nisoCeMaxDistil & L\nisoCeMaxLayerDistil &
-\nisoRecMaxDistil & L\nisoRecMaxLayerDistil \\
-\quad $5\%$ curve & \ncurveLax & L0 & --- & --- \\
-\texttt{gpt2} & \nisoCeMaxGpt & L\nisoCeMaxLayerGpt &
-\nisoRecMaxGpt & L\nisoRecMaxLayerGpt \\
-\quad $5\%$ curve & \ncurveGptLbx & L1 & --- & --- \\
-SmolLM2 & \nisoCeMaxSmall & L\nisoCeMaxLayerSmall &
-\nisoRecMaxSmall & L\nisoRecMaxLayerSmall \\
-\bottomrule
-\end{tabular}
-\end{nontable}
+
+
+
 
 \paragraph{The cross-entropy axis at $2\times$ is noise.} The first row of
 Table~\ref{tab:iso} is \nisoCeLax{} nats with a window-unit standard error of
@@ -459,16 +432,14 @@ correlation move together, and the cross-entropy columns do not.
 \paragraph{The anti-correlation is a symptom.} In \texttt{distilgpt2} layer~3's
 prefill attention is mildly \emph{opposed} to the future query's (Spearman
 \nrhoDistilLdx{} over six items, against \nrhoDistilLax{} at layer~0), so a window
-score can keep the wrong tokens there. The correlation is small and changes sign
-between items, and it is not the cause; GPT-2 shows why: its most anti-correlated
-layer is also layer~3 (\nrhoGptLdx{}), yet cutting layer~3 costs only
+score can keep the wrong tokens there. It is not the cause: GPT-2's most
+anti-correlated layer is also layer~3 (\nrhoGptLdx{}), yet cutting it costs only
 \nisoRecGptLdx{} nats, while layer~5, whose correlation is \nrhoGptLfx{}, costs
-\nisoRecGptLfx{}. The predictor is not the sign of the correlation but how much
-attention the layer's future query puts on the needle: in GPT-2's layer~5 the window
-gives the needle \ngptWinNeedleF{}, the query gives it \ngptNeedleF{}, a factor of
-\ngptNeedleRatioF{}, and the correlation between two such differently-shaped
-distributions sits near zero. What predicts damage is the query-side concentration
-on the answer, which no prefill score can see.
+\nisoRecGptLfx{}. The predictor is how much attention the layer's future query puts
+on the needle: in GPT-2's layer~5 the window gives the needle \ngptWinNeedleF{}, the
+query \ngptNeedleF{}, a factor of \ngptNeedleRatioF{}, and the correlation between
+two such differently-shaped distributions sits near zero. What predicts damage is
+the query-side concentration on the answer, which no prefill score can see.
 
 \paragraph{Layer 3 is the induction layer.} Table~\ref{tab:heads} lists the
 twelve heads of \texttt{distilgpt2}'s layer~3. Induction scores (attention to the
@@ -480,74 +451,39 @@ correlates with its induction score (\ncorrNeedleInduct{}) and anti-correlates
 with attention to the previous token (\ncorrNeedlePrev{}): the heads that retrieve
 are the heads that complete a pattern, not the heads that track position.
 
-\begin{nontable}
-\caption{The twelve heads of \texttt{distilgpt2} layer~3, averaged over 8
-unseen-query items: induction score, attention given to the three answer tokens
-at the query, and the same attention inside the prefill observation window (the
-last \nwinLen{} rows; this row only is in units of $10^{-3}$). A uniform distribution over
-\npromptLen{} tokens would give \nuniformNeedle{}.}
-\label{tab:heads}
-\small
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}l*{6}{r}@{}}
-\toprule
-head & 0 & 1 & 2 & 3 & 4 & 5 \\
-\midrule
-induct. & \nlthreeInductax & \nlthreeInductbx & \nlthreeInductcx & \nlthreeInductdx &
-\nlthreeInductex & \nlthreeInductfx \\
-needle & \nlthreeNeedleax & \nlthreeNeedlebx & \nlthreeNeedlecx & \nlthreeNeedledx &
-\nlthreeNeedleex & \nlthreeNeedlefx \\
-window ($10^{-3}$) & \nlthreeMilliax & \nlthreeMillibx & \nlthreeMillicx & \nlthreeMillidx &
-\nlthreeMilliex & \nlthreeMillifx \\
-\midrule
-head & 6 & 7 & 8 & 9 & 10 & 11 \\
-\midrule
-induct. & \nlthreeInductgx & \nlthreeInducthx & \nlthreeInductix & \nlthreeInductjx &
-\nlthreeInductbax & \nlthreeInductbbx \\
-needle & \nlthreeNeedlegx & \nlthreeNeedlehx & \nlthreeNeedleix & \nlthreeNeedlejx &
-\nlthreeNeedlebax & \nlthreeNeedlebbx \\
-window ($10^{-3}$) & \nlthreeMilligx & \nlthreeMillihx & \nlthreeMilliix & \nlthreeMillijx &
-\nlthreeMillibax & \nlthreeMillibbx \\
-\bottomrule
-\end{tabular}
-\end{nontable}
+
 
 Two details matter for a budget. The heads are not interchangeable: the best
 single-head ablation inside layer~3 is head~2 ($\nablLdxhc$ nats), head~6 next at a
-third of that, the rest indistinct, so keeping one head per layer would keep the wrong
-one. And the copy is duplicated across depth: the same head index deleted in all six
-layers costs $\nablAllhbax$ for head~10 and $\nablAllhfx$ for head~5, an order of
-magnitude above any within-layer ablation --- the pointer is a single point of failure,
-the reader is not.
+third of that, the rest indistinct (Table~\ref{tab:heads}, Appendix~\ref{app:full}), so keeping one head per
+layer would keep the wrong one. And the copy is duplicated across depth: the same
+head index deleted in all six layers costs $\nablAllhbax$ for head~10 and
+$\nablAllhfx$ for head~5, an order of magnitude above any within-layer ablation ---
+the pointer is a single point of failure, the reader is not.
 
 The mechanism is testable in two directions, and both point at the same object.
-Forcing the answer positions back into layer~3's kept set restores
-\nkvKeepPct{}\% of a $\nkvIsoLdxD$-nat loss (from $\nkvIsoLdx$ to $\nkvKeep$; full
-cache $\nkvFull$); deleting from a full cache the heads that read the needle
-(7, 10 and 2) reproduces \nkvAblPct{}\% of it ($\nkvFull$ to $\nkvAbl$). The layer
-holds the pointer, and every layer above it holds a copy of the reader.
+Forcing the answer positions back into layer~3's kept set restores \nkvKeepPct{}\%
+of a $\nkvIsoLdxD$-nat loss, and deleting from a full cache the heads that read the
+needle (7, 10 and 2) reproduces \nkvAblPct{}\% of it. The layer holds the pointer,
+and every layer above it holds a copy of the reader.
 
 \section{Two rates, one rule}
 \label{sec:rule}
 
-A budget needs a number for each layer, and the diagnostics above give one, but
-only if they are read at the right compression rate. The cross-entropy axis is
-weak at $2\times$: in GPT-2 every layer is within noise, and the derived profile
-sends its saved slots to layers whose damage was measurement error. The recall
-axis cannot be read at $5\%$: at that budget the needle is gone in every layer, and
-the ranking becomes a ceiling. Each axis has a rate at which it is informative, and
-they are different rates: $5\%$ for cross-entropy, $2\times$ for recall.
+A budget needs a number for each layer, and the diagnostics above give one only if
+they are read at the right compression rate. The cross-entropy axis is weak at
+$2\times$ (in GPT-2 every layer is within noise) and the recall axis cannot be read at
+$5\%$ (the needle is gone in every layer, so the ranking becomes a ceiling). Each axis
+has its own informative rate: $5\%$ for cross-entropy, $2\times$ for recall.
 
-The rule has no free parameters fitted to a task. For each layer, take the damage
-on each axis at its rate, divide by that axis's maximum (a max-normalised damage,
-not a $z$-score: negative damages keep their sign), average the two with equal
-weight, then mix the result with a uniform profile in the ratio $0.6/0.4$ and
-project onto the budget with a floor of $R+1$ slots, redistributing the clipped
-mass from the layers still above the floor. The mixing step is what keeps a spiky
-profile from starving a layer whose diagnostic was under-powered; the floor is
-what keeps a fixed profile from collapsing when the budget tightens. \dualfl{} is
-the same rule with a $10\%$ floor of the range above $R$, and it exists because the
-plain rule starves a layer as soon as the budget moves away from $2\times$.
+The rule has no free parameters fitted to a task. For each layer, take the damage on
+each axis at its rate, divide by that axis's maximum (a max-normalised damage, not a
+$z$-score: negative damages keep their sign), average the two, mix the result with a
+uniform profile in the ratio $0.6/0.4$ and project onto the budget with a floor of
+$R+1$ slots, redistributing the clipped mass from the layers above the floor. The mix
+keeps a spiky profile from starving a layer whose diagnostic was under-powered; the
+floor keeps a fixed profile from collapsing as the budget tightens. \dualfl{} is the
+same rule with a $10\%$ floor of the range above $R$.
 
 On \texttt{distilgpt2} the rule produces weights
 \nwDualTwoax{}/\nwDualTwobx{}/\nwDualTwocx{}/\nwDualTwodx{}/\nwDualTwoex{}/\nwDualTwofx{}
@@ -562,18 +498,17 @@ with the question at the prompt end ($\ndualDDistilP$).
 
 The contrast that matters is GPT-2 with the question at the prompt end, where the
 single-rate rule loses \ndualDGptP{} nats to \SnapKV{} and the two-rate rule gains
-$+\ndualTwoDGptP$ (Table~\ref{tab:duel}). The diagnostic is cheap: twelve single-layer
-runs for \texttt{distilgpt2}, six at $5\%$ and six at $2\times$, under three
-minutes of single-core time and batchable because they share the full-cache prefill; the
-budget is then a closed-form projection. That is why a diagnostic beats a learned
-policy here: a wrong profile can be read and rejected, a learned allocation fails
-invisibly until serving.
+$+\ndualTwoDGptP$ (Table~\ref{tab:duel}). The diagnostic is cheap --- twelve
+single-layer runs, under three minutes of single-core time, batchable because they share
+the full-cache prefill, then a closed-form projection --- and that is why it beats a
+learned policy here: a wrong profile can be read and rejected, a learned allocation
+fails invisibly until serving.
 
 \section{A fair contest at \texorpdfstring{$2\times$}{2x}}
 \label{sec:contest}
 
 \begin{nonfigure}
-\includegraphics[width=0.95\columnwidth]{figures/duel.pdf}
+\includegraphics[width=0.84\columnwidth]{figs/duel.pdf}
 \caption{Paired difference in recall log-probability against \SnapKV{} at the same
 total slot count ($2.0\times$), three models, two protocols. \dual{} is positive
 in all six cells; \PyramidKV{} is negative in all six. The 30-layer points are the
@@ -632,27 +567,24 @@ SmolLM2 (P) & \nsnapSmallP & \ncamSmallP & \npyrSmallP & \ndualTwoSmallP &
 data invite a multiple-comparison objection, and the answer has two parts. Item-level
 Holm over all eighteen cells leaves five of the six $2\times$ cells (the
 \p{\ndualTwoDDistilP} cell is not significant, $p_{\mathrm{Holm}}=\nholmEigDistilP$),
-and the same five survive under the six-cell family alone. Across all eighteen cells
+and the same five survive under the six-cell family alone; across all eighteen cells
 thirteen are positive (sign test $p=\nsignP$). Less comfortably, the 48-item run reuses
 sixteen answer words at three depths, so a cluster test over words leaves two of the six
 ($p_{\mathrm{Holm}}$ \nclusHolmDistilG{} and \nclusHolmGptP) and four of the twelve
 remaining, two of them significant losses (GPT-2 at $3\times$ and $4\times$ with the
-unseen query, $p^{\mathrm{cl}}$ \nfrThreeClusHolmGptG{} and \nfrFourClusHolmGptG). Both
-units are reported because they measure different things.
+unseen query, $p^{\mathrm{cl}}$ \nfrThreeClusHolmGptG{} and \nfrFourClusHolmGptG).
 
-\paragraph{The floor variant.} \dualfl{} is the same rule with the $10\%$ floor and the
-most robust variant we have: positive in \nsignFlPos{} of \ncellsAll{} cells (sign
-test $p=\nsignFlP$), including all six $2\times$ cells and SmolLM2's
-\p{\nfrThreeFlSmallG} and \p{\nfrFourFlSmallG} at the tighter budgets. The single-rate floored variant is a
-different object: it keeps positive margins in five of six cells and loses by
-$\ndualFlDGptP$ nats in GPT-2 with the question at the prompt end.
+\paragraph{The floor variant.} \dualfl{} is the most robust variant we have: positive
+in \nsignFlPos{} of \ncellsAll{} cells (sign test $p=\nsignFlP$), including all six
+$2\times$ cells and SmolLM2 at the tighter budgets. The single-rate floored variant is
+a different object: positive in five of six cells, losing \ndualFlDGptP{} nats in GPT-2
+with the question at the prompt end.
 
 \paragraph{The alternatives fail in a pattern.} \PyramidKV{} is the worst of the
-baselines in \npyrWorstCells{} of the \ncellsAll{} cells (its margin against
-\SnapKV{} runs from \nfrThreePyrGptG{} to \npyrDGptP{}): it assumes a monotone value
-profile over depth, and cutting the top of the stack thins exactly the layers that
-carry recall. Our own single-rate variant is below it in GPT-2's prompt-end cells. \CaM{} ties
-\SnapKV{} at the unseen query ($\ncamDDistilG$, $\ncamDGptG$, $\ncamDSmallG$), is within
+baselines in \npyrWorstCells{} of the \ncellsAll{} cells: it assumes a monotone value
+profile over depth, and cutting the top of the stack thins exactly the layers that carry
+recall. Our own single-rate variant is below it in GPT-2's prompt-end cells. \CaM{}
+ties \SnapKV{} at the unseen query ($\ncamDDistilG$, $\ncamDGptG$), is within
 \ncamPTie{} nats when the question is visible, and fails outright at $4\times$ in the
 thirty-layer model (CE \nfrCeFourCamSmall{} against \nfrCeFourFullSmall). The token
 score \texttt{rd} is positive in two of six cells and negative in four: with the
@@ -670,13 +602,13 @@ differences in this table.
 \label{sec:depth}
 
 \begin{nonfigure}
-\includegraphics[width=\columnwidth]{figures/frontier.pdf}
+\includegraphics[width=0.92\columnwidth]{figs/frontier.pdf}
 \caption{(a) The paired improvement of \dual{} over \SnapKV{} at $2\times$, $3\times$
 and $4\times$ with identical total slots, five models (positive is better in every
 row); solid lines are the unseen query, dashed lines the prompt-end query. The two
 shallow models lose their margin with an unseen query as the budget tightens, the
-thirty-layer model gains, and the two GPU models (diamonds and down-triangles, 7B at two
-rates only) split: gain unseen at 7B, loss visible at 3B. (b) Recall damage of a
+thirty-layer model gains, and the two GPU models (diamonds and down-triangles, 7B now at all
+three rates) split: gain unseen at 7B, loss visible at 3B. (b) Recall damage of a
 compressed five-layer block against the block's centre layer in SmolLM2: the damage
 sits in one band and the band widens with the rate.}
 \label{fig:frontier}
@@ -743,6 +675,8 @@ Qwen2.5-7B & $2\times$ & \p{\nqnSevenTwoGI}/\nqnSevenTwoGIT & \nqnSevenTwoPI/\nq
 \p{\nqnSevenTwoGFI} & \nqnSevenTwoPFI & \nqnSevenTwoCeD{} (\nqnSevenTwoCeFull) \\
  & $3\times$ & \p{\nqnSevenThreeGI}/\nqnSevenThreeGIT & \nqnSevenThreePI/\nqnSevenThreePIT &
 \p{\nqnSevenThreeGFI} & \nqnSevenThreePFI & \nqnSevenThreeCeD{} (\nqnSevenThreeCeFull) \\
+ & $4\times$ & \p{\nqnSevenFourGI}/\nqnSevenFourGIT & \nqnSevenFourPI/\nqnSevenFourPIT &
+\p{\nqnSevenFourGFI} & \nqnSevenFourPFI & \nqnSevenFourCeD{} (\nqnSevenFourCeFull) \\
 \bottomrule
 \end{tabular}
 \end{nontable}
@@ -784,14 +718,13 @@ finds them. With a full cache, the streamed question puts \njumpBandLo{} to
 in the band L14--L24 (maximum at layer~\njumpMaxLayer), and \njumpN{} layers put
 more than $1\%$ of query attention on the needle, \njumpInBand{} of them inside
 that band. Every correlation between window and query attention is positive
-(minimum \njumpRhoMin{} at layer~\njumpRhoMinLayer), so the negative correlation
-that marks \texttt{distilgpt2}'s layer~3 is not what the deep model does. The data are
-consistent with a chain of copies: each layer in the band would copy the value at the
-key sentence from its own cache into the query's residual, so deleting one layer would
-leave the next to do the work and deleting five in a row would remove the chain for
-that stretch. The recovery experiment points the same way: restoring the key sentence's
-\numKey{} tokens to a single layer recovers \nkeepOneSmall{}\% of the damage at best
-(layer~\nkeepOneLayerSmall), to one five-layer block \nkeepBlkSmall{}\%
+(minimum \njumpRhoMin{} at layer~\njumpRhoMinLayer), so the negative correlation that
+marks \texttt{distilgpt2}'s layer~3 is not what the deep model does. The data are
+consistent with a chain of copies --- each layer copying the value at the key sentence
+from its own cache, so deleting one leaves the next to do the work and deleting five in
+a row removes the chain for that stretch --- and the recovery experiment points the same
+way: restoring the key sentence's \numKey{} tokens to a single layer recovers
+\nkeepOneSmall{}\% of the damage at best, to one five-layer block \nkeepBlkSmall{}\%
 (L\nkeepBlkLoSmall--L\nkeepBlkHiSmall), to every layer \nkeepKeySmall{}\%, all of it.
 
 \section{Scale: 3B and 7B on two T4s}
@@ -809,19 +742,16 @@ so a negative margin is a win.
 \paragraph{3B: the structure survives, the conversion does not.} Qwen2.5-3B has one
 significant win, $4\times$ with the unseen query (\nqnThreeFourGD{} nats,
 $t=\nqnThreeFourGDT$); at $2\times$ and $3\times$ the margin is \p{\nqnThreeTwoGD} and
-\p{\nqnThreeThreeGD}, noise; with the question visible the margins are
-\p{\nqnThreeThreePD} nats at $3\times$ ($t=\nqnThreeThreePDT$) and \p{\nqnThreeFourPD}
-at $4\times$ ($t=\nqnThreeFourPDT$), i.e. losses, where even \dualfl{} is
-\p{\nqnThreeFourPF}. The cross-entropy axis
-is flat here (largest single-layer damage \nqnThreeCeIso{} at $2\times$, $5\%$ curve
-peak \nqnThreeCurve, against \ncurveLax{} in \texttt{distilgpt2}), but it is as flat
-at 7B, where the rule wins, so flatness does not explain the loss. The recall axis and
-the band are there (worst single layer \nqnThreeRecIso{}; \nqnThreeJumpN{} of
-\nqnThreeJumpLayers{} layers jump more than threefold; five-layer windows average
-\nqnThreeBandBlk{} against \nqnThreeBandSingle{} for their layers), but the profile
-built on them does not beat \SnapKV{} here.
+\p{\nqnThreeThreeGD}, noise, and with the question visible it loses everywhere
+(\p{\nqnThreeThreePD}, \p{\nqnThreeFourPD}, $t=\nqnThreeFourPDT$), where even
+\dualfl{} is \p{\nqnThreeFourPF}. The cross-entropy axis is flat here (largest
+single-layer damage \nqnThreeCeIso{}, $5\%$ curve peak \nqnThreeCurve, against
+\ncurveLax{} in \texttt{distilgpt2}), but it is as flat at 7B, so flatness does not
+explain the loss. The recall axis and the band are there (worst single layer
+\nqnThreeRecIso{}; \nqnThreeJumpN{} of \nqnThreeJumpLayers{} layers jump more than
+threefold), but the profile built on them does not beat \SnapKV{} here.
 
-\paragraph{7B: the win transfers with the unseen query.} Qwen2.5-7B gives the
+\paragraph{7B: the win transfers with the unseen query, in the draw we ran.} Qwen2.5-7B gives the
 rule \nqnSevenTwoGD{} nats against \SnapKV{} at $2\times$ ($t=\nqnSevenTwoGDT$, better
 on \nqnSevenTwoGW{} of \nqnSevenTwoGN{} items) and \nqnSevenThreeGD{} at $3\times$
 ($t=\nqnSevenThreeGDT$, not significant). With the question visible the
@@ -845,94 +775,138 @@ costs \nqnSevenStvTiledD{} nats more than \dual{} and a flat middle profile
 \absneg{\nqnSevenStvHiD}{} better than \dual{}. What the GPU models do not show is the two-axis dissociation itself --- the
 cross-entropy axis is flat in both --- nor a win at 3B outside one cell.
 
+\paragraph{4× at seven billion: a margin, not a win.} The missing cell ($4\times$,
+\nqnSevenFourPer{} slots per layer, \nqnSevenFourSlots{} in total) leaves \dual{}
+ahead of \SnapKV{} by \nqnSevenFourGD{} nats with the unseen query
+($t=\nqnSevenFourGDT$, \nqnSevenFourGW{} of \nqnSevenFourGN{} items, short of
+significance) and \dualfl{} at \nqnSevenFourGF{}; with the question visible
+\dual{} loses (\p{\nqnSevenFourPD}, $t=\nqnSevenFourPDT$) and \dualfl{} ties
+(\p{\nqnSevenFourPF}). Cross-entropy stays at \nqnSevenFourCeD{} against
+\nqnSevenFourCeFull{} for the full cache, and the starvation control still separates the band from ``not starving'':
+a tiling that keeps the same minimum but ignores the band costs
+\nqnSevenFourStvTiledD{} nats more than \dual{}, a flat middle profile
+\nqnSevenFourStvFlatD{} more, and the band-ordered profile with a raised floor
+(\dualhi{}) \p{\nqnSevenFourStvHiD} more. The band is still there at this rate:
+five consecutive layers cost \nqnSevenFourBandBlk{} nats against
+\nqnSevenFourBandSingle{} for the same five compressed one at a time,
+\nqnSevenFourBandSup{} in excess, and \nqnSevenFourJumpN{} of 28 layers jump more
+than threefold.
+
+\paragraph{Why 7B pays and 3B does not.} The models do not differ in whether the
+cross-entropy axis is flat (\nqnThreeCeIso{} at 3B, \nqnSevenCeIso{} at 7B,
+\nqnSevenFourCeIso{} at $4\times$) but in where the recall damage sits. At
+$2\times$ the worst single layer holds \nqnWTopSeven{}\% of the 7B's positive recall
+damage over \nqnWEffSeven{} effective layers, against \nqnWTopThree{}\% over
+\nqnWEffThree{} in 3B, and 3B's table also has layers whose compression \emph{helps}
+the answer (\m{\nqnWReliefThree} nats at one layer, against \m{\nqnWReliefSeven} in
+7B), so a max-normalised axis spends part of its signal on a sign. Split the items by
+needle depth and 7B's gain is a mid-depth recovery (\nqnWQTwoSeven{} in the second
+quartile, \nqnWQThreeSeven{} in the third, against \p{\nqnWQOneSeven} shallow), while
+3B loses on shallow needles (\p{\nqnWQOneThree}) and gains little in the middle
+(\p{\nqnWQTwoThree}). Concentrating slots on one layer pays when one layer carries the
+recall path, and pays at 3B only at $4\times$, where the front has narrowed to two.
+
+\section{Does it replicate?}
+\label{sec:repl}
+
+Three checks stand between the 7B cell and a claim: another draw of the items, an
+ablation of the rule, and a task that is not a synthetic needle.
+
+\paragraph{Three item draws.} Re-draw the 48 needles twice (new single-token words
+from the same band, permuted depths, new offsets and filler) and re-run the same four
+cells. The published numbers reproduce exactly on the original draw (largest
+difference \nqnSeedRepro{} nats), so the harness is not the variable. Holding the
+published profile fixed destroys the margin on the new draws at both levels (pooled
+\nqnSeedTwoFixDPool{} at $2\times$ and \nqnSeedThreeFixDPool{} at $3\times$).
+Re-deriving the profile on each draw, as the protocol does, keeps the $3\times$ margin
+negative in every draw (\dualfl{} \nqnSeedThreeDerFOne/\nqnSeedThreeDerFTwo/
+\nqnSeedThreeDerFThree; pooled over 144 items \nqnSeedThreeDerFPool nats,
+$t=\nqnSeedThreeDerFPoolT$, $p=\nqnSeedThreeDerFPoolP$, $p=\nqnSeedThreeDerFSeedP$ with
+the seed as unit) but no single draw is significant. The $2\times$ cell is not
+robust: it reverses to \p{\nqnSeedTwoDerDTwo} ($t=\nqnSeedTwoDerDTwoT$) on one draw,
+so we report the 7B $2\times$ margin as a single-draw observation and quote $3\times$
+as a small, consistent, weakly supported gain. The cause is the baseline: \SnapKV's
+headroom moves from \nqnSeedHdTwoLo{} to \nqnSeedHdTwoHi{} nats at $2\times$ and
+\nqnSeedHdThreeLo{} to \nqnSeedHdThreeHi{} at $3\times$ across draws, so a one-nat
+cell cannot be settled by 48 items of one draw.
+
+\paragraph{The rule, ablated.} The grid's $10\%$ row reproduces the published
+\dualfl{} profile slot for slot, so the ablation re-measures the same object and its
+margins match the published cells (\nqnAbSevenFloorbax{} at $2\times$,
+\nqnAbThreeFourFlooraax{} at 3B $4\times$). At 7B with the unseen query at $2\times$
+the floor is nearly free (\nqnAbSevenFlooraax{} at $0\%$, \nqnAbSevenFloorbax{} at $10\%$,
+\nqnAbSevenFloordax{} at $30\%$), and both parts of the mix earn their place: a
+log-space mix gives \nqnAbSevenLogbax, sharpening gives \p{\nqnAbSevenSharpbax}, and
+recall alone gives \p{\nqnAbSevenRonly} ($t=\nqnAbSevenRonlyT$) --- read at $5\%$, the
+cross-entropy axis is small but not noise. Transferring the other model's table costs
+\p{\nqnAbSevenXfer} ($t=\nqnAbSevenXferT$). No single floor is optimal: 3B wants more
+at $2\times$ (\p{\nqnAbThreeFloorbax} at $10\%$ against \p{\nqnAbThreeFloordax} at
+$30\%$, still behind \SnapKV) and none at $4\times$ (\nqnAbThreeFourFlooraax{} at
+$0\%$ against \nqnAbThreeFourFloorafx{} at $5\%$), so the published $10\%$ is a
+compromise close to the best 7B cell rather than a tuned constant.
+
+\paragraph{Real documents.} The same contest on \nqnQaTasks{} LongBench tasks
+(narrative QA, two multi-hop sets, a multi-document set, a paper QA), \nqnQaN{}
+questions, the head \nqnQaCtx{} tokens of each document as the prompt and the same
+slot accounting: the headroom is an order of magnitude smaller (\nqnQaTwoHead{} nats
+at $2\times$, \nqnQaFourHead{} at $4\times$) and the allocation does not convert it.
+\dual{} is behind \SnapKV{} at both rates (\p{\nqnQaTwoGD}, \p{\nqnQaFourGD},
+$t=\nqnQaFourGDT$), \dualfl{} ties (\p{\nqnQaTwoFD}, \p{\nqnQaFourFD}), the readout
+score is marginally ahead (\nqnQaTwoRdD), and greedy F1 is unchanged (\nqnQaFullF{}
+against \nqnQaFlF). The 5--12 nats a needle loses do not describe what these
+documents lose, and the profile's advantage does not carry to them: a limitation,
+not a result.
+
 \section{Natural prose}
 \label{sec:natural}
 
-A synthetic needle is a fair test of eviction and a poor proxy for text. We repeat
-the contest on \emph{Pride and Prejudice}: a 448-token window, a fact woven into a
-sentence boundary at depth 8--338, a same-shaped distractor 30--108 tokens away, and
-the fact sentence's own prefix as the query.
-
-\dual{} beats \SnapKV{} in all twelve cells we ran (three models, $2\times$ and
-$3\times$, both protocols), by \p{\nnatLo} to \p{\nnatHi} nats, and the largest
-margins are where the damage is largest: at $3\times$ SmolLM2 gains \p{\nnatThreeSmallG} with the
-unseen query ($t=\nnatThreeTSmallG$), \nnatCloseSmallThreeG{}\% of the loss to the
-full cache, and \texttt{distilgpt2} \p{\nnatThreeDistilP} with the question visible
-($t=\nnatThreeTDistilP$); at $2\times$ with the unseen query
-SmolLM2 recovers \nnatCloseSmallTwoG{}\% (\nnatTwoSnapSmallG{} for \SnapKV{} against
-\nnatTwoFullSmallG{} for the full cache). Two things cut against the synthetic result. The gain is not a $2\times$ phenomenon
-on prose: at $3\times$ the synthetic needle had lost it in both shallow models, and
-here \texttt{distilgpt2} gains \p{\nnatThreeDistilG}, because the synthetic task has
-2--6 nats of headroom against prose's 15--19. And one cell ties: GPT-2 at $2\times$
-with the question visible gains \p{\nnatTwoGptP} ($t=\nnatTwoTGptP$) where \SnapKV{}
-is already at \nnatTwoSnapGptP{} against \nnatTwoFullGptP{}.
-
-\paragraph{What the natural test does not cover.} The query is the fact sentence's
-prefix verbatim; a paraphrased one fails on the full cache for models of this size
-(rank \nnatParaRankLo{}--\nnatParaRankHi{} on \nnatParaN{} pilot items), so the
-comparison has no dynamic range. One book, 16 items, one seed.
+A synthetic needle is a fair test of eviction and a poor proxy for text, so we
+repeat the contest on \emph{Pride and Prejudice} (a 448-token window, a fact woven
+into a sentence boundary at depth 8--338, a same-shaped distractor 30--108 tokens
+away, and the fact sentence's own prefix as the query). \dual{} beats \SnapKV{} in
+all twelve cells we ran (three models, $2\times$ and $3\times$, both protocols), by
+\p{\nnatLo} to \p{\nnatHi} nats, and the largest margins are where the damage is
+largest: at $3\times$ SmolLM2 gains \p{\nnatThreeSmallG} with the unseen query
+($t=\nnatThreeTSmallG$, \nnatCloseSmallThreeG{}\% of the loss to the full cache) and
+\texttt{distilgpt2} \p{\nnatThreeDistilP} with the question visible. Two things cut
+against the synthetic result: the gain is not a $2\times$ phenomenon on prose (at
+$3\times$ the needle had lost it in both shallow models, and here \texttt{distilgpt2}
+gains \p{\nnatThreeDistilG}, because the synthetic task has 2--6 nats of headroom
+against prose's 15--19), and GPT-2 at $2\times$ with the question visible only ties
+(\p{\nnatTwoGptP}, $t=\nnatTwoTGptP$). The query is the fact sentence's prefix
+verbatim --- a paraphrase fails on the full cache at this size (rank
+\nnatParaRankLo{}--\nnatParaRankHi{} on \nnatParaN{} pilot items) --- and it is one
+book, 16 items, one seed.
 
 \section{Limitations}
 \label{sec:limits}
 
-\emph{Practice.} For a six-to-twelve-layer model: two diagnostics at two rates, one
-mix, a floor, twelve short runs, no labels. For a deeper model, run the isolation table
-first; if no layer stands out, keep the rule and expect it to pay more as the budget
-tightens.
-
-\emph{Depth and rate.} The layer address is established at six and twelve layers and
-the band at thirty and at twenty-eight; whether the transition is gradual is not
-measured, and the claim that a deep model's gain grows with the rate rests on three
-rates of one model. Nothing above $4\times$ and nothing trained; the largest model is
-7B in fp16 split over two T4s, with one seed, no $4\times$ cell and no reference
-forward to gate it against, and its prompt-end cells rest on a floor defined before
-these runs. The Qwen isolation probe uses four windows per cell, so ``flat'' there is a
-bound on what we could see, not proof that no layer moves cross-entropy.
-
-\emph{Cost of the scores we compare.} \texttt{r\_only} is the recent window alone:
-it has the best recall of any method in G at 7B while destroying language modelling
-(CE \nqnSevenTwoCeR{} and \nqnSevenThreeCeR{} against \nqnSevenTwoCeFull), so it is a
-bound, not a method. The token score \texttt{rd} is a projection onto the readout
-direction, and computing it per token needs the whole unembedding matrix
-($V=\nqnSevenVocab$ rows here) once per token and layer --- a projection larger than
-the eviction it would inform, which is why we treat \texttt{rd} as a diagnostic of
-where the readout looks and not as a serving score. The same cost sits in front of
-the value-aware pruning variants that rank by $\|W_o v\|$; the price list does not
-include it.
-
-\emph{The copy chain.} The chain of copies in the thirty-layer model is inferred from
-three measurements (the query-side jump, the excess of a block over its layers, the
-recovery profile), each of which independent layers reading the same value would also
-produce; the direct evidence, the similarity between one layer's value state at the key
-sentence and the next layer's, was not measured.
-
-\emph{Items, noise and constants.} Sixteen to forty-eight synthetic needles, four to
-twelve prose windows, one seed; the prompt-end cells have little headroom, and the
-48-item run reuses 16 answer words at three depths, which is why item-level and
-word-cluster inference disagree. The $0.5/0.5$ axis mixing, the $0.6/0.4$ uniform
-mixing and the $10\%$ floor are applied unchanged across models and rates, which is a
-weak but real falsification of overfitting.
-
-\emph{Operators not tested.} Merging used a deterministic gate rather than the
-original stochastic mask; the direction holds as the merge probability approaches zero.
-Quantized caches, sparse attention and a trained allocation policy are out of scope, and
-the price list is measured on \texttt{distilgpt2} alone.
-
-\emph{Baselines.} \CaM{} collapses at $4\times$ in the thirty-layer model and
-\PyramidKV{} is the worst baseline in \npyrWorstCells{} of \ncellsAll{} cells: a
-property of these rates, not a claim about their papers' rates.
+The address is established at six, twelve, twenty-eight and thirty layers; whether the
+transition between a layer and a band is gradual is not measured, nothing above
+$4\times$ is, nothing is trained, and the largest model is 7B in fp16 over two T4s with
+no reference forward to gate it against. The Qwen isolation probe uses four windows per
+cell, so ``flat'' there is a bound on what we could see. Three draws of 48 needles are
+not three training seeds: no draw is significant on its own and the $2\times$ 7B cell is
+one draw that a second reverses. The ablation covers two models and two rates, and the
+real-document test is one benchmark of 40 questions --- a negative result that bounds
+the claim to the probes above. \texttt{r\_only} has the best recall at 7B while
+destroying language modelling (CE \nqnSevenTwoCeR{} against \nqnSevenTwoCeFull), so it
+is a bound, not a method; \texttt{rd} needs the unembedding matrix once per token and
+layer, larger than the eviction it would inform.
+Appendix~\ref{app:limits} carries the rest: the copy chain as an inference, the
+operators not tested, the constants we hold fixed, and the baseline caveats.
 
 \section{Conclusion}
 
-An eviction budget is a score and a shape: the score ranks tokens within a layer, the
-shape decides how many slots each layer gets. The shape cannot be uniform or a funnel,
-because the damage is two quantities --- cross-entropy at the front of the stack,
-long-range recall at the induction layer --- and the second is invisible to the window
-a score is computed in. Reading the two axes at their own rates with a fixed rule
-leaves a positive margin in all six $2\times$ cells against the strongest window score
-we could build. Above twelve layers the address becomes a widening band, which is why
-the same rule pays more at $3\times$ and $4\times$ in a thirty-layer model and less in
-a six-layer one, and why with an unseen query it carries to 7B and only in part to 3B.
+An eviction budget is a score and a shape, and the shape cannot be uniform or a funnel:
+the damage is two quantities --- cross-entropy at the front of the stack, long-range
+recall at the induction layer --- and the second is invisible to the window a score is
+computed in. Reading both at their own rates leaves a positive margin in all six
+$2\times$ cells against the strongest window score we could build, and above twelve
+layers the address becomes a widening band. What survives every check is that address
+--- which layers a budget must not thin --- not the size of the gain: three item draws
+keep the $3\times$ margin negative and reverse the $2\times$ one, and it does not
+transfer to real long-document questions.
 
 \newpage
 \begin{thebibliography}{9}\small
@@ -1025,6 +999,29 @@ same files by \texttt{verify\_numbers.py}, which recomputes each macro and repor
 a mismatch count of zero. This appendix prints the per-layer data and the cell
 statistics that do not fit in the body.
 
+\begin{nontable}
+\caption{One layer compressed, the rest full; damage is oriented so that larger
+is worse. Cross-entropy is the mean over 12 windows, recall over 24 items; the $5\%$ rows are the same probe at a $5\%$ budget on 4 windows, where
+cross-entropy damage is large enough to rank layers.}
+\label{tab:iso}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+model & CE & layer & recall & layer \\
+\midrule
+\texttt{distilgpt2} & \nisoCeMaxDistil & L\nisoCeMaxLayerDistil &
+\nisoRecMaxDistil & L\nisoRecMaxLayerDistil \\
+\quad $5\%$ curve & \ncurveLax & L0 & --- & --- \\
+\texttt{gpt2} & \nisoCeMaxGpt & L\nisoCeMaxLayerGpt &
+\nisoRecMaxGpt & L\nisoRecMaxLayerGpt \\
+\quad $5\%$ curve & \ncurveGptLbx & L1 & --- & --- \\
+SmolLM2 & \nisoCeMaxSmall & L\nisoCeMaxLayerSmall &
+\nisoRecMaxSmall & L\nisoRecMaxLayerSmall \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
 \paragraph{Isolation, \texttt{distilgpt2}.} Cross-entropy at $2\times$ (12
 windows): \ndCeTwoIax/\ndCeTwoIbx/\ndCeTwoIcx/\ndCeTwoIdx/\ndCeTwoIex/\ndCeTwoIfx{}
 for layers 0--5, and at $5\%$:
@@ -1051,6 +1048,38 @@ L2 & \ndCeTwoIcx & \ndCeFiveIcx & \ndRecTwoIcx & \ndIndIcx & \nrhoDistilLcx \\
 L3 & \ndCeTwoIdx & \ndCeFiveIdx & \ndRecTwoIdx & \ndIndIdx & \nrhoDistilLdx \\
 L4 & \ndCeTwoIex & \ndCeFiveIex & \ndRecTwoIex & \ndIndIex & \nrhoDistilLex \\
 L5 & \ndCeTwoIfx & \ndCeFiveIfx & \ndRecTwoIfx & \ndIndIfx & \nrhoDistilLfx \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+\begin{nontable}
+\caption{The twelve heads of \texttt{distilgpt2} layer~3, averaged over 8
+unseen-query items: induction score, attention given to the three answer tokens
+at the query, and the same attention inside the prefill observation window (the
+last \nwinLen{} rows; this row only is in units of $10^{-3}$). A uniform distribution over
+\npromptLen{} tokens would give \nuniformNeedle{}.}
+\label{tab:heads}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l*{6}{r}@{}}
+\toprule
+head & 0 & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+induct. & \nlthreeInductax & \nlthreeInductbx & \nlthreeInductcx & \nlthreeInductdx &
+\nlthreeInductex & \nlthreeInductfx \\
+needle & \nlthreeNeedleax & \nlthreeNeedlebx & \nlthreeNeedlecx & \nlthreeNeedledx &
+\nlthreeNeedleex & \nlthreeNeedlefx \\
+window ($10^{-3}$) & \nlthreeMilliax & \nlthreeMillibx & \nlthreeMillicx & \nlthreeMillidx &
+\nlthreeMilliex & \nlthreeMillifx \\
+\midrule
+head & 6 & 7 & 8 & 9 & 10 & 11 \\
+\midrule
+induct. & \nlthreeInductgx & \nlthreeInducthx & \nlthreeInductix & \nlthreeInductjx &
+\nlthreeInductbax & \nlthreeInductbbx \\
+needle & \nlthreeNeedlegx & \nlthreeNeedlehx & \nlthreeNeedleix & \nlthreeNeedlejx &
+\nlthreeNeedlebax & \nlthreeNeedlebbx \\
+window ($10^{-3}$) & \nlthreeMilligx & \nlthreeMillihx & \nlthreeMilliix & \nlthreeMillijx &
+\nlthreeMillibax & \nlthreeMillibbx \\
 \bottomrule
 \end{tabular}
 \end{nontable}
@@ -1204,8 +1233,71 @@ to, and the allocation should stop paying once the rate starves the layers the
 diagnostic found cheap --- which is what the shallow models do between $2\times$ and
 $3\times$.
 
+
+
+\section{Limitations in full}
+\label{app:limits}
+
+\emph{Practice.} For a six-to-twelve-layer model: two diagnostics at two rates, one
+mix, a floor, twelve short runs, no labels. For a deeper model, run the isolation table
+first; if no layer stands out, keep the rule and expect it to pay more as the budget
+tightens.
+
+\emph{The copy chain.} The chain of copies in the thirty-layer model is inferred from
+three measurements (the query-side jump, the excess of a block over its layers, the
+recovery profile), each of which independent layers reading the same value would also
+produce; the direct evidence, the similarity between one layer's value state at the key
+sentence and the next layer's, was not measured.
+
+\emph{Items, noise and constants.} Sixteen to forty-eight synthetic needles, four to
+twelve prose windows, one draw per cell except where three are stated; the prompt-end
+cells have little headroom, and the 48-item run reuses 16 answer words at three depths,
+which is why item-level and word-cluster inference disagree. The $0.5/0.5$ axis mixing,
+the $0.6/0.4$ uniform mixing and the $10\%$ floor are applied unchanged across models
+and rates --- a weak but real falsification of overfitting --- and the ablation shows the
+floor to be the one constant that is model-dependent.
+
+\emph{Cost of the scores we compare.} \texttt{r\_only} is the recent window alone: it
+has the best recall of any method in G at 7B while destroying language modelling (CE
+\nqnSevenTwoCeR{} and \nqnSevenThreeCeR{} against \nqnSevenTwoCeFull), so it is a
+bound, not a method. The token score \texttt{rd} projects onto the readout direction
+and needs the whole unembedding matrix ($V=\nqnSevenVocab$ rows) once per token and
+layer --- a projection larger than the eviction it would inform and the same cost that
+sits in front of value-aware pruning; the price list does not include it.
+
+\emph{Operators not tested.} Merging used a deterministic gate rather than the
+original stochastic mask; the direction holds as the merge probability approaches zero.
+Quantized caches, sparse attention and a trained allocation policy are out of scope, and
+the price list is measured on \texttt{distilgpt2} alone.
+
+\emph{Baselines.} \CaM{} collapses at $4\times$ in the thirty-layer model and
+\PyramidKV{} is the worst baseline in \npyrWorstCells{} of \ncellsAll{} cells: a
+property of these rates, not a claim about their papers' rates.
+
 \section{The rest of the price list}
 \label{app:price}
+
+\begin{nontable}
+\caption{The price list. Each row is a way of buying cache capacity, the best
+number we could obtain for it, and what it costs on the same cache, prompt and
+items. Negative log-probability is over 12 recall items; $\Delta$CE over 12
+windows.}
+\label{tab:price}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.40\columnwidth}rr@{}}
+\toprule
+operator & best result & cost of it \\
+\midrule
+signed superposition, $g{=}2$ & \nsingleImp & \ntaxInterf{} nats tax \\
+learned demodulator & \ncvPair & floor \ncvConst \\
+attention-map sharing & \p{\nshareLoss} & \p{\nshareNorm} to delete \\
+uniform head split & \p{\nbudgetUniformgx} & \p{\nbudgetdaix} unequal \\
+folding $g{=}2$, recent kept & \nfoldbjcx & $g{=}4$: \nfoldGex \\
+importance selection & \ntopkEvict & CE \p{\ntopkCe} \\
+\bottomrule
+\end{tabular}
+\end{nontable}
 
 This appendix holds the priced operators that do not involve the cache directly.
 They are here because they were measured in the same study with the same
@@ -1363,4 +1455,5 @@ override that displaces three to twelve low-scoring slots, so the total slot cou
 stays fixed.
 
 \end{document}
+
 
