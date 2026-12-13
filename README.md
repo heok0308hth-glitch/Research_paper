@@ -438,7 +438,7 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 > *Where the Damage Lives: Two Axes, Two Rates, and a Band* (2026-12-13)
 
-📄 [`papers/20-kv-budget-dual-diagnosis/paper.pdf`](papers/20-kv-budget-dual-diagnosis/paper.pdf) · [`paper.tex`](papers/20-kv-budget-dual-diagnosis/paper.tex) · [`numbers.tex`](papers/20-kv-budget-dual-diagnosis/numbers.tex) · 그림 3장 · 12쪽(본문 8쪽)
+📄 [`papers/20-kv-budget-dual-diagnosis/paper.pdf`](papers/20-kv-budget-dual-diagnosis/paper.pdf) · [`paper.tex`](papers/20-kv-budget-dual-diagnosis/paper.tex) · [`numbers.tex`](papers/20-kv-budget-dual-diagnosis/numbers.tex) · 그림 3장 · 12쪽
 
 ### 문제
 

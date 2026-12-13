@@ -1,7 +1,7 @@
 **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드**
 *Where the Damage Lives: Two Axes, Two Rates, and a Band* — Taehyeok Heo, 2026-12-13
 
-📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`numbers.tex`](numbers.tex) · [`figures/`](figures) · 본문 8쪽 · 그림 3장 · 표 11개
+📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`numbers.tex`](numbers.tex) · [`figures/`](figures) · 12쪽 · 그림 3장 · 표 11개
 
 ## 문제
 
