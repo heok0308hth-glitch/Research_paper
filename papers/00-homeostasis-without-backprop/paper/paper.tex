@@ -1,0 +1,985 @@
+% ---------------------------------------------------------------------------
+% Preprint (single author).  Build:  tectonic paper.tex  (XeTeX)
+%   - the same manuscript with the author block restored and the review
+%     anonymity removed; nothing else differs
+%   - every measured number is a macro produced by make_assets_v3.py from
+%     results/*.json and re-checked by verify_numbers_v3.py; none is typed here
+% ---------------------------------------------------------------------------
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{unicode-math}
+\usepackage[hidelinks]{hyperref}
+\usepackage[preprint]{icml2026}
+\usepackage{array}
+\setmainfont{texgyretermes}[Extension=.otf,
+  UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,
+  UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,
+  UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.94]
+\setmathfont{texgyretermes-math.otf}
+
+\icmltitlerunning{Homeostasis Without Backprop}
+
+\input{numbers.tex}
+
+\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\intextsep}{2.5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+\newcommand{\itop}{\mathrm{in\_topk}}
+\newcommand{\W}{\boldsymbol{W}}
+\newcommand{\Wd}{\tilde{\W}}
+\newcommand{\E}{\boldsymbol{E}}
+\newcommand{\Rec}{\mathrm{rec}}
+\newcommand{\p}[1]{$+$#1}
+\newcommand{\m}[1]{$-$#1}
+\newcommand{\pct}[1]{#1\%}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Homeostasis Without Backprop: A Wound Ledger for\\ Self-Healing
+  Language Models}
+  \begin{icmlauthorlist}
+    \icmlauthor{Taehyeok Heo}{heo}
+  \end{icmlauthorlist}
+  \icmlaffiliation{heo}{Independent researcher}
+  \icmlkeywords{model repair, quantization robustness, homeostatic control,
+  test-time adaptation, negative results}
+  \vskip 0.3in
+]
+
+\makeatletter\gdef\icmlcorrespondingauthor@text{Taehyeok Heo}\makeatother
+\printAffiliationsAndNotice{}
+\hypersetup{pdfsubject={Model repair without retraining},pdfauthor={Taehyeok Heo},pdfcreator={LaTeX}}
+
+\begin{abstract}
+A model damaged after deployment---by a low-bit kernel, a bad checkpoint, or a
+broken layer---is normally repaired by retraining, which needs the original
+weights, labelled data, and a backward pass. We ask what is left when all three are
+taken away. Our frame is a single measurement: the wound
+$\E=\Wd-\W$ read in $\W$'s own singular basis. Its diagonal part can be undone by
+a handful of numbers, its top-left block is the only part \emph{any} rank-$k$
+blueprint can reach, and the reachable fraction $\itop(k)$ predicts the recovery a
+repair will achieve on the matrix it was measured on ($r=\ledgerR$ in-sample over
+$\ledgerN$ single-matrix repairs). Three strata of repair follow: \DisLnFloats{}
+certified norm floats per family (\DisLnBytesAll{} bytes in fp32,
+\DisLnBytesAllI{} in int8), a rank-$k$ int8 blueprint that costs one quarter of the
+fp32 encoding, and a readout patch that never propagates a gradient through the
+network. We test them on real 4-bit pipelines, with three seeds and \nTestWindows{} test
+windows per cell on the six-layer model, and run the whole loop online on five
+streams per model. The
+setpoint repair is decisive where the wound is in the norms ($\WfourAfourLnLnMu$ of
+a W4A4-plus-INT4-norm wound) and exactly silent elsewhere; the blueprint recovers
+$\WfourAfourBpMu$ of W4A4 and is harmful in \bpNegN{} of nine model--damage pairs,
+and a separation experiment locates the harm in the surgery on the wounded matrix,
+not in its interaction with other wounds; the patch recovers $\WfourAfourPaMu$ of
+W4A4 and its trajectory at our learning rate is not reproducible. Online, setpoints
+plus a cache flush bring a \SmoShock-nat shock to $\SmoFlushLast\pm\SmoFlushLastSd$
+nats, against a control at $\SmoRawLast$, on the 30-layer model; on the 6-layer one
+the stream falls to $\onCatFlushLast\pm\onCatFlushLastSd$ against a control at
+$\onCatRawLast$, where the healthy reference on the same chunks is
+$\CatRefDam\pm\CatRefDamSd$. The controls correct an earlier reading of ours: the
+unhealed stream drifts up by $\CatDriftM\pm\CatDriftSd$ nats, but a cache-free
+control drifts by $\CatNoCacheDriftM\pm\CatNoCacheDriftSd$, so the drift cannot be
+attributed to the cache; what the cache does is mask part of the wound (flushing it
+at injection costs $\CatFlushCost$ nats). A weight-only INT4 wound shifts the
+stream by $\RealShift$ nats, below the detection floor of a gate calibrated on
+chunk noise, and the loop stays silent.
+\end{abstract}
+
+\section{Introduction}
+
+Deployment changes a model's weights. Serving stacks quantize them
+\citep{jacob2018quant,frantar2023gptq,xiao2023smoothquant,lin2024awq}, routers
+swap modules, and hardware flips bits. Whatever the cause, the operator is left
+with a model that is slightly or catastrophically worse, no copy of the original,
+and a stream of text going through it.
+
+The standard remedies do not fit that situation. Quantization-error
+reconstruction needs the full-precision weights at compression time; parameter
+efficient repair needs gradients and data; bit-flip defences need redundancy
+proportional to the tissue they protect. Biology solves the same problem
+differently: a tissue does not store a copy of itself, it holds a \emph{setpoint}
+and pulls the state back towards it. Homeostasis is cheap precisely because it
+stores a few numbers rather than an organ.
+
+This paper asks how far that idea goes for a transformer, under three constraints
+that make the question non-trivial: \textbf{no reference weights}, \textbf{no
+labels}, and \textbf{no backward pass}. Three observations organise the answer.
+
+\paragraph{The wound has an account.} Write the damage as $\E=\Wd-\W$ and read it
+in $\W$'s own singular basis, $M=U^\top\E V$. The diagonal of $M$ is the part a
+setpoint can express; the off-diagonal is axis rotation; and
+$\itop(k)=\|M_{[:k,:k]}\|_F^2/\|M\|_F^2$ is the fraction of the wound that lies
+anywhere a rank-$k$ blueprint can reach. Across \ledgerN{} single-matrix repairs
+on the 6-layer model this single scalar correlates with the recovery actually
+obtained at $r=\ledgerR$ (in-sample, linear). It is computed from $\W$ and $\Wd$
+alone, \emph{before} any healing, so on that model it is a prognosis rather than a
+score; Sections~\ref{sec:models} and~\ref{sec:law} show where it stops being one.
+
+\paragraph{Repair splits into strata with very different prices.} Norm gains are
+setpoints almost literally: on the 6-layer model, restoring \DisLnRestoredFloats{}
+floats (\DisLnBytesAll{} bytes in fp32, \DisLnBytesAllI{} in int8) undoes a
+doubled-gain wound (\p{\DisLnDmgDCE} nats) exactly, and recovers
+$\WfourAfourLnLnMu\pm\WfourAfourLnLnSd$ of the wound left by also quantizing the
+gains. Spectral structure is a blueprint: a rank-$k$ int8 encoding of the top
+triplet block costs a quarter of the fp32 encoding (\bpIntEightSave$\times$ fewer
+bytes), and it pays only where the ledger says the wound is reachable. Function is
+neither: a readout patch $z\leftarrow z+(hA)C$ fitted only from $\delta=p-y$ needs
+no stored certificate (its runtime state is $\approx$\patchStateMB{} MB) and can in
+principle reach wounds the blueprint cannot see, but at this scale it recovers
+little (Section~\ref{sec:strata}).
+
+\paragraph{The gate is cheap and silent; detection is the hard part.} Asking two
+questions---\emph{am I in pain} (the model's own CE against a healthy reference) and
+\emph{is the patch paying for itself} (its CE on the tokens that already
+arrived)---costs two comparisons per chunk and, on a healthy model, leaves
+$\Delta$CE at \gatehBothSmith{} in domain and \gatehBothAlice{} out of domain. It
+keeps essentially all of the small in-domain gain (\gatedBothSmith{} against
+\gatedNoneSmith{} ungated). The difficulty is the other end: a weight-only INT4
+wound moves the stream by $\RealShift$ nats while chunk-to-chunk noise on the same
+stream is several times larger, so neither the fixed ceiling nor a CUSUM statistic
+fires within a damaged phase.
+
+\paragraph{Online, not offline.} Static repair is the wrong test for a deployed
+model. We therefore run the entire loop on five continuous streams per model, with
+a real KV cache, inject the damage mid-stream, and record a healthy reference on the
+same chunks (Figure~\ref{fig:online}). Three things appear that offline experiments
+hide. First, the healthy reference is flat while the damaged stream drifts up
+($\CatDriftM\pm\CatDriftSd$ nats from the first four to the last eight damaged
+chunks). Second, the setpoint repair is what stops the crash, and the cache must be
+flushed for the repair to be complete ($\onCatHealLast$ without flush versus
+$\onCatFlushLast$ with it). Third, the drift is not explained by the cache alone: a
+cache-free control on the same chunks drifts by
+$\CatNoCacheDriftM\pm\CatNoCacheDriftSd$, so with five streams the attribution is
+not established and we report the weaker statement.
+
+\paragraph{Contributions.}
+(i) A wound ledger ($\itop$, gain fraction) computed before healing, which tracks
+single-matrix recoverability on the model it is measured on (\ledgerN{} repairs).
+(ii) A three-strata repricing of repair with seeds and confidence intervals:
+setpoints, int8 blueprint, and a patch with no backward pass through the network,
+each with its byte cost and its measured recovery, including where it fails.
+(iii) An online protocol with five streams per model, a healthy reference on the
+same chunks and a cache-free control, plus a separation experiment that locates the
+blueprint's harm in the surgery rather than in the interaction between wounds.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_online.pdf}
+  \caption{Online living self-healing. Five streams per model, read in 32-token
+  chunks with a real KV cache; the damage (W4A4 plus doubled norm gains) is
+  injected at the dashed line and the text switches book at the dotted line. Thin
+  lines are individual streams, thick lines their mean. (a) 6-layer model: the
+  control sits at $\onCatRawDam\pm\onCatRawDamSd$ nats on the damaged chunks while
+  the healthy reference on the same chunks is $\CatRefDam\pm\CatRefDamSd$; the
+  setpoint repair alone brings the stream to $\onCatHealLast$ and repairing the
+  cache as well reaches $\onCatFlushLast$. (b) 30-layer model, log scale: the same
+  injection is catastrophic ($\SmoShock$ nats); the control stays at $\SmoRawLast$
+  while setpoints plus gate plus cache flush return the stream to $\SmoFlushLast$.}
+  \label{fig:online}
+\end{figure*}
+
+\section{Related work}
+
+\paragraph{Post-training quantization and its repair.} Quantization is the most
+common source of deployment damage: GPTQ \citep{frantar2023gptq}, AWQ
+\citep{lin2024awq}, SmoothQuant \citep{xiao2023smoothquant} and outlier-aware
+8-bit inference \citep{dettmers2022llmint8} all trade bits for quality at
+compression time. Their error-reconstruction step sees the full-precision weights
+and a calibration set. We remove both: the healer holds a compressed certificate
+and the damaged matrix, nothing else.
+
+\paragraph{Test-time adaptation and zero-order learning.} Tent and TTT adapt a model
+to a stream with gradients \citep{sun2020ttt,wang2021tent}; zeroth-order methods
+estimate gradients from function values \citep{spall1992spsa}. Our patch also reads
+only the stream, but it never estimates a gradient of the loss with respect to model
+parameters: it differentiates the softmax of the readout, which is exactly
+$\delta=p-y$, and updates a rank-8 side path. No backward pass through the network
+is ever performed.
+
+\paragraph{Low-rank compensation of quantization error.} ZeroQuant-V2's LoRC
+\citep{yao2023zeroquantv2}, LQER \citep{zhang2024lqer}, LoftQ \citep{li2024loftq}
+and QLoRA \citep{dettmers2023qlora} add a low-rank term to a quantized matrix, fitted
+with the full-precision weights or with gradients and data. Our blueprint is the same
+algebraic object stored in advance as a certificate of $\W$, which is why its value
+can be read off the ledger before any repair. Rotations such as QuaRot
+\citep{ashkboos2024quarot} remove the activation outliers that make W4A4 hard, and
+KV-cache quantizers such as KIVI \citep{liu2024kivi} and KVQuant
+\citep{hooper2024kvquant} study long contexts that we do not reach.
+
+\paragraph{Stream adaptation and self-repair in language models.} Dynamic
+evaluation \citep{krause2018dynamic} adapts a language model to the text it is
+reading with full backpropagation; our patch does the same on a rank-8 readout path
+only. Forward-only fine-tuning \citep{malladi2023mezo} avoids the backward pass by
+estimating it. Language models also repair themselves without help: ablating a
+component is partly compensated by later ones \citep{mcgrath2023hydra,rushing2024selfrepair};
+our wounds are the deployed kind, and the repair is external. The sequential detector
+in our gate is the classical CUSUM test \citep{page1954cusum}.
+
+\paragraph{Self-repairing substrates.} Neural cellular automata learn local rules
+that regrow a pattern after damage \citep{mordvintsev2020growing}. That work learns
+a repair \emph{operator} with backpropagation through time; the price we study is
+the opposite one---no operator at all, only a certificate of what was there.
+
+\paragraph{Homeostasis.} The organising metaphor is physiological
+\citep{cannon1929organization}: keep a setpoint, correct the deviation. We do not
+use the metaphor loosely: a setpoint here is a stored scalar or vector, and the
+correction is a closed-form projection, so the claim is falsifiable.
+
+\paragraph{Metrics of damage.} Perplexity/CE on a held-out book, and recovery
+$\Rec=(\mathrm{CE}_{\text{dmg}}-\mathrm{CE}_{\text{heal}})/(\mathrm{CE}_{\text{dmg}}-
+\mathrm{CE}_{\text{clean}})$. All numbers are nats per token on fixed windows.
+
+\section{The frame}
+
+\subsection{Three constraints, three strata}
+
+A healer sees $\Wd$ (the model as it is), an optional certificate $\mathcal{C}$
+computed when the model was healthy, and the token stream. It never sees $\W$, never
+sees a label, and never calls backward. Under those constraints three kinds of
+information are available and they buy three different repairs.
+
+\emph{Setpoints} are a few numbers $\mathcal{C}=\{\sigma^{c}_k\}$ or norm gains
+$g$; restoring them is a closed-form projection and costs bytes proportional to the
+number of scalars. \emph{Axes} need the top-$k$ singular triplets of $\W$, which
+cost bytes proportional to $k(m+n)$; this is the blueprint. \emph{Function} is not
+in the weights at all: it is what the model does with them, and the only place it
+can be corrected without touching them is the readout.
+
+\subsection{The wound ledger}
+
+Let $\W=U\Sigma V^\top$ and $M=U^\top\E V$ with $\E=\Wd-\W$. Then
+\begin{align}
+  \text{gain fraction} &= \frac{\|\mathrm{diag}(M)\|_F^2}{\|M\|_F^2}, &
+  \itop(k) &= \frac{\|M_{[:k,:k]}\|_F^2}{\|M\|_F^2}.
+\end{align}
+$\itop(k)$ is an upper bound on what a rank-$k$ certified subspace can remove: the
+healer replaces $U_k\Sigma_kV_k^\top$ of $\Wd$ by the certified $U_k^c\Sigma_k^c
+V_k^{\top c}$, so the wound energy it can address is exactly the block
+$M_{[:k,:k]}$. That is why the number is available before healing, and why it is a
+statement about the \emph{wound} rather than about the model. It bounds wound
+\emph{energy}, not loss: a wound concentrated where the loss is sensitive can be
+recovered beyond its energy share (the saturating 4-bit window on \texttt{mlp.f2}
+has $\itop(64)=0.342$ and $\Rec(256)=0.940$; W3A4 has $\itop(256)=\WthreeAfourIt$
+and $\Rec=\WthreeAfourRBp$), and the blueprint can also change the loss on parts of
+the matrix the wound never touched.
+
+Healing operators, all closed form, all reference-free:
+\begin{align}
+  \text{sigma: } & \Wd + U_k(\sigma^c_k-\tilde\sigma_k)V_k^\top, \\
+  \text{subspace: } & \Wd - \mathrm{top}_k(\Wd) + \mathrm{top}_k(\W^c),\\
+  \text{graft: } & \mathrm{top}_k(\W^c) + \lambda\,(\Wd-\mathrm{top}_k(\Wd)).
+\end{align}
+The first needs $k$ floats. The second needs the certified triplets and is the
+blueprint we store in int8: per-vector scales give $k(m+n)$ bytes plus small
+metadata, a quarter of fp32.
+
+\subsection{The free-gradient patch}
+
+The readout is $z=h_nW_e^\top$ with $h_n$ the normalised final stream. Add a rank-$r$
+side path $z\leftarrow z+(h_nA)C$ and fit $A,C$ from the stream. The gradient of the
+next-token CE with respect to $z$ is $\delta=p-y$; a step is
+\begin{equation}
+  \Delta C \propto g^\top\delta,\quad \Delta A \propto h_n^\top(\delta C^\top),\quad
+  g=h_nA ,
+\end{equation}
+which costs three GEMMs on the vocabulary axis and never touches the transformer.
+Caching $z_0=h_nW_e^\top$ makes a step independent of depth; the measured floor is
+the memory traffic of the vocabulary softmax.
+
+\subsection{The gate}
+
+Two questions, both answered from tokens that already arrived. \emph{Pain}: the
+chunk CE is above $\mu_h+3\sigma_h$, where $\mu_h,\sigma_h$ are the healthy model's
+per-window CE on held-out windows (in the online loop also: the mean CE of the
+last four chunks is above it); the offline study in Section~\ref{sec:gate} also
+tests a CUSUM statistic on the same quantity in place of the fixed ceiling.
+\emph{Benefit}: on the chunk just read, the patched CE was lower than the unpatched
+one. The patch is applied on the next chunk only if both hold. Neither
+question needs a label: the model already predicted the token it then saw.
+
+\section{Setup}
+
+Models: \texttt{distilgpt2} (\nLayerDistilSix{} layers, $d=768$),
+\texttt{gpt2} (\nLayerGptTwo{} layers), and a 30-layer \texttt{SmolLM2-135M}
+(\nLayerSmolThirty{} layers, $d=\smolD$, GQA, RoPE, RMSNorm, SwiGLU). Text: Adam
+Smith's \emph{Wealth of Nations} (\nTokensSmith{} tokens) for training and test,
+Lewis Carroll's \emph{Alice} as an out-of-domain control. Evaluation is
+\nTestWindows{} fixed \windowLen-token windows, and every offline cell is repeated
+over three seeds that shift the training, validation and test windows to disjoint
+positions and re-seed the patch; we report mean $\pm$ standard deviation over the
+three. Clean CE on the test windows is \cleanCE{} (6-layer, 8-window set) and
+\WfourAfourCleanMu{} (6-layer, 16-window set used for the seeded cells). Everything
+is numpy on CPU, float32, with the forward pass gated against ONNX exports; total
+tissue is \orgMB{} MB for the 6-layer model. No experiment performs a backward pass
+through the network.
+
+Damages are applied to every attention and MLP matrix, and to the embedding:
+groupwise symmetric INT4 and INT3 (group 128/32), a per-tensor 4-bit kernel, 4-bit
+activations with per-token groups (W4A4), a per-tensor activation scale, weight-only
+INT4, 4-bit and 3-bit KV caches quantised where a cache would store them, and INT4
+on the norm gains. The online protocol reads streams of 1024 tokens (GPT-2 family,
+whose position table ends there) or 2816 tokens (SmolLM2) in 32-token chunks with a
+real per-layer KV cache; five streams per model start at different offsets in the
+six-layer models and in either book, so both the direction of the domain switch and
+the text position vary.
+
+\section{Results}
+
+\subsection{The ledger predicts recoverability}
+\label{sec:ledger}
+
+On the 6-layer model, a wound written in $\W$'s own basis is recovered exactly when
+the ledger is full: a pure gain wound on one channel is restored to the clean CE at
+$k=1$ ($\Rec=\gainRecOne$), and a pure direction wound---zero diagonal, so no
+setpoint can see it---is restored at $k=2$ ($\Rec=\dirRecTwo$) although it is the
+most destructive wound we can write ($\mathrm{CE}_{\text{dmg}}=\dirCEDmg$). Uniform
+4-bit damage sits at the other end: its $\itop(256)=\WfourAfourIt$ for the weight
+part of W4A4.
+
+The $r=\ledgerR$ above is a linear correlation over all \ledgerN{} repairs, so it
+is dominated by the exact recoveries at $\itop\approx1$ and the failures at
+$\itop\approx0$; it is in-sample, on single matrices of one model. Fitting the power
+law $\Rec=\poolA\,\itop^{\poolB}$ in log--log space on the \poolN{} of \poolNall{}
+points with $10^{-4}<\itop$ and $10^{-3}<\Rec<0.999$ gives $r=\poolR$ (RMSE
+\poolRMSE); Figure~\ref{fig:ledger} shows the same law against held-out damage
+families.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figures/fig_ledger.pdf}
+  \caption{The ledger as a prognosis. Reachable wound energy $\itop(k)$ versus
+  measured recovery for synthetic wounds written in the weight's own basis
+  (circles), groupwise INT4 pipelines (triangles) and held-out attention/INT3-g32
+  wounds (squares), all on the 6-layer model. The curve is the pooled law fitted on
+  the circles only; within this model its ordering carries over and its scale does
+  not; across models neither does (Section~\ref{sec:law}).}
+  \label{fig:ledger}
+\end{figure}
+
+\subsection{The blueprint costs a quarter}
+\label{sec:compress}
+
+Storing the certificate in int8 with per-vector scales loses almost nothing and
+divides the bytes by four: at $k=64$ the int8 blueprint reaches
+$\Rec=\bluSatKSmallRec$ with \bluSatKSmallSiMB{} MB, where the fp32 encoding takes
+\bluSatKSmallFpMB{} MB. At $k=384$ the int8 blueprint gets $\Rec=\bluSatKBigRec$ with
+\bluSatKBigSiMB{} MB, which is \pct{\bluSatPct} of the tissue it protects; on the
+harsher per-tensor 4-bit wound the same budget reaches \bluQBigRec. Four bits per
+coordinate is too far: int4 encoding loses \bpIntFourLoss{} of recovery, more than
+the byte saving is worth. Sharing one basis across layers also fails (the
+output-side bases of different layers are orthogonal to numerical noise).
+
+\subsection{Where the pain actually lives}
+\label{sec:strata}
+
+Table~\ref{tab:strata} applies the healers, separately and in combination, to eight
+realistic damages, with three seeds per cell (one cell has a single run because the
+patch stage did not complete; it is marked). Three findings matter.
+
+\emph{Real 4-bit weights are mild, 4-bit KV caches are almost free, 3-bit is not.}
+Groupwise INT4 on every matrix and the embedding costs $\WfourAfourDceMu\pm%
+\WfourAfourDceSd$ nats; a 4-bit KV cache costs \p{\KvFourShort} nats at 128 tokens
+and \p{\KvFourLong} at 512, i.e.\ it grows only slightly with context
+($\p{\KvThreeShort}$ for 3-bit at 128 tokens; the seeded strata evaluation gives
+$\KvThreeDceMu\pm\KvThreeDceSd$ for 3-bit). The ledger agrees: a cache wound is not
+in the weight matrix at all, so $\itop=\KvFourIt$ and no blueprint can reach it.
+
+\emph{The setpoint repair owns the norm stratum.} Quantising the norm gains on top
+of W4A4 adds \p{\WfourAfourLnInc} nats (\p{\WfourAfourLnDCE} in total), and
+restoring the certified gains recovers $\WfourAfourLnLnMu\pm\WfourAfourLnLnSd$ of
+it---the one place where a few kilobytes do all the work. On every other damage the
+same repair is exactly zero, as it must be: the gains were never touched. A naive
+per-tensor activation scale, which is what a hurried kernel does, adds a further
+\p{\WfourAfourPtInc} nats and nothing in the setpoint stratum sees it.
+
+\emph{The blueprint is weak and the patch is weaker at this scale.} For W4A4 the
+weight-side wound is broadband ($\itop(256)=\WfourAfourIt$); the rank-256 int8
+blueprint recovers $\WfourAfourBpMu\pm\WfourAfourBpSd$ and the readout patch
+$\WfourAfourPaMu\pm\WfourAfourPaSd$. INT3 with 4-bit activations is where the readout
+has real work to do (\p{\WthreeAfourDCE} nats) and it recovers
+$\WthreeAfourPaMu\pm\WthreeAfourPaSd$, still less than a fifth of the wound. For a
+3-bit KV cache neither structural healer does anything and the patch recovers
+$\KvThreePaMu\pm\KvThreePaSd$. The patch's number is also unstable: at the learning
+rate used throughout (\S\ref{sec:cost}) its validation trajectory sits at the
+stability boundary. The same code, seed and windows produced $\Rec=\WfourAfourRPa$
+for W4A4 in an earlier single run and $\WfourAfourPaMu$ in the seeded runs; the
+difference is chaos at the boundary, not a data change, and we report the seeded
+value.
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+damage & $\Delta\mathrm{CE}$ & $\itop(256)$ & setpoints & bp256 & patch \\
+\midrule
+W4A4          & $\WfourAfourDceMu\pm\WfourAfourDceSd$ & \WfourAfourIt
+ & $\WfourAfourLnMu\pm\WfourAfourLnSd$ & $\WfourAfourBpMu\pm\WfourAfourBpSd$ & $\WfourAfourPaMu\pm\WfourAfourPaSd$\\
+W4A4 per-tensor A & $\WfourAfourPtDceMu$ & \WfourAfourPtIt
+ & $\WfourAfourPtLnMu$ & $\WfourAfourPtBpMu$ & $\WfourAfourPtRPa$\\
+W3A4          & $\WthreeAfourDceMu\pm\WthreeAfourDceSd$ & \WthreeAfourIt
+ & $\WthreeAfourLnMu\pm\WthreeAfourLnSd$ & $\WthreeAfourBpMu\pm\WthreeAfourBpSd$ & $\WthreeAfourPaMu\pm\WthreeAfourPaSd$\\
+INT3 g32      & $\WthreeGthreeTwoDceMu\pm\WthreeGthreeTwoDceSd$ & \WthreeGthreeTwoIt
+ & $\WthreeGthreeTwoLnMu$ & $\WthreeGthreeTwoBpMu$ & $\WthreeGthreeTwoRPa$\\
+W4A4+norm INT4 & $\WfourAfourLnDceMu\pm\WfourAfourLnDceSd$ & \WfourAfourLnIt
+ & $\WfourAfourLnLnMu\pm\WfourAfourLnLnSd$ & $\WfourAfourLnBpMu\pm\WfourAfourLnBpSd$ & $\WfourAfourLnPaMu\pm\WfourAfourLnPaSd$\\
+W4A4+KV4      & $\WfourAfourKvDCE$ & \WfourAfourKvIt
+ & \WfourAfourKvRLn & $\WfourAfourKvRBp$ & $\WfourAfourKvRPa$\\
+KV4           & \KvFourDCEt & \KvFourIt & -- & -- & --\\
+KV3           & $\KvThreeDceMu\pm\KvThreeDceSd$ & \KvThreeIt
+ & $\KvThreeLnMu$ & $\KvThreeBpMu\pm\KvThreeBpSd$ & $\KvThreePaMu\pm\KvThreePaSd$\\
+\bottomrule
+\end{tabular}
+\caption{Recovery $\Rec$ of each healer, on its own, on eight damages (6-layer
+model, three seeds $\Rightarrow$ mean$\pm$SD; the W4A4-per-tensor and W4A4+KV4 rows
+are single runs). ``setpoints'' restores the certified norm gains as they are (the
+bytes are in Table~\ref{tab:price}); ``bp256'' is a rank-256 int8 blueprint of the
+six MLP output matrices only (\texttt{mlp.f2}, \WfourAfourBytes{} MB) while the
+damage covers every matrix; ``patch'' is the rank-8 readout patch (no stored
+certificate), fitted on the training stream with its stopping step chosen on the
+validation windows. A recovery is not printed where the wound is too small to
+define one.}
+\label{tab:strata}
+\end{table*}
+
+\subsection{Online: healing as a time series}
+\label{sec:online}
+
+Figure~\ref{fig:online} is the experiment that motivated the frame. Each model reads
+five streams in 32-token chunks with a real per-layer KV cache; a stream is healthy
+for its first chunks, the damage (W4A4 plus doubled gains on every norm) is injected
+mid-stream, and the last part of the stream is a second book. A healthy model is
+recorded on exactly the same chunks, so the damaged trajectory can be read against a
+reference rather than against a constant.
+
+\emph{Detection.} The gate is evaluated on the CE of the chunk just read. Its
+running CE crosses the healthy ceiling after \onCatLat{} tokens of the shock chunk
+(mean over the five streams); the setpoint repair is applied at the next chunk
+boundary.
+
+\emph{Repair.} On the 6-layer model the damaged chunks average
+$\onCatRawDam\pm\onCatRawDamSd$ nats against a healthy reference of
+$\CatRefDam\pm\CatRefDamSd$ on the same chunks. The setpoint restore brings the
+stream to $\onCatHealLast\pm\onCatHealLastSd$ over the last eight damaged chunks;
+flushing the cache---re-reading the prefix with the restored weights---reaches
+$\onCatFlushLast\pm\onCatFlushLastSd$, which closes \pct{\CatShare} of the gap
+between control and reference. On the 12-layer model the same loop goes from
+$\GptRawLast$ to $\GptFlushLast$, and on the 30-layer model from $\SmoRawLast$ to
+$\SmoFlushLast$ against a reference of $\SmoRefLast$ (\pct{\SmoFlushShare} of the
+gap). A deployed model that returns from a \SmoShock-nat shock to a few nats without
+a backward pass through the network is the version of self-healing a serving stack
+could use.
+
+\emph{What the cache does, and does not do.} Two controls separate the cache's role.
+Flushing it at the moment of injection---so that it holds keys and values computed
+by the \emph{damaged} weights---\emph{raises} the CE by $\CatFlushCost$ nats
+($\onCatRawFlushDam$ against $\onCatRawDam$): the entries written before the
+injection are the ones the damaged model cannot write any more, and they mask part
+of the wound. Flushing it at the repair is then worth $\CatHealCost$ nats
+($\onCatHealLast$ without flush, $\onCatFlushLast$ with). But the drift of the
+unhealed control, $\CatDriftM\pm\CatDriftSd$ nats from the first four to the last
+eight damaged chunks, is not explained by the cache: a cache-free control that
+scores every chunk on its own 32 tokens drifts by
+$\CatNoCacheDriftM\pm\CatNoCacheDriftSd$, and the healthy reference \emph{falls} by
+$\CatRefDriftM\pm\CatRefDriftSd$ on the same chunks. With five streams the
+difference is inside one standard deviation of the cache-free control, so the
+honest statement is that we cannot attribute the drift to compounding; the earlier
+single-stream reading of ours is withdrawn.
+
+\emph{A realistic wound is not painful enough for the gate.} Replace the injection
+by a wound a pipeline actually produces---groupwise weight INT4 on every matrix and
+the embedding, no norm damage and no activation quantisation---and the loop behaves
+differently: the stream moves by $\RealShift$ nats against the healthy reference on
+the same chunks (6-layer; $\RealGptShift$ on 12 layers, $\RealSmoShift$ on 30). That
+is far below the healthy ceiling of \gateThr, and the fixed pain gate is open on
+\pct{\RealPainOn} of the chunks; the CUSUM gate, calibrated on the same stream's
+healthy chunks, fires on \pct{\RealCusumOn}. The applied CE stays at the model's own
+($\RealPatchCost$ nats against no patch): the loop is silent because the shift is
+inside the chunk-to-chunk noise ($\sigma\approx\CatChunkSigma$ nats at 32 tokens),
+not because it decided not to act. A middle regime exists: weight-only INT4 plus
+doubled norm gains shifts the stream by $\MidShift$ nats, the pain gate opens on
+\pct{\MidPainOn} of the chunks, CUSUM on \pct{\MidCusumOn}, and setpoints plus a
+cache flush recover $\MidFlush$ nats relative to the control.
+
+\emph{Domain switch.} The last part of the stream is a different book. The patch
+trained on the first book does not wreck the second one when the gate is on: the
+gated arm's CE on the new book stays within \onHealAliceDabs{} nats of the model's
+own.
+
+\subsection{The gate, measured}
+\label{sec:gate}
+
+Table~\ref{tab:gate} isolates the gate on \nTestWindows{} in-domain windows and 6
+out-of-domain ones, for a healthy and a W4A4-damaged model, over three seeds. With
+the patch as weak as it is, the table measures a small effect at a small cost. The
+ungated patch is close to neutral in domain ($\gatehNoneSmith$ on the healthy
+model) and slightly harmful out of domain ($\gatehNoneAlice$). Pain alone is silent
+on the healthy model. The benefit question alone removes the out-of-domain harm
+($\gatehBenefitAlice$, $\gatedBenefitAlice$) and keeps the in-domain gain, at the
+price of running on \pct{\gatehBenefitOnAlice} of the Alice windows. The
+conjunction is silent in both domains ($\gatehBothSmith$, $\gatehBothAlice$) and
+keeps the damaged model's gain ($\gatedBothSmith$ of $\gatedNoneSmith$). CUSUM in
+place of the fixed ceiling gives the same numbers to three decimals offline; the two
+differ only online, where CUSUM is calibrated on the stream's own healthy chunks and
+therefore follows the stream's noise rather than a window statistic taken at a
+different offset.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+gate & \multicolumn{2}{c}{healthy} & \multicolumn{2}{c}{W4A4} \\
+ & Smith & Alice & Smith & Alice \\
+\midrule
+none          & \gatehNoneSmith & \gatehNoneAlice & \gatedNoneSmith & \gatedNoneAlice\\
+pain          & \gatehPainSmith & \gatehPainAlice & \gatedPainSmith & \gatedPainAlice\\
+benefit       & \gatehBenefitSmith & \gatehBenefitAlice & \gatedBenefitSmith & \gatedBenefitAlice\\
+pain$\wedge$benefit & \gatehBothSmith & \gatehBothAlice & \gatedBothSmith & \gatedBothAlice\\
+cusum$\wedge$benefit & \gatehCusumSmith & \gatehCusumAlice & \gatedCusumSmith & \gatedCusumAlice\\
+\bottomrule
+\end{tabular}
+\caption{Patch effect ($\Delta$CE against the same model with no patch, mean over
+\gateNSeed{} seeds; the seed-to-seed SD is at most $0.024$). Threshold
+$\mu_h+3\sigma_h=\gateThr$ from the healthy model's \gateRefN{} validation windows
+($\gateMu\pm\gateSigma$). Base CEs: healthy \gateBaseHSmith/\gateBaseHAlice,
+damaged \gateBaseDSmith/\gateBaseDAlice.}
+\label{tab:gate}
+\end{table}
+
+\subsection{Across models and across damage families}
+\label{sec:models}
+
+Table~\ref{tab:models} repeats the strata on three architectures; these are single
+runs on the 8-window evaluation used in the pilots, kept for comparability with the
+seeded table (their patch column inherits the instability of
+Section~\ref{sec:falsified}). The qualitative picture is stable: groupwise INT4 is
+mild and the patch is erratic on every scale ($\DisWfourPaMu$ on 6 layers,
+$\GptWfourPaMu$ on 12, $\SmoWfourPaMu$ on 30), while INT3 is where the readout has
+real work to do. Two things do not transfer. The int8
+blueprint makes the model worse in \bpNegN{} of the nine model--damage pairs, most
+on the 30-layer model ($\SmoWfourBpMu$, $\SmoWthreeBpMu$), and the ledger does not
+warn: the 30-layer $\itop(256)$ ($\SmoWfourItMu$) is the \emph{largest} in the
+table. And the norm setpoints grow with depth---\DisLnBytesAll, \GptLnBytesAll,
+\SmoLnBytesAll{} bytes for 6, 12 and 30 layers, i.e.\ \pct{\DisLnPct},
+\pct{\GptLnPct} and \pct{\SmoLnPct} of the tissue---but they pay only when the norm
+gains themselves are wounded.
+
+\emph{Why the blueprint hurts.} We separated three candidate causes on the 30-layer
+model with a single wound (weight INT4) applied to the whole model, to
+\texttt{mlp.down} alone, or to every matrix \emph{but} \texttt{mlp.down}, and with
+the certificate stored in int8 or fp32. The surgery on a healthy matrix costs
+\p{\SmolBpCleanInt} nats in int8 and \p{\SmolBpCleanFp} in fp32, so the encoding is
+not the cause. With only \texttt{mlp.down} wounded (a \p{\SmolWfourFtwoDCE}-nat
+whole-model cost) the blueprint costs \p{\SmolWfourFtwoBpInt} nats: the harm is
+there even when nothing else is damaged. With everything \emph{but}
+\texttt{mlp.down} wounded (a \p{\SmolWfourOtherDCE}-nat cost) it costs
+\p{\SmolWfourOtherBpInt}: no harm at all. The cause is the surgery on the wounded
+matrix, not its interaction with the other wounds and not the certificate's
+precision---replacing the top-256 block of a matrix whose wound is mostly elsewhere
+can be worse than leaving it alone, and the ledger, which measures reachable
+\emph{energy}, cannot see that.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+model & damage & $\Delta\mathrm{CE}$ & $\itop(256)$ & bp256 / patch \\
+\midrule
+6 layers & W4 & $\DisWfourDceMu$ & \DisWfourItMu & $\DisWfourBpMu$ / $\DisWfourPaMu$\\
+ & INT3 g32 & $\DisWthreeDceMu$ & \DisWthreeItMu & $\DisWthreeBpMu$ / $\DisWthreePaMu$\\
+ & W4A4 & $\DisWfourAfourDceMu$ & \DisWfourAfourItMu & $\DisWfourAfourBpMu$ / $\DisWfourAfourPaMu$\\
+12 layers & W4 & $\GptWfourDceMu$ & \GptWfourItMu & $\GptWfourBpMu$ / $\GptWfourPaMu$\\
+ & INT3 g32 & $\GptWthreeDceMu$ & \GptWthreeItMu & $\GptWthreeBpMu$ / $\GptWthreePaMu$\\
+ & W4A4 & $\GptWfourAfourDceMu$ & \GptWfourAfourItMu & $\GptWfourAfourBpMu$ / $\GptWfourAfourPaMu$\\
+30 layers & W4 & $\SmoWfourDceMu$ & \SmoWfourItMu & $\SmoWfourBpMu$ / $\SmoWfourPaMu$\\
+ & INT3 g32 & $\SmoWthreeDceMu$ & $\SmoWthreeItMu$ & $\SmoWthreeBpMu$ / $\SmoWthreePaMu$\\
+ & W4A4 & $\SmoWfourAfourDceMu$ & \SmoWfourAfourItMu & $\SmoWfourAfourBpMu$ / $\SmoWfourAfourPaMu$\\
+\bottomrule
+\end{tabular}
+\caption{Three models, whole-model damage on every matrix and the embedding.
+$\itop(256)$ and the rank-256 int8 blueprint use only the MLP output projection of
+every block (\texttt{mlp.f2}; \texttt{down\_proj} in the SwiGLU model); ``patch'' is
+the rank-8 readout patch. Recovery is whole-model. All nine cells are single runs on the 8-window
+evaluation; the seeded table (Table~\ref{tab:strata}) covers the 6-layer model.}
+\label{tab:models}
+\end{table}
+
+\subsection{A second ledger coordinate? No.}
+\label{sec:law}
+
+The single-coordinate law ranks held-out wounds on the model it was fitted on
+(Spearman \lawHeldRho{} over the \lawHeldN{} rows of Table~\ref{tab:heldout} above
+0.1 nats) but not across models (Spearman $\lawCrossRho$ between $\itop(256)$ and
+blueprint recovery over the 9 pairs of Table~\ref{tab:models}), and its scale is
+wrong: applied across models it is off by \lwrModelMAE{} on average and
+\lwrModelMax{} at worst. The
+natural fix is a second coordinate, the gain fraction, since a wound that lives on
+the diagonal is not the same object as a broadband one. Fitting
+$\log\Rec=a+b\log\itop+c\,g+d\,g\log\itop$ on the same data and testing on
+\lawTestN{} held-out points makes the RMSE slightly \emph{worse}---from
+\lawOneRMSE{} to \lawTwoRMSE{}---and leaves the median $k^\ast$ error where it
+was (\kstarOneMed$\times$ to \kstarTwoMed$\times$, on the \kstarN{} cases where a
+held-out $k^\ast$ is defined at all). The second coordinate is not the missing
+scale factor. Recovery depends on
+where in the spectrum the model is sensitive, which the weight matrix does not
+know; the ledger should be read as a within-model ranking and an upper bound on the
+wound energy a blueprint addresses, not as a calibrated forecast of recovery.
+
+
+\subsection{What the loop costs}
+\label{sec:cost}
+
+Nothing above is free, and the prices are very different. The setpoint repair is a
+write of \DisLnRestoredFloats{} floats (\DisLnBytesAll{} bytes in fp32,
+\DisLnBytesAllI{} in int8) on the 6-layer model; storing the gains in int8 costs
+\p{\DisLnIeightD} nats of residual on the healed model, so a deployment that wants
+the exact restore keeps fp32. The blueprint costs \WfourAfourBytes{} MB, read once.
+The patch stores no certificate ($\approx$\patchStateMB{} MB of runtime state) but
+does work: on the 6-layer model a cached step is \patchStepMs{} ms against
+\patchForwardMs{} ms for the forward pass plus readout it replaces, i.e.\
+\patchSpeedX$\times$ less, and the step touches only the \vocabSize-dimensional
+vocabulary axis, so its cost does not grow with depth. In the online protocol that
+is 20 steps per 32-token chunk, which is why the 30-layer stream in
+Figure~\ref{fig:online} is affordable on a CPU. The gate costs two comparisons per
+chunk. Relative to the alternative---retraining a model that has no clean checkpoint
+and no labels---all three are rounding errors, but a serving stack should budget the
+patch's GEMMs and not the certificate's bytes.
+
+\subsection{The price of a repair}
+\label{sec:price}
+
+One table, one wound (W4A4 on the 6-layer model, $\Delta=\WfourAfourDceMu$ nats over
+the three seeds), the four ways of paying for it.
+
+\begin{center}\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+healer & stored & computed & $\Rec$ \\
+\midrule
+setpoints (norm gains) & \DisLnBytesAll{} B & none & \WfourAfourLnMu\\
+blueprint (rank 256, int8) & \WfourAfourBytes{} MB & 2 SVDs & \WfourAfourBpMu\\
+readout patch & 0 B & \patchStepMs{} ms/step & \WfourAfourPaMu\\
+blueprint $+$ patch & \WfourAfourBytes{} MB & 2 SVDs $+$ steps & \WfourAfourBothMu\\
+\bottomrule
+\end{tabular}
+\label{tab:price}\end{center}
+
+The asymmetry is the price, not the recovery. Against a wound that is entirely in
+the norm scales, the component that stores \DisLnKB{} KB does all of it; against a
+wound that is entirely in the weights, nothing in this paper recovers more than a
+tenth of it, and the cheapest component (the patch) is the least reliable. A single
+``self-healing'' knob cannot be right for both, which is why we report the ledger
+and the prices rather than a method.
+
+\subsection*{Algorithm}
+
+For a model that is already deployed, the loop we actually ran is:
+\begin{enumerate}
+\item \emph{At healthy time} (once, before deployment): store the norm gains
+$g$ (\DisLnBytesAll{} bytes for the 6-layer model, both norms of every block plus
+the final one) and, if a spectral budget is affordable, the top-$k$ int8 triplets
+of the matrices worth protecting---after checking on held-out text that the surgery
+does not hurt (Section~\ref{sec:models}).
+\item \emph{Per chunk} (32 tokens, cached forward): compute $h_n$, $z_0=h_nW_e^\top$;
+record the model CE; compute the patched CE if a patch exists.
+\item \emph{Gate}: pain $=$ (chunk CE $>\mu_h+3\sigma_h$) or (mean CE of the last
+four chunks $>\mu_h+3\sigma_h$); benefit $=$ (patched CE $<$ model CE) on the chunk
+just read. Apply the patch on the next chunk only if both hold.
+\item \emph{On the first painful chunk}: restore the certified norm gains; if the
+stream has a cache, re-prefill it with the restored weights.
+\item \emph{Every chunk}: take 20 steps of
+$\Delta C\propto g^\top\delta$, $\Delta A\propto h_n^\top(\delta C^\top)$ on a
+4-chunk replay buffer (online there is no validation set, so the last step is
+kept).
+\end{enumerate}
+
+\subsection{What died}
+\label{sec:falsified}
+
+We pre-registered predictions before each round and report the failures. The v3
+protocol (three seeds, five streams, a healthy reference and a cache-free control)
+also killed two claims we had made from a single stream.
+
+\begin{itemize}
+\item \emph{Setpoints alone suffice.} False: the pure-gain version of the framework
+is only true for wounds that live on the diagonal. For broadband damage the setpoint
+repair recovers nothing at all ($\WfourAfourLnMu$).
+\item \emph{The blueprint is always safe.} False: it makes the model worse in
+\bpNegN{} of nine model--damage pairs, down to $\SmoWfourBpMu$ on the 30-layer
+model, where $\itop$ is the largest we measured. The separation experiment locates
+the cause in the surgery on the wounded matrix.
+\item \emph{Four-bit certificates suffice.} False: int4 encoding loses
+\bpIntFourLoss{} of the recovery that int8 keeps.
+\item \emph{One basis for all layers.} False: output-side bases of neighbouring
+layers are as orthogonal as random ones.
+\item \emph{A bigger stream heals more.} False: twenty times more steps
+(\stepsSmall{} to \stepsBig{}) moved the recovery by $\stepsTwentyDelta$.
+\item \emph{Output-magnitude tolerance gates.} False: the patch's perturbation has
+no tail (max $\patchTailX\times$ median), so a size gate either never fires or
+throws away the gain. This failure is what led to the two-factor gate.
+\item \emph{A hundredfold speed-up.} False: the floor is the vocabulary softmax's
+memory traffic ($\patchSpeedX\times$ on the 6-layer model, Section~\ref{sec:cost}).
+\item \emph{The patch is a reliable healer.} False at this scale. At the learning
+rate used throughout, the patch recovers $\WfourAfourPaMu$ of W4A4 and
+$\WthreeAfourPaMu\pm\WthreeAfourPaSd$ of W3A4; the same code and seed produced
+$\WfourAfourRPa$ on W4A4 in an earlier run, and a lower learning rate moves the
+validation trajectory but not the test CE. The readout correction is a narrow
+instrument that pays only when the wound is severe and local (a component ablated
+to $\mathrm{CE}=7.1$ is recovered at $0.48$ by the same code).
+\item \emph{An unhealed wound compounds through the KV cache.} Not established:
+the control drifts up by $\CatDriftM\pm\CatDriftSd$ nats, but a cache-free control
+drifts by $\CatNoCacheDriftM\pm\CatNoCacheDriftSd$ on the same chunks. What the
+cache does is mask part of the wound ($\CatFlushCost$ nats when it is flushed at
+injection) and hold the repair back ($\CatHealCost$ nats until it is flushed).
+\item \emph{The law transfers its scale.} False, as above.
+\end{itemize}
+
+\paragraph{Limitations.} The models are 82M--135M parameters and the text is two
+books. Windows are at most 512 tokens, so the KV-cache result (4 bits are almost
+free) is a statement about short contexts; long-context cache quantisation with
+per-head outliers is a different regime and we have not measured it. The damage is
+white-box: we mutate weights, we do not observe a black-box failure. The online
+protocol runs five streams per model, which is enough for a standard deviation but
+not for a narrow confidence interval: the differences between gated arms are inside
+one SD. Offline cells are three seeds on the 6-layer model and single runs on the
+12- and 30-layer ones, whose seeded replication we did not finish. The ledger
+correlation is in-sample on single-matrix repairs of one model. The patch's cost is
+a real cost: three GEMMs on the vocabulary axis per chunk, and the gate needs a
+healthy baseline---with no clean checkpoint there is no ceiling to compare against,
+and one would have to fall back on the benefit question alone, which removes the
+cross-domain harm but is not silent on a healthy model. Finally, the patch's
+learning rate sits at a stability boundary; a production loop would have to tune it
+on the stream it is about to heal.
+
+
+\section{How a stack would use this}
+
+The results suggest a specific order of operations, which is not the order in which
+repair is usually discussed.
+
+\begin{enumerate}
+\item \emph{Measure before healing.} Compute the wound ledger and stop if
+$\itop(k)$ is small: at $k=256$ the weight side of W4A4 has $\itop=\WfourAfourIt$,
+so no blueprint of any size is worth its bytes there. A large $\itop$ is not a
+licence either: the surgery hurt in \bpNegN{} of nine cases across models, so a
+blueprint should be kept only after it is checked on held-out text. The ledger is
+cheap---two SVDs.
+\item \emph{Keep the setpoints, not the organs.} \DisLnBytesAll{} bytes of norm
+gains on the 6-layer model undo a doubled-gain wound (\p{\DisLnDmgDCE} nats) exactly
+and recover $\WfourAfourLnLnMu$ of the quantized-gain wound. This is the cheapest
+thing in the paper and the one most likely to be missing from a deployment pipeline.
+\item \emph{Gate the learner.} A patch that runs whenever it is useful is a patch
+that will one day run on the wrong text; \p{\gatehNoneAlice} nats is what that
+costs. Pain $\wedge$ benefit is two lines of code and buys silence.
+\item \emph{Flush what the wound wrote.} A damaged model's cache holds entries it
+can no longer write, and $\onCatHealLast$ versus $\onCatFlushLast$ is the price of
+forgetting to throw them away.
+\end{enumerate}
+
+The frame also says what not to expect. A readout patch cannot repair a wound in the
+middle of the network that never reaches the readout as a tractable direction; on
+W4A4 it recovers $\WfourAfourPaMu$ and stops, and it is fragile at the learning rate
+we used. And no closed-form repair restores information that was destroyed: a
+deletion (zeroed component, ablated block) is not a wound with a certificate, it is
+a hole.
+
+\section{Conclusion}
+
+Under the three constraints that a deployed model actually faces---no reference
+weights, no labels, no backward pass---repair is not one problem but three, with
+very different prices: tens of kilobytes of setpoints, megabytes of blueprint, and
+per-chunk compute for the patch. The wound itself says which one applies: read $\E$
+in $\W$'s basis and the reachable part, the diagonal part, and the invisible part
+are all there before anything is healed. The setpoint stratum is where biology's
+idea really does pay off (kilobytes, no computation, an exact restore); the
+blueprint stratum is a compression problem whose ledger bounds the addressable
+wound energy but not the outcome, and whose surgery can hurt; the function stratum
+is the only one that can react to damage the weights do not carry, and at this
+scale it recovers little and needs a gate to stay quiet. Run online over five
+streams per model, setpoints plus a cache flush keep a model reading through a
+\SmoShock-nat shock and back, which is the version of self-healing a serving stack could
+actually use---once the detection floor for realistic wounds, and the patch's
+stability, are solved.
+
+\begin{thebibliography}{99}
+\bibitem[Cannon(1929)]{cannon1929organization} W.~B. Cannon.
+  \newblock \emph{Organization for Physiological Homeostasis}.
+  \newblock Physiological Reviews, 9(3):399--431, 1929.
+
+\bibitem[Dettmers et~al.(2022)]{dettmers2022llmint8} T.~Dettmers, M.~Lewis,
+  Y.~Belkada, L.~Zettlemoyer.
+  \newblock LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.
+  \newblock NeurIPS, 2022.
+
+\bibitem[Frantar et~al.(2023)]{frantar2023gptq} E.~Frantar, S.~Ashkboos, T.~Hoefler,
+  D.~Alistarh.
+  \newblock GPTQ: Accurate Post-Training Quantization for Generative Pre-trained
+  Transformers.
+  \newblock ICLR, 2023.
+
+\bibitem[Jacob et~al.(2018)]{jacob2018quant} B.~Jacob, S.~Kligys, B.~Chen,
+  M.~Zhu, M.~Tang, A.~Howard, H.~Adam, D.~Kalenichenko.
+  \newblock Quantization and Training of Neural Networks for Efficient
+  Integer-Arithmetic-Only Inference.
+  \newblock CVPR, 2018.
+
+\bibitem[Lin et~al.(2024)]{lin2024awq} J.~Lin, J.~Tang, H.~Tang, S.~Yang,
+  W.-M. Chen, W.-C. Wang, G.~Xiao, X.~Dang, C.~Gan, S.~Han.
+  \newblock AWQ: Activation-aware Weight Quantization for On-Device LLM
+  Compression and Acceleration.
+  \newblock MLSys, 2024.
+
+\bibitem[Mordvintsev et~al.(2020)]{mordvintsev2020growing} A.~Mordvintsev,
+  E.~Randazzo, C.~Olah, M.~Verschuuren.
+  \newblock Growing Neural Cellular Automata.
+  \newblock Distill, 2020.
+
+\bibitem[Spall(1992)]{spall1992spsa} J.~C. Spall.
+  \newblock Multivariate Stochastic Approximation Using a Simultaneous
+  Perturbation Gradient Approximation.
+  \newblock IEEE Transactions on Automatic Control, 37(3):332--341, 1992.
+
+\bibitem[Sun et~al.(2020)]{sun2020ttt} Y.~Sun, X.~Wang, Z.~Liu, J.~Miller,
+  A.~Efros, M.~Hardt.
+  \newblock Test-Time Training with Self-Supervision for Generalization under
+  Distribution Shifts.
+  \newblock ICML, 2020.
+
+\bibitem[Wang et~al.(2021)]{wang2021tent} D.~Wang, E.~Shelhamer, S.~Liu, B.~Olshausen,
+  T.~Darrell.
+  \newblock Tent: Fully Test-Time Adaptation by Entropy Minimization.
+  \newblock ICLR, 2021.
+
+\bibitem[Xiao et~al.(2023)]{xiao2023smoothquant} G.~Xiao, J.~Lin, M.~Seznec,
+  H.~Wu, J.~Demouth, S.~Han.
+  \newblock SmoothQuant: Accurate and Efficient Post-Training Quantization for
+  Large Language Models.
+  \newblock ICML, 2023.
+\bibitem[Ashkboos et~al.(2024)]{ashkboos2024quarot} S.~Ashkboos, A.~Mohtashami,
+  M.~L. Croci, B.~Li, P.~Cameron, M.~Jaggi, D.~Alistarh, T.~Hoefler, J.~Hensman.
+  \newblock QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs.
+  \newblock NeurIPS, 2024.
+
+\bibitem[Dettmers et~al.(2023)]{dettmers2023qlora} T.~Dettmers, A.~Pagnoni,
+  A.~Holtzman, L.~Zettlemoyer.
+  \newblock QLoRA: Efficient Finetuning of Quantized LLMs.
+  \newblock NeurIPS, 2023.
+
+\bibitem[Hooper et~al.(2024)]{hooper2024kvquant} C.~Hooper, S.~Kim, H.~Mohammadzadeh,
+  M.~W. Mahoney, Y.~S. Shao, K.~Keutzer, A.~Gholami.
+  \newblock KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache
+  Quantization.
+  \newblock NeurIPS, 2024.
+
+\bibitem[Krause et~al.(2018)]{krause2018dynamic} B.~Krause, E.~Kahembwe, I.~Murray,
+  S.~Renals.
+  \newblock Dynamic Evaluation of Neural Sequence Models.
+  \newblock ICML, 2018.
+
+\bibitem[Li et~al.(2024)]{li2024loftq} Y.~Li, Y.~Yu, C.~Liang,
+  N.~Karampatziakis, P.~He, W.~Chen, T.~Zhao.
+  \newblock LoftQ: LoRA-Fine-Tuning-Aware Quantization for Large Language Models.
+  \newblock ICLR, 2024.
+
+\bibitem[Liu et~al.(2024)]{liu2024kivi} Z.~Liu, J.~Yuan, H.~Jin, S.~Zhong, Z.~Xu,
+  V.~Braverman, B.~Chen, X.~Hu.
+  \newblock KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache.
+  \newblock ICML, 2024.
+
+\bibitem[Malladi et~al.(2023)]{malladi2023mezo} S.~Malladi, T.~Gao, E.~Nichani,
+  A.~Damian, J.~D. Lee, D.~Chen, S.~Arora.
+  \newblock Fine-Tuning Language Models with Just Forward Passes.
+  \newblock NeurIPS, 2023.
+
+\bibitem[McGrath et~al.(2023)]{mcgrath2023hydra} T.~McGrath, M.~Rahtz, J.~Kram\'ar,
+  V.~Mikulik, S.~Legg.
+  \newblock The Hydra Effect: Emergent Self-repair in Language Model Computations.
+  \newblock arXiv:2307.15771, 2023.
+
+\bibitem[Page(1954)]{page1954cusum} E.~S. Page.
+  \newblock Continuous Inspection Schemes.
+  \newblock Biometrika, 41(1/2):100--115, 1954.
+
+\bibitem[Rushing and Nanda(2024)]{rushing2024selfrepair} C.~Rushing, N.~Nanda.
+  \newblock Explorations of Self-Repair in Language Models.
+  \newblock ICML, 2024.
+
+\bibitem[Yao et~al.(2023)]{yao2023zeroquantv2} Z.~Yao, X.~Wu, C.~Li, S.~Youn, Y.~He.
+  \newblock ZeroQuant-V2: Exploring Post-training Quantization in LLMs from
+  Comprehensive Study to Low Rank Compensation.
+  \newblock arXiv:2303.08302, 2023.
+
+\bibitem[Zhang et~al.(2024)]{zhang2024lqer} C.~Zhang, J.~Cheng, G.~A. Constantinides,
+  Y.~Zhao.
+  \newblock LQER: Low-Rank Quantization Error Reconstruction for LLMs.
+  \newblock ICML, 2024.
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{Held-out damage families (Section~\ref{sec:law})}
+
+Every row is a fresh wound family: attention output and query projections (not used
+to fit any law) and an INT3 group-32 quantizer. $\itop$ is at $k=64$; the recovery
+column is at the largest $k$. Rows whose wound is below $0.1$ nats are excluded
+from the law test because the recovery ratio is undefined there.
+
+\input{tab_heldout.tex}
+
+\section{The setpoint stratum in detail}
+
+LayerNorm gain wounds are the cleanest instance of homeostasis. Doubling the gains
+of every block's first norm takes the 6-layer model from \cleanCE{} to
+\DisLnDmgNone{} and doubling the second norm's to \DisLnDmgTwo; restoring the
+certified gains returns the model to \cleanCE{} exactly. On the 12-layer model the
+same wound costs \GptLnDmgNone{} and \GptLnDmgTwo{} and the setpoints are
+\GptLnBytesAll{} bytes in fp32; on the 30-layer model \SmoLnDmgNone{}/\SmoLnDmgTwo{}
+for \SmoLnBytesAll{} bytes. The certificate covers both norms of every block plus the
+final norm: \DisLnRestoredFloats{} floats (\DisLnBytesAll{} bytes) on the 6-layer
+model, \GptLnRestoredFloats{} on the 12-layer one and \SmoLnRestoredFloats{} on the
+30-layer one. Storing it in int8 instead of fp32 (\DisLnBytesAllI{} bytes on 6
+layers) leaves a residual of \p{\DisLnIeightD} nats. In all three models the fp32
+repair is exact and costs no computation---only a copy of a few thousand floats.
+
+\section{Protocol and reproducibility}
+
+All experiments are numpy, float32, CPU, with fixed seeds; the forward pass is gated
+against ONNX exports for the GPT-2 family and against a reference implementation for
+the SwiGLU model. The patch is fitted on 12 training windows, its stopping step is
+chosen on 4 disjoint validation test windows, and test windows are touched once. The
+three seeds move the training, validation and test windows to disjoint positions
+($0.26/0.30/0.34$ of the book for training, $0.43/0.45/0.47$ for validation,
+$0.52/0.55/0.60$ for test) and re-seed the patch ($7/11/23$). In the online protocol
+a stream is 1024 tokens for the GPT-2 family (position table limit) or 2816 for
+SmolLM2, read in 32-token chunks with a real KV cache; the damage is injected after
+the healthy phase, and the last 8 (6-layer) or 8 (30-layer) chunks are a second
+book. The cache-free control scores each 32-token chunk on its own, without prefix.
+Every reported recovery is computed by the same expression from the same
+cross-entropy evaluation. Scripts, raw JSON (including every per-chunk online row),
+the generator that produced every number in this paper, and the independent checker
+that re-derives them are released with the paper.
+
+\section*{Use of AI assistants}
+AI assistants were used to draft and debug code and to edit the prose. Every number
+in this paper is generated from the raw measurement logs by a script and re-checked
+independently against those logs before submission; all claims, including the
+falsified ones, were read against the same logs.
+
+
+\end{document}

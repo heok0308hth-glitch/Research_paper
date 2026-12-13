@@ -1,0 +1,27 @@
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+part & damage & $\mathrm{CE}$ & gain frac. & $\itop(64)$ & $\Rec(256)$ \\
+\midrule
+attn.o & $q_4$ & 4.486 & 0.163 & 0.057 & 0.587 \\
+attn.o & $q_4^{\mathrm{sat}}$ & 6.112 & 0.798 & 0.491 & 0.891 \\
+attn.o & INT3 g32 & 3.562 & 0.001 & 0.019 & 0.374 \\
+attn.o & gain $k=4$ & 3.566 & 1.000 & 1.000 & 1.000 \\
+attn.q & $q_4$ & 3.563 & 0.000 & 0.007 & 1.148 \\
+attn.q & $q_4^{\mathrm{sat}}$ & 4.493 & 0.746 & 0.402 & 0.986 \\
+attn.q & INT3 g32 & 3.528 & 0.001 & 0.009 & 0.031 \\
+attn.q & gain $k=4$ & 3.519 & 1.000 & 1.000 & 1.000 \\
+mlp.f2 & $q_4$ & 7.094 & 0.478 & 0.185 & 0.709 \\
+mlp.f2 & $q_4^{\mathrm{sat}}$ & 7.246 & 0.607 & 0.342 & 0.940 \\
+mlp.f2 & INT3 g32 & 3.626 & 0.000 & 0.004 & 0.086 \\
+mlp.f2 & gain $k=4$ & 3.639 & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Held-out wounds. A pure gain wound ($k=4$ channels) is recovered exactly at
+$k=16$ on every part; the saturating 4-bit window is largely recovered; a broadband
+4-bit or INT3 wound is not, and on some parts the rank-256 surgery is worse than
+nothing.}
+\label{tab:heldout}
+\end{table}
