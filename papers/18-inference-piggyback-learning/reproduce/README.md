@@ -12,6 +12,9 @@ values in `results_review.json`).
 
 | path | what it is |
 |---|---|
+| `moe_retention.py` | base-domain retention of the MoE sockets (Table 5, §5.11): re-runs the recorded L6-target arm (lr 3e-3, seeds 0-4) and evaluates the base task L1 through the adapted socket → `results_moe_retention.json` |
+| `core_models.py`, `methods.py`, `nn.py` | the shared task/backbone definitions the drivers import (also used by the earlier paper in the same line of work) |
+| `03_paper18_ipzoa_v2.json` | the 7B run record (Qwen2.5-7B on two T4s, 2026-12-13), the raw data behind Tables 7 and 8 |
 | `exp5_vision.py` | the bias check of §2.3 (`python exp5_vision.py bias`): all $2^{16}$ Rademacher sign patterns on a $P=16$ socket, both estimators against one prediction, and the two identities of the proof → `results_vision.json`; the same file also holds the vision grid and the cosine estimates (§4.2, Table 3, Figure 2) |
 | `exp9_nfuse_ablation.py` | one-sided FZOO against the symmetric two-point estimate at equal probe count and at equal ghost rows (§5.10, Table 13 and the direction cosines) → `results_nfuse.json` |
 | `exp10_weak_feedback.py` | labels, sparse labels and one-bit feedback (§5.11, Table 14) → `results_weak.json` |

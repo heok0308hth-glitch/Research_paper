@@ -1,39 +1,36 @@
-# JAIR 투고본 v3 — 압축본 (25쪽)
+# JAIR 투고본 v4 (25쪽)
 
-*Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-14 (v3)
+*Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-14 (v4)
 
-📄 [`paper18-jair-v3.pdf`](paper18-jair-v3.pdf) · [`paper18-jair-v3.tex`](paper18-jair-v3.tex) · [`references.bib`](references.bib) · [`verify_numbers_v3.py`](verify_numbers_v3.py)
+📄 [`paper18-jair-v4.pdf`](paper18-jair-v4.pdf) · [`paper18-jair-v4.tex`](paper18-jair-v4.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
 
-JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit 2026-02)으로 조판한 **투고본**입니다. 저장소의 `paper.md`·`paper.tex`·`paper.pdf`(42쪽 preprint)와 내용은 같고, 투고 규정에 맞춘 형식과 **25쪽 분량 제한**에 맞춘 압축본입니다. 이전 투고본 v2는 48쪽이었습니다.
+JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit 2026-02)으로 조판한 투고본입니다. 저장소의 `paper.md`·`paper.pdf`(preprint)와 내용은 같고, 투고 규정에 맞춘 형식과 **25쪽 분량 제한**에 맞춘 압축본입니다. v2는 48쪽, v3는 25쪽이었습니다.
 
 ## 빌드
 
 ```sh
-tectonic -X compile paper18-jair-v3.tex    # jair.cls, acmart.cls, biber 2.17
+tectonic -X compile paper18-jair-v4.tex    # jair.cls, acmart.cls, biber 2.17
 ```
 
-컴파일 오류 0, Overfull/Underfull \hbox·\vbox 0, 미정의 참조·인용 0. 결과 25쪽, 0.5 MB.
+컴파일 오류 0, Overfull 0, Underfull 0, 미정의 참조·인용 0. 결과 25쪽, 0.5 MB.
 
-## v3에서 달라진 것
+## v4에서 달라진 것
 
-1. **7B v2 실측 반영 (`§5.10`, 표 7·표 8, 초록, §1.2, §8, §9).** Qwen2.5-7B(fp16, 7.62B, `d=3584`, `V=152,064`, rank 16, 448 KB 소켓)를 T4×2에서 돌린 v2 실행만 사용했습니다.
-   - 융합 기울기 vs autograd 코사인 **0.999973**(창별 최소 0.999955), 240스텝 궤적 차이 **≤6e-4**(ip_zoa 1.3426 vs autograd 1.3430).
-   - prefill **+16.31%**(0.1278→0.1487 s/창), 28층 트렁크 역전파(0.2012 s)의 **0.74배**, 피크 VRAM **+0.276 GB**(7.361→7.637).
-   - MeZO 벽: 방향 코사인 **−0.000142**, 추가 순전파 480회에 CE 변화 **0.0002**.
-   - **한계 그대로 기재**: 7B CPython에서 적응은 이득 없음(1.3166→1.3426, 40스텝 1.3158 이후 드리프트). autograd 팔도 1.3442로 동일하게 드리프트하므로 원인은 추정량이 아니라 단일 48창 스트림 위 rank-16 헤드 소켓의 과적합이고, distilgpt2의 2.641→2.221은 **약한 타깃 모델에서의 조건부 결과**임을 명시했습니다.
-2. **20~25쪽 압축.** 표 34개→11개, 그림 5장→1장. 삭제: 부록 A1(파일 목록 표)·B1(학습 설정 표)·C(소자 상수 절)·D(에코 프로브 절), 본문 §5.12 에코 프로브 실험, OOD 정면 표·탭 위치 표·C 커널 표·FZOO 표(수치는 본문 문장으로 이관). 에코 프로브 스크립트는 `reproduce/` 에 남아 있습니다.
-3. **숫자 무결성.** `verify_numbers_v3.py` 가 압축본의 숫자 토큰 1,844개(서로 다른 값 586개)를 원자료 37개 파일(152,651개 값)과 대조해 **불일치 0건**. 범위 표기(`0.409--0.441`)와 파생값(Corollary 2의 `k≈1.1×10^4`)만 명시적으로 예외 처리했습니다.
-4. **형식 유지.** 구조화 초록, Vol/DOI/Associate Editor 자리표시자 없음, 단독저자 `Taehyeok Heo`(Independent Researcher, South Korea), 이메일·ORCID 미기재, 재현성 체크리스트 부록 C, MIT 라이선스 5항목 yes.
+1. **7B 절을 실제로 돌린 것과 일치시켰습니다.** 7B의 `ip_zoa` 팔은 영차 프로브가 아니라 Eq. (8)의 해석적 정확 기울기를 W 재읽기로 계산한 경로이고, 융합도 되어 있지 않습니다. 초록·§1.2·§5.10·표 7·표 8·§8·§9·§10에서 "정확 기울기 경로"로 적고, "0 extra bytes"·"fused"·"0.74× trunk backward" 주장을 지웠습니다. 대신 더 강한 논거(프로브는 d→V, Eq. (8)은 V→d 방향이라 포워드 전용 패킹 레이아웃이 노출하지 못한다)를 §5.11에 넣었습니다.
+2. **표 8 행 배치 교정.** 114.1 ms/step은 `exact_bp`(헤드 autograd) 팔의 값이므로 `head_bp` 행으로 옮기고 `trunk_bp`는 "—"로 두었습니다. `summary.rows[arm=exact_bp].ms_window`로 확인했습니다.
+3. **숫자 감사기 전면 교체.** `verify_numbers_v3.py`는 코퍼스에 이전 원고를 넣고 아무 값이나 상대오차 3e-4로 맞으면 통과시켜 사실상 무력했습니다(표 8의 114.1 오배치, 표 2의 0.030/0.033 혼용을 통과). 새 [`verify_numbers.py`](verify_numbers.py)는 원자료 JSON만 코퍼스로 쓰고, 숫자마다 키 경로·파생식과 위치 앵커를 붙이며, 표는 행 전체를 순서대로 대조합니다. **138개 검사 전부 통과**, 미선언 소수값 0.
+4. **수치 9건·참고문헌 5건 정리.** distilgpt2 84%→**82%**(`m2_gpt2/extra_pct`), 표 2 표준편차를 표본 sd로 통일(MeZO vision **0.033**), MoE 기저 유지율 **0.594 ± 0.033**(`expert1_l6`)·**0.410 ± 0.038**(`global_l6`)에 변형 이름 명시, §6.3 mid-tap 설정(1시드·1,500/2,000스텝·lr 3e-3) 기재, 표 4 작업집합 **MiB** 통일(1.23·4.52·0.31·19.0 MiB, 융합 패스 3.0 MiB), LLM 행 형태 가정 명시, v6 입력 감시기 상태 크기(~50 KB/10 KB), 7B JSON `data` 블록의 스크립트 기본값 주석, v6 임계 상수 출처, GRZO DOI `v1/`, AR1-ZO NeurIPS 2026, TIDE 키, `et al..` 이중 마침표 제거, WikiText 인용 추가.
+5. **감사 중 추가로 잡힌 값 3건.** dense 작업집합 59.9 MB→**58.5 MiB**, mid-tap 재읽기 131 MB→**73 MiB**, vision 30초 발열 2.74→**2.7 mK**.
 
 ## 이 폴더의 파일
 
 | 파일 | 설명 |
 |---|---|
-| `paper18-jair-v3.tex` | 투고본 LaTeX 전문 (preamble 포함, 자립 빌드) |
-| `paper18-jair-v3.pdf` | 25쪽 투고본 |
-| `references.bib` | biblatex `acmauthoryear` 서지 (37항목) |
+| `paper18-jair-v4.tex` | 투고본 LaTeX 전문 (preamble 포함, 자립 빌드) |
+| `paper18-jair-v4.pdf` | 25쪽 투고본 |
+| `references.bib` | biblatex `acmauthoryear` 서지 (38항목) |
+| `verify_numbers.py` | v4 숫자 감사기 (원자료 키 경로 + 위치 앵커) |
 | `jair.cls`, `acmart.cls`, `acmauthoryear.*`, `acmdatamodel.dbx`, `libertinusmath-regular.otf` | JAIR Author Kit 조판 파일 |
 | `figures/curves.png` | Figure 1 (네 도메인 학습 곡선) |
-| `verify_numbers_v3.py` | 압축본 숫자 감사 스크립트 |
 
-원자료는 상위 폴더의 `reproduce/results_*.json`, 7B 실행은 `03_paper18_ipzoa_v2.json`(2026-12-13, Kaggle 커널 `taehyeokheo/q7b-paper18-ipzoa` v3)입니다.
+원자료는 상위 폴더의 `reproduce/results_*.json`, 7B 실행은 `reproduce/03_paper18_ipzoa_v2.json`(2026-12-13, Kaggle 커널 `taehyeokheo/q7b-paper18-ipzoa` v3)입니다.
