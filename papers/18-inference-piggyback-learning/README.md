@@ -4,6 +4,8 @@
 
 📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 A1·B1–B4 포함) · 42쪽
 
+**JAIR 투고본(v3, 2026-12-14)**: [`jair/`](jair/README.md) — JAIR 공식 양식 25쪽 압축본 · [`paper18-jair-v3.pdf`](jair/paper18-jair-v3.pdf) · [`paper18-jair-v3.tex`](jair/paper18-jair-v3.tex). 7B(Qwen2.5-7B) 실측이 §5.10으로 들어갔고, 표 11개·그림 1장으로 압축했습니다.
+
 ## 한 줄 요약
 
 온디바이스 학습에서 비싼 것은 연산이 아니라 오프칩 메모리 왕복이므로, 사용자가 요청한 **추론 1회를 그대로 학습 1스텝으로 겸용**한다. 답은 정상 가중치로 만들고, 마지막 은닉 상태가 캐시에 있는 동안 SRAM 상주 소켓 $M=AB$ 에만 $\pm\epsilon z$ 를 얹은 유령 분기를 같은 헤드 스트리밍 안에서 평가해, 추가 DRAM 0바이트로 그래디언트를 얻는다.
