@@ -9,7 +9,7 @@
 | 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 10쪽 |
 | 2 | **값비싼 질문, 거짓말하는 대답** — 문항수 가격이 있는 q진 탐색의 정확 계산과 그 한계 | 조합 탐색 · 결정트리 · 그룹테스트 | 16쪽 |
 | 3 | **A new lower bound R(5,24) ≥ 565** — 두 블록 사이클로토믹 그래프 | 램지 이론 · 대수적 구성 | 4쪽 + 인증서 |
-| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 33쪽 |
+| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 40쪽 |
 | 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 42쪽 |
 | 19 | **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격** — 어댑터를 출력 헤드의 어느 쪽에 두느냐가 기울기의 값을 정하고, 어휘측 기울기는 역전파도 가중치 재읽기도 없이 정확하다 | 온디바이스 적응 · 저랭크 어댑터 · 저정밀 학습 | 18쪽 |
 | 20 | **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드** — KV 캐시 축출의 손상은 층이 아니라 밴드에 살고, 교차엔트로피와 회수는 서로 다른 압축률에서만 읽힌다 | KV 캐시 압축 · 층별 예산 · AI 실험 | 13쪽 |
@@ -121,7 +121,7 @@ $R(5,24)$는 서베이 표(DS1 rev. 18) 바로 밖의 값이고, 개선은 탐�
 
 > *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-01 개정판; 이전 제목 *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors*)
 
-📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 2장 · 표 39개 · 33쪽(본문 13쪽) · TMLR 양식, 익명 심사본
+📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 2장 · 표 39개 · 40쪽(본문 12쪽) · TMLR 양식
 
 ### 문제
 
