@@ -1,0 +1,1958 @@
+% ---------------------------------------------------------------------------
+% Preprint (single author).  Build:  tectonic paper.tex  (XeTeX)
+%   - the same manuscript with the author block restored and the AI disclosure
+%     statement removed; nothing else differs
+%   - style file: the official icml2026.sty (the 2027 kit is not published; the
+%     two-column format and the 8-page body limit are identical)
+%   - every \n<name> macro comes from numbers.tex, generated from results/*.json
+%     by make_icml_assets.py and re-checked by verify_numbers.py --icml
+%   - the GPU (T4) numbers are read from colab_snapshot.json
+% ---------------------------------------------------------------------------
+% Typefaces: the style file asks for Times (\RequirePackage{times}), which is a
+% Type1/psnfss request the XeTeX engine used here cannot honour, so the Times
+% clone TeX Gyre Termes is set explicitly after the style is loaded (metrically
+% identical to Times; math is the matching Termes Math).
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage[preprint]{icml2026}
+\usepackage{array}
+\setmainfont{texgyretermes}[Extension=.otf,
+  UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,
+  UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,
+  UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.94]
+\setmathfont{texgyretermes-math.otf}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+
+\icmltitlerunning{Two Sockets, Two Prices, Either Side of the Head}
+
+\input{numbers.tex}
+
+\setlength{\textfloatsep}{5.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1pt}
+\setlength{\intextsep}{7pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+\newcommand{\Halo}{HALO}
+\DeclareMathOperator{\rank}{rank}
+% A table or figure that stays exactly where it is written.  Small appendix
+% floats drifted to the top of the next column, above their own section heading;
+% these are set in place instead, with the caption counter intact.
+\makeatletter
+\newenvironment{nontable}{\par\addvspace{\intextsep}%
+  \noindent\begin{minipage}{\columnwidth}\def\@captype{table}}%
+  {\end{minipage}\par\addvspace{\intextsep}}
+\newenvironment{nonfigure}{\par\addvspace{\intextsep}%
+  \noindent\begin{minipage}{\columnwidth}\def\@captype{figure}\centering}%
+  {\end{minipage}\par\addvspace{\intextsep}}
+\makeatother
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{The Softmax Is the Gradient: Two Sockets and Two\texorpdfstring{\\}{ }Prices on Either Side of the Head}
+  \begin{icmlauthorlist}
+    \icmlauthor{Taehyeok Heo}{heo}
+  \end{icmlauthorlist}
+  \icmlaffiliation{heo}{Independent researcher}
+  \icmlkeywords{on-device learning, low-rank adaptation, output head, E2M1, split learning rates}
+  \vskip 0.3in
+]
+
+\makeatletter\gdef\icmlcorrespondingauthor@text{Taehyeok Heo}\makeatother
+\printAffiliationsAndNotice{}
+\hypersetup{pdfsubject={Low-rank adaptation on the vocabulary side},pdfauthor={Taehyeok Heo},pdfcreator={LaTeX}}
+% the style's own width/height test rejects every running head under this LaTeX
+% kernel (it does so for the official example paper too), so the head is set
+% once here rather than via \icmltitlerunning.
+\makeatletter
+\gdef\@icmltitlerunning{Two Sockets, Two Prices, Either Side of the Head}
+\makeatother
+
+\begin{abstract}
+A frozen language model answers with a softmax over logits $z=hW$, and
+$\delta=\partial L/\partial z$ is a by-product of it. A rank-$r$ correction on the
+vocabulary side, $z=hW+(hA)C$, therefore has an exact gradient for $Tr(3V+2d)$
+multiply-adds --- $3r/d$ of one head pass --- with no backward pass and no second
+read of $W$; the same correction written into the residual stream needs
+$\delta W^\top$, one more sweep of the head, and below the tap a block of backward
+for its credit. We prove this asymmetry (Proposition~\ref{prop:cost}) and measure what
+each price buys on frozen models of 82M--1.5B parameters. At
+$d=4096$ a 32-probe zeroth-order estimator holds a cosine of
+\nzoparsynfourzeroninesixkthreetwo{} on its $d^{-1/2}$ law where this gradient is
+exact. The free gradient recovers
+\nohaloshareread--\nhaloshareread\% of full-backprop LoRA's held-out gain at
+$+$\nmemPeakLo--$+$\nmemPeakHi\,MB of peak above inference against LoRA's
+$+$\nloraPeakLo--$+$\nloraPeakHi\,MB, so a 1.5B model holds a four-times larger
+batch and trains a 4,096-token sequence on which LoRA runs out of memory.
+Below the final normalisation the write needs no block of backward and stays within
+\nfwTopGap{} nats of the block-5 write, at a cost the base stream pays. Which
+placement wins is a property of size and stream, not of parameter count: the readout
+wins at 494M with \nrevparamratio\,$\times$ the write's parameters, the write at
+1.5B and at 82M, where one block of backward buys $0.27$ nats over the same write
+fed the free tap error. On the 82M stream the two trained together are worse than
+the write alone, and a freezing control returns the readout's \nschwtHmarg{} nats,
+placing the cause in co-adaptation rather than a starved gradient. Four bits keep
+the socket alive at a step cosine of \nqfourqfourwucos. At matched wall clock LoRA
+wins in all three models. Every measurement is a prefill; decode and fused kernels
+are not measured.
+\end{abstract}
+
+\section{Introduction}
+
+Adapting a frozen language model to the stream it serves is constrained less by
+arithmetic than by what the adaptation reads and holds. Low-rank adaptation trains
+a rank-$r$ socket inside the blocks and backpropagates through the frozen weights
+above it \citep{hu}, so its peak is a backward graph; forward-only methods estimate
+the gradient from forward passes \citep{malladi,yang,gao} and pay with an estimate
+whose direction degrades as the model widens. Both choose an adapter by its rank
+and its parameter count.
+
+We argue that a third variable is missing from that choice: where the adapter sits
+relative to the output head. An autoregressive model answers with a softmax over
+logits $z=hW$, and the gradient of any loss defined on the logits,
+$\delta=\partial L/\partial z$ ($p-e_y$ for cross-entropy), is a by-product of that
+softmax. Two rank-$r$ adapters can sit on either side of $W$: a residual socket
+\eqref{eq:res} and a vocabulary-side socket \eqref{eq:voc}. At equal rank the
+vocabulary form is the larger family of head corrections, while the residual form
+can move the hidden state the head sees (\S\ref{sec:sockets}); their prices differ
+by a whole head. The vocabulary socket's gradient is exact from $\delta$ alone,
+$Tr(3V+2d)$ multiply-adds, $3r/d$ of one head pass ($3.2\%$ at $d=768$, $r=8$),
+with no read of $W$ in the backward direction. The residual socket needs
+$\delta W^\top$, one more sweep of the head (Proposition~\ref{prop:cost}): in our C
+kernel $5.945$\,s against $0.007$\,s for the vocabulary segment and $1.430$\,s for
+one head pass (\S\ref{sec:cost}).
+
+The asymmetry matters most where forward-only estimation is weakest: at $d=4096$ a
+32-probe estimator holds a parameter-space cosine of
+\nzoparsynfourzeroninesixkthreetwo{} on its \nlawsynfourzeroninesixkthreetwo{} law
+where the vocabulary side is exact at every width, and the best inference-free
+probe is still $0.44$ short (Table~\ref{tab:wall}).
+
+A price list is useful only if the variable it prices changes outcomes, and three
+findings say this one does. First, the cheap placement goes most of the way: on the
+frozen 82M model the readout takes held-out cross-entropy on a code stream from
+\ncodenoadapt{} to \nhaloLrzerozerozerofive, and on frozen 0.36--1.5B models it
+recovers \nohaloshareread--\nhaloshareread\% of full-backprop LoRA's gain at
+$+$\nmemPeakLo--$+$\nmemPeakHi\,MB of peak against LoRA's
+$+$\nloraPeakLo--$+$\nloraPeakHi\,MB. Second, what it cannot reach has a fixed
+price: at 82M one block of backward ($0.91$ GFLOP, $17\%$ of the forward pass plus
+head) takes the residual write to \ncodewritex, $0.27$ nats beyond the same write
+fed the free tap error (\ncodewrite), and after the same L-BFGS polish of both
+sockets the readout ($r{=}8$) and the write are still \nlbfPolMargin{} nats apart
+--- the gap is the function class, not the optimiser (Table~\ref{tab:lbfgs}).
+Third, parameter count does not order the
+two: at 494M the readout wins with \nrevparamratio\,$\times$ the write's parameters
+(\ncbhalo{} against \ncbwritex), at 1.5B the write wins with a fiftieth of the
+readout's (\nowritex{} against \nohalo), and on a near-uniform Markov stream the
+readout wins by $1.3$ nats. The two placements cross; they do not rank.
+
+Placement also decides two things a deployment meets. With a tied head,
+$W=E^\top$, the vocabulary socket leaves the token embeddings exactly as they were
+(\ntyingDE{} in Frobenius norm after \ntyingN{} runs) where a correction applied
+through the tie would move them by \ntyingRel\% of $\|E\|_F$
+(\S\ref{sec:sockets}). And the two placements do not add: trained together they end
+at \nixboth{} against \nixwonly{} for the write alone, and a freezing control
+returns the readout's \nschwtHmarg{} nats, so the cause is co-adaptation on a moving
+target rather than a starved credit (\S\ref{sec:interference}).
+
+We report where the cheap placement loses. At matched wall clock LoRA reaches a
+lower loss in all three models we ran: per-step overhead, not the adapter's
+$1.5\%$ of arithmetic, sets the pace (\ncbhaloms{} against
+\ncblorams\,ms per step, not the $200\times$ the cost model suggests), on the
+readout's own \nizeroHsec\,s budget at 494M LoRA reaches \ncbisoce{} against
+\ncbhalo, and on 362M at equal wall clock by \nlcSmolLoraGap{} nats
+(\S\ref{app:longctx}). Four bits keep the socket alive at a step cosine of
+\nqfourqfourwucos; a second pass recovers all but $0.04$ nats (\S\ref{sec:bits}).
+Every measurement is a prefill.
+
+We claim no new adaptation mechanism. (i) We identify the placement of a rank-$r$
+adapter relative to the output head as a design variable with an exact price,
+$\delta$ and $Tr(3V+2d)$ multiply-adds on one side and $\delta W^\top$ plus a head
+sweep on the other, in arithmetic and in a kernel (\S\ref{sec:sockets},
+\S\ref{sec:cost}). (ii) We show that it changes outcomes across frozen models of
+82M--1.5B and four streams, including where each placement wins, where ordering by
+parameter count fails, and what two cheaper routes to the write's credit buy
+(\S\ref{sec:wall}--\S\ref{sec:limits}, \S\ref{sec:cheap}). (iii) We trace the
+failed combination to co-adaptation on a shared target, not to a degraded gradient
+in either socket (\S\ref{sec:interference}).
+
+The result is a choice stated as prices rather than a winner. When memory or batch
+is the budget and the answer, not the representation, must change, the vocabulary
+side is the cheaper object; when the representation must move, one block of
+backward is worth paying; when time is the budget at these sizes, LoRA is the
+better use of it. Where the placements cross we do not yet have a rule; we have the
+two prices.
+
+\section{Two sockets on one function class}\label{sec:sockets}
+
+\subsection{Formulation}
+Write $h\in\mathbb{R}^{T\times d}$ for the residual stream at a tap, $W\in
+\mathbb{R}^{d\times V}$ for the output head, and $z=hW$ for the logits. Two
+rank-$r$ adapters can sit on either side of $W$:
+\begin{align}
+&\text{residual:}\quad z=(h+(hA)B)W = h\,(W + A(BW)),\label{eq:res}\\
+&\text{vocabulary:}\quad z=hW+(hA)C = h\,(W + AC),\label{eq:voc}
+\end{align}
+with $A\in\mathbb{R}^{d\times r}$ and $B\in\mathbb{R}^{r\times d}$ or
+$C\in\mathbb{R}^{r\times V}$.
+Both modify the head by $AM$ with $\rank(AM)\le r$; the residual form constrains
+$M=BW$ to the row space of $W$, the vocabulary form leaves $M=C$ free, so at equal
+$r$ the vocabulary side is the larger family of \emph{head} corrections. What the
+residual form adds is a perturbation of the hidden state the head sees, and once a
+socket sits below the tap that effect passes through every block above it. $B=0$
+(respectively $C=0$) leaves the served answer identical to the pretrained one.
+
+\textbf{What weight tying changes.} When the head is the transpose of the input
+embedding, $W=E^\top$, one matrix serves both the token-to-vector map and the
+answer: a correction applied to $W$ itself moves the input representation of every
+token as well as the logits. The vocabulary-side adapter adds $AC$ on the output
+path only, so with tying the served logits are corrected and the token vectors stay
+as they were. After \ntyingN{} runs the served token-vector matrix differs from the
+frozen one by \ntyingDE{} in Frobenius norm ($\|E\|_F=\ntyingEnorm$), while the
+correction the adapter learned has the magnitude to move it by \ntyingRel\% of
+$\|E\|_F$ if applied through the tie. Neither socket here updates $W$, so the measurement bounds what a
+tied deployment faces rather than ordering the placements, and it says nothing
+about an embedding-side adapter placed below the tie.
+
+\subsection{The price of an exact gradient}
+
+\begin{proposition}\label{prop:cost}
+Let $L$ be any loss that is a function of the logits $z$ only (next-token
+cross-entropy, entropy, self-distillation; a scalar bandit reward is not one). For
+\eqref{eq:voc}, with $z_{\text{ad}}=uC$ the adapter's logit term, the gradient with
+respect to $(A,C)$ is exact and computable from $\delta=\partial L/\partial z$ in
+$Tr(2V+d)$ multiply-adds, with no access to $W$ in the backward direction:
+$g_C=u^\top\delta$ ($TrV$), the intermediate $\delta C^\top$ ($TrV$) and
+$g_A=h^\top(\delta C^\top)$ ($Trd$). Its forward contribution is $Tr(V+d)$: $u=hA$
+($Trd$) and $z_{\text{ad}}=uC$ ($TrV$). For \eqref{eq:res} the exact gradient
+requires $\delta W^\top$, i.e.\ $TVd$ multiply-adds ($2TVd$ FLOPs), one further
+sweep of the head.
+\end{proposition}
+The proof is two lines of the chain rule (Appendix~\ref{app:proof}). The
+consequence is a ratio. The adapter's whole work is $Tr(3V+2d)$ multiply-adds,
+against $TdV$ multiply-adds in one head pass ($2TdV$ FLOPs): the forward part
+is $r/d$ of the pass and the backward part $2r/d$, so
+$r(3V+2d)/(dV)\approx 3r/d$ --- $3.2\%$ of a head pass at $d=768$, $r=8$, and
+$0.6\%$ at
+$d=4096$ --- while the residual gradient costs $100\%$ because $\delta W^\top$
+touches every element of $W$ once. A zeroth-order estimate over the $P=2dr$
+parameters of the residual socket costs $k(2dV+4TV)$ FLOPs, $2.7$ GFLOP at
+$k=32$ --- half of the whole $5.19$ GFLOP prefill --- with direction cosine
+$(1+(P-1)/k)^{-1/2}$ against the exact gradient
+(Appendix~\ref{app:zo}); it is
+the standard two-point estimator \citep{malladi} and its low-rank variants
+\citep{yang,gao}.
+
+\textbf{What ``exact'' covers.} Proposition~\ref{prop:cost} says the gradient
+with respect to this adapter's parameters is exact, not that the adapter
+substitutes for backpropagation through the backbone: no frozen parameter receives
+a gradient and the correction is confined to a rank-$r$ subspace of the head.
+Where the representation itself must change, \S\ref{sec:depth} is the honest
+answer. The saving comes from where the parameter sits: pushing $\delta$ through
+$W$ is the head again, while forward-only schemes estimate inside a head pass
+already in flight \citep{malladi,gao}.
+
+\section{Setup}\label{sec:setup}
+
+\textbf{Backbone.} Frozen \texttt{distilgpt2} (82M parameters, 6 blocks, $d=768$,
+$V=50257$), read out of its ONNX graph and re-implemented in numpy; the forward pass
+was checked elementwise against onnxruntime's logits. The head is tied: the graph
+carries 111 initialisers and none is a head, and its logits equal $hE^\top$ to
+$3.8\times10^{-5}$. The per-block backward used for the write's credit was verified
+against directional finite differences to $10^{-4}$.
+
+\textbf{Requests.} A request is a 32-token window with 23 predictions (positions
+8--30 predict 9--31). 300 training windows and 30 held-out windows per stream; a
+request is a prefill, and single-token decode is out of scope.
+
+\textbf{Streams.} The code stream is five CPython standard-library modules
+(argparse, difflib, json/encoder, random, textwrap); two further streams appear
+in \S\ref{sec:limits} and \S\ref{sec:cheap} (\emph{Wealth of Nations}, a 512-token Markov chain);
+base erosion is measured on \emph{Pride and Prejudice} (24 windows,
+\ncodenoadaptood{} before adaptation).
+
+\textbf{Arms and training.} One step per request, Adam with $\beta=(0.9,0.999)$,
+learning rate $5\cdot10^{-3}$ unless stated; three seeds (0, 1, 2) for every
+number unless marked single-seed, with mean $\pm$ sample standard deviation over
+seeds. Every arm of a comparison shares one learning rate and one
+data order, except where stated (the exact residual socket of
+\S\ref{sec:wall}).
+
+\textbf{Harness.} All 82M work is numpy on one node, with no GPU. BLAS reduction
+order moves fp32 arms by under $0.01$ nats and 4-bit arms by up to $0.05$, which a
+threshold quantiser amplifies: the same 4-bit configuration at two thread counts
+gives \nqfourqfourwce{} and \nqfourqfourwalt{} (\nqfourqfourwaltdiff{} apart). The
+$r{=}4$ readout-alone arm appears in four runs of this tap --- \ncodeheadreight{}
+and \ncodeheadrfour{} from two initialisation draws on the code stream,
+\nixhonly{} in the interference experiment and \nreadHeadfour{} in the multi-depth
+table --- a spread of $0.08$ nats that any single-draw comparison has to survive
+(Tables~\ref{tab:write}, \ref{tab:sched}, \ref{tab:reads}).
+Every number comes from a file under \texttt{results/}.
+
+\section{The width wall disappears for the vocabulary side}\label{sec:wall}
+
+\subsection{Synthetic problem}
+A planted rank-$r$ shift $A^\star B^\star W$ is applied to a random head at width
+$d$; the exact residual gradient is the oracle and each estimator is scored by the
+cosine of the logit-space update it produces on held-out tokens
+(Table~\ref{tab:wall}, Figure~\ref{fig:cos}).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Zeroth-order direction cosine at $T=16$, $r=8$, $k=32$ probes, three
+seeds (mean $\pm$ sample s.d.), against the variance law
+$(1+(P-1)/k)^{-1/2}$. Two spaces are reported separately and are not
+interchangeable: the parameter-space cosine is what the law predicts, the
+logit-space cosine is what a user of the update would see, and it is a noisier
+quantity by an order of magnitude. ``span'' is the activation-span estimator; the
+last column is \eqref{eq:voc}.}
+\label{tab:wall}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+$d$ & law & ZO, param. & ZO, logit & span ZO & vocabulary \\
+\midrule
+896 & \nlawsyneightninesixkthreetwo & \nzoparsyneightninesixkthreetwo$\pm$\nzoparsdeightninesixkthreetwo & \nzosyneightninesixkthreetwo$\pm$\nzolosdeightninesixkthreetwo & \nspansyneightninesixkthreetwo & \nhalosyneightninesixkthreetwo \\
+2048 & \nlawsyntwozerofoureightkthreetwo & \nzoparsyntwozerofoureightkthreetwo$\pm$\nzoparsdtwozerofoureightkthreetwo & \nzosyntwozerofoureightkthreetwo$\pm$\nzolosdtwozerofoureightkthreetwo & \nspansyntwozerofoureightkthreetwo & \nhalosyntwozerofoureightkthreetwo \\
+4096 & \nlawsynfourzeroninesixkthreetwo & \nzoparsynfourzeroninesixkthreetwo$\pm$\nzoparsdfourzeroninesixkthreetwo & \nzosynfourzeroninesixkthreetwo$\pm$\nzolosdfourzeroninesixkthreetwo & \nspansynfourzeroninesixkthreetwo & \nhalosynfourzeroninesixkthreetwo \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.46\columnwidth]{figures/cos_vs_d.pdf}
+\caption{Table~\ref{tab:wall} as a function of width, in both spaces: the
+parameter-space zeroth-order cosine (filled) falls as $d^{-1/2}$ and follows the
+law; the logit-space cosine of the same runs (hollow) carries the seed spread of
+Table~\ref{tab:wall} and is not a stable function of $d$ at three seeds. The
+vocabulary-side gradient does not depend on $d$.}
+\label{fig:cos}
+\end{figure}
+
+The parameter-space cosine is \nzoparsyneightninesixkthreetwo{} at $d=896$,
+\nzoparsyntwozerofoureightkthreetwo{} at $2048$ and
+\nzoparsynfourzeroninesixkthreetwo{} at $4096$, and it tracks the law
+(\nlawsyneightninesixkthreetwo, \nlawsyntwozerofoureightkthreetwo,
+\nlawsynfourzeroninesixkthreetwo) to within its seed spread at every width; at
+$k=8$ the law gives \nlawsynfourzeroninesixkeight{} and the measurement
+\nzosynfourzeroninesixkeight. The logit-space cosine is a different number and a
+much noisier one: \nzosyneightninesixkthreetwo$\pm$\nzolosdeightninesixkthreetwo,
+\nzosyntwozerofoureightkthreetwo$\pm$\nzolosdtwozerofoureightkthreetwo{} and
+\nzosynfourzeroninesixkthreetwo$\pm$\nzolosdfourzeroninesixkthreetwo. At $d=2048$
+its mean is twice the law while the law is \nzoloscope$\times$ its spread, and at
+$d=896$ one seed is negative; the parameter-space estimate sits on the law in the
+same runs, and the reason is finite sample: with $V=4000$ logits a few large
+coordinates of $g$ dominate each seed, so a seed mean of a ratio is not the ratio
+of the means. We quote the parameter-space number when the law is the subject, and
+the logit-space one only with its spread. The vocabulary side is
+\nhalosynfourzeroninesixkthreetwo{} at every width: the gradient is the exact one,
+and the number is the floating-point cosine of a vector with itself. The
+activation-span probe, which exploits the fact that the $A$-half of the gradient
+lies in the row space of the cached activations, reaches
+\nspansynfourzeroninesixkthreetwo{} at $d=4096$ and is the best an
+inference-free estimator does here; it is still $0.44$ away.
+
+\subsection{On the real model}
+With the vocabulary-side socket at the tap ($r=8$, full $d=768$, rate
+$5\cdot10^{-3}$), held-out cross-entropy on the code stream goes from
+\ncodenoadapt{} to \nhaloLrzerozerozerofive$\pm$\nhaloLrzerozerozerofivesd{} over
+three seeds. Rank is a weak lever: $r=16$ gives \nhaloRonesix$\pm$\nhaloRonesixSd{}
+and $r=4$ gives \nhaloRfour$\pm$\nhaloRfourSd, both within one seed s.d. of the
+rank-8 mean (and the same $r=4$ arm on another initialisation draw gives
+\ncodeheadrfour, Table~\ref{tab:write}, so the rank lever sits inside draw noise).
+The exact residual socket at the same tap ($z=(h+(hA)B)W$, rate
+$2\cdot10^{-3}$) reaches \nresidExact$\pm$\nresidExactSd{} --- a slightly better
+answer at $100\%$ of the head's arithmetic instead of $3\%$; it is not
+Table~\ref{tab:write}'s block-5 write, which pays one block of backward. This is
+the one arm in the paper that runs at a rate of its own: at $10^{-2}$ the same
+socket reaches $3.27$ (Appendix~\ref{app:neg}), so its \nresidExact{} sits inside a
+wide rate dependence and we do not read it as an ordering of the two sockets.
+
+\textbf{Is it the protocol?} The head-only problem is convex in the logits once
+the feature map is fixed --- convex in $C$ at fixed $A$, but bilinear and not
+convex in $(A,C)$ jointly, which is what the cold starts of
+Table~\ref{tab:lbfgs} show --- so a quasi-Newton solve from the online solution
+prices the protocol: L-BFGS takes the readout from \nlbfOnlineDev{} to
+\nlbfPolDev$\pm$\nlbfPolDevSd{} (\nlbfPolGain, Table~\ref{tab:lbfgs}) and the
+same solver takes the write from \nwlbfOnlineDev{} to \nwlbfPolDev$\pm$\nwlbfPolSd
+(\nwlbfGain). The distance between the placements moves from \nlbfGapOnline{} to
+\nlbfPolMargin, closing \nlbfGapClosedPct\% (\nlbfGapClosed{} nats), so \nlbfPolMargin{}
+nats of the readout's shortfall are the function class --- and not for want of
+solver on the write side, whose pass costs \nwbfgsPassRatio$\times$ the readout's
+and took \nwbfgsMinutes{} minutes against \nrbfgsMinutesLo--\nrbfgsMinutesHi. The polished arms report the best held-out value of their run rather than the last
+iterate, a selection that favours them, so the surviving gap is conservative.
+What else fits
+beside the head is in Table~\ref{tab:head}: an output bias of \nhcBiasParam{}
+values (\nhcBiasDev), a full-rank head at a tenth of the socket's step size
+(\nhcProbeDev$\pm$\nhcProbeSd{} for the last $0.08$ nats at
+\nhcProbeRatio$\times$ the parameters), and a head LoRA through $W$, which returns
+the socket's logits to \nhcLogitGapNum$\times10^{-3}$ at \nhcLoraMs\,ms. That row is
+not a rival method but the socket's function computed through $W$ under the 82M
+conditions of Table~\ref{tab:cond}: the rows differ by the $d\times V$ matrix
+(\nhcDWMB\,MB fp32) that the through-$W$ form writes every step, and it is not
+Table~\ref{tab:mem}'s in-block LoRA, which backpropagates through all 28 blocks.
+
+\section{Depth: reading costs a fraction, writing costs one block}\label{sec:depth}
+
+\subsection{What a cheap credit signal would have to look like}
+A socket writing into the residual stream at block 5 needs
+$e_5=\partial L/\partial h_5$. The free candidate is the tap error
+$e_6=\delta W^\top$, exact one layer up and free if the head sweep is fused into
+the answer's tiles; Table~\ref{tab:align} measures its cosine against the true
+$e_\ell$ on six requests. Two numbers matter: the error is not low-rank (the span
+of the layer's 32 strongest activation directions holds $29$--$38\%$ of it as a
+direction and $8$--$14\%$ of its energy), and the identity path is usable one
+block down ($0.59$ at $h_5$, from $0.90$ at $h_6$) and collapses below.
+
+\subsection{What the write buys, and what it costs}
+Table~\ref{tab:write} fixes the parameters, the credit and the result of one
+socket at $h_5$ on the code stream.
+
+\begin{table}[t]
+\centering\small
+\caption{One socket at $h_5$, 300 requests, three seeds, code stream.}
+\label{tab:write}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+arm & params & credit & bwd & held-out CE \\
+\midrule
+no adaptation & -- & -- & 0 & \ncodenoadapt \\
+readout $r{=}4$ & 204\,100 & $\delta$ & 0 & \ncodeheadrfour \\
+write, free $r{=}8$ & 12\,288 & $e_6$ & 0 & \ncodewrite \\
+write, exact $r{=}8$ & 12\,288 & $e_5$ & 1 blk & \textbf{\ncodewritex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ordering is the paper's second result. The readout is free and gets three
+quarters of the way; the write with the free credit is no better than the readout
+(\ncodewrite{} against \ncodeheadrfour, inside the seed spread) even though it owns
+$17\times$ fewer parameters; the write with one block of backward goes a further
+$0.27$ nats to \ncodewritex. The free credit is not merely noisy --- it points at
+the wrong thing, as Table~\ref{tab:align} shows. The price of that block is
+$+1$ block backward $\approx 2\times$ one block forward $=0.91$ GFLOP, $17\%$ of
+the full forward-plus-head ($5.19$ GFLOP), plus $28$\,MB of block weights read once
+more.
+
+\subsection{Reading at several depths costs nothing extra and buys nothing}
+A vocabulary-side readout can be attached at every depth at no extra cost, since
+each is additive in $z$, and it does not help (Table~\ref{tab:reads}): every arm
+is inside the seed spread of the head-only arm (\nreadHeadfour$\pm$\nreadHeadfoursd),
+and the largest set, six times the parameters, is no better than the smallest
+(\nreadHeadtwofour$\pm$\nreadHeadtwofoursd), while the single mid-depth readout of
+the same table is the worst of the five (\nreadHthree$\pm$\nreadHthreesd).
+
+
+\subsection{Two depths}\label{sec:twodepth}
+A second write at $h_4$ is where an earlier run of this experiment went wrong: it
+diverged (CE $12$--$19$) and the cause was left open. It was two defects in our own
+credit --- a Jacobian term that fed the socket back into itself, and an index swap
+that gave each socket the other's direction (Appendix~\ref{app:twodepth}). With
+exact credit the two-depth write trains at every rate we tried, and a $0.05\times$
+trunk step on the deeper socket, the Split-FG idea, reaches
+\ndtwookrzerozerofive$\pm$\ndtwookrzerozerofivesd{} against \nqfourfpthreetwoce{}
+for one depth: $0.016$ nats, inside one standard error. The ratio was chosen on
+seeds 0--2, so on those seeds it is a selection; the sweep was re-run whole on
+seeds 3--5, never used for the choice, where the selected ratio is again the best
+of the four (\nValOkRzerofive$\pm$\nValOkRzerofivesd{} against \nValOk{} at the
+equal rate), though the equal rate is second on seeds 0--2 and last on seeds 3--5.
+
+\subsection{Cheaper credit for the write}\label{sec:cheap}
+
+Table~\ref{tab:credit} (Appendix~\ref{app:cheap}) keeps the block-5 write's
+parameters, data order and draw fixed and changes only where its credit comes from
+(one protocol, so its exact row is \nfwExact{} rather than Table~\ref{tab:write}'s
+row). Part of the free credit's \nmdGapCode{}-nat deficit is step size --- $36\%$ of
+it at $10^{-2}$, where the free credit reaches \nfwHot, and $89\%$ with twice the
+requests (\nfwHotLong) --- and the rest is
+direction, and it lives in one branch: adding the MLP's transpose to $e_6$ raises
+its cosine with the true $e_5$ from \ndgId{} to \ndgMlp{} where the whole
+attention transpose reaches \ndgAtt{}, and the MLP-only credit then trains like the
+exact one (\nfwMlp{} against \nfwExact) for \nwlMlpShare\% of a block's backward
+time. That route is exact for one adapter in one branch: the transpose is the
+$h_5$-side one defined inside block 6, applied to its own error, where
+\citet{patil} approximate a block's weights from an error carried down the layers. On \emph{Wealth of Nations} it closes \nmdMlpShare\% of the free-to-exact gap;
+on a Markov chain with nothing for the block to carry the order reverses and the
+exact credit is worst. We found no one-Jacobian-product shortcut: the socket needs
+the per-position outer product $h_t^{\top}e_t$, and moving it through a JVP agrees
+to a cosine of only \njvCos{}.
+
+Moving the socket removes the block. Written into the residual stream $r_6$ just
+before the final LayerNorm --- $r_6$ is the pre-normalisation stream, not the tap
+$h_6=\mathrm{LN}(r_6)$ --- so that $z=\mathrm{LN}(r_6+(r_6A)B)W$, its exact credit is
+$\mathrm{LN}^{\top}(\delta W^{\top})$ --- the head sweep every residual socket
+pays (Proposition~\ref{prop:cost}) and a \nwlLn\,ms transpose through the
+normalisation --- and it
+reaches \nfwTop{} ($\pm$\nfwTopSd), \nfwTopCold{} at $2\cdot10^{-3}$. The price
+moves to the base stream, which the socket erodes to \nfwTopBase{} against
+\nfwMlpBase{} for the MLP credit, and the rate controls it: at $2\cdot10^{-3}$ the
+base holds \nfwTopColdBase{} for \ntaLrColdDevD{} nats on code, which dominates a
+KL anchor (\ntaKlDevD{} for $\ntaKlBaseD$) and a window gate at a growing step scale
+($\ntaGateBaseD$, i.e.\ worse than no defence).
+
+\section{Four bits: the clamp rule, and what it destroys}\label{sec:bits}
+
+We store the socket $A\in\mathbb{R}^{768\times 8}$, $B\in\mathbb{R}^{8\times768}$
+(12\,288 parameters, 49\,kB fp32, 6\,kB in four bits) in E2M1 --- signed 4-bit,
+one mantissa bit, magnitudes in Appendix~\ref{app:clamp} --- under a per-group
+power-of-two scale and the window clamp of that appendix. Values are kept on the grid
+(quantise-on-write, $B\leftarrow q(B+\Delta)$), not as an fp32 shadow with
+straight-through gradients, which measures 2.324$\pm$0.035 in an intermediate run.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Storing the $h_5$ write socket in four bits (three seeds, code stream).
+``step cos'' is the cosine between each Adam step and the change the store
+applied, ``sat.'' the fraction of stored values outside the window. The
+unapplied fraction of each step (``step error'', \nqfourqfourwure{} for the clamped arm) is in
+the result files and moves with the step cosine.}
+\label{tab:bits}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccc}
+\toprule
+storage & sat.\ (\%) & step cos & held-out CE \\
+\midrule
+fp32 (49\,kB) & -- & -- & \textbf{\nqfourfpthreetwoce{}$\pm$\nqfourfpthreetwosd} \\
+E2M1, clamp (6\,kB) & \nqfourqfourwsat & \nqfourqfourwucos & \nqfourqfourwce{}$\pm$\nqfourqfourwsd \\
+$G{=}8$ & \nqfourqfourwGeightsat & \nqfourqfourwGeightucos & \nqfourqfourwGeightce \\
+E2M1, clamp, EF & \nqfourqfourwefsat & \nqfourqfourwefucos & \nqfourqfourwefce \\
+no clamp & \nqfourqfourwnoclampsat & \nqfourqfourwnoclampucos & \nqfourqfourwnoclampce \\
+no clamp, EF & \nqfourqfourwefncsat & $\nqfourqfourwefncucos$ & \nqfourqfourwefncce \\
+E4M3 (12\,kB) & -- & \nqfourefourmthreebothucos & \nqfourefourmthreebothce \\
+2 passes & \nqfourqfourwtwoepsat & \nqfourqfourwtwoepucos & \textbf{\nqfourqfourwtwoepce{}$\pm$\nqfourqfourwtwoepsd} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The clamp is a survival condition.} Without it, \nqfourqfourwnoclampsat\%
+of the stored values sit outside the window; with error feedback on top the
+residual accumulates until \nqfourqfourwefncsat\% do and the socket is dead (CE
+\nqfourqfourwefncce, the frozen model's \ncodenoadapt). The clamp does not hold
+saturation at zero --- it leaves $7.8\%$ (362M) and $13.9\%$ (494M) outside the
+window on the GPU arms (Appendix~\ref{app:longctx}) --- but at this scale it
+decides whether the socket lives: without it the feedback-free arm trains to
+\nqfourqfourwnoclampce{} with four times the spread.
+
+\textbf{Four bits cost the direction of the step.} A per-group power-of-two
+scale with a held value is a coarse grid at the scale of small updates: the stored
+socket applies each Adam step at a cosine of \nqfourqfourwucos{} with a magnitude
+error of \nqfourqfourwure, so most of each step is discarded or replaced by a jump
+to the next grid point. Failing to fit in 300 requests is a statement about the
+grid, not the rank: $r=16$ does not help (\nqfourqfourwronesixce), an oracle
+per-use scale a little (\nqfourqfourwstepce), a smaller group $G{=}8$ a little more
+(\nqfourqfourwGeightce) at the price of one scale per eight values rather than per
+row, and still short of the oracle.
+
+\textbf{What recovers the gap: more steps, or more bits.} Two passes over the same
+300 requests bring four bits to \nqfourqfourwtwoepce$\pm$\nqfourqfourwtwoepsd,
+$0.04$ nats above fp32: the lost part of each step is a zero-mean function of the
+step, and averaging two restores the direction. An 8-bit E4M3 float, at a step
+cosine of \nqfourefourmthreebothucos, reaches \nqfourefourmthreebothce{} in one
+pass, and the step cosine orders the arms of Table~\ref{tab:bits} only loosely:
+the two-pass arm has a cosine of \nqfourqfourwtwoepucos{} and the best four-bit
+loss, while the unclamped arm's \nqfourqfourwnoclampucos{} sits beside the clamped
+arm's \nqfourqfourwucos{} with $0.34$ nats between their losses. More rank at the
+same bits does not recover the direction either (\nqfourqfourwronesixce{} at
+$r{=}16$, 12\,kB); a second pass buys a second draw of the same rounding.
+
+This is an accuracy result, not a hardware result: no E2M1 kernel, no device
+timing, no device energy, so a 4-bit path that is not faster on the target is a
+net loss. What the store establishes is bookkeeping: one step touches 12,288
+roundings against 36,864 fp32 reads and writes for the parameter and its two
+moments, and the cosine, not the byte count, is what predicts the loss.
+
+\section{Why the pair fails: interference, measured}\label{sec:interference}
+
+Readout and write together should be the best of both: one corrects the logits,
+the other the stream that feeds them. On this stream it is worse than the write
+alone. Trained with the same rate and request order the pair ends at
+\nixboth{}$\pm$\nixbothsd{} against \nixwonly{}$\pm$\nixwonlysd{} for the write and
+\nixhonly{}$\pm$\nixhonlysd{} for the readout; separating the rates does not repair
+it (\nbotheq{} at $1.0\times$, \nbothhzerofive{} at $0.5\times$,
+\nbothhzerotwo{} at $0.2\times$). Scoring only the pair's write half gives
+\nixpairwrite{}$\pm$\nixpairwritesd, which is $0.015$ nats \emph{better} than the
+pair actually is, and its readout half is worse still (\nixpairread{} against
+\nixhonly{} alone).
+
+\subsection{The hypothesis we could not confirm}
+The obvious explanation is that the head socket absorbs the residual before the
+write sees it: the readout reduces the loss at the tap, so the error the write is
+handed is smaller and less well aimed. We measured it three ways over three seeds,
+at the same request and the same step (Figure~\ref{fig:ix}).
+
+\emph{(a) The credit at identical parameters.} In the pair's own state we computed
+the write's credit with and without the readout's logit term in $\delta$, at one
+parameter setting. The error
+direction moves by a cosine of \nixearlycfcosEfive{} in the first 50 requests,
+\nixmidcfcosEfive{} through 101--200 and \nixlatecfcosEfive{} through 251--300, and
+the write's gradient by \nixearlycfcosG, \nixmidcfcosG{} and \nixlatecfcosG.
+\emph{(b) The magnitude.} The error's norm in the pair is \nixearlyefiveratio,
+\nixmidefiveratio{} and \nixlateefiveratio{} times the write-alone arm's, so nothing
+is systematically absorbed. \emph{(c) Where the readout could absorb anyway.} It
+spans $r=4$ of $V=50257$ directions and the share of $\|\delta\|^2$ inside that
+span is \nixearlydeltaC--\nixmiddeltaC\%: a four-dimensional correction cannot
+carry the error, and the write's aligned SNR drifts to \nixlatesnr.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.54\columnwidth]{figures/interference.pdf}
+\caption{The pair against the write-alone arm at the same request. Solid: two
+trajectories from one initialisation. Dashed: the same comparison with the
+readout's logit term removed at identical parameters. If the readout starved the
+write's credit the dashed curves would fall; they do not.}
+\label{fig:ix}
+\end{figure}
+
+\subsection{A causal control: stop the target, keep the credit}
+If the cause is co-adaptation --- the readout fitting a tap the write keeps moving
+--- then freezing one side should give the readout its gain back with the credit
+unchanged; Table~\ref{tab:sched} in Appendix~\ref{app:sched} runs exactly that.
+
+
+Every row is one pass over the same 300 requests in the same order, so the rows
+differ only in how the budget is spent: 600 socket-updates in 300 steps for the
+pair, 300 for a $150/150$ freeze. Paired over seeds,
+the simultaneous pair is worse
+than the write alone by \nixpairDif$\pm$\nixpairDifSd{} nats (\nixpairDifN{} of
+3 seeds positive); freezing the write at 150 turns that into
+$\nschWfreezeReadDif\pm\nschWfreezeReadDifSd{}$ ($\nschWfreezeReadDifN$ of 3
+negative), and putting the readout first at 150 gives
+$\nschReadfreezeWriteDif\pm\nschReadfreezeWriteDifSd{}$: the pair beats
+readout-alone. Both freeze rows are measured against a write with the same 150
+steps (\nschwonlyonefifty).
+
+With the target frozen the readout's gain returns: \nschwtHmarg{} nats when the
+write stops at 150 and \nschwfmarg{} at 200, against $\nschbothmarg$ when both
+train for all 300 steps --- the sign flips, not the size --- and the reverse order
+is $0.52$ nats better than readout-alone at the same 150 steps, although its own
+write half (\nschHtwwrite) is $0.12$ worse than a write trained alone for 150. That
+gain is what the readout can do at
+all (\nschhonlyonefifty{} alone at 150, \nixhonly{} at 300), so the pair loses the
+readout's whole contribution. The write is harmed in the joint phase but not by a
+frozen readout: in the write-200-then-freeze run its own score is \nschwfwrite{}
+against \nschwonlytwohundred{} for the same number of write steps alone, so it pays
+$0.13$ nats for having trained beside the readout while the readout pays
+everything. The interference is symmetric in kind and asymmetric in size: a
+property of simultaneous optimisation on this budget, not of the gradient either
+socket receives.
+
+\section{Scale: three models on one GPU}\label{sec:scale}
+
+The same ladder, in torch on a single T4, on \texttt{\mbox{Qwen2.5-0.5B}} (494M,
+$d=896$, $V=151936$), \texttt{Qwen2.5-1.5B} (1.54B parameters, $d=1536$) and
+\texttt{SmolLM2-360M} (362M, $d=960$, $V=49152$): 300 steps of four 128-token
+windows, three seeds, $r=8$, rate fixed per model on a 60-step pilot, dev 40
+held-out wikitext windows plus 40 CPython windows as a transfer probe. Every row
+of Table~\ref{tab:scale} is that online protocol --- 300 Adam steps, no
+quasi-Newton polishing --- so the GPU rows share the protocol of
+\S\ref{sec:interference} and none is comparable in absolute value with an 82M
+number (dev sets: Table~\ref{tab:cond}).
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Three models, three seeds, held-out wikitext cross-entropy (nats/token).
+Adapter parameters in the same column order: readout 1.22M / 1.23M / 401k, write
+14k / 25k / 15k, LoRA 4.4M / 9.2M / 4.3M.}
+\label{tab:scale}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccc}
+\toprule
+arm & 494M & 1.5B & 362M \\
+\midrule
+frozen & \ncbnoadapt & \nonoadapt & \nsnoadapt \\
+LoRA, full backprop & \ncblora & \nolora & \nslora \\
+vocabulary readout & \ncbhalo & \nohalo & \nshalo \\
+write, exact (1 block) & \ncbwritex & \nowritex & \nswritex \\
+readout + write & \ncbbothx & \nobothx & -- \\
+4-bit write, clamp & \ncbqfourw & \noqfourw & \nsqfourw \\
+4-bit, no clamp & \ncbqfourwnc & \noqfourwnc & \nsqfourwnc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+LoRA, which backpropagates through every block, is first in all three models and
+the gap does not narrow with size: $-0.36$, $-0.40$ and $-0.44$ nats below frozen.
+The free gradient recovers \nhaloshareread, \nohaloshareread{} and
+\nshaloshareread\% of that gain at $20$--$44\%$ of LoRA's wall clock and with
+$3.6$--$11\times$ fewer adapter parameters.
+
+Second place is not stable across the three models. At 494M the readout
+(\ncbhalo$\pm$\ncbhalosd) is \nrevzero{} nats \emph{better} than the exact write
+(\ncbwritex$\pm$\ncbwritexsd), the reverse of the 82M result; at 1.5B and 362M the
+write is ahead by \nrevone{} and \nrevsmol. At $V=151936$ the readout carries
+$rV=1.2$M parameters, \nrevparamratio\,$\times$ the write's 14k, so parameter count
+does not order the two arms either. That ordering is also recipe-dependent: under
+the clip$+$warm-up recipe of the depth sweep, the socket below the final LayerNorm
+reads \ndkTop{} against the readout's \ndkRead{} at 494M (Table~\ref{tab:depthk}),
+so ``the readout wins at 494M'' holds for this ladder's recipe only. What the 82M stream measured --- the write
+$0.29$ ahead of the $r{=}4$ readout --- is a property of that model and tap; what
+survives three models is the ranking of the free gradient against the backpropagated
+one.
+
+\textbf{A crossing, and what it is not.} The readout's adapter is $rV$ and does
+not grow with the trunk: at 494M that $1.2$M buys a better answer than the write's
+\ncbwriteparam{} parameters, at 1.5B less than the write's \nowritexparam, so with
+the memory figures and the Markov stream the picture is a crossing, not a ranking.
+
+The four-bit store is harsher at scale than at 82M. Without the clamp the socket
+saturates and lands on frozen (\noqfourwnc{} against \nonoadapt{} at 1.5B), where at
+82M the same arm still trains (\nqfourqfourwnoclampce{}); with the clamp the same
+socket at its own step size gains $0.13$ nats at 494M and $0.16$ at 1.5B. It is
+also the arm most sensitive to the step size: at 362M the rate chosen on a 60-step
+pilot (\mbox{$3\cdot10^{-3}$}) oscillates at 300 steps in every seed and ends
+\nsqfourwdelta{} nats \emph{above} frozen, because a
+coarse grid and an over-large step compound --- a failure of the pilot protocol
+(at $10^{-3}$ the same store lands \nlcSmolQfourGain{} nats below frozen,
+Appendix~\ref{app:longctx}) --- and not the unclamped arm's failure, which
+saturates to frozen; at the 494M rate ($10^{-2}$) the clamped arm diverges on
+all three seeds (\ncbqfourlrlo--\ncbqfourlrhi).
+
+\textbf{At equal wall clock, LoRA wins.} Our cost model says the readout adds
+$1.5\%$ of a step's FLOPs at 82M, and $2.7\%$ of one head pass at 494M; measurement
+says \ncbhaloms{} against \ncblorams{} ms per step
+($3.4\times$, not the $200\times$ that the two arms' FLOP ratio would imply),
+because per-step overhead sets the pace at this
+size. When time is the budget the ordering reverses: on the readout's own
+\nizeroHsec\,s budget for 300 steps at 494M, LoRA completes \nizeroLsteps{} steps
+and reaches \nizeroLce{}$\pm$\nizeroLcesd, the same loss it already has at $30$\,s
+(\ncblora). At 1.5B, LoRA given \nioneHsec\,s completes \nioneLsteps{} steps
+and reaches \nioneLce{} against the readout's \nohalo; at 362M, given the readout's
+\nlcSmolBudgetLo--\nlcSmolBudgetHi\,s, it completes \nlcSmolLoraStepsLo--
+\nlcSmolLoraStepsHi{} steps and reaches \nlcSmolLora{} against \nlcSmolRead (this session's readout; Table~\ref{tab:scale}
+has \nshalo{} for the same arm). Less
+depth does not reverse it either: on a separate 494M run full LoRA beats every $k$
+at equal wall clock, and the socket below the final LayerNorm adds
+$\ndkTopTwoAdd$, $\ndkTopFourAdd$ and $\ndkTopEightAdd$ nats at $k=2,4,8$ --- inside
+the seed spread (Table~\ref{tab:depthk}).
+
+\textbf{What the forward-only peak buys.} Peak memory above frozen is
+$+$\nmemReadoutPeakHalf\,MB at 494M, $+$\nmemReadoutPeak\,MB at 1.5B and
+$+$\nmemReadoutPeakSmol\,MB at 362M, against $+$\nmemLoraPeakHalf,
+$+$\nmemLoraPeak{} and $+$\nmemLoraPeakSmol\,MB for LoRA, whose backward graph
+holds activations; Table~\ref{tab:mem}
+splits the 1.5B training peak at the $4\times128$ step batch of
+Table~\ref{tab:cond}.
+Batch survival is a separate measurement: the boundary sweep runs every arm in one
+process, so its LoRA peak (\noomlopeak\,MB at
+$8\times128=\noomlotokens$ tokens, \noomlopct\% of the card) is a whole-process
+figure carrying the resident model and the arm before it, not Table~\ref{tab:mem}'s
+training peak nor a difference against frozen. There LoRA dies with CUDA OOM at
+2,048 and 4,096 tokens, where the readout peaks at \noomhapeak\,MB. An adapter whose
+peak is a forward pass holds a $\noomratio\times$ larger step batch on the same
+card; gradient accumulation reaches it at $\noomratio\times\noomloms$\,ms
+against the readout's \noomhams\,ms. As one sequence the same boundary appears: at
+batch 1 the readout completes \nlcStepsFour{} steps of 4,096 tokens at
+\nlcPeakReadFour\,MB (\nlcPctReadFour\% of the card) where LoRA stops with CUDA OOM,
+and a 2,048-token sequence needs \nlcPeakLoraTwo\,MB against \nlcPeakReadTwo{}
+(Table~\ref{tab:longctx}) --- bytes read, not clock.
+
+\section{Cost: the adapter segment and the whole pass}\label{sec:cost}
+
+
+
+Table~\ref{tab:cost} (Appendix~\ref{app:cost}) keeps three quantities apart: what
+the adapter adds forward, what its gradient adds backward, and what the whole
+correction costs. The
+readout's forward is $Tr(V+d)=13.1$\,MMAC ($26.1$ MFLOP, $0.50\%$ of the pass),
+its backward $Tr(2V+d)=25.9$\,MMAC ($51.9$ MFLOP, $1.0\%$), the pair
+$Tr(3V+2d)=39.0$\,MMAC ($78.0$ MFLOP, $1.5\%$). One head pass is $TdV=1.235$\,GMAC and takes $1.430$\,s in our naive C kernel
+($1.7$--$1.8$ GFLOP/s). The adapter's own segment --- its two gradient matmuls,
+$g_C=u^\top\delta$ and $g_A=h^\top(\delta C^\top)$ --- measures $0.007$\,s, $0.5\%$
+of that in the same C kernel (Appendix~\ref{app:cost}), where the residual
+socket's $\delta W^\top$ takes $5.945$\,s, $4.2\times$ the head, though its MAC
+count equals a head pass: the kernel streams $W$ column by column, so the ratio is
+implementation, not arithmetic.
+Those seconds are not the cost of learning: one step is a 32-token forward through six blocks ($2.72$\,GFLOP), a head
+($2.47$\,GFLOP) and, for the write, a block backward ($0.91$\,GFLOP) --- the
+readout adds $1.5\%$ and the write $17.5\%$ of that pass. The write's $17.5\%$ is
+the block backward alone; Proposition~\ref{prop:cost} also requires the
+$\delta W^\top$ sweep ($2.47$\,GFLOP), so unfused a write step is $65\%$ of the
+pass, and the $17.5\%$ holds only if the sweep is fused into the answer's tiles,
+which we did not measure.
+
+\textbf{Decode is a different accounting.} At $T=1$ the adapter's store is a
+per-token cost and every number here is a prefill number.
+
+\section{Negative results and limitations}\label{sec:limits}
+
+\textbf{Negative results.} Nine, with their numbers in Appendix~\ref{app:neg}:
+multi-depth readouts do not help, four-bit error feedback is harmful, the pair is
+not additive, the second depth is not significant, rank does not close the 4-bit
+gap, transfer after adaptation does not improve, the learning rate moves the
+exact residual socket by $1.6$ nats, no
+one-JVP route to the write's credit exists, and
+an end-to-end zeroth-order estimate (Appendix~\ref{app:mezo}) costs two orders
+of magnitude more per step for a fraction of the socket's gain.
+
+\textbf{Two further streams.} On \emph{Wealth of Nations} the ordering repeats
+(\nsmithwritex{} for the write against \nsmithheadrfour{}, frozen \nsmithnoadapt)
+and on a synthetic Markov chain it reverses (\nmarkovheadrfour{} against
+\nmarkovwritex): that chain's rows are close to uniform, so the correction is
+nearly rank one in logit space, which the readout represents exactly and the write
+can only approximate. A second run of the same four credit routes on a fresh draw
+(Table~\ref{tab:streams}) gives \nmdSExact{} and \nmdMExact{} where the first gives
+\nsmithwritex{} and \nmarkovwritex, with the same ordering in both. Every arm erodes
+the base stream, the write far more (Appendix~\ref{app:neg}).
+
+\textbf{Limits.} Three models up to 1.5B and one 82M model, windows of 32 and 128
+tokens plus one-sequence runs of 1,024--4,096 (Table~\ref{tab:cond}), four streams,
+three seeds, no device measurement, and the
+Colab quota bounded every run. Three gaps are structural to the budget, not the
+method. (i) \emph{Scale}: nothing above 1.5B, and nothing above 300 steps except
+the 600-request free-credit arm and the 450-step schedules of
+Appendix~\ref{app:sched}, because
+3B weights do not fit the 14.56\,GB T4 we have (the 1.5B LoRA arm already takes
+\noomlopct\% of the card at one step batch). (ii) \emph{Long context}: one card and one seed at 4,096 tokens
+(Appendix~\ref{app:longctx}). (iii) \emph{Decode and the head's cousins}: decode
+($T=1$) is a different accounting (\S\ref{sec:cost}), the $d=4096$ evidence is
+synthetic, the vocabulary-side gradient is free only for a loss in the logits
+(one-bit feedback or a bandit reward hides $\delta$), and a classification or
+regression head, an encoder stack, a non-autoregressive decoder and an
+embedding-side adapter are unmeasured.
+
+\section{Related work}
+
+\textbf{Low-rank and forward-only adaptation.} LoRA \citep{hu} backpropagates
+through the frozen weights above its socket; our residual socket is that object at
+a cached tap, and the vocabulary socket its transpose across $W$. MeZO
+\citep{malladi}, AdaZeta \citep{yang}, MobiZO \citep{gao} and forward gradients
+\citep{baydin} estimate the gradient from forwards, at the price of exactness;
+ours is exact on one side and exact with one block of backward on the other.
+Split-FG \citep{qin} keeps the head's exact gradient and estimates the trunk's
+with JVPs (we use only its rate split, $0.05\times$ on the deeper of two writes,
+worth $0.016$ nats over one depth);
+LoCA \citep{xia} fits a
+per-block feedback matrix from one probe backward; our adapter needs no
+calibration. Adapting to a stream without moving the weights is the older non-parametric
+route: dynamic evaluation \citep{krause} trains on the arriving stream, and
+$k$-nearest-neighbour language models \citep{khandelwal} retrieve instead.
+
+\textbf{Credit above the trunk.} \citet{patil} train late blocks
+without cross-layer backpropagation, carrying the softmax error through the head's
+transpose and the final normalisation as a forward-only approximation of a block's
+weight gradient; the socket below the final LayerNorm of \S\ref{sec:cheap} is that
+route priced, and our branch measurements agree that the last block's MLP carries
+the cheap credit on a stream with block structure. What differs is what is
+approximated: they approximate a block's weights from the output error, we take the
+exact gradient of one adapter through that block's transpose.
+
+\textbf{Precision and the output side.} The window clamp of
+Appendix~\ref{app:clamp} follows Scale-QLoRA \citep{li} and FP4 All the Way
+\citep{chmiel} in treating the scale as part of the optimisation; QLoRA
+\citep{dettmers} is the de facto four-bit route to a low-rank adapter but quantises
+the frozen base, not the socket; our measurement adds the fraction of each Adam step
+that survives storage (a cosine of \nqfourqfourwucos). A head on frozen
+features \citep{donahue}, bias-only tuning \citep{zaken} and logit adjustment
+\citep{menon} correct the output side; what we have not seen stated is the
+accounting: an adapter beyond $W$ is corrected at $3r/d$ against $1$
+(Table~\ref{tab:cost}).
+
+\section{Conclusion}
+
+The vocabulary side is corrected by the answer's own gradient, exactly, for $3r/d$
+of a head pass, and the width wall that stops zeroth-order estimation at $d=4096$
+does not apply to it; the residual side pays one block of backward and buys $0.21$
+nats, or only the head sweep just below the final normalisation. Reading buys
+nothing, four bits give back all but $0.04$ nats with a second pass, the pair loses
+to its better half, and at matched wall clock LoRA wins. Which price is worth
+paying is a property of the workload, and not yet predictable from the model and
+the stream alone.
+
+\begin{thebibliography}{9}\small
+\bibitem[Baydin et al.(2022)]{baydin} A.~G. Baydin, B.~A. Pearlmutter, D.~P. Syme,
+F.~Wood, P.~Torr. Gradients without backpropagation. arXiv:2202.08587, 2022.
+\bibitem[Ben Zaken et al.(2022)]{zaken} E.~Ben Zaken, Y.~Goldberg, S.~Ravfogel.
+BitFit: Simple parameter-efficient fine-tuning for transformer-based masked
+language-models. ACL 2022.
+\bibitem[Chmiel et al.(2025)]{chmiel} B.~Chmiel, M.~Fishman, R.~Banner,
+D.~Soudry. FP4 all the way: Fully quantized training of LLMs.
+arXiv:2505.19115, 2025.
+\bibitem[Dettmers et al.(2023)]{dettmers} T.~Dettmers, A.~Pagnoni, A.~Holtzman,
+L.~Zettlemoyer. QLoRA: Efficient finetuning of quantized LLMs. NeurIPS 2023.
+\bibitem[Devlin et al.(2019)]{devlin} J.~Devlin, M.-W. Chang, K.~Lee,
+K.~Toutanova. BERT: Pre-training of deep bidirectional transformers for language
+understanding. NAACL 2019.
+\bibitem[Donahue et al.(2014)]{donahue} J.~Donahue, Y.~Jia, O.~Vinyals,
+J.~Hoffman, N.~Zhang, E.~Tzeng, T.~Darrell. DeCAF: A deep convolutional
+activation feature for generic visual recognition. ICML 2014.
+\bibitem[Gao et al.(2025)]{gao} L.~Gao, A.~Ziashahabi, Y.~Niu, S.~Avestimehr,
+M.~Annavaram. MobiZO: Enabling efficient LLM fine-tuning at the edge via inference
+engines. EMNLP 2025, pp.~20206--20223.
+\bibitem[Hu et al.(2022)]{hu} E.~J. Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu,
+Y.~Li, S.~Wang, L.~Wang, W.~Chen. LoRA: Low-rank adaptation of large language
+models. ICLR 2022.
+\bibitem[Khandelwal et al.(2020)]{khandelwal} U.~Khandelwal, O.~Levy,
+D.~Jurafsky, L.~Zettlemoyer, M.~Lewis. Generalization through memorization:
+Nearest neighbor language models. ICLR 2020.
+\bibitem[Krause et al.(2018)]{krause} B.~Krause, E.~Kahembwe, I.~Murray,
+S.~Renals. Dynamic evaluation of neural sequence models. ICML 2018.
+\bibitem[Li et al.(2026)]{li} T.-L. Li, J.~Huang, L.-C. Wang, J.~R. Gotei.
+Scale-QLoRA: Code-invariant adapter merging for native 4-bit microscaling LLMs.
+arXiv:2609.04526, 2026.
+\bibitem[Malladi et al.(2023)]{malladi} S.~Malladi, T.~Gao, E.~Nichani,
+A.~Damian, J.~D. Lee, D.~Chen, S.~Arora. Fine-tuning language models with just
+forward passes. NeurIPS 2023.
+\bibitem[Menon et al.(2021)]{menon} A.~K. Menon, S.~Jayasumana, A.~S. Rawat,
+H.~Jain, A.~Veit, S.~Kumar. Long-tail learning via logit adjustment. ICLR 2021.
+\bibitem[Patil et al.(2026)]{patil} R.~Patil, S.~Dennis, H.~Guo, K.~Shabahang.
+Forward pass domain adaptation (without cross-layer backpropagation).
+arXiv:2608.14563, 2026.
+\bibitem[Qin and Huang(2026)]{qin} T.~Qin, W.-M. Huang. Backpropagation-free trunk
+training via the split forward gradients. arXiv:2607.16612, 2026.
+\bibitem[Xia et al.(2026)]{xia} L.~Xia, R.~Liu, Z.~Zhang, Y.~Wang, B.~Shen,
+S.~Zhu. LoCA: Forward-only LLM tuning after one-shot calibration with local credit
+assignment. arXiv:2608.03020, 2026.
+\bibitem[Yang et al.(2024)]{yang} Y.~Yang, K.~Zhen, E.~Banijamali, T.~Mouchtaris,
+Z.~Zhang. AdaZeta: Adaptive zeroth-order tensor-train adaptation for
+memory-efficient large language model fine-tuning. EMNLP 2024.
+\end{thebibliography}
+
+\section*{Impact Statement}
+
+This paper studies how an adapter can be corrected without a backward pass through
+a frozen backbone. The intended benefit is lower cost for on-device adaptation,
+which is a privacy argument as much as an efficiency one: fine-tuning on the
+device keeps user data local. We see no application of the method that is specific
+to a harmful use; the measurements are on public text (CPython source, Project
+Gutenberg, wikitext) and on a synthetic chain, and no personal data was used. The
+honest risk is the usual one for cheap adaptation: a cheaper mechanism lowers the
+cost of adapting a model to a narrow or biased stream, and the base-erosion
+measurement in \S\ref{sec:limits} is the relevant warning --- the write arm, which
+adapts best, also moves the base distribution furthest.
+
+\appendix
+\section{Proof of Proposition~\ref{prop:cost}}\label{app:proof}
+
+Write $u=hA\in\mathbb{R}^{T\times r}$ and $\delta=\partial L/\partial
+z\in\mathbb{R}^{T\times V}$.
+
+\emph{Vocabulary side, \eqref{eq:voc}.} From $z=hW+uC$ and $u=hA$,
+\[
+\frac{\partial L}{\partial C}=u^\top\delta\ (r\times V),\qquad
+\frac{\partial L}{\partial A}=h^\top(\delta C^\top)\ (d\times r).
+\]
+The first is $TrV$ multiply-adds, the second $Trd$; with the intermediate
+$\delta C^\top$ (another $TrV$) the backward pass alone is $2TrV+Trd=Tr(2V+d)$.
+The forward contribution is $u=hA$ ($Trd$) plus $z_{\text{ad}}=uC$ ($TrV$), i.e.\
+$Tr(V+d)$, so the whole adapter is $Tr(3V+2d)$ multiply-adds --- $2Tr(3V+2d)$
+FLOPs, of which the forward is one third of the $V$ terms. Neither expression
+mentions $W$: the backward direction never
+reads it. If $C^\top$ is kept transposed the $r\times V$ matrix is read once per
+request, $4rV$ bytes.
+
+\emph{Residual side, \eqref{eq:res}.} From $z=(h+uB)W$,
+\[
+\delta W^\top\in\mathbb{R}^{T\times d}\quad(TVd\ \text{multiply-adds}),
+\]
+then $\partial L/\partial B=u^\top(\delta W^\top)$ and
+$\partial L/\partial A=h^\top((\delta W^\top)B^\top)$.
+The first line is one more sweep of the head and is the whole difference.
+
+\emph{Function classes.} Both adapters change the head by $AM$ with
+$\rank(AM)\le r$; the residual form constrains $M=BW$ to a rank-$r$ matrix
+composed with $W$, the vocabulary form leaves $M=C$ free, so at fixed $r$ the
+vocabulary family is the larger set of head corrections. The residual form
+additionally perturbs $h$ itself, which the vocabulary form cannot, and that is
+the content of \S\ref{sec:depth}.
+
+\section{The zeroth-order variance law}\label{app:zo}
+
+Let $g\in\mathbb{R}^P$ be the exact gradient of the loss over the socket's $P$
+parameters and let $g_k=\frac{P}{k}\sum_{i\le k}(L(\theta+\epsilon
+v_i)-L(\theta))/\epsilon\,v_i$ be the two-point estimate of the loss $L$ with $k$
+isotropic probes $v_i\sim\mathcal N(0,I_P/P)$. Each probe costs one forward pass
+carrying a rank-2 update of the head, $k(2dV+4TV)$ FLOPs for $k$ probes, which at
+$k=32$, $T=32$, $d=768$, $V=50257$ is $2.7$ GFLOP --- half of the whole prefill
+and $35\times$ the $78$ MFLOP the exact vocabulary gradient costs
+(Table~\ref{tab:cost}). Conditional on
+$g$, $\mathbb E[g_k]=g$ and, to first order in $\epsilon$,
+$\mathbb E[\cos(g_k,g)]=(1+(P-1)/k)^{-1/2}$: the estimate is a sum of $k$
+projections whose noise is isotropic in the $P-1$ directions orthogonal to $g$,
+so the cosine is the signal-to-total ratio with $\chi^2_{P-1}$ fluctuations. At
+$P=65\,536$, $k=32$ this gives \nlawsynfourzeroninesixkthreetwo{} at $d=4096$, and
+$k=8$ gives \nlawsynfourzeroninesixkeight; the measurements in
+Table~\ref{tab:wall} sit on the law. The vocabulary-side gradient is not an
+estimate, so none of this applies to it: $P$ never enters.
+
+\section{The four-bit store}\label{app:clamp}
+
+\begin{description}
+\item[Format.] E2M1: a signed 4-bit float with two exponent bits and one
+mantissa bit, whose representable magnitudes are $\{0,0.5,1,1.5,2,3,4,6\}$. A
+group of $G$ consecutive values shares one power-of-two scale $s$, stored once.
+\item[Store.] A value $x$ is quantised by rounding $x/s$ to the nearest of the
+eight magnitudes. Without a scale change, values above $6s$ saturate.
+\item[Clamp.] After an update, a group whose largest magnitude satisfies
+$\max_j|x_j|>6s$ is rescaled into the window,
+$s\leftarrow\max(s,\max_j|x_j|/6)$ rounded up to a power of two, so that the row
+stays representable instead of saturating. A group whose values fall below $3s$ is
+rescaled down by one octave, so the grid does not sit too coarse on a small
+update.
+\item[Error feedback (optional, and harmful here).] The unrounded remainder is
+carried into the next use of the same group. It is what pushes values out of the
+window: with error feedback and no clamp, \nqfourqfourwefncsat\% of the stored
+values saturate and the socket is dead.
+\end{description}
+The rule in the third item is the one that matters. It is stated here because the
+rest of the paper depends on it, and because the alternative --- saturating, or
+re-deriving the scale from the current maximum at every use --- is measured in
+Table~\ref{tab:bits} and is worse.
+
+\section{Alignment of the credit signals}\label{app:align}
+
+The row of interest for \S\ref{sec:depth} is $h_5$: the identity path still
+carries \nidentHfive{} of the direction there and collapses below it.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Alignment of candidate credit signals with the true $e_\ell$ (mean over
+six requests). $h_1$ is the first block's output, $h_6$ the tap.}
+\label{tab:align}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccc}
+\toprule
+signal & $h_1$ & $h_2$ & $h_3$ & $h_4$ & $h_5$ & $h_6$ \\
+\midrule
+$e_6=\delta W^\top$ & \nidentHone & \nidentHtwo & \nidentHthree & \nidentHfour & \nidentHfive & \nidentHsix \\
+$e_6$ on top-32 & \nspanHone & \nspanHtwo & \nspanHthree & \nspanHfour & \nspanHfive & \nspanHsix \\
+$e_6$ on socket basis & \nprojHone & \nprojHtwo & \nprojHthree & \nprojHfour & \nprojHfive & \nprojHsix \\
+$e_\ell$ in top-32 span & \ninspanHone & \ninspanHtwo & \ninspanHthree & \ninspanHfour & \ninspanHfive & \ninspanHsix \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+\section{Two depths: the divergence, its cause, and the repair}\label{app:twodepth}
+
+An earlier run of this experiment reported that writing at $h_4$ and $h_5$ at once
+diverges (CE $12$--$19$) while one depth is stable, and left the cause open. We
+reproduced it (\ndtwoold$\pm$\ndtwooldsd) in Table~\ref{tab:twodepth} and isolated
+two defects in our own
+code. \emph{(i) A term in the credit.} The deeper socket's credit carried its own
+Jacobian, $e_i=e_i^{\mathrm{out}}(I+A_iB_i)^\top$, although the gradient with
+respect to $(A_i,B_i)$ needs only the error at the write's output; the extra term
+is a feedback path through the socket being trained and grows with its gain
+($\|A_0B_0\|_F$ runs to \ndtwojacgain, CE \ndtwojac). \emph{(ii) An index swap.}
+The loop gave the first gradient pair to the deeper socket, so each socket
+received the other's direction (\ndtwoswap$\pm$\ndtwoswapsd).
+
+With exact credit the two-depth write trains at every learning rate we tried, and
+a $0.05\times$ trunk step --- the Split-FG idea \citep{qin}, on the deeper socket
+with the head-side socket at full rate --- gives the best of the two-depth arms,
+\ndtwookrzerozerofive$\pm$\ndtwookrzerozerofivesd, against \nqfourfpthreetwoce{}
+for one depth and \ndtwook{} at equal rates (the polished sockets of
+Appendix~\ref{app:lbfgs} are lower than any of these). The mechanism is the gain:
+at
+$0.05\times$ the deeper socket's $\|A_0B_0\|_F$ stays at
+\ndtwookrzerozerofivegain{} where an equal rate runs it to \ndtwookgain.
+
+That ratio was chosen on seeds 0--2, so it is a selection on those seeds. We
+re-ran the whole ratio sweep on seeds 3--5, never used for the choice: $0.05\times$
+gives \nValOkRzerofive$\pm$\nValOkRzerofivesd{} against \nValOk$\pm$\nValOksd{}
+at equal rates and \nValOkRone{} / \nValOkRtwo{} at $0.1\times$ and $0.2\times$.
+First place reproduces --- the equal rate is $0.12$ nats worse on the fresh seeds
+--- and the selected ratio's own mean moves by \nvalshift{} nats, so the first place
+is a property of the two-socket geometry rather than of the three seeds we looked at
+first; the order below it does not reproduce, the equal rate being second on seeds
+0--2 and last here. Figure~\ref{fig:twodepth} draws the sweep of
+Table~\ref{tab:twodepth}.
+
+\begin{nonfigure}
+\includegraphics[width=0.72\columnwidth]{figures/two_depth.pdf}
+\caption{Two-depth writes against the trunk/head learning-rate ratio (exact
+credit; bars are one standard deviation). Filled: seeds 0--2, on which the ratio
+was chosen. Hollow red: seeds 3--5, never used for the choice. Dotted: one depth,
+fp32. The earlier diverging loop reaches 14.9 nats and is off the scale.}
+\label{fig:twodepth}
+\end{nonfigure}
+
+\section{The readout under a quasi-Newton solver}\label{app:lbfgs}
+
+The head-only problem of \S\ref{sec:wall} is convex in the logits once the
+feature map is fixed, so the 300 online Adam steps of the protocol are a choice
+and not a limit. Table~\ref{tab:lbfgs} prices the choice. Each L-BFGS arm is
+full-batch over all 300 requests (6,900 predicted positions), with $r=8$ and the
+same held-out 30 windows; a ``pass'' is one such full evaluation, so the online
+arm spends one pass, the polished readout spends \nlbfPolPassLo--\nlbfPolPassHi{}
+and the polished write \nwlbfPassLo--\nwlbfPassHi.
+The polished arms are warm-started from the online solution and the held-out CE
+reported for them is the minimum over the run, which is not the last iterate.
+All four use the same initialisation rule and the same seed set.
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{Both sockets on the code stream under the same optimiser/protocol
+regimes, $r=8$, 300 requests, the same held-out 30 windows. ``pass'' is one
+full-batch evaluation of the training objective and its gradient; ``s/pass'' is
+its measured wall time. The cold arms are single-seed and bound the warm start
+rather than compete with the three-seed rows: each was capped at a fixed pass
+count, \nlbfColdPasses{} passes (about $44$\,s) for the readout and
+\nwlbfColdPasses{} (about $2$\,min) for the write.}
+\label{tab:lbfgs}
+\setlength{\tabcolsep}{1.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+arm & passes & s/pass & train & held-out CE & seeds \\
+\midrule
+readout, Adam online 300 & 1 & \nrbfgsPassSec & \nlbfOnlineTrain & \nlbfOnlineDev$\pm$\nlbfOnlineDevSd & 3 \\
+readout, $+$ L-BFGS polish & \nlbfPolPassLo--\nlbfPolPassHi & \nrbfgsPassSec & \nlbfPolTrain & \nlbfPolDev$\pm$\nlbfPolDevSd & 3 \\
+readout, cold $(A,C)$ & \nlbfColdPasses & \nrbfgsPassSec & \nlbfColdTrain & \nlbfColdDev & 1 \\
+readout, cold, $A$ fixed & \nlbfColdPasses & \nrbfgsPassSec & \nlbfColdFATrain & \nlbfColdFADev & 1 \\
+\midrule
+write, Adam online 300 & 1 & \nwbfgsPassSec & --- & \nwlbfOnlineDev$\pm$\nwlbfOnlineSd & 3 \\
+write, $+$ the same polish & \nwlbfPassLo--\nwlbfPassHi & \nwbfgsPassSec & \nwlbfPolTrain & \nwlbfPolDev$\pm$\nwlbfPolSd & 3 \\
+write, cold $(A,B)$ & \nwlbfColdPasses & \nwbfgsPassSec & \nwlbfColdTrain & \nwlbfColdDev & 1 \\
+write, cold, $A$ fixed & \nwlbfColdFAPasses & \nwbfgsPassSec & \nwlbfColdFATrain & \nwlbfColdFADev & 1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The solver's own gain on the readout is \nlbfPolGain{} nats; the part of the
+readout's distance to the write that it closes is \nlbfGapClosed{}
+(\nlbfGapClosedPct\%), and the gap it leaves
+(\nlbfPolMargin{} nats) is the part the rank-8 vocabulary side cannot reach. The
+same solver moves the write from \nwlbfOnlineDev{} to \nwlbfPolDev{}, i.e.\ by
+\nwlbfGain, so polishing both placements leaves \nlbfPolMargin{} of the
+\nlbfGapOnline{} nats between them: \nlbfGapClosedPct\% is the solver's share of
+the difference and the rest is the socket's position. The cold arms are worse
+than the warm start on both sockets (\nlbfColdDev{} and \nlbfColdFADev{} for the
+readout, \nwlbfColdDev{} and \nwlbfColdFADev{} for the write) because the
+bilinear parameterisation starts at $C=0$ or $B=0$, where the gradient with
+respect to the other factor vanishes; that is a
+statement about the start, not about the solver, and it is why the online step is
+kept as the deployment protocol. The solver is also not cheap on the write side:
+\nwbfgsPassRatio$\times$ the readout's per-pass time and about $2.7\times$ the
+evaluations (\nwlbfPassLo--\nwlbfPassHi{} against \nlbfPolPassLo--\nlbfPolPassHi),
+\nwbfgsMinutes{} minutes per seed on one node against
+\nrbfgsMinutesLo--\nrbfgsMinutesHi\,min --- which is why the online protocol, not
+the polish, is what a device would run.
+
+\clearpage
+\section{Schedules on a fixed budget}\label{app:sched}
+
+Table~\ref{tab:sched} is the freeze schedule of \S\ref{sec:interference}; every
+row is one pass over the same 300 requests in the same order, and only the split of
+the budget differs. Table~\ref{tab:altsched} adds an alternating-schedule sweep:
+alternating the two sockets, giving one a tail, and reversing the order, all on 300
+requests with three seeds, the same seeds, the same request order and the same
+initialisation as the rows above.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Training schedules with a fixed 300-request budget (three seeds).
+``write part'' scores the pair's write socket alone with the readout off;
+``gain'' is write part minus pair CE, so a positive gain is what the readout adds
+over the write alone. In the $w$-150 row the write half is that socket's own
+150-step reading (its per-seed values are those of ``write alone, 150''), so the
+gain there is measured against 150 write steps, not 300.}
+\label{tab:sched}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccc}
+\toprule
+schedule & write part & pair CE & gain \\
+\midrule
+write alone, 300 & \nixwonly & -- & -- \\
+readout alone, 300 & -- & \nixhonly & -- \\
+both, simultaneous & \nixpairwrite & \nixboth & $\nschbothmarg$ \\
+\midrule
+w 200, freeze, r 100 & \nschwfwrite & \nschwf & +\nschwfmarg \\
+w 150, freeze, r 150 & \nschwtHwrite & \nschwtH & +\nschwtHmarg \\
+r 150, freeze, w 150 & \nschHtwwrite & \nschHtw & +\nschHtwmarg \\
+\midrule
+write alone, 200 & \nschwonlytwohundred & -- & -- \\
+write alone, 150 & \nschwonlyonefifty & -- & -- \\
+readout alone, 150 & -- & \nschhonlyonefifty & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Schedules of the alternating-schedule sweep, 300 requests unless stated,
+three seeds.
+``H'' is the readout, ``w'' the write, ``alt$k$'' alternates every $k$ requests;
+``gain'' is the write half's score minus the pair's, the same sign convention as
+Table~\ref{tab:sched}.}
+\label{tab:altsched}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccc}
+\midrule
+schedule & pair CE & write half & gain \\
+\midrule
+w300 (write alone) & \nscWonly$\pm$\nscWonlySd & -- & -- \\
+H100$\to$w200 & \nscHW$\pm$\nscHWSd & -- & $\nscHWMarg$ \\
+H50$\to$w250 & \nscHwHalf$\pm$\nscHwHalfSd & -- & $\nscHwHalfMarg$ \\
+both at once & \nscBoth$\pm$\nscBothSd & -- & $\nscBothMarg$ \\
+alt50 & \nscAltFifty$\pm$\nscAltFiftySd & -- & $\nscAltFiftyMarg$ \\
+alt25 & \nscAltTFive$\pm$\nscAltTFiveSd & -- & $\nscAltTFiveMarg$ \\
+alt10 & \nscAltTen$\pm$\nscAltTenSd & -- & $\nscAltTenMarg$ \\
+w150$\to$H150 & \nscWFifteenH$\pm$\nscWFifteenHSd & -- & $\nscWFifteenHMarg$ \\
+H300 (readout alone) & \nscHonly$\pm$\nscHonlySd & -- & -- \\
+w300$\to$H30 (330) & \nscWTail$\pm$\nscWTailSd & -- & $\nscWTailMarg$ \\
+w300$\to$H100 (400) & \nscWTailLong$\pm$\nscWTailLongSd & -- & $\nscWTailLongMarg$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Every arm in one table}\label{app:all}
+
+Table~\ref{tab:all} is an index rather than a comparison: its rows are grouped by
+experiment, and three of the 494M groups read their own held-out set.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Every arm measured, its adapter size, what its gradient costs, and its
+held-out cross-entropy. Rows are grouped by experiment, not by scale: the 82M
+numbers are on the code stream and the GPU numbers on wikitext, so compare within
+a group, and each 494M group has its own frozen baseline --- the snapshot's
+\ncbnoadapt{} for the first, the depth sweep's \ndkDevFirst{} for the second (a
+WikiText-2 draw, comparable only within that block) and the zeroth-order run's own
+draw, which starts near \nmzStart, for the third. ``bwd'' is backbone layers
+backpropagated per request.}
+\label{tab:all}
+\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.62cm}cc>{\raggedright\arraybackslash}p{2.20cm}c@{}}
+\toprule
+arm & model & params & gradient cost & CE \\
+\midrule
+readout $r{=}4$ & 82M & 204\,100 & $\delta$, 0 bwd & \nixhonly \\
+write, free credit & 82M & 12\,288 & $e_6$, 0 bwd & \ncodewrite \\
+write, free, MLP branch only & 82M & 12\,288 & $e_6+\,$MLP$^\top$, 59\% & \nfwMlp \\
+write, exact credit & 82M & 12\,288 & $e_5$, 1 bwd & \ncodewritex \\
+socket below LN (free) & 82M & 12\,288 & $\mathrm{LN}^\top(\delta W^\top)$, 0 bwd & \nfwTop \\
+socket below LN, rate half & 82M & 12\,288 & same, 0 bwd & \nfwTopCold \\
+write, 4 bits & 82M & 12\,288 (6\,kB) & $e_5$, 1 bwd & \nqfourqfourwce \\
+pair (readout + write) & 82M & 216\,388 & both & \nixboth \\
+two depths, $0.05\times$ & 82M & 24\,576 & 2 bwd & \ndtwookrzerozerofive \\
+\midrule
+LoRA, full backprop & 494M & \ncbloraparamm & all blocks & \ncblora \\
+readout $r{=}8$ & 494M & \ncbhaloparamm & $\delta$, 0 bwd & \ncbhalo \\
+write, exact credit & 494M & \ncbwriteparamm & 1 block & \ncbwritex \\
+write, 4 bits, clamp & 494M & \ncbwriteparamm & 1 block & \ncbqfourw \\
+write, 4 bits, no clamp & 494M & \ncbwriteparamm & 1 block & \ncbqfourwnc \\
+frozen & 494M & 0 & -- & \ncbnoadapt \\
+\midrule
+frozen, depth-sweep dev & 494M & 0 & -- & \ndkDevFirst \\
+readout $r{=}8$, clip$+$warm-up & 494M & \ndkParamRead & $\delta$, 0 bwd & \ndkRead \\
+socket below LN, same recipe & 494M & \ndkParamTopU & free credit & \ndkTop \\
+LoRA, last $k{=}2$ blocks & 494M & \ndkParamLTwo & 2 blocks & \ndkLTwo \\
+LoRA, last $k{=}8$ blocks & 494M & \ndkParamLEight & 8 blocks & \ndkLEight \\
+LoRA, all 24 blocks & 494M & \ndkParamLFull & all blocks & \ndkLFull \\
+16-probe MeZO, $r{=}8$ & 494M & \ndkParamTopU & 32 forwards & \nmzDevMean \\
+\midrule
+LoRA, full backprop & 1.5B & \noloraparam & all blocks & \nolora \\
+readout $r{=}8$ & 1.5B & \nohaloparam & $\delta$, 0 bwd & \nohalo \\
+write, exact credit & 1.5B & \nowritexparam & 1 block & \nowritex \\
+write, 4 bits, clamp & 1.5B & \nowritexparam & 1 block & \noqfourw \\
+frozen & 1.5B & 0 & -- & \nonoadapt \\
+\midrule
+LoRA, full backprop & 362M & \nsloraparam & all blocks & \nslora \\
+readout $r{=}8$ & 362M & \nshaloparam & $\delta$, 0 bwd & \nshalo \\
+write, exact credit & 362M & \nswritexparam & 1 block & \nswritex \\
+write, 4 bits, clamp & 362M & \nswritexparam & 1 block & \nsqfourw \\
+write, 4 bits, rate $10^{-3}$ & 362M & \nswritexparam & 1 block & \nlcSmolQfour \\
+frozen & 362M & 0 & -- & \nsnoadapt \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Per-seed results}\label{app:seeds}
+
+Table~\ref{tab:perseed} gives the per-seed values behind Table~\ref{tab:bits} and
+the two arms quoted only in the text ($r{=}16$ and the oracle per-use scale).
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Held-out CE per seed for the arms of Table~\ref{tab:bits} and the two arms
+quoted only in the text.}
+\label{tab:perseed}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccc}
+\toprule
+arm & seed 0 & seed 1 & seed 2 \\
+\midrule
+fp32 & \nseedfpthreetwozero & \nseedfpthreetwoone & \nseedfpthreetwotwo \\
+clamp & \nseedqfourwzero & \nseedqfourwone & \nseedqfourwtwo \\
+$G{=}8$ & \nseedqfourwGeightzero & \nseedqfourwGeightone & \nseedqfourwGeighttwo \\
+$r{=}16$ & \nseedqfourwronesixzero & \nseedqfourwronesixone & \nseedqfourwronesixtwo \\
+oracle scale & \nseedqfourwstepzero & \nseedqfourwstepone & \nseedqfourwsteptwo \\
+2 passes & \nseedqfourwtwoepzero & \nseedqfourwtwoepone & \nseedqfourwtwoeptwo \\
+E4M3 & \nseedefourmthreebothzero & \nseedefourmthreebothone & \nseedefourmthreebothtwo \\
+no clamp & \nseedqfourwnoclampzero & \nseedqfourwnoclampone & \nseedqfourwnoclamptwo \\
+no clamp, EF & \nseedqfourwefnczero & \nseedqfourwefncone & \nseedqfourwefnctwo \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Two-depth arms (code stream, 300 requests). $\|A_0B_0\|_F$ is its value
+at the end, averaged over seeds.}
+\label{tab:twodepth}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcc}
+\toprule
+arm & CE & $\|A_0B_0\|_F$ \\
+\midrule
+earlier loop, reproduced & \ndtwoold{}$\pm$\ndtwooldsd & -- \\
+Jacobian term in the credit & \ndtwojac{}$\pm$\ndtwojacsd & \ndtwojacgain \\
+gradient pairs swapped & \ndtwoswap{}$\pm$\ndtwoswapsd & \ndtwoswapgain \\
+exact credit, equal rates & \ndtwook{}$\pm$\ndtwooksd & \ndtwookgain \\
+exact credit, $0.2\times$ trunk & \ndtwookrzerotwo{}$\pm$\ndtwookrzerotwosd & \ndtwookrzerotwogain \\
+exact credit, $0.1\times$ trunk & \ndtwookrzeroone{}$\pm$\ndtwookrzeroonesd & \ndtwookrzeroonegain \\
+exact credit, $0.05\times$ trunk & \ndtwookrzerozerofive{}$\pm$\ndtwookrzerozerofivesd & \ndtwookrzerozerofivegain \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Multi-depth readouts, $r=4$ per depth, three seeds, code
+stream.}
+\label{tab:reads}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lc}
+\toprule
+readout set & held-out CE \\
+\midrule
+head only ($r{=}4$) & \nreadHeadfour{}$\pm$\nreadHeadfoursd \\
+head, $r{=}24$ (six times the parameters) & \nreadHeadtwofour{}$\pm$\nreadHeadtwofoursd \\
+all six depths & \nreadAll{}$\pm$\nreadAllsd \\
+$h_3$ only & \nreadHthree{}$\pm$\nreadHthreesd \\
+head and $h_3$ & \nreadHthreeHead{}$\pm$\nreadHthreeHeadsd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What else fits on the vocabulary side}\label{app:head}
+
+Table~\ref{tab:head} is the comparison \S\ref{sec:wall} draws its sentences from:
+one tap ($h_6$, after the final LayerNorm), one data order, one optimiser, 300
+single-request steps, seeds 0--2. The full-rank head is the linear probe of the
+transfer-learning literature; a full head trained at the socket's own step size
+diverged on every seed (dev CE above frozen), so its rate was chosen on a 60-step
+pilot as the GPU arms of \S\ref{sec:scale} were.
+
+\begin{table}[h!]
+\centering\scriptsize
+\caption{Corrections to the same frozen head, 82M distilgpt2, code stream, three
+seeds. ``step'' is the median wall time of one Adam step on the node that ran the
+82M work; ``peak'' is the process peak RSS. The penultimate row is the same socket
+computed through $W$ (a LoRA on the head), which is the same function.}
+\label{tab:head}
+\setlength{\tabcolsep}{1.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.72cm}>{\raggedright\arraybackslash}p{1.72cm}>{\raggedright\arraybackslash}p{0.98cm}>{\raggedright\arraybackslash}p{0.95cm}>{\raggedright\arraybackslash}p{1.90cm}>{\raggedright\arraybackslash}p{0.65cm}@{}}
+\toprule
+arm & params & step & peak (MB) & held-out CE & bwd $W$ \\
+\midrule
+frozen & 0 & -- & -- & \nhcFrozenDev & -- \\
+output bias, $b\in\mathbb{R}^V$ & \nhcBiasParam & \nhcBiasMs\,ms & \nhcBiasPeak & \nhcBiasDev$\pm$\nhcBiasSd & no \\
+vocabulary socket $r{=}8$ & 408\,200 & \nhcSockMs\,ms & \nhcSockPeak & \nhcSockDev$\pm$\nlbfOnlineDevSd & no \\
+head LoRA $r{=}8$ through $W$ & 408\,200 & \nhcLoraMs\,ms & \nhcLoraPeak & \nhcSockDev$\pm$\nlbfOnlineDevSd & yes \\
+full-rank head (probe) & \nhcProbeParamNum & \nhcProbeMs\,ms & \nhcProbePeak & \nhcProbeDev$\pm$\nhcProbeSd & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two facts follow. First, the vocabulary side is not a replacement for training
+the head: a full-rank correction, at \nhcProbeRatio$\times$ the parameters and
+\nhcProbeMs\,ms per step against \nhcSockMs\,ms, is \nhcProbeDev{} against
+\nhcSockDev{} --- the socket buys most of what a head of that size buys with \nhcProbeRatio$
+\times$ fewer parameters, and the head buys the rest. Second, the socket is not
+a different function from a LoRA on the head: computed through $W$ the two agree
+to $\nhcLogitGapNum\times10^{-3}$ in the logits and to \nhcCeGap{} nats in held-out
+CE, and the only difference measured is the $d\times V$ matrix
+($\nhcDWMB$\,MB fp32 at this width) that the through-$W$ form writes per step.
+
+\section{Experimental conditions}\label{app:cond}
+
+Every arm in this paper is a prefill; nothing is measured at decode
+($T=1$). Table~\ref{tab:cond} lists the window, the step batch and the held-out
+set for each block of experiments, because the 82M and GPU numbers do not share a
+token length.
+
+\begin{nontable}
+\centering
+\caption{Conditions per experiment block. ``positions'' is the number of
+predicted positions a request contributes to the loss; ``dev'' is the held-out
+set, never trained on.}
+\label{tab:cond}
+\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.40cm}>{\raggedright\arraybackslash}p{2.28cm}>{\raggedright\arraybackslash}p{2.00cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{0.75cm}@{}}
+\toprule
+block & model, window & step batch & dev & seeds \\
+\midrule
+\S\ref{sec:sockets}--\ref{sec:interference}, cost & distilgpt2 82M, 32 tok &
+1$\times$32 tok, 23 pos & 30 code win. & 3 \\
+\S\ref{sec:bits} & distilgpt2 82M, 32 tok & 1$\times$32 tok, 23 pos &
+30 code win. & 3 \\
+\S\ref{sec:scale} & \mbox{Qwen2.5-0.5B} / 1.5B, SmolLM2-360M, 128 tok & 4$\times$128 tok,
+508 pos & 40 wiki $+$ 40 code & 3 \\
+App.~\ref{app:lbfgs} & distilgpt2 82M, full batch & 300 req., 6,900 pos &
+30 code win. & 3 \\
+\midrule
+App.~\ref{app:lbfgs}, cold & distilgpt2 82M, full batch & 300 req., 6,900 pos &
+30 code win. & 1 \\
+\midrule
+\S\ref{sec:cheap}, App.~\ref{app:cheap} & distilgpt2 82M, 32 tok & 1$\times$32 tok,
+23 pos & 30 code win.; 24 base win. & 3 \\
+App.~\ref{app:era} & distilgpt2 82M, 32 tok & 1$\times$32 tok, 23 pos &
+30 code; 24 base; 8 anchor & 3 \\
+App.~\ref{app:sched} & distilgpt2 82M, 32 tok & 1 req. per step, 300 or 450 &
+30 code win. & 3 \\
+App.~\ref{app:longctx}, long & 1.5B, $T=1{,}024$--$4{,}096$ &
+1 seq. & 8/6/4 wiki $+$ code & 3/2/1 \\
+App.~\ref{app:longctx}, bits & 0.5B, SmolLM2-360M, 128 tok &
+$4\times128$ tok & 40 wiki $+$ 40 code & 2--3 \\
+App.~\ref{app:depthk} & \mbox{Qwen2.5-0.5B}, 128 tok & $4\times128$ tok &
+WikiText-2 windows (frozen \ndkDevFirst) & 3 \\
+App.~\ref{app:mezo} & \mbox{Qwen2.5-0.5B}, 128 tok, fp32 & $4\times128$ tok &
+40 wiki (own draw) & 2 (of 3) \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+The 82M loss is the mean over 23 positions per request (6,900 in the full batch);
+the GPU loss is the mean over the 508 predicted positions of four 128-token
+windows, which is what the T4 runs used and is not comparable in absolute value
+with the 82M numbers.
+
+\section{Where the bytes go}\label{app:mem}
+
+Table~\ref{tab:mem} separates the measured peak from what can be accounted for
+arithmetically. Only the ``peak'' column is measured: it is
+\texttt{torch.cuda.max\_memory\_allocated} of the seed-0 run minus the same
+quantity for the frozen model, so it counts the allocator's live tensors and not
+its reserved pool, which on the T4 sits above the peak. The adapter and optimiser
+columns are arithmetic (4 bytes per parameter, two moment buffers). The last
+column is the remainder and is what the arm's backward graph holds.
+
+\begin{table}[h!]
+\centering\footnotesize
+\caption{Training memory at 1.5B on the T4 (Qwen2.5-1.5B, fp16 weights
+\nmemWeights\,MB, step batch $4\times128=512$ tokens, seed 0 of the 300-step runs):
+measured peak and its accounted parts, in MB. This is the training peak of
+\S\ref{sec:scale}; it is not the boundary-sweep figure quoted there, which is a
+whole-process peak at twice this batch. Readout \nmemReadoutParams{} parameters,
+write \nmemWriteParams, LoRA \nmemLoraParams.}
+\label{tab:mem}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+arm & adapter & Adam & activations & peak & above frozen \\
+\midrule
+frozen & -- & -- & -- & \nmemFrozen & -- \\
+readout $r{=}8$ & \nmemReadoutParsMB & \nmemReadoutOptMB & \nmemReadoutActMB & \nmemReadoutAbs & +\nmemReadoutPeak \\
+write $r{=}8$ & \nmemWriteParsMB & \nmemWriteOptMB & \nmemWriteActMB & \nmemWriteAbs & +\nmemWritePeak \\
+LoRA, all blocks & \nmemLoraParsMB & \nmemLoraOptMB & \nmemLoraActMB & \nmemLoraAbs & +\nmemLoraPeak \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The readout's \nmemReadoutPeak\,MB is its adapter and its two moments
+(\nmemReadoutParsMB${}+\nmemReadoutOptMB$\,MB) plus a logits tile; the write's
+\nmemWritePeak{} is almost entirely the block it backpropagates through; LoRA's
+\nmemLoraPeak{} is that graph for all 28 blocks. At 494M the same three numbers are
++\nmemReadoutPeakHalf, +\nmemWritePeakHalf{} and +\nmemLoraPeakHalf.
+
+Two memory measurements appear in this paper and they are not the same quantity,
+which is why LoRA's 1.5B peak reads \nmemLoraAbs\,MB here and \noomlopeak\,MB in
+\S\ref{sec:scale}. This table is the training peak: seed 0 of the 300-step runs at
+the $4\times128$ step batch, each peak taken in its own reset window and stated as
+a difference against the frozen run of the same session, so its LoRA row is
+\nmemLoraAbs\,MB in total and $+$\nmemLoraPeak{} above frozen. The other is the
+boundary sweep, whose purpose is to find where an arm stops fitting at all: at
+$8\times128=\noomlotokens$ tokens per step it finds LoRA at \noomlopeak\,MB, but that sweep
+reuses one process for its arms, so the figure carries the resident model and
+whatever the arm before it left allocated, and it is a
+whole-process peak used only for the survive-or-OOM comparison. Both are
+\texttt{max\_memory\_allocated}, not \texttt{max\_memory\_reserved}; neither is
+comparable with the other, and the same arm at 1,024 tokens as one sequence peaks
+at \nlcPeakLoraOne\,MB (Table~\ref{tab:longctx}).
+
+\section{Prior work, side by side}\label{app:prior}
+
+Table~\ref{tab:prior} places the families side by side: what each trains, where its
+gradient comes from, and what this paper measured of it.
+
+\begin{nontable}
+\centering
+\caption{What each family trains, where its gradient comes from, and what this
+paper measured of it. ``Head sweep'' means the backward pass touches $W$
+($TVd$ multiply-adds); ``peak'' is the 1.5B peak above frozen
+(Table~\ref{tab:mem}); ``CE here'' is the 494M wikitext CE for LoRA and the 82M
+code CE for the other rows; ``--'' marks a claim this paper does not test.}
+\label{tab:prior}
+\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.62cm}>{\raggedright\arraybackslash}p{1.42cm}>{\raggedright\arraybackslash}p{1.66cm}>{\raggedright\arraybackslash}p{1.13cm}>{\raggedright\arraybackslash}p{1.02cm}>{\raggedright\arraybackslash}p{0.82cm}@{}}
+\toprule
+family & trained & gradient & head sweep & peak (MB) & CE here \\
+\midrule
+LoRA \citep{hu} & in-block $A,B$ & full backprop & yes & $+$\nmemLoraPeak & \ncblora \\
+MeZO / ZO \citep{malladi,yang,gao} & in-block $A,B$ & two-point forward & no &
+forward only & -- \\
+Split-FG \citep{qin} & trunk $+$ head & exact head, JVP trunk & yes (JVP) & no
+activations & -- \\
+LoCA \citep{xia} & in-block $A,B$ & fitted feedback & no & forward only & -- \\
+bias / head tuning \citep{zaken,donahue,devlin} & $b$ or $W$ & backprop into $W$ &
+yes & head only & \nhcBiasDev \\
+\addlinespace
+this paper, vocabulary socket & $A,C$ beyond $W$ & exact, from $\delta$ & no &
+$+$\nmemReadoutPeak & \nhcSockDev \\
+this paper, residual write & $A,B$ at $h_5$ & exact, one block & 1 block &
+$+$\nmemWritePeak & \ncodewritex \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+The three contributions, stated as narrowly as the evidence allows, in the order
+of the introduction's list. (i) A design variable with an exact price: the same
+rank-$r$ correction costs $\delta$ and $Tr(3V+2d)$ multiply-adds on one side of $W$
+and $\delta W^\top$ plus a head sweep on the other, in arithmetic and in a measured
+kernel (Proposition~\ref{prop:cost}, \S\ref{sec:cost}), where the literature we know
+states the placement without the price. (ii) That this changes outcomes across
+frozen models of 82M--1.5B and four streams: the vocabulary socket's correction
+lives in the logits and the residual write's in the hidden state, so the 82M stream
+separates them by $0.21$ nats at equal rank, a Markov stream reverses the order, and
+parameter count orders them in neither direction. (iii) That the failed combination
+is co-adaptation rather than a starved gradient: on the 82M stream the pair is worse
+than its better half, a freeze schedule returns the readout's gain with the credit
+unchanged, and the credit at identical parameters shows no absorption on either side
+(\S\ref{sec:interference}). We do not claim a new adaptation mechanism; the socket is
+a low-rank head correction, and \S\ref{sec:wall} says so.
+
+\section{Negative results, with their numbers}\label{app:neg}
+
+(i) Multi-depth readouts do not help: \nreadAll{} against \nreadHeadfour{}
+(Table~\ref{tab:reads}). (ii) Error feedback in four bits is harmful:
+\nqfourqfourwefce{} against \nqfourqfourwce. (iii) Readout plus write is not
+additive (\S\ref{sec:interference}). (iv) Two depths were a bug in our credit;
+fixed, the second depth buys $0.016$ nats, not significant at three seeds
+(Appendix~\ref{app:twodepth}). (v) The 4-bit gap is not closed by rank: $r=16$ at
+12\,kB is \nqfourqfourwronesixce. (vi) Learning rate matters: the exact residual
+socket ranges from \nresidExact{} (three seeds at $2\cdot10^{-3}$) to $3.27$ at
+$10^{-2}$ --- one factor of five in rate moves it by $1.6$ nats --- so every table
+fixes one rate per comparison. (vii) Transfer does not
+improve: after adaptation on wikitext the held-out CPython cross-entropy rises (at
+494M, \ncbnoadaptcode{} frozen, \ncbhalocode{} readout, \ncbwritexcode{} write), as
+these arms fit in-domain statistics; LoRA pays a tax of the same sign
+(\ncbloracode) but only about that of the readout, while the write's is roughly
+three times the readout's, so the size of the tax follows what the arm moves
+rather than the socket as such; because both sockets are additive and neither
+merges into $W$, zeroing one line returns the frozen number exactly. (viii) No
+one-Jacobian-product route to the write's exact credit exists: the two agree to a
+cosine of \njvCos{} (Appendix~\ref{app:cheap}). (ix) Zeroth-order estimation is
+dearer end to end than in arithmetic: the 16-probe estimate costs
+\nmzStepRatio$\times$ the readout's step for \nmzGain{} nats on seed 0's own
+curve
+(Appendix~\ref{app:mezo}), and on a stream with no block-level structure to carry,
+the exact credit is the \emph{worst} of the four routes
+(Table~\ref{tab:streams}).
+
+\section{The arithmetic, item by item}\label{app:cost}
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Arithmetic. One head pass is $TdV$ multiply-adds ($2TdV$ FLOPs); the
+``pass'' is the 32-token forward (six blocks, $2.72$ GFLOP) plus the head
+($2.47$ GFLOP). The forward and backward rows of the readout are the two halves of
+the third ($26.1+51.9=78.0$ MFLOP), not three separate costs.}
+\label{tab:cost}
+\setlength{\tabcolsep}{1.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+ & adapter bytes & MACs & FLOPs \\
+\midrule
+readout $r{=}8$, forward & 1.63M / 204k & $Tr(V+d)$ & $26.1$ MFLOP \\
+readout $r{=}8$, backward & --- & $Tr(2V+d)$ & $51.9$ MFLOP \\
+readout $r{=}8$, total & 1.63M / 204k & $Tr(3V+2d)$ & $78.0$ MFLOP \\
+\quad of one head pass & & & $3.2\%$ \\
+\quad of the whole pass & & & $1.5\%$ \\
+residual exact, $\delta W^\top$ & 49k / 6k & $TVd$ & $2.47$ GFLOP \\
+\quad of one head pass & & & $100\%$ \\
+write, 1 block & 49k / 6k & --- & $+0.91$ GFLOP \\
+ZO $k{=}32$ & 49k / 6k & --- & $2.7$ GFLOP \\
+\bottomrule
+\end{tabular}}
+\end{nontable}
+
+The third row of Table~\ref{tab:cost} counts the $r\times V$ intermediate
+$\delta C^\top$ once; the C kernel times the two gradient matmuls without it, which
+is the measured $0.007$\,s. The zeroth-order row is the probe count of
+Appendix~\ref{app:zo} at $k=32$ ($2.7$\,GFLOP, half of the whole prefill).
+
+\section{Cheaper credit for the write}\label{app:cheap}
+
+The full set behind \S\ref{sec:cheap}, from the free-write run and its two
+diagnostics: the same
+frozen 82M model, code stream, 300 requests, seeds 0--2, and the base stream
+(\emph{Pride and Prejudice}, 24 windows) as the erosion probe.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Credit for an $r{=}8$ write at $h_5$ (or below the final LayerNorm),
+code stream, 300 requests unless stated, three seeds. ``bwd'' is the share of one
+block's backward wall time that the route costs. Base: frozen
+\ncodenoadaptood.}
+\label{tab:credit}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccc}
+\toprule
+credit & bwd & held-out CE & base \\
+\midrule
+$e_6$ (free), rate $5\cdot10^{-3}$ & 0 & \nfwFree$\pm$\nfwFreeSd & \nfwFreeBase \\
+$e_6$, rate $10^{-2}$ & 0 & \nfwHot$\pm$\nfwHotSd & \nfwHotBase \\
+$e_6$, rate $10^{-2}$, 600 requests & 0 & \nfwHotLong$\pm$\nfwHotLongSd & \nfwHotLongBase \\
+below final LN & 0 & \nfwTop$\pm$\nfwTopSd & \nfwTopBase \\
+below final LN, rate $2\cdot10^{-3}$ & 0 & \nfwTopCold$\pm$\nfwTopColdSd & \nfwTopColdBase \\
+attention branch only & \nwlAttShare\% & \nfwAtt$\pm$\nfwAttSd & \nfwAttBase \\
+MLP branch only & \nwlMlpShare\% & \nfwMlp$\pm$\nfwMlpSd & \nfwMlpBase \\
+exact on every 10th request & 10\% & \nfwCal$\pm$\nfwCalSd & \nfwCalBase \\
+exact (one block) & 100\% & \nfwExact$\pm$\nfwExactSd & \nfwExactBase \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+The variants that did not help are in Table~\ref{tab:fwnull}.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Free-credit variants that did not help, and the two-socket failure. Same
+protocol and seeds as Table~\ref{tab:credit}.}
+\label{tab:fwnull}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.35cm}cc@{}}
+\toprule
+arm & held-out CE & base \\
+\midrule
+$e_6$, rate $2\cdot10^{-3}$ & \nfwCold$\pm$\nfwColdSd & \nfwColdBase \\
+$e_6$, rate $2\cdot10^{-2}$ & \nfwVeryHot$\pm$\nfwVeryHotSd & \nfwVeryHotBase \\
+$e_6$, EMA across steps ($\beta=0.8$) & \nfwEma$\pm$\nfwEmaSd & \nfwEmaBase \\
+$e_6$, accept/reject every 5 steps & \nfwGate$\pm$\nfwGateSd & \nfwGateBase \\
+exact for 30 requests, then $e_6$ & \nfwWarm$\pm$\nfwWarmSd & \nfwWarmBase \\
+below final LN, rate $10^{-2}$ & \nfwTopHot$\pm$\nfwTopHotSd & \nfwTopHotBase \\
+exact, rate $10^{-2}$ & \nfwExactHot$\pm$\nfwExactHotSd & \nfwExactHotBase \\
+free $h_5$ write plus the socket below LN & \nfwBoth$\pm$\nfwBothSd & \nfwBothBase \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+\textbf{Where the direction error lives.} Cosine with the true $e_5$, mean over
+eight requests (Table~\ref{tab:align}'s column is the same quantity on six requests
+of an earlier draw, \nidentHfive{} at $h_5$): $e_6$ alone \ndgId; $e_6$ mixed by the attention matrix without
+$W_v^\top$ \ndgAttMix{} (worse); with the value path's transpose \ndgAttV; with the
+query--key path's \ndgAttQK; with the whole attention transpose \ndgAtt; with the
+MLP transpose \ndgMlp; attention and MLP without their cross term \ndgFull. The
+free arm also inflates the socket to compensate --- $\|B\|$ is \nfwFreeBNorm{}
+against \nfwExactBNorm{} for the exact arm --- which is why a per-coordinate
+optimiser cannot be rescued by a scalar correction: Adam already normalises the
+step per coordinate.
+
+\textbf{Why one Jacobian--vector product is not enough.} The socket's gradients are
+$g_A=h_5^\top(e_5B^\top)$ and $g_B=(h_5A)^\top e_5$, both functions of
+$M=h_5^\top e_5$. With $e_5=J^\top e_6$ the credit is $M=h_5^\top J^\top e_6$, and
+for a single fixed $J$ that is $(Jh_5)^\top e_6$ exactly --- so one forward-mode
+product of $e_6$ through block 6 would give it. The block has no single $J$: its
+Jacobian differs from position to position, and one product applied to the whole
+$h_5$ does not reproduce the per-position outer product. The two agree to a cosine
+of \njvCos{} with relative error \njvRelLo--\njvRelHi, while the analytic and
+finite-difference JVPs agree to $10^{-4}$, so the failure is in the identity and not
+in the code. A scalar $h\cdot e$ moves through a JVP; the per-position outer product
+the socket needs does not.
+
+\textbf{Wall time} (one request, 23 predictions, one BLAS thread): head GEMM
+\nwlHead\,ms, block-6 forward \nwlBlkFwd, block-6 backward \nwlBlkBwd{} of which
+the MLP transpose is \nwlMlp{} and the attention transpose \nwlAtt, the final
+LayerNorm's transpose \nwlLn. A training step pays \nwlStepFree\,ms of block work
+for the free credit and \nwlStepExact{} for the exact one, on top of the head;
+turning the attention transpose off saves \nwlAttShare\% of the block's backward
+and leaves the result unchanged.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Credit for the $h_5$ write on two more streams, 82M, three seeds;
+held-out CE. Frozen:
+\nmdSmithFrozen{} (prose), \nmdMarkovFrozen{} (chain).}
+\label{tab:streams}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lcc}
+\toprule
+credit & \emph{Wealth of Nations} & Markov chain \\
+\midrule
+$e_6$ (free) & \nmdSFree$\pm$\nmdSFreeSd & \nmdMFree$\pm$\nmdMFreeSd \\
+attention only & \nmdSAtt$\pm$\nmdSAttSd & \nmdMAtt$\pm$\nmdMAttSd \\
+MLP only & \nmdSMlp$\pm$\nmdSMlpSd & \nmdMMlp$\pm$\nmdMMlpSd \\
+exact & \nmdSExact$\pm$\nmdSExactSd & \nmdMExact$\pm$\nmdMExactSd \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+On prose the order and the sizes of the code stream return: the free-to-exact gap
+is \nmdGapSmith{} nats and the MLP transpose closes \nmdMlpShare\% of it, the
+attention transpose \nmdAttShare\%. On the chain the order reverses and the four
+arms sit within 0.11 nats of each other (Table~\ref{tab:streams}): a stream whose
+only structure is token identity gives the block's Jacobian nothing to carry, so
+credit accuracy stops mattering. Base erosion is set by the learned map rather
+than by the credit: the write's norm relative to the residual on base windows is
+\nmdRelCode{} for code, \nmdRelSmith{} for prose and \nmdRelMarkov{} for the chain,
+at equal $\|B\|$.
+
+\section{Defending the base stream below the final LayerNorm}\label{app:era}
+
+The socket of \S\ref{sec:cheap} trains best on code and erodes the base stream
+most, and this appendix prices four defences. Code stream, three
+seeds; differences are paired by seed against the same socket at $5\cdot10^{-3}$
+(\nfwTop{} held-out, \nfwTopBase{} base), positive meaning worse. The KL anchor
+adds the gradient of $\lambda\,\mathrm{KL}(p_{\text{frozen}}\|p)$ on eight base
+windows held apart from the evaluation probe, every fourth request, $\lambda=1.2$.
+Table~\ref{tab:anchor} gives the paired change of each defence against the
+undefended socket.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Base-stream defences for the socket below the final LayerNorm, 82M, three
+seeds; paired change against rate $5\cdot10^{-3}$. Each base number improved in
+three of three seeds except the growing-scale gate's (none of three) and the
+gate-with-anchor's (two of three).}
+\label{tab:anchor}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+arm & $\Delta$ held-out & $\Delta$ base \\
+\midrule
+rate $2\cdot10^{-3}$ & $\ntaLrColdDevD\pm\ntaLrColdDevDSd$ & $\ntaLrColdBaseD\pm\ntaLrColdBaseDSd$ \\
+KL anchor, $\lambda=1.2$ & $\ntaKlDevD\pm\ntaKlDevDSd$ & $\ntaKlBaseD\pm\ntaKlBaseDSd$ \\
+gate, fixed scale & $\ntaGateFxDevD\pm\ntaGateFxDevDSd$ & $\ntaGateFxBaseD\pm\ntaGateFxBaseDSd$ \\
+gate, growing scale & $\ntaGateDevD\pm\ntaGateDevDSd$ & $\ntaGateBaseD\pm\ntaGateBaseDSd$ \\
+gate and anchor & $\ntaGateKlDevD\pm\ntaGateKlDevDSd$ & $\ntaGateKlBaseD\pm\ntaGateKlBaseDSd$ \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+The KL anchor works as designed --- its own KL falls from \ntaKlStart{} to
+\ntaKlKl{} nats and the base improves on three of three seeds --- but halving the
+rate is better on both axes (\ntaLrColdDevD{} on the code side for
+$\ntaLrColdBaseD$ on the base, with $\|B\|$ at 3.3 against 6.1). The gate re-scores
+the window it has just seen after each step and keeps or reverts it; with a step
+scale that grows on acceptance it accepts 97\% of the steps, saturates the scale at
+$3\times$ and doubles $\|B\|$, so it acts as a larger rate and worsens the erosion
+(\ntaGateBaseD). With the scale fixed it is competitive on the mean but its base
+gain comes mostly from one seed. Under Adam, $\lambda$ mixes step directions
+rather than setting a penalty and is not monotone in strength: $\lambda=0.6$ leaves
+both axes slightly worse than the undefended socket (\ntaLamLowDevD{} held-out,
+\ntaLamLowBaseD{} base) and $\lambda=4$ hurts both
+axes (\ntaLamHigh, \ntaLamHighBase).
+
+\section{Long context, step time and four bits}\label{app:longctx}
+
+One further session on a T4. Its arms are compared
+only with each other: the same 0.5B readout step runs a few per cent slower here
+than in the session of \S\ref{sec:scale}. Step times below are the wall time of the
+step loop, which includes the dev evaluations it runs.
+Table~\ref{tab:longctx} lists the arms.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Long context at 1.5B on the T4, batch 1: held-out wikitext CE (first line
+of each $T$) and training peak in MB (second line). Seeds: readout 3/2/1, write
+2/1/1, frozen and LoRA one.}
+\label{tab:longctx}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccccc}
+\toprule
+$T$ & steps & frozen & readout & write & LoRA \\
+\midrule
+1,024 & \nlcStepsOne & \nlcFrozenOne & \nlcReadOne$\pm$\nlcReadOneSd & \nlcWriteOne$\pm$\nlcWriteOneSd & \nlcLoraOne \\
+      & & \nlcPeakFrozenOne & \nlcPeakReadOne & \nlcPeakWriteOne & \nlcPeakLoraOne \\
+2,048 & \nlcStepsTwo & \nlcFrozenTwo & \nlcReadTwo$\pm$\nlcReadTwoSd & \nlcWriteTwo & \nlcLoraTwo \\
+      & & \nlcPeakFrozenTwo & \nlcPeakReadTwo & \nlcPeakWriteTwo & \nlcPeakLoraTwo \\
+4,096 & \nlcStepsFour & \nlcFrozenFour & \nlcReadFour & \nlcWriteFour & OOM \\
+      & & \nlcPeakFrozenFour & \nlcPeakReadFour & \nlcPeakWriteFour & -- \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+\textbf{Long context on one card.} Rates are the 60-step pilot's (readout and write
+$3\cdot10^{-3}$, LoRA $3\cdot10^{-4}$); dev is wikitext windows of length $T$ (8, 6
+and 4 of them) plus the same number of CPython windows. LoRA with full backprop
+fits one 2,048-token sequence at \nlcPeakLoraTwo\,MB, \nlcPctLoraTwo\% of the card
+and \nlcPeakRatio$\times$ the readout's \nlcPeakReadTwo; at $T=4096$ it stops with
+CUDA OOM (\nlcOomAlloc\,GiB allocated by PyTorch, \nlcOomInUse\,GiB of the
+14.56\,GiB card in use, a 70\,MiB request refused with \nlcOomFreeMiB\,MiB free).
+The readout completes \nlcStepsFour{} steps there at
+\nlcPeakReadFour\,MB (\nlcPctReadFour\% of the card), \nlcMsFour\,ms per step and
+\nlcTokFour{} tokens per second --- \nlcTokRatio$\times$ LoRA's \nlcTokLoraTwo{} at
+2,048 --- and moves held-out CE from \nlcFrozenFour{} to \nlcReadFour. Where LoRA
+fits it is lower (\nlcLoraOne{} and \nlcLoraTwo). The readout's gain shrinks with
+length --- $\nlcGainReadOne$, $\nlcGainReadTwo$ and $\nlcGainReadFour$ nats --- with
+fewer steps and seeds at each length and a frozen model that is already better on
+long windows, so we claim only that the readout trains where LoRA cannot run and
+does not make the model worse. The write's lead does not survive length either: at
+1,024 tokens it is still \nlcWriteLeadOne{} ahead of the readout (\nlcWriteOne{} against
+\nlcReadOne), at 2,048 the two are level (\nlcWriteTwo{} against \nlcReadTwo), and at
+4,096 the write ends \nlcWriteOverFour{} nats above frozen where the readout gains
+$\nlcGainReadFour$, so the 1.5B lead on 128-token windows does not carry to long
+sequences (one seed, \nlcStepsFour{} steps). These
+one-sequence shapes peak below the $8\times128$ step batch of \S\ref{sec:scale} at
+the same token count (\nlcPeakLoraOne{} against \noomlopeak\,MB for LoRA at 1,024
+tokens), because the boundary sweep runs every arm in one process and reports a
+whole-process peak, while these rows are per-run peaks in a session that measures
+the frozen model alongside them; the two out-of-memory points are separate
+measurements, one for survival and one for a like-for-like comparison.
+
+\textbf{Where the readout's step goes} (\mbox{Qwen2.5-0.5B}, $4\times128$). One step on
+the same batch and weights, 30 times per path after five warm-up steps: forward
+\nlcFwd\,ms; with chunked or fused cross-entropy \nlcChunkCe{} and \nlcFusedCe;
+with the readout's loss chunked \nlcChunkLoss, fused \nlcFusedLoss{} and under
+\texttt{torch.compile} \nlcCompiled\,ms (\nlcCompileSec\,s to compile on the first
+call). The loss plumbing is thus \nlcPlumbChunk, \nlcPlumbCompiled\,ms, and the
+training step falls from \nlcStepChunk{} to \nlcStepComp\,ms, \nlcStepCut\%. The
+paths compute the same thing: over 40 steps of one seed they differ by
+$\nlcDloss$ in loss and $\nlcDwiki$ in held-out CE, and all three end at
+\nlcReadCE{} after 300 steps. LoRA's step is \ncblorams\,ms on either loss path
+because its backward dominates. The ordering at equal wall clock does not move: on
+the compiled readout's budget LoRA completes \nlcCompStepsLo--\nlcCompStepsHi{}
+steps and reaches \nlcCompLora{} against \nlcReadCE, a gap of \nlcCompGap{} nats
+against \nlcFastGap{} on the fused path's budget (\nlcFastStepsLo--\nlcFastStepsHi{}
+steps). A shorter readout step does not close that gap on its own: it also hands
+LoRA a larger budget inside the same clock, and what the readout keeps is the
+$8\%$ shorter step, not a lower loss per second.
+
+\textbf{Four bits at a fair rate} (SmolLM2-360M). The clamped 4-bit write at rate
+$10^{-3}$ reaches \nlcSmolQfour$\pm$\nlcSmolQfourSd{} over three seeds,
+\nlcSmolQfourGain{} nats below frozen, with \nlcSmolSat\% of values saturated and a
+clamp rate of \nlcSmolClamp\%. The $3\cdot10^{-3}$ row of Table~\ref{tab:scale} is
+there is
+therefore a step-size failure, not a 4-bit one. The price of four bits depends on
+the model: here four bits land at \nlcSmolQfour{} against the fp32 write's
+\nlcSmolWriteFp, \nlcSmolQfourCost{} nats behind, where 494M pays \ndkQfourCost. The
+fp32 write of this paragraph is Table~\ref{tab:scale}'s reading; this session's own
+readout is \nlcSmolRead{} against \nshalo{} there, a \nlcSessionOffset{}-nat offset between the
+two sessions, which is the precision of the comparison. At
+equal wall clock the third architecture agrees with the other two: on the readout's
+300-step budget (\nlcSmolBudgetLo--\nlcSmolBudgetHi\,s) LoRA completes
+\nlcSmolLoraStepsLo--\nlcSmolLoraStepsHi{} steps and reaches \nlcSmolLora,
+\nlcSmolLoraGap{} nats below the readout's \nlcSmolRead.
+
+\section{Depth as a priced variable}\label{app:depthk}
+
+The depth sweep: \mbox{Qwen2.5-0.5B} on a T4, 300 steps of $4\times128$
+tokens, $r=8$, three seeds, one recipe for every arm (fp32 master weights, fp16
+autocast with loss scaling, gradient-norm clip 1, ten warm-up steps, cosine decay).
+LoRA sits on the last $k$ of the 24 blocks; $k=0$ is the readout or the socket below
+the final LayerNorm, $k=24$ full LoRA. Each arm's rate is its best on seed 0, from
+a grid of three rates (readout \ndkLrReadRone, \ndkLrReadRtwo, \ndkLrReadRthree{} at
+$10^{-3}$, $3\cdot10^{-3}$, $10^{-2}$; the top socket \ndkLrTopRone, \ndkLrTopRtwo,
+\ndkLrTopRthree; LoRA \ndkLrLoraRone, \ndkLrLoraRtwo, \ndkLrLoraRthree{} at
+$10^{-4}$, $3\cdot10^{-4}$, $10^{-3}$). The grid is quoted as read from the report,
+so the row at the chosen rate is a three-seed mean while the other two rows of each
+grid are seed 0 alone, which is the rate selection and not a seed comparison. No run
+diverged; an earlier run of the same
+script without clipping, warm-up or decay saw the readout drift upward and LoRA
+spike on two seeds, which we read as a recipe failure and not as a property of
+either arm.
+
+This run does not use the dev set of Table~\ref{tab:scale}: it draws WikiText-2
+windows, and its frozen CE is \ndkDevFirst{} (or \ndkDevRandom{} with random
+windows) against \ndkDevVthree{} there. Its numbers are comparable with each other
+only. The budget is the top socket's mean training time for 300 steps,
+\ndkBudget\,s.
+
+\begin{nontable}
+\centering\footnotesize
+\caption{Depth sweep, 494M, three seeds: trained parameters, held-out CE after 300
+steps and at the \ndkBudget\,s budget, step time and peak memory.}
+\label{tab:depthk}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{lccccc}
+\toprule
+arm & params & CE, 300 steps & CE, budget & s/step & MB \\
+\midrule
+readout & \ndkParamRead & \ndkRead$\pm$\ndkReadSd & \ndkReadAtBudget & \ndkReadStep & \ndkReadMB \\
+socket below LN & \ndkParamTopU & \ndkTop$\pm$\ndkTopSd & \ndkTopAtBudget & \ndkTopStep & \ndkTopMB \\
+LoRA, $k=2$ & \ndkParamLTwo & \ndkLTwo$\pm$\ndkLTwoSd & \ndkLTwoAtBudget & \ndkLTwoStep & \ndkLTwoMB \\
+LoRA, $k=4$ & \ndkParamLFour & \ndkLFour$\pm$\ndkLFourSd & \ndkLFourAtBudget & \ndkLFourStep & \ndkLFourMB \\
+LoRA, $k=8$ & \ndkParamLEight & \ndkLEight$\pm$\ndkLEightSd & \ndkLEightAtBudget & \ndkLEightStep & \ndkLEightMB \\
+LoRA, $k=24$ & \ndkParamLFull & \ndkLFull$\pm$\ndkLFullSd & \ndkLFullAtBudget & \ndkLFullStep & \ndkLFullMB \\
+\bottomrule
+\end{tabular}
+\end{nontable}
+
+Quality and price both rise with $k$, and at equal wall clock the order holds: full
+LoRA, about \ndkStepsAtBudget{} steps into the budget, is already below the $k=8$
+arm's 300-step value (\ndkLFullAtBudget{} against \ndkLEight). Depth is therefore a
+design variable with a price, not a way to win time: $k=2$ cuts the full arm's step
+time from \ndkLFullStep{} to \ndkLTwoStep\,s and its peak from \ndkLFullMB{} to
+\ndkLTwoMB\,MB at a cost in CE. The socket's value is at $k=0$, where it beats the
+readout by \ndkTopOverRead{} nats; on top of LoRA it adds $\ndkTopTwoAdd$,
+$\ndkTopFourAdd$ and $\ndkTopEightAdd$ at $k=2,4,8$, inside the seed spread. Only
+the aggregate table survived for all 27 runs; per-run curves were kept for 12.
+
+\section{Zeroth-order, end to end on the T4}\label{app:mezo}
+
+The synthetic wall of \S\ref{sec:wall} prices the estimate; this is what it costs
+end to end. A 16-probe two-point estimate over the same $r=8$ adapter, in fp32 on
+Qwen2.5-0.5B, rate $10^{-3}$, 300 steps of the same four $128$-token windows
+(\texttt{gpu\_replay\_vs\_lora.py}): \nmzSpS\,s per step, \nmzStepRatio$\times$ the
+readout's \ncbhaloms\,ms per step, ending at \nmzDevOne{} and \nmzDevTwo{} on the
+two seeds that finished (\nmzDevMean). Its own dev draw starts near \nmzStart{} at
+step 25 and ends \nmzEnd, a gain of \nmzGain{} nats in \nmzSteps{} steps.
+
+Two caveats are part of the number. The third seed is unfinished: four attempts
+reached \nmzPartial{} steps and were cut by the Colab VM being reclaimed, and the
+surviving segment is bit-identical to the two completed runs at steps 25, 50 and
+75, so what is missing is time and not reproducibility. And this run's dev set is
+not the snapshot's: its curve starts near \nmzStart{} where the snapshot's frozen
+model reads \ncbnoadapt, so the comparison with the readout is a comparison of step
+cost and of what each arm gains on its own draw, not of absolute levels.
+
+\section{Numbers and reproduction}\label{app:numbers}
+
+\texttt{numbers\_icml.tex} is generated from the JSON files under
+\texttt{results/} by \texttt{make\_icml\_assets.py}; every quantity in the tables
+above is a macro defined there, and \texttt{verify\_numbers.py -{}-icml} recomputes
+each macro from the same files and reports zero mismatches for the version of
+record. There is one experiment script per block of results --- the synthetic width,
+the real-model readout, the multi-depth reads, credit alignment, the four-bit
+ladder, the depth diagnosis and its independent seed sweep, the two further streams,
+the pair and its causal controls, the same solver on both sockets, the output-side
+contrasts, per-pass cost, weight tying, and a C benchmark --- and a later set adds
+the free-credit ladder with its two diagnostics, the alternating-schedule sweep, the
+MLP credit on two more streams, the base-stream defences, the depth sweep, the
+zeroth-order replay and the long-context session. Each script writes its own JSON
+under \texttt{results/} as it finishes; the two quantities recorded in a run report
+rather than at run time (the credit routes' wall time, the depth run's step-0 dev
+value) sit in their own provenance files there with their provenance. The GPU
+numbers are read from a frozen snapshot of the T4 runs
+(\texttt{paper\_icml/colab\_snapshot.json}) --- the 494M block, the 1.5B and 362M
+blocks, the equal-wall-clock rows and the OOM boundary --- so a run still writing
+its results cannot move a number under the manuscript; the long-context session,
+the depth sweep and the zeroth-order run are read from their own files and compared
+only within their session.
+
+\end{document}
