@@ -44,6 +44,9 @@
 \newcommand{\dlogp}{\Delta\log p}
 \newcommand{\p}[1]{$+$#1}
 \newcommand{\m}[1]{$-$#1}
+% |x| for a signed macro value: drop a leading minus if there is one, keep the
+% digits either way (\@gobble alone would eat the first digit of a positive value).
+\makeatletter\newcommand{\absneg}[1]{\ifdim#1pt<\z@\expandafter\@gobble#1\else#1\fi}\makeatother
 \newcommand{\numKey}{\nnumKeyLo--\nnumKeyHi}
 \newcommand{\dual}{\textsf{dual2}}
 \newcommand{\dualfl}{\textsf{dual2-fl}}
@@ -107,14 +110,14 @@ to L\nbandFourLoSmall{}--L\nbandFourHiSmall{}. A natural-prose task reproduces t
 gain in all twelve cells we ran (\p{\nnatLo} to \p{\nnatHi} nats). On real Qwen2.5
 models in fp16 (36 and 28 layers; the 7B split over two T4s) the depth result
 survives and the win does not transfer evenly. Margins below are in $-\log p$ of the
-answer, so negative is better: with Qwen2.5-7B the rule is \nqnSevenTwoGD{} nats
-against \SnapKV{} at $2\times$ ($t=\nqnSevenTwoGDT$) and \nqnSevenThreeGD{} at
-$3\times$ with the unseen query, and only the floored variant holds the prompt-end
-cells (\p{\nqnSevenTwoPF}, \nqnSevenThreePF nats). With Qwen2.5-3B its only
-significant win is $4\times$ (\nqnThreeFourGD, $t=\nqnThreeFourGDT$), and the reason is measurable:
-the cross-entropy axis, legible in \texttt{distilgpt2} (\ncurveLax{} nats at $5\%$),
-is flat there (\nqnThreeCeIso{} nats at $2\times$, \nqnThreeCurve{} at $5\%$), so the
-two-rate rule degenerates to the single recall axis.
+answer, so negative is better: with Qwen2.5-7B and the unseen query the rule is
+\nqnSevenTwoGD{} nats against \SnapKV{} at $2\times$ ($t=\nqnSevenTwoGDT$) and
+\nqnSevenThreeGD{} at $3\times$ ($t=\nqnSevenThreeGDT$, not significant), and only the
+floored variant holds the prompt-end cells (\p{\nqnSevenTwoPF}, \nqnSevenThreePF{} nats).
+With Qwen2.5-3B its only significant win is $4\times$ (\nqnThreeFourGD,
+$t=\nqnThreeFourGDT$) and it loses every prompt-end cell. The cross-entropy axis,
+legible in \texttt{distilgpt2} (\ncurveLax{} nats at $5\%$), is flat in both Qwen
+models, so the rule reads recall alone; why that suffices at 7B and not at 3B is open.
 \end{abstract}
 
 \section{Introduction}
@@ -191,14 +194,15 @@ key sentence's key/value span.
 (iii) A two-rate diagnostic that turns the dissociation into a slot profile with
 no task tuning, and a fair contest at equal total slots, five models (three at or
 below 135M on CPU, Qwen2.5-3B and -7B on GPUs) and two query protocols: positive in
-all six $2\times$ cells of the small models and, at 7B, in both unseen-query cells,
-with the corrections and the two inference units both reported.
+all six $2\times$ cells of the small models and, at 7B, with the unseen query at
+$2\times$ (at 3B only at $4\times$), with the corrections and both inference units reported.
 (iv) A depth result: the address is a layer at six and twelve layers and a widening
 band at thirty --- no single layer costs more than \nisoSmallMax{} nats of
 recall there at $2\times$, five consecutive ones cost \nblkFourSmall{} at $4\times$ against
 \nsingleSumFourSmall{} for the five taken separately, and the band widens with the
 rate --- so the gain grows with the compression rate rather than decaying; at 28
-layers the band covers \nqnSevenJumpN{} of \nqnSevenJumpLayers{} layers.
+layers question-time attention jumps threefold in \nqnSevenJumpN{} of
+\nqnSevenJumpLayers{}.
 (v) A transfer test on natural prose, which reproduces the gain in all twelve
 cells, and an honest statement of what that test does not cover.
 
@@ -728,7 +732,7 @@ SmolLM2 & $3\times$ & \p{\nfrThreeSmallG}/\nfrThreeTSmallG & \p{\nfrThreeSmallP}
  & $4\times$ & \p{\nfrFourSmallG}/\nfrFourTSmallG & \p{\nfrFourSmallP}/\nfrFourTSmallP &
 \p{\nfrFourFlSmallG} & \p{\nfrFourFlSmallP} & \nfrCeFourSmall{} (\nfrCeFourFullSmall) \\
 \midrule
-Qwen2.5-3B & $2\times$ & \p{\nqnThreeTwoGI}/\nqnThreeTwoGIT & \nqnThreeTwoPI/\nqnThreeTwoPIT &
+Qwen2.5-3B & $2\times$ & \nqnThreeTwoGI/\nqnThreeTwoGIT & \nqnThreeTwoPI/\nqnThreeTwoPIT &
 \nqnThreeTwoGFI & \nqnThreeTwoPFI & \nqnThreeTwoCeD{} (\nqnThreeTwoCeFull) \\
  & $3\times$ & \nqnThreeThreeGI/\nqnThreeThreeGIT & \nqnThreeThreePI/\nqnThreeThreePIT &
 \nqnThreeThreeGFI & \nqnThreeThreePFI & \nqnThreeThreeCeD{} (\nqnThreeThreeCeFull) \\
@@ -808,38 +812,37 @@ $t=\nqnThreeFourGDT$); at $2\times$ and $3\times$ the margin is \p{\nqnThreeTwoG
 \p{\nqnThreeThreeGD}, noise; with the question visible the margins are
 \p{\nqnThreeThreePD} nats at $3\times$ ($t=\nqnThreeThreePDT$) and \p{\nqnThreeFourPD}
 at $4\times$ ($t=\nqnThreeFourPDT$), i.e. losses, where even \dualfl{} is
-\p{\nqnThreeFourPF}. The reason is
-legible: the cross-entropy axis is flat here (largest single-layer damage
-\nqnThreeCeIso{} at $2\times$, $5\%$ curve peak \nqnThreeCurve, against \ncurveLax{}
-in \texttt{distilgpt2}), so the two-rate rule is a single-rate rule. The recall axis
-and the band are there (worst single layer \nqnThreeRecIso{}; \nqnThreeJumpN{} of
-\nqnThreeJumpLayers{} layers jump more than threefold; a five-layer block costs
-\nqnThreeBandBlk{} against \nqnThreeBandSingle{} for its layers), but a budget that
-reads one axis cannot turn that into slots.
+\p{\nqnThreeFourPF}. The cross-entropy axis
+is flat here (largest single-layer damage \nqnThreeCeIso{} at $2\times$, $5\%$ curve
+peak \nqnThreeCurve, against \ncurveLax{} in \texttt{distilgpt2}), but it is as flat
+at 7B, where the rule wins, so flatness does not explain the loss. The recall axis and
+the band are there (worst single layer \nqnThreeRecIso{}; \nqnThreeJumpN{} of
+\nqnThreeJumpLayers{} layers jump more than threefold; five-layer windows average
+\nqnThreeBandBlk{} against \nqnThreeBandSingle{} for their layers), but the profile
+built on them does not beat \SnapKV{} here.
 
-\paragraph{7B: the win transfers with the unseen query.} Qwen2.5-7B is the first
-model above 135M parameters where the rule beats \SnapKV{} at more than one rate: \nqnSevenTwoGD{} nats at
-$2\times$ ($t=\nqnSevenTwoGDT$, \nqnSevenTwoGW{} of \nqnSevenTwoGN{} items) and
-\nqnSevenThreeGD{} at $3\times$ ($t=\nqnSevenThreeGDT$). With the question visible the
+\paragraph{7B: the win transfers with the unseen query.} Qwen2.5-7B gives the
+rule \nqnSevenTwoGD{} nats against \SnapKV{} at $2\times$ ($t=\nqnSevenTwoGDT$, better
+on \nqnSevenTwoGW{} of \nqnSevenTwoGN{} items) and \nqnSevenThreeGD{} at $3\times$
+($t=\nqnSevenThreeGDT$, not significant). With the question visible the
 floor decides:
 \dual{} loses (\p{\nqnSevenTwoPD}, $t=\nqnSevenTwoPDT$; \p{\nqnSevenThreePD},
 $t=\nqnSevenThreePDT$) while \dualfl{} is at parity (\p{\nqnSevenTwoPF};
-\nqnSevenThreePF). Cross-entropy is preserved (\nqnSevenTwoCeD{} and
-\nqnSevenThreeCeD{} against \nqnSevenTwoCeFull), while \texttt{r\_only} collapses it
-(\nqnSevenTwoCeR{}, \nqnSevenThreeCeR).
+\nqnSevenThreePF). Cross-entropy moves little (\nqnSevenTwoCeD{} and
+\nqnSevenThreeCeD{} against \nqnSevenTwoCeFull; \texttt{r\_only}: Section~\ref{sec:limits}).
 
 \paragraph{The band at twenty-eight layers, and what pays.} The jump ratio exceeds
 three in \nqnSevenJumpN{} of \nqnSevenJumpLayers{} layers (maximum
 \nqnSevenJumpMax{} at L\nqnSevenJumpMaxLayer), and a block is superadditive:
-L\nqnSevenBandWorstLo--L\nqnSevenBandWorstHi cost \nqnSevenBandWorstBlk{} nats
+L\nqnSevenBandWorstLo--L\nqnSevenBandWorstHi{} cost \nqnSevenBandWorstBlk{} nats
 against \nqnSevenBandWorstSingle{} for its layers separately, an excess of
-\nqnSevenBandWorstSup{} ($t=\nqnSevenBandWorstSupT$); the mean over all five-layer
+\nqnSevenBandWorstSup{} ($t=\absneg{\nqnSevenBandWorstSupT}$); the mean over all five-layer
 windows is \nqnSevenBandBlk{} against \nqnSevenBandSingle. The starvation control
 gives every profile the same minimum and changes only the order: a band-blind tiling
 costs \nqnSevenStvTiledD{} nats more than \dual{} and a flat middle profile
-\nqnSevenStvFlatD{} more, while \dualhi{} (same band order, raised floor) beats
-\SnapKV{} (\nqnSevenStvSnap, $t=\nqnSevenStvHiT$) and sits \nqnSevenStvHiD{} from
-\dual{}. What the GPU models do not show is the two-axis dissociation itself --- the
+\nqnSevenStvFlatD{} more, while \dualhi{} (same band order, raised floor) scores
+\nqnSevenStvHi{} against \SnapKV's \nqnSevenStvSnap{} ($t=\nqnSevenStvHiT$),
+\absneg{\nqnSevenStvHiD}{} better than \dual{}. What the GPU models do not show is the two-axis dissociation itself --- the
 cross-entropy axis is flat in both --- nor a win at 3B outside one cell.
 
 \section{Natural prose}
@@ -929,8 +932,7 @@ a score is computed in. Reading the two axes at their own rates with a fixed rul
 leaves a positive margin in all six $2\times$ cells against the strongest window score
 we could build. Above twelve layers the address becomes a widening band, which is why
 the same rule pays more at $3\times$ and $4\times$ in a thirty-layer model and less in
-a six-layer one, and why it survives to a 7B model with an unseen query while a 3B
-model, whose cross-entropy axis is flat, gives it nothing.
+a six-layer one, and why with an unseen query it carries to 7B and only in part to 3B.
 
 \newpage
 \begin{thebibliography}{9}\small
