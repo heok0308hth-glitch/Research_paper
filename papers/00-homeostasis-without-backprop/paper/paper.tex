@@ -77,7 +77,7 @@ certified norm floats on the 6-layer model (\DisLnFloats{} per norm family;
 \DisLnBytesAll{} bytes in fp32, \DisLnBytesAllI{} in int8), a rank-$k$ int8 blueprint that costs one quarter of the
 fp32 encoding, and a readout patch that never propagates a gradient through the
 network. We test them on real 4-bit pipelines on the six-layer model (\nTestWindows{} test
-windows; three seeds for the four main damages, fewer where marked), and run the
+windows; three seeds on every row of the damage table), and run the
 whole loop online on five streams per model. The
 setpoint repair is decisive where the wound is in the norms ($\WfourAfourLnLnMu$ of
 a W4A4-plus-INT4-norm wound) and exactly silent elsewhere; the blueprint recovers
