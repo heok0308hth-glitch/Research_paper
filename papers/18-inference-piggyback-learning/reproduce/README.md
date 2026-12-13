@@ -5,7 +5,8 @@ Experiment scripts, raw JSON, the literature scan and the typesetting pipeline o
 (single author).
 
 Every number in `paper.md` and `paper.tex` is a field of one of the JSON files here, and
-`verify_numbers.py` checks that in both files (760 checks).
+`verify_numbers.py` checks that in both files (795 checks, including the derived
+values in `results_review.json`).
 
 ## Contents
 
@@ -31,6 +32,10 @@ Every number in `paper.md` and `paper.tex` is a field of one of the JSON files h
 | `verify_numbers.py` | cross-checks every number in the manuscript against the JSON above |
 | `make_paper_tex.py` | typesets `paper.tex` from `paper.md`; it also asserts that the display equations are numbered 1–13 in order |
 | `preamble.tex`, `references.tex`, `algorithm.txt` | the pieces `make_paper_tex.py` splices into `paper.tex` (the ASCII listing of Algorithm 1 is `algorithm.txt`) |
+| `exp17_mezo_review.py` | MeZO at its own setting for Table 1 (ZO-SGD with the perturbation restored, learning-rate grid containing 0, development seeds) and through the shared Adam grid -> `results_mezo_review.json` |
+| `exp18_drift_heldout.py` | Table 24c: the v6 guard on two drifts it was not designed on ($L5\to L1$, $L5\to L6$) -> `results_drift_v6_heldout.json` |
+| `review_fixes.py` | the derived numbers of Sections 2.5, 2.6, 5.9 and 5.15: the streaming exact gradient against autodiff, the serving-pass arithmetic, the sample-complexity and echo values, probe FLOPs, the working set -> `results_review.json` |
+| `algorithm.tex` | Algorithm 1 typeset with `algorithmic` (make_paper_tex.py splices it in place of the plain-text listing) |
 | `results_*.json` | the raw results behind Tables 1–25 and 24b (`results_real.json` and `results_k64_7seed.json` for §5.13) |
 
 ## Building the paper
@@ -41,7 +46,7 @@ Every number in `paper.md` and `paper.tex` is a field of one of the JSON files h
 tectonic paper.tex
 ```
 
-rebuilds `paper.pdf` (37 pages). The only external inputs are `figures/*.png`.
+rebuilds `paper.pdf` (42 pages). The only external inputs are `figures/*.png`.
 
 To regenerate the LaTeX source from the Markdown original and then check the numbers:
 

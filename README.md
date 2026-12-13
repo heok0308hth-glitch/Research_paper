@@ -118,7 +118,7 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 > *Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step* (2026-12-06)
 
-📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 26개(24b 포함) · 37쪽
+📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 포함) · 42쪽
 
 ### 문제
 
@@ -188,7 +188,7 @@ python3 ../../tools/build_pdf.py paper.md paper.pdf "<바닥글 제목>"
 
 ### 논문 18의 조판과 재현
 
-`papers/18-inference-piggyback-learning/paper.tex` 는 그 폴더 안에서 `tectonic paper.tex` 한 줄로 빌드되는 자립 LaTeX 파일입니다(입력은 `figures/*.png` 뿐, 37쪽). `paper.md` 가 본문·숫자의 원본이고 `reproduce/make_paper_tex.py` 가 `paper.tex` 를 다시 만들며(수식 태그가 순서대로인지 확인합니다), `reproduce/verify_numbers.py` 가 표 번호 1–25(와 24b)가 등장 순서대로인지와 본문·표의 760개 숫자를 `results_*.json` 원자료와 대조합니다. `reproduce/` 에는 명제 1의 전수 검증(`exp5_vision.py`)과 exp9–12 스크립트, 공통 추정기, C 커널(`fused_bench.c`), 문헌 수집·태깅, 그림 4–5 작성 스크립트, 원자료 JSON, 그리고 `lit_analysis.json`(9,878편)이 들어 있습니다. exp12(`exp12_real_gpt2.py`)는 distilgpt2 ONNX 모델과 `data_real/` 의 공개 텍스트를 쓰며, `prep` 이 모델·말뭉치·은닉 상태 캐시를 준비합니다.
+`papers/18-inference-piggyback-learning/paper.tex` 는 그 폴더 안에서 `tectonic paper.tex` 한 줄로 빌드되는 자립 LaTeX 파일입니다(입력은 `figures/*.png` 뿐, 42쪽). `paper.md` 가 본문·숫자의 원본이고 `reproduce/make_paper_tex.py` 가 `paper.tex` 를 다시 만들며(수식 태그가 순서대로인지 확인합니다), `reproduce/verify_numbers.py` 가 표 번호가 등장 순서대로인지와 본문·표의 795개 숫자를 `results_*.json` 원자료와 대조합니다. `reproduce/` 에는 명제 1의 전수 검증(`exp5_vision.py`)과 exp9–12 스크립트, 공통 추정기, C 커널(`fused_bench.c`), 문헌 수집·태깅, 그림 4–5 작성 스크립트, 원자료 JSON, 그리고 `lit_analysis.json`(9,878편)이 들어 있습니다. exp12(`exp12_real_gpt2.py`)는 distilgpt2 ONNX 모델과 `data_real/` 의 공개 텍스트를 쓰며, `prep` 이 모델·말뭉치·은닉 상태 캐시를 준비합니다.
 
 ### 논문 20의 조판과 재현
 
