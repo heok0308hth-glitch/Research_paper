@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, "paper.tex")
 
 PRE = os.path.join(HERE, "preamble.tex")
 ALGO = os.path.join(HERE, "algorithm.txt")
+ALGX = os.path.join(HERE, "algorithm.tex")
 BIB = os.path.join(HERE, "references.tex")
 
 TABLE_SPECS = {
@@ -197,7 +198,7 @@ def cells(row):
 def emit_table(lines, i):
     """Table starting at lines[i]; returns (latex, next index)."""
     caption = None
-    if lines[i].startswith("**") and lines[i].rstrip().endswith("**"):
+    if lines[i].lstrip().startswith("**") and lines[i].rstrip().endswith("**"):
         caption = lines[i].strip()[2:-2]
         i += 1
         while i < len(lines) and not lines[i].strip():
@@ -206,6 +207,8 @@ def emit_table(lines, i):
     while i < len(lines) and lines[i].strip().startswith("|"):
         rows.append(lines[i])
         i += 1
+    if not rows:
+        raise SystemExit('empty table at line %d: %r' % (i + 1, lines[i][:80]))
     header, body = rows[0], rows[2:]
     cols = cells(header)
     n = len(cols)
@@ -281,6 +284,7 @@ def main():
     lines = open(MD).read().split("\n")
     pre = open(PRE).read()
     algo = open(ALGO).read().rstrip("\n")
+    algx = open(ALGX).read().rstrip("\n")
     bib = open(BIB).read()
 
     out = [pre]
@@ -314,11 +318,14 @@ def main():
                 i += 1
             i += 1
             is_algo = bool(block and block[0].startswith("Algorithm 1"))
-            body = algo if is_algo else "\n".join(block)
             if is_algo:
-                out.append(r"\begin{table}[!htbp]")
-                out.append(r"\centering")
-                out.append(r"\begin{minipage}{\textwidth}")
+                # typeset as a real algorithm float (algorithmic), from algorithm.tex
+                out.append(algx)
+                out.append("")
+                continue
+            body = "\n".join(block)
+            if False:
+                pass
             else:
                 out.append(r"\noindent\begin{minipage}{\linewidth}")
             out.append(r"\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,"
@@ -355,6 +362,9 @@ def main():
                 i += 1
                 continue
             if title == "References":
+                # flush every pending float before the bibliography, so appendix
+                # tables cannot drift into the reference pages
+                out.append(r"\clearpage")
                 out.append(bib)
                 out.append(r"\end{document}")
                 open(OUT, "w").write("\n".join(out) + "\n")

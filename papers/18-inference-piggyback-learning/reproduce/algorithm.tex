@@ -1,0 +1,47 @@
+\begin{algorithm}[!htbp]
+\caption{IP-ZOA fused inference-learning step (one request).}
+\label{alg:ipzoa}
+\begin{algorithmic}[1]
+\Require request $x$; signal $y$ (next token, user label, or 1-bit feedback); socket $A\in\mathbb{R}^{d\times r}$, $B\in\mathbb{R}^{r\times d}$; device temperature $\Theta$; perturbation radius $\epsilon$; probes $k$; column tile $n_b$; EMA factor $\gamma$; envelope $T_{\text{env}}$; resistance $R_{\text{th}}$; ghost power $\Delta P_{\text{piggy}}$
+\Ensure served answer $y_{\text{main}}$, updated $(A,B)$
+\State $h \leftarrow F_{\text{prefix}}(x)$ \Comment{the only backbone pass; inference pays it anyway}
+\State $u \leftarrow hA$;\quad $y_{\text{main}} \leftarrow F_{\text{tail}}(h + uB)$ \Comment{the answer carries no perturbation}
+\State $p \leftarrow \mathrm{clip}\big(((T_{\text{env}}-\delta)-\Theta)/(R_{\text{th}}\Delta P_{\text{piggy}}),\,0,\,1\big)$ \Comment{thermal gate, Eq.~9}
+\If{no signal \textbf{or} $\mathrm{rand}()\ge p$}
+  \State \Return $y_{\text{main}}$ \Comment{inference only}
+\EndIf
+\If{echo probe}
+  \State $m \leftarrow \gamma m + (1-\gamma)\hat g_{t-1}$;\quad $e \leftarrow \mathrm{lead\_rank1}(m)/\|m\|$ \Comment{Sec.~2.7; omit if $\gamma=0$}
+\EndIf
+\For{$j = 1,\dots,k$}
+  \State $(w_j,s_j,s_j',v_j) \leftarrow$ Rademacher \Comment{with echo, direction $1$ is $e$}
+\EndFor
+\State $a_j[t] \leftarrow h_t\!\cdot\! w_j$;\quad $b_j[t] \leftarrow u_t\!\cdot\! s_j'$ \Comment{$T$ values each}
+\State $(m_0,\ell_0,\rho_0)[t] \leftarrow (-\infty,0,0)$;\quad $(m_j^{\pm},\ell_j^{\pm},\rho_j^{\pm})[t] \leftarrow (-\infty,0,0)$ \Comment{$O(kT)$ state}
+\For{column tile $c = 1,\dots,\lceil V/n_b\rceil$} \Comment{$\gamma$: the head pass that builds the answer}
+  \State $W_c \leftarrow W[:,c]$ \Comment{loaded once, never re-read}
+  \For{$j = 1,\dots,k$}
+    \State $\sigma_j \leftarrow (s_j^{\top}B)W_c$;\quad $\nu_j \leftarrow v_j^{\top}W_c$ \Comment{$2dn_b$, once per tile}
+  \EndFor
+  \For{token $t$}
+    \State $z_0 \leftarrow h_t\!\cdot\! W_c$ \Comment{$2dn_b$, user logits}
+    \State $(m_0,\ell_0)[t] \leftarrow \mathrm{online\_LSE}\big((m_0,\ell_0)[t], z_0\big)$;\quad \textbf{if} $y_t\in c$: $\rho_0[t] \leftarrow z_0[y_t]$
+    \For{$j = 1,\dots,k$}
+      \State $\delta \leftarrow \epsilon\,(a_j[t]\,\sigma_j + b_j[t]\,\nu_j)$ \Comment{rank-1 contribution, no $k\times T\times d$ array}
+      \State $(m_j^{\pm},\ell_j^{\pm})[t] \leftarrow \mathrm{online\_LSE}\big(\cdot,\, z_0 \pm \delta\big)$;\quad \textbf{if} $y_t\in c$: $\rho_j^{\pm}[t] \leftarrow z_0[y_t]\pm\delta[y_t]$
+    \EndFor
+  \EndFor
+\EndFor
+\State $L_{\text{main}} \leftarrow \mathrm{mean}_t\big(m_0[t]+\log\ell_0[t]-\rho_0[t]\big)$;\quad $L_j^{\pm}$ likewise \Comment{losses as scalars}
+\If{echo probe}
+  \State $D_e \leftarrow (L_1^{+}-L_1^{-})/(2\epsilon)$;\quad $\hat g_{\text{rand}} \leftarrow \frac{1}{k-2}\sum_{j\ge2}(\cdot)$
+  \State $\hat g \leftarrow D_e\,e + \hat g_{\text{rand}} - \langle \hat g_{\text{rand}},e\rangle e$ \Comment{unbiased, Eq.~11}
+\Else
+  \State $\hat g \leftarrow \frac{1}{k}\sum_j \frac{L_j^{+}-L_j^{-}}{2\epsilon}\,(w_j s_j^{\top},\, s_j' v_j^{\top})$
+\EndIf
+\State $(A,B) \leftarrow \mathrm{Adam}\big((A,B),\hat g\big)$ \Comment{coordinate-wise normalisation}
+\If{anchor monitor violated} \Comment{Sec.~3.3}
+  \State $(A,B) \leftarrow$ window minimum;\quad $\mathrm{lr} \leftarrow 0.85\,\mathrm{lr}$
+\EndIf
+\end{algorithmic}
+\end{algorithm}

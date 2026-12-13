@@ -1,0 +1,111 @@
+{
+ "m1": {
+  "fused_vs_autodiff_rel_error": 1.2194224741044513e-15,
+  "fused_vs_autodiff_rel_error_seed1": 1.5182115221198663e-15
+ },
+ "m2_llm": {
+  "body_GF": 238.247936,
+  "head_once_GF": 0.057344,
+  "head_all_GF": 14.680064,
+  "ghost_GF": 5.781979136,
+  "serving_GF": 238.30528,
+  "extra_GF": 20.404699136,
+  "extra_pct": 8.562420075627363,
+  "extra_pct_measured": 12.173117909934685,
+  "extra_pct_all_token_basis": 11.492016194331983
+ },
+ "m2_gpt2": {
+  "serving_GF": 2.854962688,
+  "loss_head_GF": 1.775479296,
+  "ghost_GF": 0.6498254223359999,
+  "extra_GF": 2.348109966336,
+  "extra_pct": 82.24660785255068,
+  "head_share_pct": 47.069970731707315,
+  "extra_pct_scoring_one": 0.08300910188287547
+ },
+ "m2_domains": {
+  "llm": {
+   "serving_GF": 238.30528,
+   "extra_GF": 20.404699136,
+   "extra_pct": 8.562420075627363,
+   "all_token_pct": 2.286017813765182,
+   "all_token_pct_ineff": 4.572035627530364
+  },
+  "diffusion": {
+   "serving_GF": 614.1904896,
+   "extra_GF": 0.327999488,
+   "extra_pct": 0.05340354394181749,
+   "all_token_pct": 0.019285333333333335,
+   "all_token_pct_ineff": 0.03857066666666667
+  },
+  "speech": {
+   "serving_GF": 1.021935616,
+   "extra_GF": 0.006291456,
+   "extra_pct": 0.6156411325231667,
+   "all_token_pct": 0.4128,
+   "all_token_pct_ineff": 0.8256
+  },
+  "vision": {
+   "serving_GF": 8.517472,
+   "extra_GF": 0.055328,
+   "extra_pct": 0.6495824113070169,
+   "all_token_pct": 0.6586585608704963,
+   "all_token_pct_ineff": 1.3173171217409927
+  }
+ },
+ "cor2": {
+  "k_rho03": 101.17582417582416,
+  "k_rho05": 341.0,
+  "k_rho03_1e5": 9890.010989010989
+ },
+ "echo": {
+  "a0_echo": 0.16887009879241408,
+  "a0_random": 0.17416013767364324,
+  "a06": 0.20941470802975706,
+  "a09": 0.365815577397907,
+  "a031": 0.17711797545962377
+ },
+ "probe_flops": {
+  "dense_GF": 8.72,
+  "two_kdV_GF": 0.067108864,
+  "four_kdV_GF": 0.134217728,
+  "loss_GF": 0.067108864,
+  "structured_GF": 0.202407936,
+  "ratio_2kdV": 64.96906280517578,
+  "ratio_4kdV": 43.08131475635422
+ },
+ "working_set": {
+  "state_3kT_kB": 96.0,
+  "state_6kT_kB": 192.0,
+  "tile_fp32_kB": 1024.0,
+  "tile_W_fp16_kB": 1792.0,
+  "total_kB": 3008.0
+ },
+ "thermal_scale": {
+  "mK_model": 3.14,
+  "mK_low": 3.8936,
+  "mK_median": 4.961200000000001,
+  "mK_high": 6.1858
+ },
+ "ghost_share": {
+  "ghost_over_head": 0.366,
+  "head_share_gpt2": 47.0,
+  "ghost_share": 17.202
+ },
+ "moe_checks": {
+  "keys": [
+   "global",
+   "expert1",
+   "noadapt",
+   "expert1p",
+   "expert1p75",
+   "expert2",
+   "expert1k8",
+   "global_l6",
+   "expert1_l6",
+   "expert1p_l6",
+   "expert1p75_l6",
+   "fullbp"
+  ]
+ }
+}

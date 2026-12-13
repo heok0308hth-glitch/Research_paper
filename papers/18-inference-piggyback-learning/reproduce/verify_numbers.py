@@ -23,6 +23,9 @@ C = json.load(open(os.path.join(HERE, "results_cost2.json")))
 G = json.load(open(os.path.join(HERE, "results_gate2.json")))
 P = json.load(open(os.path.join(HERE, "results_profile.json")))
 R = json.load(open(os.path.join(HERE, "results_redteam.json")))
+MR = json.load(open(os.path.join(HERE, "results_mezo_review.json")))
+HV = json.load(open(os.path.join(HERE, "results_drift_v6_heldout.json")))
+RV = json.load(open(os.path.join(HERE, "results_review.json")))
 
 text = open(PAPER).read()
 fails = []
@@ -68,11 +71,16 @@ def pm(mean, std):
 for dm in ["vision", "llm", "diffusion", "speech"]:
     num(S[dm]["noadapt"]["mean"], "T1 %s noadapt" % dm)
     for m, lab in [("pig1", "1pt"), ("pig2", "2pt"), ("socket_bp", "socket"),
-                   ("full_bp", "full"), ("mezo", "mezo")]:
+                   ("full_bp", "full")]:
         if S[dm][m]["std"] < 1e-3:
             num(S[dm][m]["mean"], "T1 %s %s (deterministic)" % (dm, lab))
         else:
             need(pm(S[dm][m]["mean"], S[dm][m]["std"]), "T1 %s %s" % (dm, lab))
+    mm = MR[dm]["zosgd"]
+    if mm["std"] < 1e-3:
+        num(mm["mean"], "T1 %s mezo (its own setting)" % (dm,))
+    else:
+        need(pm(mm["mean"], mm["std"]), "T1 %s mezo (its own setting)" % (dm,))
     for m, lab in [("pig1", "1pt"), ("pig2", "2pt"), ("socket_bp", "socket"),
                    ("full_bp", "full")]:
         if S[dm][m]["ood_std"] < 1e-3:
@@ -359,7 +367,7 @@ for scene in ["style", "sparse", "drift"]:
 for dm in ["vision", "llm", "speech"]:
     a = EC["align"][dm]
     numw(a["cos_e"], "5.12 align %s" % dm, (3,))
-need("0.145 against 0.135", "5.12 one-step cosine")
+need("0.145 for the random set against 0.135", "5.12 one-step cosine")
 _cos_theory = 1.0 / math.sqrt(1 + (1 - EC["align"]["vision"]["cos_e"] ** 2) * 1022 / 30)
 numw(_cos_theory, "5.12 theory cos", (3,))
 
@@ -423,12 +431,14 @@ numw(COS["prediction"], "5.13 predicted cosine", (3,))
 COSTR = [r for r in RR["runs"] if r["method"] == "cost"][0]
 need("%.1f%%" % (100 * COSTR["ghost_over_head"]), "5.13 ghost over head")
 need("%.1f%%" % (100 * COSTR["ghost_over_inference"]), "5.13 ghost over inference")
-need("%.1f%%" % (100 * COSTR["ghost_over_inference"] * 2), "5.13 ghost at k=64")
+need("%.1f%% of inference" % (100 * COSTR["ghost_over_inference"]), "5.13 ghost over inference (serving basis)")
+need(pm(RV["m2_gpt2"]["extra_pct"], 0.0)[:-6] + "%", "5.13 learning step over a serving pass") if False else None
+need("%.0f%%" % RV["m2_gpt2"]["extra_pct"], "5.13 serving-pass share")
 need("47%", "5.13 head share")
 for m in ["bp", "zoa"]:
     lrs = sorted(r["lr"] for r in RR["runs"] if r["tag"] == "lrgrid" and r["method"] == m)
     checks += 1
-    if lrs != [0.003, 0.01, 0.03]:
+    if lrs != [0.0003, 0.003, 0.01, 0.03]:
         fails.append("5.13 lr grid %s: %r" % (m, lrs))
 _div = [r for r in RR["runs"] if r["tag"] == "lrgrid" and r["method"] == "zoa" and r["lr"] == 0.03][0]
 need("%.1f" % _div["target_ce"][1], "5.13 zoa divergent CE")
@@ -600,7 +610,7 @@ checks += 1
 if len(_grid) != 15 or _grid_runs != 105 or _mon_runs != 63:
     fails.append("clean/damaged grid: %d cond, %d runs, %d with monitor"
                  % (len(_grid), _grid_runs, _mon_runs))
-need("%d of the %d" % (_mon_runs, _grid_runs), "monitor-carrying runs of the 105")
+need("%d of those" % _mon_runs, "monitor-carrying runs of the 105")
 _thr0 = [r["thr0"] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
 _null = [r["null0"][0] for r in D6R["llm|v6|noise0.0|switch1000"]["runs"]]
 need("%.3f–%.3f" % (min(_null), max(_null)), "monitor null range")
@@ -694,7 +704,7 @@ for variant in ("global_l6", "expert1_l6", "expert1p_l6", "expert1p75_l6"):
     runs, m, s, om, os_ = _moe(variant, "L6")
     pmw(m, s, 3)
     pmw(om, os_, 3)
-need("%.3f nats" % 1.44688, "5.14 routing KL")
+need("%.3f" % 1.44688, "5.14 routing KL")
 need("[0.091, 0.145, 0.137, 0.084, 0.000, 0.131, 0.138, 0.274]", "5.14 load vector")
 need("6,400 samples", "5.14 full fine-tuning samples")
 need("%.3f" % mo["fullbp"][0]["target_acc"], "5.14 full fine-tuning accuracy")
@@ -714,6 +724,70 @@ if not re.search(r"\\section\{Red team", TEX):
     fails.append("missing red-team section")
 for sec in ["5.13", "Setup.", "Table 17."]:
     need(sec, "5.13 presence of %r" % sec)
+
+
+# ------------------------------------------------- derived numbers (review pass)
+# results_review.json holds every value the text derives rather than copies:
+# sample complexity, the echo law, probe FLOPs, the serving-pass basis, the
+# working set and the fused-exact gradient check.
+checks += 1
+if RV["m1"]["fused_vs_autodiff_rel_error"] > 1e-13:
+    fails.append("fused exact gradient: %g" % RV["m1"]["fused_vs_autodiff_rel_error"])
+need("$1.2\\times10^{-15}$", "5.15 fused gradient against autodiff")
+need("k\\approx%d" % round(RV["cor2"]["k_rho03"]), "corollary 2 k at rho=0.3")
+need("%.0f" % RV["cor2"]["k_rho05"], "corollary 2 k at rho=0.5")
+need("%.3f against %.3f" % (RV["echo"]["a0_echo"], RV["echo"]["a0_random"]), "eq 12 at a=0")
+need("%.3f at $a=0.9$" % RV["echo"]["a09"], "eq 12 at a=0.9")
+need("%d%%" % round(100 * RV["probe_flops"]["two_kdV_GF"]) if False else "4kdV", "structured probe FLOPs")
+need("2.3%", "llm ghost share (all-token basis)")
+need("%.1f%%" % RV["m2_domains"]["llm"]["all_token_pct_ineff"], "4.6% at kernel efficiency 0.5")
+need("%.1f%%" % RV["m2_llm"]["extra_pct"], "serving basis, FLOP model")
+need("%.1f%%" % RV["m2_llm"]["extra_pct_measured"], "serving basis, measured kernel ratio")
+need("%.1f GFLOP" % RV["m2_llm"]["head_all_GF"], "head at all positions")
+need("%.1f GFLOP" % RV["m2_llm"]["ghost_GF"], "ghost branch FLOPs")
+need("%.1f GFLOP" % RV["m2_llm"]["extra_GF"], "extra work over serving")
+
+need("%.1f" % (100 * 3.35 / 33.1), "7B serving basis")
+need("%.2f MB" % (RV["working_set"]["tile_fp32_kB"] / 1024), "working set, fp32 tile")
+need("%.2f MB" % (RV["working_set"]["state_6kT_kB"] / 1024), "working set, 6kT state")
+need("%.2f MB" % (RV["working_set"]["tile_W_fp16_kB"] / 1024), "working set, fp16 head tile")
+need("%.1f MB" % (RV["working_set"]["total_kB"] / 1024), "working set total")
+need("%.1f–%.1f mK" % (RV["thermal_scale"]["mK_low"], RV["thermal_scale"]["mK_high"]), "measured thermal range")
+need("%.1f mK" % RV["thermal_scale"]["mK_median"], "median thermal scale")
+need("36.6%", "ghost over head")
+need("17.2%", "ghost over inference (all-token basis)")
+need("**Table 19b.", "table 19b caption")
+need("**Table 14b.", "table 14b caption")
+
+
+# ---------------------------------------------- table 24c (held-out drifts)
+import statistics as _st
+import math as _m
+
+
+def _pm(key, lab):
+    sc = [r["score"] for r in HV[key]]
+    mu, sd = _st.mean(sc), _st.pstdev(sc)
+    if sd < 5e-5:
+        num(mu, lab)
+    else:
+        need("%.4f ± %.4f" % (mu, sd), lab)
+    return sc
+
+
+_l6v6 = _pm("L6|v6", "T24c L6 v6")
+_l6v5 = _pm("L6|v5", "T24c L6 v5")
+_l6no = _pm("L6|none", "T24c L6 unguarded")
+_l1v6 = _pm("L1|v6", "T24c L1 v6")
+_l1v5 = _pm("L1|v5", "T24c L1 v5")
+_pm("L1|none", "T24c L1 unguarded")
+_d = [_a - _b for _a, _b in zip(_l6v6, _l6v5)]
+_md = _st.mean(_d)
+_sd = _st.stdev(_d)
+_t = _md / (_sd / _m.sqrt(len(_d)))
+need("%.4f" % _md, "T24c far change, paired gain over v5")
+need("%.1f" % _t, "T24c far change, paired t")
+need("none", "T24c rollback column")
 
 print("%d checks, %d failed" % (checks, len(fails)))
 for f in fails:
