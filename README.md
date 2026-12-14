@@ -22,9 +22,9 @@
 
 ## 0. 백프롭 없는 항상성
 
-> *Homeostasis Without Backprop: A Wound Ledger for Self-Healing Language Models* (v5, 2026-12-14)
+> *Homeostasis Without Backprop: A Wound Ledger for Self-Healing Language Models* (v6, 2026-12-14)
 
-📄 [`papers/00-homeostasis-without-backprop/paper.pdf`](papers/00-homeostasis-without-backprop/paper.pdf) · [`paper/`](papers/00-homeostasis-without-backprop/paper/paper.tex) · 그림 2장 · 매크로 725개 · 11쪽(본문 8쪽)
+📄 [`papers/00-homeostasis-without-backprop/paper.pdf`](papers/00-homeostasis-without-backprop/paper.pdf) · [`paper/`](papers/00-homeostasis-without-backprop/paper/paper.tex) · 그림 2장 · 매크로 787개 · 11쪽(본문 8쪽 이내, 참조는 8쪽 아래부터)
 
 ### 문제
 
@@ -38,11 +38,12 @@
 - **표류는 대부분 캐시 몫입니다.** 무치유 스트림의 표류는 +0.64±0.39 nats이고 캐시 없는 대조군은 +0.01±0.67이었습니다. v5는 스트림별 짝 차이(캐시 있음 − 없음)를 재서 0.63±0.43 nats, 5개 중 5개 양수, 부호검정 p = 0.062임을 보고합니다 — 방향은 일관되지만 5쌍으로는 통상적 유의 수준에 닿지 않는다는 한계를 함께 적었습니다. 캐시가 또 하는 일은 값으로 남겼습니다 — 주입 순간 비우면 +0.62 nats(건강 캐시가 상처를 가립니다), 수리할 때 비우면 0.51 nats.
 - **CUSUM ∧ 이득 게이트.** 파국 상처에서는 통증∧이득과 결과가 같습니다. 실제형 W4(스트림 이동 +0.36 nats)에서는 통증 2%·CUSUM 3%만 발화해 둘 다 침묵하고(청크 잡음 σ≈0.57), 중간 영역(W4+정규화 2배, +5.73 nats)에서는 통증 20%·CUSUM 28%가 발화하며 비우기까지 더하면 −4.99 nats입니다.
 - **패치의 약함은 학습 창 수였습니다.** W4A4 패치의 0.215(이전 8창 단일 실행)와 0.004(첫 시드 라운드) 차이는 경계의 혼돈도 평가 집합도 아니었습니다 — 같은 적합 3회는 소수 넷째 자리까지 같고, 한 적합을 8창·16창에서 채점하면 0.215와 0.183입니다. 학습 창 수 플래그가 기본값 6이었고 예전 실행은 12였습니다. 12창이면 시드 3개에서 W4A4 0.212±0.037, W3A4 0.277±0.025이고, 표 1·표 2는 12창으로 다시 측정했습니다.
+- **7B에서도 기준값은 정확하고, 패치는 전이되지 않습니다.** Qwen2.5-7B(7.62B, fp16, T4 2장) 한 회차에서 408,576바이트(399KB, 조직의 0.003%) 정규화 기준값이 0.703낫 정규화 상처를 CE 2.743 == W4A4 CE(격차 0.0000, Rec 1.000)로 되돌립니다. 같은 패치(미조정 8창·8걸음)는 W4A4에서 +0.94낫(Rec −1.692)으로 해로웠고, 게이트는 96개 청크 전부에서 닫혀 역효과 패치를 막았습니다(이득 질문만 85% 이득 유지·도메인 밖 손실 68% 제거). 원장은 이 규모에서 주장하지 않습니다 — q_proj 네 층 top-256이 모두 0.000이고 2-GPU 분할로 스펙트럼 항등식 검사가 실패해, "분리하지 못한 미해결 측정"으로 적었습니다.
 - **부정 결과를 그대로 남깁니다.** 12·30층의 3시드 반복은 6층만 완료했고(표 캡션 명시), 중간 영역은 6층 5스트림입니다. 청사진은 W4A4에서 손실의 0.069±0.054를 회복하지만 SmolLM2에서는 수술 자체가 해롭습니다(깨끗한 모델 +0.059, `mlp.down`만 자르면 +0.495, 그것을 빼면 +0.039). 그 +0.47 악화는 가중치 오차 문제가 아닙니다 — 수술 후 ‖W̃−W‖가 30.1에서 26.8로 줄고 부분공간도 정렬(주각 코사인 0.983)되어 있는데 CE는 나빠집니다. 오차 에너지의 순서가 손실의 순서가 아닙니다.
 
 ### 한계
 
-검증은 `distilgpt2`(6층)·`gpt2`(12층)·`SmolLM2-135M`(30층)과 책 두 권, 그리고 외부 도메인 대조군 하나로 이뤄집니다. 손상은 저장 반올림·그룹 양자화·정규화 스케일 변조를 CPU에서 흉내 낸 것이고, 실제 배포 커널의 손상과는 다릅니다. 표 3의 시드 반복은 6층에서만 끝났고 mid 영역은 2스트림뿐이며, 캐시 복리 가설은 스스로 철회했습니다.
+검증은 `distilgpt2`(6층)·`gpt2`(12층)·`SmolLM2-135M`(30층), 그리고 7B 회차 하나(Qwen2.5-7B, 128토큰 8창 단일 실행)와 책 두 권, 외부 도메인 대조군 하나로 이뤄집니다. 손상은 저장 반올림·그룹 양자화·정규화 스케일 변조를 CPU에서 흉내 낸 것이고, 실제 배포 커널의 손상과는 다릅니다. 표 3의 시드 반복은 6층에서만 끝났고 mid 영역은 2스트림뿐이며, 캐시 복리 가설은 스스로 철회했습니다.
 
 ---
 
@@ -238,7 +239,7 @@ python3 ../../tools/build_pdf.py paper.md paper.pdf "<바닥글 제목>"
 
 ### 논문 0의 조판과 재현
 
-`papers/00-homeostasis-without-backprop/paper/paper.tex`는 수치를 `paper/numbers.tex`의 매크로로만 쓰고, 같은 폴더의 `make_assets_v5.py`가 실험 원자료 `results/*.json`·`results/v3/*.json`·`results/v5/*.json`에서 매크로 725개를 생성합니다(각 줄에 출처 식이 주석으로 붙습니다). `verify_numbers_v5.py`는 생성기를 import하지 않고 같은 값을 다시 계산해 대조하고(불일치 0), `make_fig_v5.py`가 두 그림을 원자료에서 직접 그립니다. 조판은 `cd paper && tectonic paper.tex`(XeTeX, 11쪽·본문 8쪽, Overfull 0) 한 줄이고, 재실험은 `python3 run_v3.py --only E22m,E22s`로 끝난 산출물을 건너뛰며 이어서 돌릴 수 있습니다.
+`papers/00-homeostasis-without-backprop/paper/paper.tex`는 수치를 `paper/numbers.tex`의 매크로로만 쓰고, 같은 폴더의 `make_assets_v6.py`가 실험 원자료 `results/*.json`·`results/v3/*.json`·`results/v5/*.json`·`results/v6/01_paper0_heal.json`(7B)에서 매크로 787개를 생성합니다(각 줄에 출처 식이 주석으로 붙습니다). `verify_numbers_v6.py`는 생성기를 import하지 않고 같은 값을 다시 계산해 대조하고(불일치 0, 7B 회복률은 런이 저장한 `recovery` 필드가 아니라 CE에서 다시 계산), 조판본이 있으면 본문 8쪽 이내인지도 같은 실행에서 확인합니다(Overfull은 조판 로그로 0건 확인). `make_fig_v5.py`가 두 그림을, `make_ko_v6.py`가 한국어판(수기 숫자 0개)을 원자료에서 만듭니다. 조판은 `cd paper && tectonic paper.tex`(XeTeX, 11쪽, Overfull 0) 한 줄이고, 재실험은 `python3 run_v3.py --only E22m,E22s`로 끝난 산출물을 건너뛰며 이어서 돌릴 수 있습니다.
 
 ### 논문 17의 조판과 재현
 

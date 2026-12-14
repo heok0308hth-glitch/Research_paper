@@ -1450,3 +1450,127 @@
 \newcommand{\gatehBenefitOnSmithPct}{75}
 % gatehBenefitOnAlicePct | mean_sd(on)*100 [benefit,alice] | .0f
 \newcommand{\gatehBenefitOnAlicePct}{0}
+% SevenParamB | S7['setup']['params']/1e9 | .2f
+\newcommand{\SevenParamB}{7.62}
+% SevenLayers | S7['setup']['L'] | d
+\newcommand{\SevenLayers}{28}
+% SevenD | S7['setup']['d'] | d
+\newcommand{\SevenD}{3584}
+% SevenVocab | S7['setup']['V'] | d
+\newcommand{\SevenVocab}{152064}
+% SevenWindow | S7['setup']['T'] | d
+\newcommand{\SevenWindow}{128}
+% SevenChunk | S7['setup']['T_chunk'] | d
+\newcommand{\SevenChunk}{32}
+% SevenTrainWindows | S7['setup']['n_train'] | d
+\newcommand{\SevenTrainWindows}{8}
+% SevenEvalWindows | S7['setup']['n_eval'] | d
+\newcommand{\SevenEvalWindows}{8}
+% SevenPatchSteps | S7['setup']['patch_steps'] | d
+\newcommand{\SevenPatchSteps}{8}
+% SevenRPatch | S7['setup']['r_patch'] | d
+\newcommand{\SevenRPatch}{8}
+% SevenLrPatch | S7['setup']['lr_patch'] | .3f
+\newcommand{\SevenLrPatch}{0.003}
+% SevenRunSecs | 205.1 | d
+\newcommand{\SevenRunSecs}{205}
+% SevenTissueGB | S7['setup']['params']*2/1e9 | .1f
+\newcommand{\SevenTissueGB}{15.2}
+% SevenCleanSmith | _r7('clean')['ce_smith'] | .3f
+\newcommand{\SevenCleanSmith}{2.394}
+% SevenCleanAlice | _r7('clean')['ce_alice'] | .3f
+\newcommand{\SevenCleanAlice}{1.661}
+% SevenWfourAfourCe | _r7('w4a4')['ce_smith'] | .3f
+\newcommand{\SevenWfourAfourCe}{2.743}
+% SevenWfourAfourDce | _r7('w4a4')['dCE_smith'] | .2f
+\newcommand{\SevenWfourAfourDce}{0.35}
+% SevenWfourAfourAlice | _r7('w4a4')['ce_alice'] | .3f
+\newcommand{\SevenWfourAfourAlice}{2.529}
+% SevenPatchCe | _r7('w4a4.patch')['ce_smith'] | .3f
+\newcommand{\SevenPatchCe}{3.333}
+% SevenPatchDce | _r7('w4a4.patch')['dCE_smith'] | .2f
+\newcommand{\SevenPatchDce}{0.94}
+% SevenPatchRecAbs | abs(_r7('w4a4.patch')['recovery']) | .3f
+\newcommand{\SevenPatchRecAbs}{1.692}
+% SevenPatchAlice | _r7('w4a4.patch')['ce_alice'] | .3f
+\newcommand{\SevenPatchAlice}{2.924}
+% SevenPatchStateMB | S7['w4a4']['patch']['adapter_bytes']/1e6 | .2f
+\newcommand{\SevenPatchStateMB}{4.98}
+% SevenRefMu | S7['w4a4']['gate']['ref']['mu'] | .3f
+\newcommand{\SevenRefMu}{3.361}
+% SevenRefSigma | S7['w4a4']['gate']['ref']['sigma'] | .3f
+\newcommand{\SevenRefSigma}{0.845}
+% SevenGateCeil | S7['w4a4']['gate']['ref']['mu']+3*S7['w4a4']['gate']['ref']['sigma'] | .2f
+\newcommand{\SevenGateCeil}{5.90}
+% SevenGateModelSmith | _S7G['none']['ce_m_smith'] | .3f
+\newcommand{\SevenGateModelSmith}{3.413}
+% SevenGateModelAlice | _S7G['none']['ce_m_alice'] | .3f
+\newcommand{\SevenGateModelAlice}{3.492}
+% SevenGateNoneSmith | _S7G['none']['ce_smith'] | .3f
+\newcommand{\SevenGateNoneSmith}{3.193}
+% SevenGateNoneAlice | _S7G['none']['ce_alice'] | .3f
+\newcommand{\SevenGateNoneAlice}{3.737}
+% SevenGateNoneSmithGain | _S7G['none']['ce_m_smith']-_S7G['none']['ce_smith'] | .3f
+\newcommand{\SevenGateNoneSmithGain}{0.221}
+% SevenGateNoneAliceLoss | _S7G['none']['ce_alice']-_S7G['none']['ce_m_alice'] | .3f
+\newcommand{\SevenGateNoneAliceLoss}{0.245}
+% SevenGateOnNone | _S7G['none']['on_frac']*100 | .0f
+\newcommand{\SevenGateOnNone}{99}
+% SevenGateBenefitSmith | _S7G['benefit']['ce_smith'] | .3f
+\newcommand{\SevenGateBenefitSmith}{3.226}
+% SevenGateBenefitAlice | _S7G['benefit']['ce_alice'] | .3f
+\newcommand{\SevenGateBenefitAlice}{3.569}
+% SevenGateBenefitSmithGain | _S7G['benefit']['ce_m_smith']-_S7G['benefit']['ce_smith'] | .3f
+\newcommand{\SevenGateBenefitSmithGain}{0.187}
+% SevenGateBenefitAliceLoss | _S7G['benefit']['ce_alice']-_S7G['benefit']['ce_m_alice'] | .3f
+\newcommand{\SevenGateBenefitAliceLoss}{0.078}
+% SevenGateOnAliceNone | _S7G['none']['on_alice']*100 | .0f
+\newcommand{\SevenGateOnAliceNone}{100}
+% SevenGateOnBenefit | _S7G['benefit']['on_frac']*100 | .0f
+\newcommand{\SevenGateOnBenefit}{60}
+% SevenGateOnBenefitAlice | _S7G['benefit']['on_alice']*100 | .0f
+\newcommand{\SevenGateOnBenefitAlice}{25}
+% SevenGateSilentOn | _S7G['pain+benefit']['on_frac']*100 | .0f
+\newcommand{\SevenGateSilentOn}{0}
+% SevenGateCusumOn | _S7G['cusum+benefit']['on_frac']*100 | .0f
+\newcommand{\SevenGateCusumOn}{0}
+% SevenGateChunks | S7['w4a4']['gate']['chunks']['smith']+S7['w4a4']['gate']['chunks']['alice'] | d
+\newcommand{\SevenGateChunks}{96}
+% SevenGateKeepPct | (_S7G['benefit']['ce_m_smith']-_S7G['benefit']['ce_smith'])/(_S7G['none']['ce_m_smith']-_S7G['none']['ce_smith'])*100 | .0f
+\newcommand{\SevenGateKeepPct}{85}
+% SevenGateAliceCutPct | (1-(_S7G['benefit']['ce_alice']-_S7G['benefit']['ce_m_alice'])/(_S7G['none']['ce_alice']-_S7G['none']['ce_m_alice']))*100 | .0f
+\newcommand{\SevenGateAliceCutPct}{68}
+% SevenLnBytes | S7['ln4']['ln']['bytes_clean'] | d
+\newcommand{\SevenLnBytes}{408576}
+% SevenLnKB | S7['ln4']['ln']['bytes_clean']/1024 | .1f
+\newcommand{\SevenLnKB}{399.0}
+% SevenLnTensors | S7['ln4']['ln']['n_tensors'] | d
+\newcommand{\SevenLnTensors}{57}
+% SevenLnCe | _r7('ln4')['ce_smith'] | .3f
+\newcommand{\SevenLnCe}{3.445}
+% SevenLnDce | _r7('ln4')['dCE_smith'] | .2f
+\newcommand{\SevenLnDce}{1.05}
+% SevenLnAlice | _r7('ln4')['ce_alice'] | .3f
+\newcommand{\SevenLnAlice}{3.603}
+% SevenLnWound | S7['ln4']['heal']['ln_wound'] | .3f
+\newcommand{\SevenLnWound}{0.703}
+% SevenLnRecovered | S7['ln4']['heal']['recovered_frac'] | .3f
+\newcommand{\SevenLnRecovered}{1.000}
+% SevenLnRestoredCe | _r7('ln4.heal')['ce_smith'] | .3f
+\newcommand{\SevenLnRestoredCe}{2.743}
+% SevenLnRestoredGap | abs(_r7('ln4.heal')['ce_smith']-_r7('w4a4')['ce_smith']) | .4f
+\newcommand{\SevenLnRestoredGap}{0.0000}
+% SevenLnPatchCe | _r7('ln4.patch')['ce_smith'] | .3f
+\newcommand{\SevenLnPatchCe}{3.439}
+% SevenLnPatchAlice | _r7('ln4.patch')['ce_alice'] | .3f
+\newcommand{\SevenLnPatchAlice}{3.041}
+% SevenLnPatchRecAbs | abs(S7['ln4']['patch']['recovery_vs_clean']) | .3f
+\newcommand{\SevenLnPatchRecAbs}{1.997}
+% SevenLnFracPct | S7['ln4']['ln']['bytes_clean']/(S7['setup']['params']*2)*100 | .3f
+\newcommand{\SevenLnFracPct}{0.003}
+% SevenLedgerIt | max(v['in_topk256'] for v in S7['w4a4']['ledger'].values()) | .3f
+\newcommand{\SevenLedgerIt}{0.000}
+% SevenLedgerLayers | len(S7['w4a4']['ledger']) | d
+\newcommand{\SevenLedgerLayers}{4}
+% SevenGpus | len(S7['meta']['env']['gpus']) | d
+\newcommand{\SevenGpus}{2}

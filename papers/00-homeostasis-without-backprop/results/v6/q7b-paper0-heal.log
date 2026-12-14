@@ -1,0 +1,142 @@
+[{"stream_name":"stderr","time":7.250251645,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.250326119,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.250332322,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.250335978,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.830551053,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.830581295,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.830586058,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.830589629,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":13.774877772,"data":"0, Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":13.774913225,"data":"1, Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":23.619209295,"data":"python 3.13.16 | torch 2.11.0+cu130 | cuda True | gpus 2 | transformers 5.20.2\n"}
+,{"stream_name":"stdout","time":23.626124898,"data":"gpu0 Tesla T4 14.56 GiB\n"}
+,{"stream_name":"stdout","time":23.626927624,"data":"gpu1 Tesla T4 14.56 GiB\n"}
+,{"stream_name":"stdout","time":23.630964597,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":23.630983263,"data":"/dev/loop2       20G  160K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":23.632343974,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":23.632359436,"data":"/dev/loop2       20G  160K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":23.653333201,"data":"wrote q7b_common.py                32.9 KB  md5 fa8714ec182ad03e32acb310fbf948a1\n"}
+,{"stream_name":"stdout","time":23.654207418,"data":"wrote 01_paper0_7b_heal.py         21.4 KB  md5 5079e3af22201a444b0019206d415d10\n"}
+,{"stream_name":"stdout","time":23.65504216,"data":"\n"}
+,{"stream_name":"stdout","time":23.655057692,"data":"working dir: ['01_paper0_7b_heal.py', 'q7b_common.py']\n"}
+,{"stream_name":"stdout","time":23.677606056,"data":"paper 0 at 7B: W4A4 + LN4 wound, three tiers of healing, gate\n"}
+,{"stream_name":"stdout","time":23.678304527999998,"data":"\u003e\u003e\u003e /usr/bin/python3 /kaggle/working/01_paper0_7b_heal.py\n"}
+,{"stream_name":"stdout","time":153.726133871,"data":"[ 128.5 s] loaded Qwen/Qwen2.5-7B (torch.float16, 7.62 B params)\n"}
+,{"stream_name":"stdout","time":158.36235327,"data":"[ 133.1 s] placement {0: 12, 1: 16} (free per gpu 3.2 GiB)\n"}
+,{"stream_name":"stdout","time":162.044103031,"data":"[ 136.8 s] saved 01_paper0_heal.json (setup)\n"}
+,{"stream_name":"stdout","time":162.045027233,"data":"[ 136.8 s] setup: L=28 d=3584 V=152064 params=7.62B train_tok=430982 rms_head=5.756\n"}
+,{"stream_name":"stdout","time":162.126170486,"data":"[ 136.9 s] saved 01_paper0_heal.json (setup)\n"}
+,{"stream_name":"stdout","time":164.340814046,"data":"[ 139.1 s] saved 01_paper0_heal.json (clean)\n"}
+,{"stream_name":"stdout","time":164.341874274,"data":"[ 139.1 s] clean: smith 2.3941 alice 1.6609 | healthy chunk ref mu 3.3610 sigma 0.8448\n"}
+,{"stream_name":"stdout","time":164.353759191,"data":"[ 139.1 s] saved certified norm setpoint -\u003e results/norms_snapshot.pt\n"}
+,{"stream_name":"stdout","time":172.993187088,"data":"[ 147.8 s] saved 01_paper0_heal.json (w4a4)\n"}
+,{"stream_name":"stdout","time":172.993259433,"data":"[ 147.8 s] w4a4: smith 2.7427 (dCE +0.349) alice 2.5295  quant {'elements': 6525288448, 'secs': 0.1}\n"}
+,{"stream_name":"stdout","time":176.223970532,"data":"[ 151.0 s] saved 01_paper0_heal.json (w4a4.patch)\n"}
+,{"stream_name":"stdout","time":176.225074147,"data":"[ 151.0 s] w4a4+patch: smith 3.3328 (recovery -1.692) alice 2.9240\n"}
+,{"stream_name":"stdout","time":223.431708693,"data":"[ 198.2 s] saved 01_paper0_heal.json (w4a4.gate)\n"}
+,{"stream_name":"stdout","time":223.432636508,"data":"[ 198.2 s] gate none           smith 3.1926 (model 3.4132) alice 3.7371 (model 3.4916) on_alice 1.00 on 0.99\n"}
+,{"stream_name":"stdout","time":223.433434523,"data":"[ 198.2 s] gate pain           smith 3.4132 (model 3.4132) alice 3.4916 (model 3.4916) on_alice 0.00 on 0.00\n"}
+,{"stream_name":"stdout","time":223.434141719,"data":"[ 198.2 s] gate benefit        smith 3.2258 (model 3.4132) alice 3.5694 (model 3.4916) on_alice 0.25 on 0.60\n"}
+,{"stream_name":"stdout","time":223.434946908,"data":"[ 198.2 s] gate pain+benefit   smith 3.4132 (model 3.4132) alice 3.4916 (model 3.4916) on_alice 0.00 on 0.00\n"}
+,{"stream_name":"stdout","time":223.435706652,"data":"[ 198.2 s] gate cusum+benefit  smith 3.4132 (model 3.4132) alice 3.4916 (model 3.4916) on_alice 0.00 on 0.00\n"}
+,{"stream_name":"stdout","time":225.221858392,"data":"[ 200.0 s] saved 01_paper0_heal.json (ln4)\n"}
+,{"stream_name":"stdout","time":225.222709455,"data":"[ 200.0 s] w4a4+ln4: smith 3.4452 (dCE +1.051) alice 3.6030  setpoint 408576 B\n"}
+,{"stream_name":"stdout","time":227.024049487,"data":"[ 201.8 s] saved 01_paper0_heal.json (ln4.heal)\n"}
+,{"stream_name":"stdout","time":227.025044266,"data":"[ 201.8 s] w4a4+ln4+LN restore: smith 2.7427 (LN wound 0.703, recovered 1.000) alice 2.5295\n"}
+,{"stream_name":"stdout","time":230.293773885,"data":"[ 205.1 s] saved 01_paper0_heal.json (ln4.patch)\n"}
+,{"stream_name":"stdout","time":230.294718423,"data":"[ 205.1 s] w4a4+ln4+restore+patch: smith 3.4389 (vs w4a4 -1.997) alice 3.0415\n"}
+,{"stream_name":"stdout","time":230.295859526,"data":"[ 205.1 s] saved 01_paper0_heal.json (summary)\n"}
+,{"stream_name":"stdout","time":230.296875305,"data":"  clean       2.394     0          1.661\n"}
+,{"stream_name":"stdout","time":230.297936045,"data":"  w4a4        2.743     0.3486     2.529\n"}
+,{"stream_name":"stdout","time":230.299139399,"data":"  w4a4.patch  3.333     0.9386     2.924     -1.692\n"}
+,{"stream_name":"stdout","time":230.299862653,"data":"  ln4         3.445     1.051      3.603     None\n"}
+,{"stream_name":"stdout","time":230.300674794,"data":"  ln4.heal    2.743     0.3486     2.529     1\n"}
+,{"stream_name":"stdout","time":230.301431196,"data":"  ln4.patch   3.439     1.045      3.041     None\n"}
+,{"stream_name":"stdout","time":230.302160046,"data":"[ 205.1 s] saved 01_paper0_heal.json (final)\n"}
+,{"stream_name":"stdout","time":230.302901358,"data":"[ 205.1 s] done in 0:03:25 -\u003e results/01_paper0_heal.json\n"}
+,{"stream_name":"stdout","time":233.612709714,"data":"\u003e\u003e\u003e 01_paper0_7b_heal.py rc=0 in 3 min -\u003e /kaggle/working/results/01_paper0_7b_heal.log\n"}
+,{"stream_name":"stdout","time":233.614195244,"data":"Loading weights:  62%|██████▏   | 209/339 [00:22\u003c00:17,  7.33it/s]\n"}
+,{"stream_name":"stdout","time":233.614215057,"data":"Loading weights:  65%|██████▍   | 220/339 [00:23\u003c00:15,  7.45it/s]\n"}
+,{"stream_name":"stdout","time":233.614220286,"data":"Loading weights:  65%|██████▌   | 221/339 [00:24\u003c00:18,  6.51it/s]\n"}
+,{"stream_name":"stdout","time":233.614224516,"data":"Loading weights:  65%|██████▌   | 222/339 [00:24\u003c00:18,  6.41it/s]\n"}
+,{"stream_name":"stdout","time":233.614241214,"data":"Loading weights:  68%|██████▊   | 232/339 [00:25\u003c00:13,  7.69it/s]\n"}
+,{"stream_name":"stdout","time":233.614245563,"data":"Loading weights:  69%|██████▊   | 233/339 [00:25\u003c00:15,  6.82it/s]\n"}
+,{"stream_name":"stdout","time":233.61424963,"data":"Loading weights:  69%|██████▉   | 234/339 [00:26\u003c00:19,  5.41it/s]\n"}
+,{"stream_name":"stdout","time":233.614253719,"data":"Loading weights:  72%|███████▏  | 244/339 [00:27\u003c00:14,  6.68it/s]\n"}
+,{"stream_name":"stdout","time":233.614257517,"data":"Loading weights:  73%|███████▎  | 246/339 [00:28\u003c00:13,  6.68it/s]\n"}
+,{"stream_name":"stdout","time":233.614260592,"data":"Loading weights:  76%|███████▌  | 256/339 [00:29\u003c00:13,  6.35it/s]\n"}
+,{"stream_name":"stdout","time":233.614263565,"data":"Loading weights:  76%|███████▌  | 257/339 [00:29\u003c00:12,  6.32it/s]\n"}
+,{"stream_name":"stdout","time":233.614266773,"data":"Loading weights:  79%|███████▉  | 268/339 [00:30\u003c00:08,  8.27it/s]\n"}
+,{"stream_name":"stdout","time":233.614285128,"data":"Loading weights:  79%|███████▉  | 269/339 [00:31\u003c00:12,  5.40it/s]\n"}
+,{"stream_name":"stdout","time":233.614289979,"data":"Loading weights:  83%|████████▎ | 280/339 [00:33\u003c00:08,  7.12it/s]\n"}
+,{"stream_name":"stdout","time":233.614293463,"data":"Loading weights:  83%|████████▎ | 282/339 [00:34\u003c00:10,  5.34it/s]\n"}
+,{"stream_name":"stdout","time":233.614298651,"data":"Loading weights:  86%|████████▌ | 292/339 [00:35\u003c00:07,  6.64it/s]\n"}
+,{"stream_name":"stdout","time":233.614302119,"data":"Loading weights:  90%|████████▉ | 304/339 [00:37\u003c00:05,  6.23it/s]\n"}
+,{"stream_name":"stdout","time":233.614305335,"data":"Loading weights:  93%|█████████▎| 316/339 [00:38\u003c00:03,  7.48it/s]\n"}
+,{"stream_name":"stdout","time":233.614308735,"data":"Loading weights:  94%|█████████▎| 317/339 [00:39\u003c00:03,  5.78it/s]\n"}
+,{"stream_name":"stdout","time":233.614312866,"data":"Loading weights:  97%|█████████▋| 328/339 [00:40\u003c00:01,  6.99it/s]\n"}
+,{"stream_name":"stdout","time":233.614317002,"data":"Loading weights:  97%|█████████▋| 330/339 [00:40\u003c00:01,  7.03it/s]\n"}
+,{"stream_name":"stdout","time":233.6143207,"data":"Loading weights: 100%|██████████| 339/339 [00:40\u003c00:00,  8.32it/s]\n"}
+,{"stream_name":"stdout","time":233.614324178,"data":"[ 128.5 s] loaded Qwen/Qwen2.5-7B (torch.float16, 7.62 B params)\n"}
+,{"stream_name":"stdout","time":233.614327888,"data":"[ 133.1 s] placement {0: 12, 1: 16} (free per gpu 3.2 GiB)\n"}
+,{"stream_name":"stdout","time":233.614332005,"data":"[ 133.4 s] fetched 2.3 MB in 0s  smith.txt\n"}
+,{"stream_name":"stdout","time":233.614337038,"data":"[ 133.5 s] fetched 0.1 MB in 0s  alice.txt\n"}
+,{"stream_name":"stdout","time":233.614340695,"data":"[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (430982 \u003e 131072). Running this sequence through the model will result in indexing errors\n"}
+,{"stream_name":"stdout","time":233.614346543,"data":"[ 136.8 s] saved 01_paper0_heal.json (setup)\n"}
+,{"stream_name":"stdout","time":233.614350525,"data":"[ 136.8 s] setup: L=28 d=3584 V=152064 params=7.62B train_tok=430982 rms_head=5.756\n"}
+,{"stream_name":"stdout","time":233.614353976,"data":"[ 136.9 s] saved 01_paper0_heal.json (setup)\n"}
+,{"stream_name":"stdout","time":233.614357318,"data":"[ 139.1 s] saved 01_paper0_heal.json (clean)\n"}
+,{"stream_name":"stdout","time":233.614365541,"data":"[ 139.1 s] clean: smith 2.3941 alice 1.6609 | healthy chunk ref mu 3.3610 sigma 0.8448\n"}
+,{"stream_name":"stdout","time":233.614369106,"data":"[ 139.1 s] saved certified norm setpoint -\u003e results/norms_snapshot.pt\n"}
+,{"stream_name":"stdout","time":233.614372511,"data":"[ 147.8 s] saved 01_paper0_heal.json (w4a4)\n"}
+,{"stream_name":"stdout","time":233.614375895,"data":"[ 147.8 s] w4a4: smith 2.7427 (dCE +0.349) alice 2.5295  quant {'elements': 6525288448, 'secs': 0.1}\n"}
+,{"stream_name":"stdout","time":233.614380949,"data":"[ 151.0 s] saved 01_paper0_heal.json (w4a4.patch)\n"}
+,{"stream_name":"stdout","time":233.614384143,"data":"[ 151.0 s] w4a4+patch: smith 3.3328 (recovery -1.692) alice 2.9240\n"}
+,{"stream_name":"stdout","time":233.614388954,"data":"[ 198.2 s] saved 01_paper0_heal.json (w4a4.gate)\n"}
+,{"stream_name":"stdout","time":233.614392307,"data":"[ 198.2 s] gate none           smith 3.1926 (model 3.4132) alice 3.7371 (model 3.4916) on_alice 1.00 on 0.99\n"}
+,{"stream_name":"stdout","time":233.614396278,"data":"[ 198.2 s] gate pain           smith 3.4132 (model 3.4132) alice 3.4916 (model 3.4916) on_alice 0.00 on 0.00\n"}
+,{"stream_name":"stdout","time":233.614400194,"data":"[ 198.2 s] gate benefit        smith 3.2258 (model 3.4132) alice 3.5694 (model 3.4916) on_alice 0.25 on 0.60\n"}
+,{"stream_name":"stdout","time":233.614403858,"data":"[ 198.2 s] gate pain+benefit   smith 3.4132 (model 3.4132) alice 3.4916 (model 3.4916) on_alice 0.00 on 0.00\n"}
+,{"stream_name":"stdout","time":233.614407429,"data":"[ 198.2 s] gate cusum+benefit  smith 3.4132 (model 3.4132) alice 3.4916 (model 3.4916) on_alice 0.00 on 0.00\n"}
+,{"stream_name":"stdout","time":233.614411518,"data":"[ 200.0 s] saved 01_paper0_heal.json (ln4)\n"}
+,{"stream_name":"stdout","time":233.614415164,"data":"[ 200.0 s] w4a4+ln4: smith 3.4452 (dCE +1.051) alice 3.6030  setpoint 408576 B\n"}
+,{"stream_name":"stdout","time":233.614418522,"data":"[ 201.8 s] saved 01_paper0_heal.json (ln4.heal)\n"}
+,{"stream_name":"stdout","time":233.614421814,"data":"[ 201.8 s] w4a4+ln4+LN restore: smith 2.7427 (LN wound 0.703, recovered 1.000) alice 2.5295\n"}
+,{"stream_name":"stdout","time":233.614425719,"data":"[ 205.1 s] saved 01_paper0_heal.json (ln4.patch)\n"}
+,{"stream_name":"stdout","time":233.614436557,"data":"[ 205.1 s] w4a4+ln4+restore+patch: smith 3.4389 (vs w4a4 -1.997) alice 3.0415\n"}
+,{"stream_name":"stdout","time":233.614440305,"data":"[ 205.1 s] saved 01_paper0_heal.json (summary)\n"}
+,{"stream_name":"stdout","time":233.61444355,"data":"  stage       ce_smith  dCE_smith  ce_alice  recovery\n"}
+,{"stream_name":"stdout","time":233.614446777,"data":"  clean       2.394     0          1.661             \n"}
+,{"stream_name":"stdout","time":233.614450027,"data":"  w4a4        2.743     0.3486     2.529             \n"}
+,{"stream_name":"stdout","time":233.614454282,"data":"  w4a4.patch  3.333     0.9386     2.924     -1.692  \n"}
+,{"stream_name":"stdout","time":233.614458347,"data":"  ln4         3.445     1.051      3.603     None    \n"}
+,{"stream_name":"stdout","time":233.614462479,"data":"  ln4.heal    2.743     0.3486     2.529     1       \n"}
+,{"stream_name":"stdout","time":233.614466454,"data":"  ln4.patch   3.439     1.045      3.041     None    \n"}
+,{"stream_name":"stdout","time":233.614481352,"data":"[ 205.1 s] gates: none smith 3.193/3.413 alice 3.737 on_alice 1.00  pain smith 3.413/3.413 alice 3.492 on_alice 0.00  benefit smith 3.226/3.413 alice 3.569 on_alice 0.25  pain+benefit smith 3.413/3.413 alice 3.492 on_alice 0.00  cusum+benefit smith 3.413/3.413 alice 3.492 on_alice 0.00\n"}
+,{"stream_name":"stdout","time":233.6144926,"data":"[ 205.1 s] saved 01_paper0_heal.json (final)\n"}
+,{"stream_name":"stdout","time":233.614496288,"data":"[ 205.1 s] done in 0:03:25 -\u003e results/01_paper0_heal.json\n"}
+,{"stream_name":"stdout","time":233.631123788,"data":"\n"}
+,{"stream_name":"stdout","time":233.631142996,"data":"=== 01_paper0_heal.json (6 keys)\n"}
+,{"stream_name":"stdout","time":233.632110639,"data":"    {\"stage\": \"clean\", \"ce_smith\": 2.394140124320984, \"dCE_smith\": 0.0, \"ce_alice\": 1.6608952581882477}\n"}
+,{"stream_name":"stdout","time":233.633042867,"data":"    {\"stage\": \"w4a4\", \"ce_smith\": 2.742746114730835, \"dCE_smith\": 0.3486059904098511, \"ce_alice\": 2.5294978618621826}\n"}
+,{"stream_name":"stdout","time":233.634090119,"data":"    {\"stage\": \"w4a4.patch\", \"ce_smith\": 3.332754671573639, \"dCE_smith\": 0.938614547252655, \"ce_alice\": 2.923981249332428, \"recovery\": -1.6924796850138442}\n"}
+,{"stream_name":"stdout","time":233.634980643,"data":"    {\"stage\": \"ln4\", \"ce_smith\": 3.445249021053314, \"dCE_smith\": 1.0511088967323303, \"ce_alice\": 3.603048801422119, \"recovery\": null}\n"}
+,{"stream_name":"stdout","time":233.63580412,"data":"    {\"stage\": \"ln4.heal\", \"ce_smith\": 2.742746114730835, \"dCE_smith\": 0.3486059904098511, \"ce_alice\": 2.5294978618621826, \"recovery\": 1.0}\n"}
+,{"stream_name":"stdout","time":233.63669479,"data":"    {\"stage\": \"ln4.patch\", \"ce_smith\": 3.438896894454956, \"dCE_smith\": 1.0447567701339722, \"ce_alice\": 3.0414637327194214, \"recovery\": null}\n"}
+,{"stream_name":"stdout","time":233.637550995,"data":"  w4a4: {\"ce_smith\": 2.742746114730835, \"ce_alice\": 2.5294978618621826, \"dce\": null, \"adapter_bytes\": null}\n"}
+,{"stream_name":"stdout","time":233.638311376,"data":"    gate none           {\"ce\": 3.374115886226777, \"ce_m\": 3.439350842147745, \"on_frac\": 0.9895833333333334, \"ce_smith\": 3.1926397681236267, \"ce_alice\": 3.737068122433078, \"ce_m_smith\": 3.413211647541292, \"ce_m_alice\": 3.4916\n"}
+,{"stream_name":"stdout","time":233.639041232,"data":"    gate pain           {\"ce\": 3.439350842147745, \"ce_m\": 3.439350842147745, \"on_frac\": 0.0, \"ce_smith\": 3.413211647541292, \"ce_alice\": 3.4916292313606507, \"ce_m_smith\": 3.413211647541292, \"ce_m_alice\": 3.4916292313606507, \"\n"}
+,{"stream_name":"stdout","time":233.639806524,"data":"    gate benefit        {\"ce\": 3.3403129923728208, \"ce_m\": 3.439350842147745, \"on_frac\": 0.6041666666666666, \"ce_smith\": 3.225768571899783, \"ce_alice\": 3.569401833318895, \"ce_m_smith\": 3.413211647541292, \"ce_m_alice\": 3.4916\n"}
+,{"stream_name":"stdout","time":233.640605206,"data":"    gate pain+benefit   {\"ce\": 3.439350842147745, \"ce_m\": 3.439350842147745, \"on_frac\": 0.0, \"ce_smith\": 3.413211647541292, \"ce_alice\": 3.4916292313606507, \"ce_m_smith\": 3.413211647541292, \"ce_m_alice\": 3.4916292313606507, \"\n"}
+,{"stream_name":"stdout","time":233.641353152,"data":"    gate cusum+benefit  {\"ce\": 3.439350842147745, \"ce_m\": 3.439350842147745, \"on_frac\": 0.0, \"ce_smith\": 3.413211647541292, \"ce_alice\": 3.4916292313606507, \"ce_m_smith\": 3.413211647541292, \"ce_m_alice\": 3.4916292313606507, \"\n"}
+,{"stream_name":"stdout","time":233.64222534,"data":"\n"}
+,{"stream_name":"stdout","time":233.642237146,"data":"files for download: ['01_paper0_heal.json']\n"}
+,{"stream_name":"stderr","time":236.585994521,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":236.586021153,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":236.724720886,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":236.724755693,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":237.450985223,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":237.531096124,"data":"[NbConvertApp] Writing 45913 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":239.991114634,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":240.511531697,"data":"[NbConvertApp] Writing 340647 bytes to __results__.html\n"}
+]

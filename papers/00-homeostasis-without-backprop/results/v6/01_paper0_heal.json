@@ -1,0 +1,558 @@
+{
+ "meta": {
+  "script": "01_paper0_7b_heal",
+  "env": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "accelerate": "1.15.0",
+   "cuda": true,
+   "gpus": [
+    {
+     "i": 0,
+     "name": "Tesla T4",
+     "gib": 14.56
+    },
+    {
+     "i": 1,
+     "name": "Tesla T4",
+     "gib": 14.56
+    }
+   ],
+   "python": "3.13.16",
+   "cwd": "/kaggle/working"
+  },
+  "started": "2026-12-13 20:53:14"
+ },
+ "setup": {
+  "model": "fp16 fp16 x 2 GPU: gpu0=12L gpu1=16L",
+  "family": "llama",
+  "L": 28,
+  "d": 3584,
+  "V": 152064,
+  "params": 7615616512,
+  "dtype": "torch.float16",
+  "train_tokens": 430982,
+  "other_tokens": 36960,
+  "T": 128,
+  "T_chunk": 32,
+  "n_train": 8,
+  "n_eval": 8,
+  "r_patch": 8,
+  "lr_patch": 0.003,
+  "patch_steps": 8,
+  "rms_head": 5.756119728088379,
+  "note": "fp16 fp16 x 2 GPU: gpu0=12L gpu1=16L",
+  "identity": null,
+  "identity_note": "skipped(split): RuntimeError('Expected all tensors to be on the same device, but found at least two devices, cuda:1 and cuda:0!')"
+ },
+ "clean": {
+  "ce_smith": 2.394140124320984,
+  "ce_alice": 1.6608952581882477,
+  "chunk_mu": 3.3610108437076693,
+  "chunk_sigma": 0.8448164320292902,
+  "secs": 2.2,
+  "_done": true
+ },
+ "w4a4": {
+  "ce_smith": 2.742746114730835,
+  "ce_alice": 2.5294978618621826,
+  "quant": {
+   "elements": 6525288448,
+   "secs": 0.1
+  },
+  "ledger": {
+   "q_proj.0": {
+    "shape": [
+     3584,
+     3584
+    ],
+    "in_topk256": 0.0
+   },
+   "q_proj.9": {
+    "shape": [
+     3584,
+     3584
+    ],
+    "in_topk256": 0.0
+   },
+   "q_proj.18": {
+    "shape": [
+     3584,
+     3584
+    ],
+    "in_topk256": 0.0
+   },
+   "q_proj.27": {
+    "shape": [
+     3584,
+     3584
+    ],
+    "in_topk256": 0.0
+   }
+  },
+  "act_calls": 1568,
+  "dce_smith": 0.3486059904098511,
+  "_done": true,
+  "patch": {
+   "ce_smith": 3.332754671573639,
+   "ce_alice": 2.923981249332428,
+   "recovery": -1.6924796850138442,
+   "secs": 3.2,
+   "adapter_bytes": 4980736,
+   "_done": true
+  },
+  "gate": {
+   "gates": {
+    "none": {
+     "ce": 3.374115886226777,
+     "ce_m": 3.439350842147745,
+     "on_frac": 0.9895833333333334,
+     "ce_smith": 3.1926397681236267,
+     "ce_alice": 3.737068122433078,
+     "ce_m_smith": 3.413211647541292,
+     "ce_m_alice": 3.4916292313606507,
+     "on_alice": 1.0,
+     "first6": [
+      {
+       "on": false,
+       "ce": 2.0322
+      },
+      {
+       "on": true,
+       "ce": 3.3259
+      },
+      {
+       "on": true,
+       "ce": 3.3192
+      },
+      {
+       "on": true,
+       "ce": 3.0256
+      },
+      {
+       "on": true,
+       "ce": 2.579
+      },
+      {
+       "on": true,
+       "ce": 2.7513
+      }
+     ]
+    },
+    "pain": {
+     "ce": 3.439350842147745,
+     "ce_m": 3.439350842147745,
+     "on_frac": 0.0,
+     "ce_smith": 3.413211647541292,
+     "ce_alice": 3.4916292313606507,
+     "ce_m_smith": 3.413211647541292,
+     "ce_m_alice": 3.4916292313606507,
+     "on_alice": 0.0,
+     "first6": [
+      {
+       "on": false,
+       "ce": 2.0322
+      },
+      {
+       "on": false,
+       "ce": 3.3276
+      },
+      {
+       "on": false,
+       "ce": 3.3453
+      },
+      {
+       "on": false,
+       "ce": 3.1131
+      },
+      {
+       "on": false,
+       "ce": 2.7158
+      },
+      {
+       "on": false,
+       "ce": 2.8995
+      }
+     ]
+    },
+    "benefit": {
+     "ce": 3.3403129923728208,
+     "ce_m": 3.439350842147745,
+     "on_frac": 0.6041666666666666,
+     "ce_smith": 3.225768571899783,
+     "ce_alice": 3.569401833318895,
+     "ce_m_smith": 3.413211647541292,
+     "ce_m_alice": 3.4916292313606507,
+     "on_alice": 0.25,
+     "first6": [
+      {
+       "on": false,
+       "ce": 2.0322
+      },
+      {
+       "on": false,
+       "ce": 3.3276
+      },
+      {
+       "on": true,
+       "ce": 3.3192
+      },
+      {
+       "on": true,
+       "ce": 3.0256
+      },
+      {
+       "on": true,
+       "ce": 2.579
+      },
+      {
+       "on": true,
+       "ce": 2.7513
+      }
+     ]
+    },
+    "pain+benefit": {
+     "ce": 3.439350842147745,
+     "ce_m": 3.439350842147745,
+     "on_frac": 0.0,
+     "ce_smith": 3.413211647541292,
+     "ce_alice": 3.4916292313606507,
+     "ce_m_smith": 3.413211647541292,
+     "ce_m_alice": 3.4916292313606507,
+     "on_alice": 0.0,
+     "first6": [
+      {
+       "on": false,
+       "ce": 2.0322
+      },
+      {
+       "on": false,
+       "ce": 3.3276
+      },
+      {
+       "on": false,
+       "ce": 3.3453
+      },
+      {
+       "on": false,
+       "ce": 3.1131
+      },
+      {
+       "on": false,
+       "ce": 2.7158
+      },
+      {
+       "on": false,
+       "ce": 2.8995
+      }
+     ]
+    },
+    "cusum+benefit": {
+     "ce": 3.439350842147745,
+     "ce_m": 3.439350842147745,
+     "on_frac": 0.0,
+     "ce_smith": 3.413211647541292,
+     "ce_alice": 3.4916292313606507,
+     "ce_m_smith": 3.413211647541292,
+     "ce_m_alice": 3.4916292313606507,
+     "on_alice": 0.0,
+     "first6": [
+      {
+       "on": false,
+       "ce": 2.0322
+      },
+      {
+       "on": false,
+       "ce": 3.3276
+      },
+      {
+       "on": false,
+       "ce": 3.3453
+      },
+      {
+       "on": false,
+       "ce": 3.1131
+      },
+      {
+       "on": false,
+       "ce": 2.7158
+      },
+      {
+       "on": false,
+       "ce": 2.8995
+      }
+     ]
+    }
+   },
+   "ref": {
+    "mu": 3.3610108437076693,
+    "sigma": 0.8448164320292902
+   },
+   "chunks": {
+    "smith": 64,
+    "alice": 32
+   },
+   "secs": 47.2,
+   "note": "one real pass per gate; the patch updates only on windows the gate leaves on",
+   "_done": true
+  }
+ },
+ "ln4": {
+  "ce_smith": 3.445249021053314,
+  "ce_alice": 3.603048801422119,
+  "ln": {
+   "bytes_clean": 408576,
+   "layers": 28,
+   "d": 3584,
+   "n_tensors": 57
+  },
+  "dce_smith": 1.0511088967323303,
+  "ref_w4a4": 2.742746114730835,
+  "_done": true,
+  "heal": {
+   "ce_smith": 2.742746114730835,
+   "ce_alice": 2.5294978618621826,
+   "ln_wound": 0.7025029063224792,
+   "recovered_frac": 1.0,
+   "dce_vs_ln4": -0.7025029063224792,
+   "note": "LN gains restored from the certified setpoint (399.0 KB); recovered_frac = the share of the LN-only wound this undoes",
+   "_done": true
+  },
+  "patch": {
+   "ce_smith": 3.438896894454956,
+   "ce_alice": 3.0414637327194214,
+   "recovery_vs_clean": -1.9969558724612466,
+   "secs": 3.3,
+   "_done": true
+  }
+ },
+ "summary": {
+  "clean": 2.394140124320984,
+  "clean_alice": 1.6608952581882477,
+  "rows": [
+   {
+    "stage": "clean",
+    "ce_smith": 2.394140124320984,
+    "dCE_smith": 0.0,
+    "ce_alice": 1.6608952581882477
+   },
+   {
+    "stage": "w4a4",
+    "ce_smith": 2.742746114730835,
+    "dCE_smith": 0.3486059904098511,
+    "ce_alice": 2.5294978618621826
+   },
+   {
+    "stage": "w4a4.patch",
+    "ce_smith": 3.332754671573639,
+    "dCE_smith": 0.938614547252655,
+    "ce_alice": 2.923981249332428,
+    "recovery": -1.6924796850138442
+   },
+   {
+    "stage": "ln4",
+    "ce_smith": 3.445249021053314,
+    "dCE_smith": 1.0511088967323303,
+    "ce_alice": 3.603048801422119,
+    "recovery": null
+   },
+   {
+    "stage": "ln4.heal",
+    "ce_smith": 2.742746114730835,
+    "dCE_smith": 0.3486059904098511,
+    "ce_alice": 2.5294978618621826,
+    "recovery": 1.0
+   },
+   {
+    "stage": "ln4.patch",
+    "ce_smith": 3.438896894454956,
+    "dCE_smith": 1.0447567701339722,
+    "ce_alice": 3.0414637327194214,
+    "recovery": null
+   }
+  ],
+  "gates": {
+   "none": {
+    "ce": 3.374115886226777,
+    "ce_m": 3.439350842147745,
+    "on_frac": 0.9895833333333334,
+    "ce_smith": 3.1926397681236267,
+    "ce_alice": 3.737068122433078,
+    "ce_m_smith": 3.413211647541292,
+    "ce_m_alice": 3.4916292313606507,
+    "on_alice": 1.0,
+    "first6": [
+     {
+      "on": false,
+      "ce": 2.0322
+     },
+     {
+      "on": true,
+      "ce": 3.3259
+     },
+     {
+      "on": true,
+      "ce": 3.3192
+     },
+     {
+      "on": true,
+      "ce": 3.0256
+     },
+     {
+      "on": true,
+      "ce": 2.579
+     },
+     {
+      "on": true,
+      "ce": 2.7513
+     }
+    ]
+   },
+   "pain": {
+    "ce": 3.439350842147745,
+    "ce_m": 3.439350842147745,
+    "on_frac": 0.0,
+    "ce_smith": 3.413211647541292,
+    "ce_alice": 3.4916292313606507,
+    "ce_m_smith": 3.413211647541292,
+    "ce_m_alice": 3.4916292313606507,
+    "on_alice": 0.0,
+    "first6": [
+     {
+      "on": false,
+      "ce": 2.0322
+     },
+     {
+      "on": false,
+      "ce": 3.3276
+     },
+     {
+      "on": false,
+      "ce": 3.3453
+     },
+     {
+      "on": false,
+      "ce": 3.1131
+     },
+     {
+      "on": false,
+      "ce": 2.7158
+     },
+     {
+      "on": false,
+      "ce": 2.8995
+     }
+    ]
+   },
+   "benefit": {
+    "ce": 3.3403129923728208,
+    "ce_m": 3.439350842147745,
+    "on_frac": 0.6041666666666666,
+    "ce_smith": 3.225768571899783,
+    "ce_alice": 3.569401833318895,
+    "ce_m_smith": 3.413211647541292,
+    "ce_m_alice": 3.4916292313606507,
+    "on_alice": 0.25,
+    "first6": [
+     {
+      "on": false,
+      "ce": 2.0322
+     },
+     {
+      "on": false,
+      "ce": 3.3276
+     },
+     {
+      "on": true,
+      "ce": 3.3192
+     },
+     {
+      "on": true,
+      "ce": 3.0256
+     },
+     {
+      "on": true,
+      "ce": 2.579
+     },
+     {
+      "on": true,
+      "ce": 2.7513
+     }
+    ]
+   },
+   "pain+benefit": {
+    "ce": 3.439350842147745,
+    "ce_m": 3.439350842147745,
+    "on_frac": 0.0,
+    "ce_smith": 3.413211647541292,
+    "ce_alice": 3.4916292313606507,
+    "ce_m_smith": 3.413211647541292,
+    "ce_m_alice": 3.4916292313606507,
+    "on_alice": 0.0,
+    "first6": [
+     {
+      "on": false,
+      "ce": 2.0322
+     },
+     {
+      "on": false,
+      "ce": 3.3276
+     },
+     {
+      "on": false,
+      "ce": 3.3453
+     },
+     {
+      "on": false,
+      "ce": 3.1131
+     },
+     {
+      "on": false,
+      "ce": 2.7158
+     },
+     {
+      "on": false,
+      "ce": 2.8995
+     }
+    ]
+   },
+   "cusum+benefit": {
+    "ce": 3.439350842147745,
+    "ce_m": 3.439350842147745,
+    "on_frac": 0.0,
+    "ce_smith": 3.413211647541292,
+    "ce_alice": 3.4916292313606507,
+    "ce_m_smith": 3.413211647541292,
+    "ce_m_alice": 3.4916292313606507,
+    "on_alice": 0.0,
+    "first6": [
+     {
+      "on": false,
+      "ce": 2.0322
+     },
+     {
+      "on": false,
+      "ce": 3.3276
+     },
+     {
+      "on": false,
+      "ce": 3.3453
+     },
+     {
+      "on": false,
+      "ce": 3.1131
+     },
+     {
+      "on": false,
+      "ce": 2.7158
+     },
+     {
+      "on": false,
+      "ce": 2.8995
+     }
+    ]
+   }
+  },
+  "ln_bytes": 408576
+ }
+}
