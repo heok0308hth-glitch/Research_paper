@@ -36,7 +36,7 @@ layers & damage & operator & int8 & fp32 & int8$-$fp32 \\
 \end{tabular}
 \caption{The same certificate stored in int8 (per-vector scales) and in fp32, all three
 operators, $k=256$, $\Rec$ from a fresh evaluation of every arm. Sigma is fp16 in both
-formats. The encoding moves the recovery by at most \CertDiffAllMax{} nats over the
+formats. The encoding moves the recovery by at most \CertDiffAllMax{} in recovery (\CertDCEMax{} nats of CE) over the
 \CertArmsN{} arms; the largest single shift is on the 12-layer INT3 swap, where both
 numbers are worth little.}
 \label{tab:cert}

@@ -701,7 +701,7 @@ wounds is no ($\itop\approx0.03$--$0.08$, healers within $\pm0.03$ nats). It is 
 forecast of the loss; the $r=\LedgerRTopk$ is a forecast for the subspace swap only.
 
 \emph{The encoding costs something too.} Priced against fp32 on all \CertArmsN{} arms
-(Table~\ref{tab:cert}), int8 moves the recovery by at most \CertDiffAllMax{} nats and
+(Table~\ref{tab:cert}), int8 moves the recovery by at most \CertDiffAllMax{} in recovery (\CertDCEMax{} nats of CE) and
 leaves this section's claims where they are: the 30-layer swap is $\CertTopkInt$ in int8
 and $\CertTopkFp$ in fp32, the block replacement $\CertProjInt$ and $\CertProjFp$.
 
@@ -729,7 +729,7 @@ there when only the protected matrix is wounded. Replacing the certified block
 int8 keeps, and one basis for all layers fails too (neighbouring output bases are as
 orthogonal as random ones). The int8 certificate is close to enough: at $k=256$ it moves
 the swap's recovery on the 30-layer $W_4$ pair from $\CertTopkFp$ (fp32) to
-$\CertTopkInt$, and by at most \CertDiffAllMax{} nats over the \CertArmsN{} arms
+$\CertTopkInt$, and by at most \CertDiffAllMax{} in recovery (\CertDCEMax{} nats of CE) over the \CertArmsN{} arms
 (Table~\ref{tab:cert}).
 \item \emph{A bigger stream heals more, and output-magnitude gates work.} False: twenty
 times the steps (\stepsSmall{} to \stepsBig{}) moves recovery by \stepsTwentyDelta, and

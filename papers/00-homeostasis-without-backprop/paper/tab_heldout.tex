@@ -23,8 +23,8 @@ mlp.f2 & gain $k{=}4$ & 3.639 & 1.000 & 1.000 & 0.812 & 1.019 & 0.605 \\
 The pure gain wounds are small here (\HeldGainLo--\HeldGainHi{} nats), so their ratios
 are noisy and overshoot (\HeldGainRecLo--\HeldGainRecHi{} across the three operators);
 the saturating window is recovered best in the whitened basis on \HeldSatWhiteBest{} of
-the \HeldSatN{} parts (and within 0.04 of the best on the third); INT3 (wounds of a few hundredths of a nat) is not addressed:
-\HeldIntThreeNeg{} of its \HeldIntThreeN{} ratios are negative, between
-\HeldIntThreeLo{} and \HeldIntThreeHi.}
+the \HeldSatN{} parts (and within 0.04 of the best on the third); INT3 wounds are small here (\HeldIntThreeWoundLo--\HeldIntThreeWoundHi{} nats) and their
+ratios scatter from \HeldIntThreeLo{} to \HeldIntThreeHi{} (\HeldIntThreeNeg{} of \HeldIntThreeN{}
+negative); on the one above 0.1 nats (mlp.f2) no operator recovers more than \HeldIntThreeBestMax.}
 \label{tab:heldout}
 \end{table}
