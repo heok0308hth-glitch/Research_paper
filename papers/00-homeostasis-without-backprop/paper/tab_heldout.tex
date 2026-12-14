@@ -1,27 +1,27 @@
 \begin{table}[h]
-\centering\small
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{@{}llrrrr@{}}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-part & damage & $\mathrm{CE}$ & gain frac. & $\itop(64)$ & $\Rec(256)$ \\
+part & damage & $\mathrm{CE}$ & gain frac. & $\itop(64)$ & top-$k$ & proj & white \\
 \midrule
-attn.o & $q_4$ & 4.486 & 0.163 & 0.057 & 0.587 \\
-attn.o & $q_4^{\mathrm{sat}}$ & 6.112 & 0.798 & 0.491 & 0.891 \\
-attn.o & INT3 g32 & 3.562 & 0.001 & 0.019 & 0.374 \\
-attn.o & gain $k=4$ & 3.566 & 1.000 & 1.000 & 1.000 \\
-attn.q & $q_4$ & 3.563 & 0.000 & 0.007 & 1.148 \\
-attn.q & $q_4^{\mathrm{sat}}$ & 4.493 & 0.746 & 0.402 & 0.986 \\
-attn.q & INT3 g32 & 3.528 & 0.001 & 0.009 & 0.031 \\
-attn.q & gain $k=4$ & 3.519 & 1.000 & 1.000 & 1.000 \\
-mlp.f2 & $q_4$ & 7.094 & 0.478 & 0.185 & 0.709 \\
-mlp.f2 & $q_4^{\mathrm{sat}}$ & 7.246 & 0.607 & 0.342 & 0.940 \\
-mlp.f2 & INT3 g32 & 3.626 & 0.000 & 0.004 & 0.086 \\
-mlp.f2 & gain $k=4$ & 3.639 & 1.000 & 1.000 & 1.000 \\
+attn.o & $q_4$ & 4.486 & 0.046 & 0.057 & 0.611 & 0.560 & 0.555 \\
+attn.o & $q_4^{\mathrm{sat}}$ & 6.112 & 0.488 & 0.491 & 0.898 & 0.880 & 0.990 \\
+attn.o & INT3 g32 & 3.562 & 0.001 & 0.019 & 0.967 & -0.259 & 0.314 \\
+attn.o & gain $k{=}4$ & 3.566 & 1.000 & 1.000 & 1.454 & 0.773 & 0.955 \\
+attn.q & $q_4$ & 3.648 & 0.000 & 0.007 & 0.407 & 0.022 & -0.088 \\
+attn.q & $q_4^{\mathrm{sat}}$ & 4.808 & 0.399 & 0.402 & 0.880 & 0.793 & 0.846 \\
+attn.q & INT3 g32 & 3.528 & 0.000 & 0.009 & 0.029 & -0.139 & -0.728 \\
+attn.q & gain $k{=}4$ & 3.519 & 1.000 & 1.000 & 1.027 & 1.203 & 0.726 \\
+mlp.f2 & $q_4$ & 7.094 & 0.175 & 0.185 & 0.685 & 0.310 & 0.734 \\
+mlp.f2 & $q_4^{\mathrm{sat}}$ & 7.246 & 0.337 & 0.342 & 0.933 & 0.890 & 0.983 \\
+mlp.f2 & INT3 g32 & 3.626 & 0.000 & 0.004 & -0.259 & 0.065 & -0.139 \\
+mlp.f2 & gain $k{=}4$ & 3.639 & 1.000 & 1.000 & 0.812 & 1.019 & 0.605 \\
 \bottomrule
 \end{tabular}
-\caption{Held-out wounds. A pure gain wound ($k=4$ channels) is recovered exactly at
-$k=16$ on every part; the saturating 4-bit window is largely recovered; a broadband
-4-bit or INT3 wound is not, and on some parts the rank-256 surgery is worse than
-nothing.}
+\caption{Held-out wounds (6-layer model) under the three operators, $\Rec$ at $k=256$.
+A pure gain wound is recovered exactly by the subspace swap; the saturating window is
+recovered best in the whitened basis; a broadband 4-bit or INT3 wound is not, and on
+some parts the swap is worse than nothing.}
 \label{tab:heldout}
 \end{table}
