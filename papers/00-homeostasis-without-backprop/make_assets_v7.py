@@ -400,6 +400,7 @@ if EC:
     F("CatPairTwentyN", d20["n"], "d")
     F("CatPairTwentyP", d20["sign_p"], ".1e")
     F("CatNoCacheTwentyM", d20["nocache_mean"], ".2f")
+    F("CatNoCacheTwentySd", d20["nocache_sd"], ".2f")
     F("CatRefTwentyM", d20["ref_mean"], ".2f")
     dcv = EC["damaged_cache_vs_nocache_last8"]
     F("CatCacheBetterN", dcv["cached_lt_nocache"], "d")
