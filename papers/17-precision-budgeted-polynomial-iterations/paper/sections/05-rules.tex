@@ -33,13 +33,9 @@ $0.99\,\varepsilon$. Over-estimating is neither safe nor visible: at $\alpha = 1
 missed by up to $244\,\varepsilon$ and the caller's own prediction was low by up to $1275\times$,
 because a design fitted to $[\hat{\ell},1]$ leaves the polynomial outside its minimax interval
 below $\hat{\ell}$. The minimal singular value should be passed as a lower bound.
-
-Where such a bound comes from is priced, not solved, here. Power iteration gives the top of the
-spectrum (\S\ref{sec:bits}), while the bottom needs inverse or shift-and-invert iteration on the
-momentum's Gram: a few orbit rounds per call, and no certificate at a fixed cost. The safe recipe
-is to run it to a tolerance, divide by a safety factor (any $\alpha\le0.5$ cost arithmetic only),
-and pass the result as a lower bound, since an over-estimate misses the target by up to
-$244\times$ rather than by a percentage.
+Getting that bound is priced, not solved, here: power iteration gives the top of the spectrum
+(\S\ref{sec:bits}) while the bottom needs inverse iteration on the momentum's Gram, a few orbit
+rounds per call and no certificate at a fixed cost (Appendix~\ref{app:negative}).
 
 \subsection{Allocating bits across slots}
 \label{sec:bits}
@@ -73,13 +69,7 @@ $1.37u$ and a $1.27u$ plateau, a premium of 0.90 bits, and the graded schedule g
 the first pays only if the premium exceeds one bit (two bits under a sum), so a premium of 0.90
 buys nothing here.
 
-\paragraph{Negative result: online sensing.}
-Four matrix-free sensors (progress $\norm{X_t - X_{t-1}}_F$, injected noise, the defect
-$\norm{X_tX_t^\top - I}_F/\norm{X_tX_t^\top}_F$, and a two-iteration estimate of
-$\lambda_{\max}$) with an exit rule that widens a slot while progress exceeds its noise changed
-nothing: each run ended at the error of the format it started from. The plateau is set by
-$\ell = \sigma_{\min}/\sigma_{\max}$, and a few-vector estimate of its bottom has neither a bound
-nor a small variance (\S\ref{sec:stopping}). Per
-matrix there is also little to allocate: on 80 real momenta the best quarter by any measurable
-feature recovers 26--27\% of the gain of E4M3 over E5M2, as does a random quarter, and every matrix
-is within $1.15\times$ of its best error at $K = 4$ or 5.
+Two negative results are in Appendix~\ref{app:negative}: four matrix-free sensors, run online with
+an exit rule that widens a slot while progress exceeds its noise, changed nothing, and per matrix
+there is little to allocate. On 80 real momenta the best quarter by any measurable feature
+recovers 26--27\% of the gain of E4M3 over E5M2, as does a random quarter.

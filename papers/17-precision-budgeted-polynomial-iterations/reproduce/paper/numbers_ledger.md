@@ -16,7 +16,6 @@
 | 3.0.394 | 3, 5.2 (fig 1) | floor at K=5, d=64, p=8, ell=1e-3 | `0.394` | `pilot5c_results.json`:grid_K5.shipped.err8 | 확인(값) 0.393675 (tol 0.001) |
 | 3.0.49-1.06 | 3 (Rem 2) | predicted/measured over four decades | `0.49` | `pilot19_results.json`:0.49 | 확인(문자열) token found (18x in pilot19_results.json) |
 | 3.1.115 | 3 (Rem 1) | finite-t ratio at t=1e-2 | `1.115` | `../reproduce/independent/results_perturbation.json`:remark1.t0.01.ratio | 확인(값) 1.11527 (tol 0.002) |
-| 3.1.1547 | 3 (Rem 1) | numerical-search ratio | `1.1547` | `pilot10_results.json`:1.1547 | 확인(문자열) token found (2x in pilot10_results.json) |
 | 3.16-1048 | 3, Table 1 | envelope looseness | `1048` | `pilot19_results.json`:1048 | 확인(문자열) token found (22x in pilot19_results.json) |
 | 3.2.1-14 | 3, Table 1 | Li bound looseness | `2.1` | `pilot10_results.json`:2.1 | 확인(문자열) token found (8x in pilot10_results.json) |
 | 3.2.77 | 3, 6.3 | out-of-range over in-range term on real momenta | `2.77` | `pilot11_results.json`:2.77 | 확인(문자열) token found (53x in pilot11_results.json) |
@@ -30,7 +29,6 @@
 | 4.S6 | 4.1, 6.7 | Sbar(6) at ell=1e-3 | `609.6` | `pilot24_results.json`:c_design.L0.001_K6.S_pert | 확인(값) 609.615 (tol 0.5) |
 | 4.amend.cov | 4.1, Table 1 | amended law within 1.6 | `100` | `pilot32d_analysis.json`:amended.all.within_1_6 | 확인(값) 100 (tol 1e-09) |
 | 4.amend.med | 4.1 | amended law, all floor cells, median | `0.821` | `pilot32d_analysis.json`:amended.all.median | 확인(값) 0.820682 (tol 0.001) |
-| 4.amend.range | 4.1 | amended law, range | `0.669` | `pilot32d_analysis.json`:amended.all.min | 확인(값) 0.669389 (tol 0.001) |
 | 4.amend.range2 | 4.1 | amended law, range upper | `1.29` | `pilot32d_analysis.json`:amended.all.max | 확인(값) 1.29093 (tol 0.005) |
 | 4.c.rc | 4.1 | implied c, rectangular | `0.331` | `pilot32b_analysis.json`:transfer.implied_c_rectangular | 확인(값) 0.330755 (tol 0.002) |
 | 4.c.sq | 4.1 | implied c, square | `0.173` | `pilot32b_analysis.json`:transfer.implied_c_square | 확인(값) 0.173048 (tol 0.002) |
@@ -48,9 +46,7 @@
 | 4.held | 4.1 | held-out median predicted/measured | `1.02` | `pilot34_results.json`:folds_detail.0.test_pred_over_meas.median | 확인(값) 1.02741 (tol 0.02) |
 | 4.implied | 4.1 | median cell-wise implied c | `0.113` | `pilot34_results.json`:implied_c_spread.median | 확인(값) 0.112985 (tol 0.001) |
 | 4.in.cov | 4.1, Table 1 | in-sample coverage within 1.6 | `99.5` | `pilot34_results.json`:in_sample_c_published.within_1_6 | 확인(값) 99.4792 (tol 0.05) |
-| 4.in.max | 4.1 | in-sample maximum | `1.460` | `pilot34_results.json`:in_sample_c_published.max | 확인(값) 1.45968 (tol 0.001) |
 | 4.in.median | 4.1 | in-sample median with published c | `1.01` | `pilot34_results.json`:in_sample_c_published.median | 확인(값) 1.00989 (tol 0.02) |
-| 4.in.min | 4.1 | in-sample minimum | `0.625` | `pilot34_results.json`:in_sample_c_published.min | 확인(값) 0.62468 (tol 0.001) |
 | 4.m | 4.2 | residual multiplicity | `1.11` | `pilot22_results.json`:1.11 | 확인(문자열) token found (2x in pilot22_results.json) |
 | 4.mant | 4.2 | mantissa factor | `1.471` | `pilot19_results.json`:b1_mantissa.closed_form | 확인(값) 1.47107 (tol 0.001) |
 | 4.obs.0.93 | 4.2, 1 (Contributions) | two-term formula on the 123 cells | `0.93` | `pilot32c_results.json`:summary.all.first_median | 확인(값) 0.926229 (tol 0.01) |
@@ -175,8 +171,6 @@
 | J.sup63 | App J | first-order constant, 6x3 hill climb | `1.154` | `../reproduce/independent/results_perturbation.json`:first_order_constant.6x3_hill | 확인(값) 1.15436 (tol 0.002) |
 | J.sym | App J | symmetric perturbation, change of polar | `2.1e-15` | `../reproduce/independent/results_perturbation.json`:symmetric_perturbation.change | 확인(값) 2.10041e-15 (tol 1e-15) |
 | K.e1.r0 | App K | E1 ns32 seed 0 validation loss | `2.4550` | `gpu_results_transcribed.json`:e1.runs.0.val | 확인(값) 2.455 (tol 0.0001) |
-| K.e1.r2 | App K | E1 bf16 seed 0 validation loss | `2.4603` | `gpu_results_transcribed.json`:e1.runs.2.val | 확인(값) 2.4603 (tol 0.0001) |
-| K.e1.tokens | App K | tokens per E1 run | `4210688` | `gpu_results_transcribed.json`:e1.tokens_per_run | 확인(값) 4.21069e+06 (tol 0) |
 | K.e2.esc | App K | E2 largest escape ratio | `1.0004` | `gpu_results_transcribed.json`:e2.escape_max | 확인(값) 1.0004 (tol 1e-06) |
 | K.e2.log1024 | App K | E2 square logspace at d=1024 | `8.103` | `gpu_results_transcribed.json`:e2.square_logspace.1024 | 확인(값) 8.103 (tol 0.002) |
 | K.e2.logspace | App K | E2 median, logspace family | `8.963` | `gpu_results_transcribed.json`:e2.by_spectrum.logspace | 확인(값) 8.963 (tol 0.002) |
@@ -248,7 +242,6 @@
 | K.3.144 | App K | E1 unclamped E2M1 loss, seed 2 | `3.144` | `gpu_e1_e1_summary.json`:by_mode.fp4_k4_noclamp.vals.2 | 확인(값) 3.14372 (tol 0.0005) |
 | K.177 | App K | E1 unclamped E2M1 divergence step, seed 2 | `177` | `gpu_e1_e1_summary.json`:by_mode.fp4_k4_noclamp.div_steps.2 | 확인(값) 177 (tol 0) |
 | K.27870 | App K | E1 clamped E2M1 clamp binds, seed 3 | `27870` | `gpu_e1_e1_summary.json`:by_mode.fp4_k4_clamp.binds.3 | 확인(값) 27870 (tol 0) |
-| K.2.4339 | App K | E1 bf16 validation loss, seed 3 | `2.4339` | `gpu_e1_e1_summary.json`:by_mode.bf16.vals.3 | 확인(값) 2.43387 (tol 5e-05) |
 | K.2.4587 | App K | E1 fp32 validation loss, seed 3 | `2.4587` | `gpu_e1_e1_summary.json`:by_mode.ns32.vals.3 | 확인(값) 2.45869 (tol 5e-05) |
 | 3.1.093 | 3 (Rem 1) | finite-t ratio at t=1e-1 | `1.093` | `../reproduce/independent/results_perturbation.json`:remark1.t0.1.ratio | 확인(값) 1.0934 (tol 0.002) |
 | 3.1.118 | 3 (Rem 1) | finite-t ratio at t=1e-3 | `1.118` | `../reproduce/independent/results_perturbation.json`:remark1.t0.001.ratio | 확인(값) 1.11775 (tol 0.002) |
@@ -260,7 +253,6 @@
 | 6.4.17 | 6.4, App G | clamp cost in FLOPs at 64x64 | `4.2` | `derived_checks.json`:clamp_flops.share_64 | 확인(값) 4.16667 (tol 0.05) |
 | 6.1.17 | App E eq. (7) | g coefficient for n decades | `1.17` | `derived_checks.json`:g_sqrt_n.value | 확인(값) 1.16948 (tol 0.005) |
 | 6.44 | 6.4, App F | orders of magnitude in the escape trace | `44.7` | `derived_checks.json`:escape_decades.value | 확인(값) 44.6917 (tol 0.2) |
-| I.1.68 | App I | clamp calls over the census horizon | `1680000` | `derived_checks.json`:horizon_clamp_calls.value | 확인(값) 1.68e+06 (tol 0) |
 | K.t42.0 | App K, Table 42 | predicted = E_K + c u Sbar, fp32 p25 K6 ell 0.01 | `3.3e-7` | `gpu_dtype_law.json`:rows.0.predicted | 확인(값) 3.25579e-07 (tol 1e-06) |
 | K.t42.1 | App K, Table 42 | predicted = E_K + c u Sbar, bf16 p9 K6 ell 0.01 | `2.134e-2` | `gpu_dtype_law.json`:rows.1.predicted | 확인(값) 0.0213371 (tol 1e-06) |
 | K.t42.2 | App K, Table 42 | predicted = E_K + c u Sbar, bf16 p9 K6 ell 0.001 | `1.707e-1` | `gpu_dtype_law.json`:rows.2.predicted | 확인(값) 0.170696 (tol 1e-06) |
@@ -272,5 +264,129 @@
 | K.t42.8 | App K, Table 42 | predicted = E_K + c u Sbar, e5m2 p4 K6 ell 0.01 | `6.828e-1` | `gpu_dtype_law.json`:rows.8.predicted | 확인(값) 0.682789 (tol 1e-06) |
 | K.t42.9 | App K, Table 42 | predicted = E_K + c u Sbar, fp4 p3 K4 ell 0.01 | `1.381` | `gpu_dtype_law.json`:rows.9.predicted | 확인(값) 1.38057 (tol 1.38057e-06) |
 | K.t42.10 | App K, Table 42 | predicted = E_K + c u Sbar, fp4 p3 K4 ell 0.001 | `8.05` | `gpu_dtype_law.json`:rows.10.predicted | 확인(값) 8.04994 (tol 8.04994e-06) |
+| L.pm.bf16mlp | 4.1, App L T43 | law pred./meas., bf16, rectangular MLP, median | `1.010` | `recompute_7b_v2.json`:bf16|mlp.median | 확인(값) 1.01 (tol 0.001) |
+| L.w16.bf16mlp | 4.1, App L T43 | matrices within 1.6x, bf16, MLP | `53` | `recompute_7b_v2.json`:bf16|mlp.within_1_6 | 확인(값) 52.976 (tol 0.1) |
+| L.hi.bf16mlp | 4.1, App L T43 | worst pred./meas. of that group | `2.20` | `recompute_7b_v2.json`:bf16|mlp.hi | 확인(값) 2.204 (tol 0.005) |
+| L.sb.bf16mlp | App L T43 | subspace error over the rescaled bound, median, bf16 MLP | `0.35` | `recompute_7b_v2.json`:bf16|mlp.suberr_over_scaled_bound_median | 확인(값) 0.352 (tol 0.005) |
+| L.in.bf16mlp | App L T43 | matrices inside the rescaled bound, bf16 MLP | `56` | `recompute_7b_v2.json`:bf16|mlp.within_scaled_bound | 확인(값) 56 (tol 0.1) |
+| L.pm.bf16attn | App L T43 | law pred./meas., bf16, square attention, median | `1.166` | `recompute_7b_v2.json`:bf16|attn.median | 확인(값) 1.166 (tol 0.001) |
+| L.w16.bf16attn | App L T43 | matrices within 1.6x, bf16, attention | `28` | `recompute_7b_v2.json`:bf16|attn.within_1_6 | 확인(값) 28 (tol 0.1) |
+| L.sb.bf16attn | App L T43 | subspace error over the bound, median, bf16 attention | `0.003` | `recompute_7b_v2.json`:bf16|attn.suberr_over_scaled_bound_median | 확인(값) 0.003 (tol 0.0006) |
+| L.pm.bf16all | 4.1, App L T43 | law pred./meas., bf16, all 84, median | `1.148` | `recompute_7b_v2.json`:bf16|all.median | 확인(값) 1.148 (tol 0.001) |
+| L.w16.bf16all | 4.1, App L T43 | all-84 count within 1.6x | `81` | `recompute_7b_v2.json`:bf16|all.within_1_6 | 확인(값) 80.976 (tol 0.1) |
+| L.pm.e4m3mlp | App L T43 | law pred./meas., E4M3, MLP, median | `0.985` | `recompute_7b_v2.json`:e4m3|mlp.median | 확인(값) 0.985 (tol 0.001) |
+| L.w16.e4m3mlp | App L T43 | matrices within 1.6x, E4M3 MLP | `53` | `recompute_7b_v2.json`:e4m3|mlp.within_1_6 | 확인(값) 52.976 (tol 0.1) |
+| L.pm.e4c.mlp | 4.1, App L T43 | law pred./meas., E4M3+clamp, MLP, median | `1.000` | `recompute_7b_v2.json`:e4m3+clamp|mlp.median | 확인(값) 1 (tol 0.0006) |
+| L.w16.e4c.mlp | 4.1, App L T43 | matrices within 1.6x, E4M3+clamp MLP | `54` | `recompute_7b_v2.json`:e4m3+clamp|mlp.within_1_6 | 확인(값) 53.984 (tol 0.1) |
+| L.pm.e4c.attn | App L T43 | law pred./meas., E4M3+clamp, attention, median | `3.045` | `recompute_7b_v2.json`:e4m3+clamp|attn.median | 확인(값) 3.045 (tol 0.001) |
+| L.lo.e4c.attn | App L T43 | range of that ratio, low | `2.72` | `recompute_7b_v2.json`:e4m3+clamp|attn.lo | 확인(값) 2.722 (tol 0.005) |
+| L.hi.e4c.attn | App L T43 | range of that ratio, high | `3.38` | `recompute_7b_v2.json`:e4m3+clamp|attn.hi | 확인(값) 3.382 (tol 0.005) |
+| L.sb.e4c.attn | App L T43 | subspace error over bound, E4M3+clamp attention | `0.002` | `llm_checks_summary.json`:seven_b.table.5.suberr_bound_median_exact | 확인(값) 0.00162992 (tol 0.001) |
+| L.sat.e4m3attn | 4.1, App L T43 | attention matrices whose polar factor reverses, E4M3 | `27` | `recompute_7b_v2.json`:e4m3|attn.saturated | 확인(값) 27 (tol 0.1) |
+| L.blow.e2m1mlp | App L T43 | MLP matrices divergent, E2M1, no clamp | `40` | `recompute_7b_v2.json`:e2m1|mlp.blowup | 확인(값) 40 (tol 0.1) |
+| L.sat.e2m1mlp | App L T43 | MLP matrices finite but above 1.9, E2M1 | `16` | `recompute_7b_v2.json`:e2m1|mlp.saturated | 확인(값) 16 (tol 0.1) |
+| L.blow.e2m1attn | App L T43 | attention matrices divergent, E2M1 | `28` | `recompute_7b_v2.json`:e2m1|attn.blowup | 확인(값) 28 (tol 0.1) |
+| L.pm.e2c.mlp | App L T43 | law pred./meas., E2M1+clamp, MLP, median | `0.366` | `recompute_7b_v2.json`:e2m1+clamp|mlp.median | 확인(값) 0.366 (tol 0.001) |
+| L.w16.e2c.mlp | App L T43 | MLP matrices within 1.6x, E2M1+clamp | `4` | `recompute_7b_v2.json`:e2m1+clamp|mlp.within_1_6 | 확인(값) 3.976 (tol 0.1) |
+| L.in.e2c.mlp | App L T43 | MLP matrices inside the rescaled bound, E2M1+clamp | `7` | `recompute_7b_v2.json`:e2m1+clamp|mlp.within_scaled_bound | 확인(값) 7 (tol 0.1) |
+| L.sb.e2c.mlp | App L T43 | subspace error over bound, median, E2M1+clamp MLP | `3e8` | `llm_checks_summary.json`:seven_b.table.8.suberr_bound_median_exact | 확인(값) 3.29043e+08 (tol 3.5e+07) |
+| L.pm.e2c.attn | App L T43 | law pred./meas., E2M1+clamp, attention, median | `8.996` | `recompute_7b_v2.json`:e2m1+clamp|attn.median | 확인(값) 8.996 (tol 0.001) |
+| L.sb.e2c.attn | App L T43 | subspace error over bound, E2M1+clamp attention | `0.0005` | `llm_checks_summary.json`:seven_b.table.9.suberr_bound_median_exact | 확인(값) 0.000480116 (tol 0.0001) |
+| L.ell.mlp.lo | 4.1, App L | normalized sigma_min of the rectangular MLP, lowest | `1.1e-2` | `llm_checks_summary.json`:seven_b.groups.mlp.ell_lo | 확인(값) 0.0108678 (tol 0.0002) |
+| L.ell.mlp.hi | App L | normalized sigma_min of the MLP group, highest | `0.145` | `llm_checks_summary.json`:seven_b.groups.mlp.ell_hi | 확인(값) 0.145011 (tol 0.001) |
+| L.ek.mlp.hi | App L | E_4 of the MLP group, largest | `1.1e-2` | `llm_checks_summary.json`:seven_b.groups.mlp.ek_hi | 확인(값) 0.011236 (tol 0.001) |
+| L.ell.attn.lo | 4.1, App L | normalized sigma_min of the attention group, lowest | `7.5e-8` | `llm_checks_summary.json`:seven_b.groups.attn.ell_lo | 확인(값) 7.50152e-08 (tol 1e-09) |
+| L.ell.attn.hi | 4.1, App L | normalized sigma_min of the attention group, highest | `6.8e-5` | `llm_checks_summary.json`:seven_b.groups.attn.ell_hi | 확인(값) 6.79654e-05 (tol 1e-06) |
+| L.ek.attn.lo | 4.1, App L | E_4 of the attention group, smallest | `0.96` | `llm_checks_summary.json`:seven_b.groups.attn.ek_lo | 확인(값) 0.96062 (tol 0.005) |
+| L.ek.attn.hi | 4.1, App L | E_4 of the attention group, largest | `1.00` | `llm_checks_summary.json`:seven_b.groups.attn.ek_hi | 확인(값) 0.99995 (tol 0.001) |
+| L.r.attn.lo | App L | err/E_K of the attention group, smallest | `0.998` | `llm_checks_summary.json`:seven_b.groups.attn.bf16_err_over_ek_lo | 확인(값) 0.99811 (tol 0.001) |
+| L.r.attn.hi | App L | err/E_K of the attention group, largest | `1.001` | `llm_checks_summary.json`:seven_b.groups.attn.bf16_err_over_ek_hi | 확인(값) 1.0008 (tol 0.001) |
+| L.bnd.attn | App L T43 caption | rescaled bound over the error, median, bf16 attention | `380` | `llm_checks_summary.json`:seven_b.table.1.bound_over_err_median | 확인(값) 380.653 (tol 1) |
+| L.bnd.attn.max | App L T43 caption | rescaled bound over the error, largest | `7e4` | `llm_checks_summary.json`:seven_b.table.1.bound_over_err_max | 확인(값) 71793.9 (tol 2000) |
+| L.err.0.lo | App L T43 | measured error, low, bf16 MLP | `5.6e-3` | `llm_checks_summary.json`:seven_b.table.0.err_lo | 확인(값) 0.00560292 (tol 0.0001) |
+| L.err.0.hi | App L T43 | measured error, high, bf16 MLP | `3.4e-2` | `llm_checks_summary.json`:seven_b.table.0.err_hi | 확인(값) 0.0339963 (tol 0.001) |
+| L.err.1.lo | App L T43 | measured error, low, bf16 attention | `0.96` | `llm_checks_summary.json`:seven_b.table.1.err_lo | 확인(값) 0.959916 (tol 0.005) |
+| L.err.1.hi | App L T43 | measured error, high, bf16 attention | `1.00` | `llm_checks_summary.json`:seven_b.table.1.err_hi | 확인(값) 0.999684 (tol 0.01) |
+| L.err.2.lo | App L T43 | measured error, low, E4M3 MLP | `0.092` | `llm_checks_summary.json`:seven_b.table.2.err_lo | 확인(값) 0.091544 (tol 0.0005) |
+| L.err.2.hi | App L T43 | measured error, high, E4M3 MLP | `1.01` | `llm_checks_summary.json`:seven_b.table.2.err_hi | 확인(값) 1.00699 (tol 0.01) |
+| L.err.3.lo | App L T43 | measured error, low, E4M3 attention | `1.4` | `llm_checks_summary.json`:seven_b.table.3.err_lo | 확인(값) 1.44887 (tol 0.05) |
+| L.err.3.hi | App L T43 | measured error, high, E4M3 attention | `19` | `llm_checks_summary.json`:seven_b.table.3.err_hi | 확인(값) 19.2672 (tol 0.3) |
+| L.err.4.lo | App L T43 | measured error, low, E4M3+clamp MLP | `0.090` | `llm_checks_summary.json`:seven_b.table.4.err_lo | 확인(값) 0.0902179 (tol 0.0005) |
+| L.err.4.hi | App L T43 | measured error, high, E4M3+clamp MLP | `0.42` | `llm_checks_summary.json`:seven_b.table.4.err_hi | 확인(값) 0.419215 (tol 0.001) |
+| L.err.5.lo | App L T43 | measured error, low, E4M3+clamp attention | `1.07` | `llm_checks_summary.json`:seven_b.table.5.err_lo | 확인(값) 1.06634 (tol 0.005) |
+| L.err.5.hi | App L T43 | measured error, high, E4M3+clamp attention | `1.33` | `llm_checks_summary.json`:seven_b.table.5.err_hi | 확인(값) 1.33081 (tol 0.01) |
+| L.err.8.lo | App L T43 | measured error, low, E2M1+clamp MLP | `1.02` | `llm_checks_summary.json`:seven_b.table.8.err_lo | 확인(값) 1.0182 (tol 0.005) |
+| L.err.8.hi | App L T43 | measured error, high, E2M1+clamp MLP | `1.37` | `llm_checks_summary.json`:seven_b.table.8.err_hi | 확인(값) 1.36889 (tol 0.01) |
+| L.err.9.lo | App L T43 | measured error, low, E2M1+clamp attention | `1.08` | `llm_checks_summary.json`:seven_b.table.9.err_lo | 확인(값) 1.08157 (tol 0.005) |
+| L.err.9.hi | App L T43 | measured error, high, E2M1+clamp attention | `1.76` | `llm_checks_summary.json`:seven_b.table.9.err_hi | 확인(값) 1.76261 (tol 0.01) |
+| M.Sbar | App L T44 caption | prefix-maximal sensitivity of the K=4 design at ell0 = 1e-2 | `77.3` | `kernel_qwen05b.json`:design.Sbar | 확인(값) 77.3478 (tol 0.05) |
+| M.ell.lo | 6.5, App L | lowest normalized sigma_min of the momenta | `4.4e-10` | `llm_checks_summary.json`:momentum.ell_lo | 확인(값) 4.44834e-10 (tol 1e-11) |
+| M.ell.hi | 6.5, App L | highest normalized sigma_min | `5.8e-3` | `llm_checks_summary.json`:momentum.ell_hi | 확인(값) 0.00582565 (tol 3e-05) |
+| M.below.lo | 6.5, App L | directions below ell_0, low end (%) | `11` | `llm_checks_summary.json`:momentum.below_ell0_lo | 확인(값) 11.3839 (tol 0.5) |
+| M.below.hi | 6.5, App L | directions below ell_0, high end (%) | `93` | `llm_checks_summary.json`:momentum.below_ell0_hi | 확인(값) 92.5223 (tol 0.5) |
+| M.win.lo | 6.5, App L | share inside the window (%) | `1.7` | `llm_checks_summary.json`:momentum.in_window_lo | 확인(값) 1.67411 (tol 0.05) |
+| M.win.hi | 6.5, App L | share inside the window, high (%) | `6.6` | `llm_checks_summary.json`:momentum.in_window_hi | 확인(값) 6.58482 (tol 0.05) |
+| M.exact.lo | 6.5, App L | exact full-spectrum error, low | `0.25` | `llm_checks_summary.json`:momentum.exact_full_lo | 확인(값) 0.248613 (tol 0.005) |
+| M.exact.hi | 6.5, App L | exact full-spectrum error, high | `1.00` | `llm_checks_summary.json`:momentum.exact_full_hi | 확인(값) 1 (tol 0.005) |
+| M.cap | 6.5, App L | matrices whose exact full-spectrum error is at the cap | `7` | `llm_checks_summary.json`:momentum.n_exact_full_at_cap | 확인(값) 7 (tol 0.1) |
+| M.exwin | App L | exact window error, largest | `0.0145` | `llm_checks_summary.json`:momentum.exact_win_hi | 확인(값) 0.014532 (tol 0.0001) |
+| M.store.lo | 6.5, App L | storage part of the bf16 window error, low | `0.006` | `llm_checks_summary.json`:momentum.store_bf16_lo | 확인(값) 0.00563205 (tol 0.0005) |
+| M.store.hi | 6.5, App L | storage part of the bf16 window error, high | `0.014` | `llm_checks_summary.json`:momentum.store_bf16_hi | 확인(값) 0.0135538 (tol 0.0005) |
+| M.law | 6.5, App L | law floor term c u Sbar (1+lambda) at p = 9 | `0.041` | `llm_checks_summary.json`:momentum.law_floor_bf16 | 확인(값) 0.0409732 (tol 0.0005) |
+| M.law.over.lo | 6.5, App L | law floor over the realized storage part, low | `3.0` | `llm_checks_summary.json`:momentum.law_floor_over_store_bf16_lo | 확인(값) 3.02301 (tol 0.05) |
+| M.law.over.hi | 6.5, App L | law floor over the realized storage part, high | `7.3` | `llm_checks_summary.json`:momentum.law_floor_over_store_bf16_hi | 확인(값) 7.27501 (tol 0.05) |
+| M.pm.lo | 6.5, App L | law pred./meas. on the window error, bf16, low | `1.8` | `llm_checks_summary.json`:momentum.pred_over_meas_bf16_lo | 확인(값) 1.81082 (tol 0.05) |
+| M.pm.hi | 6.5, App L | law pred./meas. on the window error, bf16, high | `3.6` | `llm_checks_summary.json`:momentum.pred_over_meas_bf16_hi | 확인(값) 3.56441 (tol 0.05) |
+| M.pm.med | App L | law pred./meas. on the window error, bf16, median | `3.2` | `llm_checks_summary.json`:momentum.pred_over_meas_bf16_median | 확인(값) 3.19761 (tol 0.05) |
+| M.c.lo | 6.5, App L | implied constant at bf16, low | `0.02` | `llm_checks_summary.json`:momentum.implied_c_bf16_lo | 확인(값) 0.0195189 (tol 0.002) |
+| M.c.hi | 6.5, App L | implied constant at bf16, high | `0.05` | `llm_checks_summary.json`:momentum.implied_c_bf16_hi | 확인(값) 0.0469731 (tol 0.004) |
+| M.c.e4.lo | App L | implied constant at E4M3, low | `0.03` | `llm_checks_summary.json`:momentum.implied_c_e4m3_lo | 확인(값) 0.0263127 (tol 0.004) |
+| M.c.e4.hi | App L | implied constant at E4M3, high | `0.05` | `llm_checks_summary.json`:momentum.implied_c_e4m3_hi | 확인(값) 0.0457653 (tol 0.006) |
+| M.outside | 6.5, App L | matrices outside the factor-1.6 band, bf16 | `15` | `llm_checks_summary.json`:momentum.n_bf16_outside_1_6 | 확인(값) 15 (tol 0.1) |
+| M.t44.0.pm | App L T44 | pred./meas., row 0 | `3.22` | `llm_checks_summary.json`:momentum.table.0.pred_meas | 확인(값) 3.22239 (tol 0.006) |
+| M.t44.0.bf | App L T44 | bf16 window error, row 0 | `0.0172` | `llm_checks_summary.json`:momentum.table.0.bf16_win | 확인(값) 0.0172249 (tol 5e-05) |
+| M.t44.0.ex | App L T44 | exact full-spectrum error, row 0 | `0.401` | `llm_checks_summary.json`:momentum.table.0.exact_full | 확인(값) 0.400802 (tol 0.0005) |
+| M.t44.1.pm | App L T44 | pred./meas., row 1 | `3.12` | `llm_checks_summary.json`:momentum.table.1.pred_meas | 확인(값) 3.11747 (tol 0.006) |
+| M.t44.1.bf | App L T44 | bf16 window error, row 1 | `0.0178` | `llm_checks_summary.json`:momentum.table.1.bf16_win | 확인(값) 0.0178043 (tol 5e-05) |
+| M.t44.1.ex | App L T44 | exact full-spectrum error, row 1 | `0.833` | `llm_checks_summary.json`:momentum.table.1.exact_full | 확인(값) 0.832631 (tol 0.0005) |
+| M.t44.2.pm | App L T44 | pred./meas., row 2 | `2.19` | `llm_checks_summary.json`:momentum.table.2.pred_meas | 확인(값) 2.18597 (tol 0.006) |
+| M.t44.2.bf | App L T44 | bf16 window error, row 2 | `0.0164` | `llm_checks_summary.json`:momentum.table.2.bf16_win | 확인(값) 0.0164226 (tol 5e-05) |
+| M.t44.2.ex | App L T44 | exact full-spectrum error, row 2 | `1.000` | `llm_checks_summary.json`:momentum.table.2.exact_full | 확인(값) 1 (tol 0.0005) |
+| M.t44.3.pm | App L T44 | pred./meas., row 3 | `3.29` | `llm_checks_summary.json`:momentum.table.3.pred_meas | 확인(값) 3.2904 (tol 0.006) |
+| M.t44.3.bf | App L T44 | bf16 window error, row 3 | `0.0169` | `llm_checks_summary.json`:momentum.table.3.bf16_win | 확인(값) 0.0168687 (tol 5e-05) |
+| M.t44.3.ex | App L T44 | exact full-spectrum error, row 3 | `0.249` | `llm_checks_summary.json`:momentum.table.3.exact_full | 확인(값) 0.248613 (tol 0.0005) |
+| M.t44.4.pm | App L T44 | pred./meas., row 4 | `3.11` | `llm_checks_summary.json`:momentum.table.4.pred_meas | 확인(값) 3.10778 (tol 0.006) |
+| M.t44.4.bf | App L T44 | bf16 window error, row 4 | `0.0179` | `llm_checks_summary.json`:momentum.table.4.bf16_win | 확인(값) 0.0178594 (tol 5e-05) |
+| M.t44.4.ex | App L T44 | exact full-spectrum error, row 4 | `1.000` | `llm_checks_summary.json`:momentum.table.4.exact_full | 확인(값) 0.999972 (tol 0.0005) |
+| M.t44.5.pm | App L T44 | pred./meas., row 5 | `2.03` | `llm_checks_summary.json`:momentum.table.5.pred_meas | 확인(값) 2.0295 (tol 0.006) |
+| M.t44.5.bf | App L T44 | bf16 window error, row 5 | `0.0177` | `llm_checks_summary.json`:momentum.table.5.bf16_win | 확인(값) 0.0177304 (tol 5e-05) |
+| M.t44.5.ex | App L T44 | exact full-spectrum error, row 5 | `1.000` | `llm_checks_summary.json`:momentum.table.5.exact_full | 확인(값) 0.999829 (tol 0.0005) |
+| M.t44.6.pm | App L T44 | pred./meas., row 6 | `3.40` | `llm_checks_summary.json`:momentum.table.6.pred_meas | 확인(값) 3.39657 (tol 0.006) |
+| M.t44.6.bf | App L T44 | bf16 window error, row 6 | `0.0163` | `llm_checks_summary.json`:momentum.table.6.bf16_win | 확인(값) 0.0163416 (tol 5e-05) |
+| M.t44.6.ex | App L T44 | exact full-spectrum error, row 6 | `0.446` | `llm_checks_summary.json`:momentum.table.6.exact_full | 확인(값) 0.445627 (tol 0.0005) |
+| M.t44.7.pm | App L T44 | pred./meas., row 7 | `3.31` | `llm_checks_summary.json`:momentum.table.7.pred_meas | 확인(값) 3.30955 (tol 0.006) |
+| M.t44.7.bf | App L T44 | bf16 window error, row 7 | `0.0168` | `llm_checks_summary.json`:momentum.table.7.bf16_win | 확인(값) 0.0167712 (tol 5e-05) |
+| M.t44.7.ex | App L T44 | exact full-spectrum error, row 7 | `0.750` | `llm_checks_summary.json`:momentum.table.7.exact_full | 확인(값) 0.749562 (tol 0.0005) |
+| M.t44.8.pm | App L T44 | pred./meas., row 8 | `2.19` | `llm_checks_summary.json`:momentum.table.8.pred_meas | 확인(값) 2.19193 (tol 0.006) |
+| M.t44.8.bf | App L T44 | bf16 window error, row 8 | `0.0164` | `llm_checks_summary.json`:momentum.table.8.bf16_win | 확인(값) 0.0164165 (tol 5e-05) |
+| M.t44.8.ex | App L T44 | exact full-spectrum error, row 8 | `1.000` | `llm_checks_summary.json`:momentum.table.8.exact_full | 확인(값) 0.999965 (tol 0.0005) |
+| M.t44.9.pm | App L T44 | pred./meas., row 9 | `3.27` | `llm_checks_summary.json`:momentum.table.9.pred_meas | 확인(값) 3.27276 (tol 0.006) |
+| M.t44.9.bf | App L T44 | bf16 window error, row 9 | `0.0170` | `llm_checks_summary.json`:momentum.table.9.bf16_win | 확인(값) 0.0169597 (tol 5e-05) |
+| M.t44.9.ex | App L T44 | exact full-spectrum error, row 9 | `0.361` | `llm_checks_summary.json`:momentum.table.9.exact_full | 확인(값) 0.361218 (tol 0.0005) |
+| M.t44.10.pm | App L T44 | pred./meas., row 10 | `3.34` | `llm_checks_summary.json`:momentum.table.10.pred_meas | 확인(값) 3.33597 (tol 0.006) |
+| M.t44.10.bf | App L T44 | bf16 window error, row 10 | `0.0166` | `llm_checks_summary.json`:momentum.table.10.bf16_win | 확인(값) 0.0166379 (tol 5e-05) |
+| M.t44.10.ex | App L T44 | exact full-spectrum error, row 10 | `0.810` | `llm_checks_summary.json`:momentum.table.10.exact_full | 확인(값) 0.809928 (tol 0.0005) |
+| M.t44.11.pm | App L T44 | pred./meas., row 11 | `2.07` | `llm_checks_summary.json`:momentum.table.11.pred_meas | 확인(값) 2.06971 (tol 0.006) |
+| M.t44.11.bf | App L T44 | bf16 window error, row 11 | `0.0174` | `llm_checks_summary.json`:momentum.table.11.bf16_win | 확인(값) 0.0173821 (tol 5e-05) |
+| M.t44.11.ex | App L T44 | exact full-spectrum error, row 11 | `1.000` | `llm_checks_summary.json`:momentum.table.11.exact_full | 확인(값) 0.999592 (tol 0.0005) |
+| M.t44.12.pm | App L T44 | pred./meas., row 12 | `3.56` | `llm_checks_summary.json`:momentum.table.12.pred_meas | 확인(값) 3.56441 (tol 0.006) |
+| M.t44.12.bf | App L T44 | bf16 window error, row 12 | `0.0156` | `llm_checks_summary.json`:momentum.table.12.bf16_win | 확인(값) 0.0155664 (tol 5e-05) |
+| M.t44.12.ex | App L T44 | exact full-spectrum error, row 12 | `0.961` | `llm_checks_summary.json`:momentum.table.12.exact_full | 확인(값) 0.960615 (tol 0.0005) |
+| M.t44.13.pm | App L T44 | pred./meas., row 13 | `3.20` | `llm_checks_summary.json`:momentum.table.13.pred_meas | 확인(값) 3.19761 (tol 0.006) |
+| M.t44.13.bf | App L T44 | bf16 window error, row 13 | `0.0174` | `llm_checks_summary.json`:momentum.table.13.bf16_win | 확인(값) 0.0173508 (tol 5e-05) |
+| M.t44.13.ex | App L T44 | exact full-spectrum error, row 13 | `1.000` | `llm_checks_summary.json`:momentum.table.13.exact_full | 확인(값) 0.999996 (tol 0.0005) |
+| M.t44.14.pm | App L T44 | pred./meas., row 14 | `1.81` | `llm_checks_summary.json`:momentum.table.14.pred_meas | 확인(값) 1.81082 (tol 0.006) |
+| M.t44.14.bf | App L T44 | bf16 window error, row 14 | `0.0199` | `llm_checks_summary.json`:momentum.table.14.bf16_win | 확인(값) 0.0198714 (tol 5e-05) |
+| M.t44.14.ex | App L T44 | exact full-spectrum error, row 14 | `1.000` | `llm_checks_summary.json`:momentum.table.14.exact_full | 확인(값) 0.999971 (tol 0.0005) |
 
-총 270항목: 270 확인, 0 실패, 0 보류(원자료 미특정·산출물 부재), 0 건너뜀.
+총 386항목: 386 확인, 0 실패, 0 보류(원자료 미특정·산출물 부재), 0 건너뜀.

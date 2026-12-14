@@ -1,0 +1,134 @@
+\clearpage
+\section{Two real models' matrices}
+\label{app:llm}
+
+\paragraph{Replay, not training.}
+Both checks below read a pretrained model's tensors as they stand. No model is trained by us in
+this appendix, so the spectra are those of real models while the momenta are a gradient EMA on
+frozen weights, not a record taken mid-training; \S\ref{sec:limits} says what that leaves open.
+
+\emph{7B weights.} Eighty-four weight matrices of Qwen2.5-7B at their production shapes are
+replayed one tensor at a time through the kernel of \S\ref{sec:setting} at $K = 4$:
+twenty-eight square $q$-projections, $3584\times3584$, and fifty-six rectangular MLP matrices,
+$3584\times18944$ and its transpose. Each cell builds its own design on that matrix's normalized
+$\sigma_{\min}$ (cushion 0.02, safety 1.01), so the cell asks whether the law predicts a design's
+storage error for the spectrum it was built for, and the cast index is that of
+Table~\ref{tab:index} for each format (bf16 9, E4M3 5, E2M1 3; fp8 and fp4 also carry a per-tensor
+power-of-two scale). The subspace bound quoted in Table~\ref{tab:llm7b} is the bf16 cast's
+$\sqrt{2}\norm{E}_2/\ell$, rescaled by the grid ratio $2^{9-p}$, i.e.\ under the assumption that
+the bound scales with $u$. ``Clamp'' is the certified-window clamp of \S\ref{sec:mlp}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+format & matrices & $n$ & \multicolumn{1}{c}{pred./meas.} & within $1.6\times$ &
+\multicolumn{1}{c}{sub$/$bound} & inside & measured error \\
+\midrule
+bf16 ($p{=}9$) & MLP, rectangular & 56 & 1.010 & 53 & 0.35 & 56 & $5.6\cdot10^{-3}$--$3.4\cdot10^{-2}$ \\
+bf16 ($p{=}9$) & attention, square & 28 & 1.166 & 28 & 0.003 & 28 & $0.96$--$1.00$, $=E_4$ \\
+E4M3 ($p{=}5$) & MLP, rectangular & 56 & 0.985 & 53 & 0.34 & 56 & $0.092$--$1.01$ \\
+E4M3 ($p{=}5$) & attention, square & 28 & -- & -- & -- & -- & 27 of 28 at the cap 2 \\
+E4M3+clamp & MLP, rectangular & 56 & 1.000 & 54 & 0.34 & 56 & $0.090$--$0.42$ \\
+E4M3+clamp & attention, square & 28 & 3.045 & 0 & 0.002 & 28 & $1.07$--$1.33$ \\
+E2M1 ($p{=}3$) & MLP, rectangular & 56 & -- & -- & -- & -- & 40 divergent, 16 above 1.9 \\
+E2M1 ($p{=}3$) & attention, square & 28 & -- & -- & -- & -- & 28 divergent \\
+E2M1+clamp & MLP, rectangular & 56 & 0.366 & 4 & $3\cdot10^{8}$ & 7 & $1.02$--$1.37$ \\
+E2M1+clamp & attention, square & 28 & 8.996 & 0 & 0.0005 & 28 & $1.08$--$1.76$ \\
+\bottomrule
+\end{tabular}
+\caption{The law and the subspace bound on 84 weight matrices of Qwen2.5-7B
+($K = 4$, a design per matrix on its own $\ell$). pred./meas.\ is the median of
+$\bigl(E_K + c\,u\Sbar(1+\lambda\ind{m>n})\bigr)/\mathrm{err}$ over the matrices of the row, with
+$c = 0.142$, $\lambda = 0.91$ and $u = 2^{-p}$; ``within $1.6\times$'' counts the matrices inside
+the band; sub$/$bound is the median of $\mathrm{sub}_{\mathrm{err}}$ over the rescaled bound, and
+``inside'' counts those at or below it. Dashes: the run does not exist because the iterate left
+its window (E2M1, no clamp) or reversed its polar factor (E4M3 on the square matrices). The bound
+column is vacuous for the square matrices: their $\ell$ is at most $6.8\times10^{-5}$ and the
+rescaled bound is 380 times the error at the median, up to $7\times10^{4}$, so ``inside'' there says
+only that the bound is loose.}
+\label{tab:llm7b}
+\end{table}
+
+\paragraph{Reading Table~\ref{tab:llm7b}.}
+The rows split into two regimes and only one of them tests the law. On the 56 rectangular MLP
+matrices, whose spectrum is narrow enough for four steps ($\ell = 1.1\cdot10^{-2}$ to $0.145$,
+$E_4 \le 1.1\cdot10^{-2}$), the cell is floor-dominated: at bf16 the law predicts the measurement
+at a median 1.010 with 53 of 56 inside a factor 1.6 (the three outside are above it, worst 2.20),
+all 56 lie inside the rescaled bound at a median 0.35 of it, and at E4M3 with the clamp the median
+is 1.000 with 54 of 56 inside. The 28 square attention matrices are the other regime: their
+normalized $\sigma_{\min}$ spans $7.5\cdot10^{-8}$ to $6.8\cdot10^{-5}$, no four-step design closes
+that window in exact arithmetic ($E_4 = 0.96$--$1.00$), and the measured bf16 error tracks $E_4$ to
+three digits ($\mathrm{err}/E_K = 0.998$--$1.001$), so those cells report truncation and not the
+floor --- a design question, not a precision one. What they add is the format ladder at that
+spectrum: without the clamp E4M3 reverses the polar factor in 27 of 28 and the error reaches
+$1.4$--$19$; the clamp brings the error back to $1.1$--$1.3$ but leaves the subspace error at its
+cap, and the law is then conservative by $3.0\times$ ($2.72$--$3.38$) because it adds a floor to an
+$E_4$ that has already saturated. E2M1 at the same shapes leaves the window in all 84 matrices
+without the clamp; with it every matrix finishes, but on the MLP matrices the error is $1.0$--$1.4$
+(0.37 of the law, 4 of 56 inside a factor 1.6) and 49 of 56 exceed the rescaled bound. At an index
+of 3, where one rounding moves a value by up to $2^{-2}$, the first-order reading of the floor is
+spent; we report the cell and do not fit it.
+
+\emph{0.5B momentum.} Fifteen momentum matrices come from Qwen2.5-0.5B, whose weights are frozen:
+the momentum is an EMA ($\beta = 0.95$) of twelve minibatch gradients, batch $4\times128$ tokens of
+running text, taken at five depths for the $q$-, up- and down-projections (the MLP matrices are
+$4864\times896$ in the analysed orientation and the $q$-projections $896\times896$). They are
+replayed through the reference $K = 4$ design at $\ell_0 = 10^{-2}$ ($\Sbar = 77.3$, cushion 0.02,
+safety 1.01), with the input cast and both in-loop roundings at $p = 9$ and at $p = 5$.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+matrix & $\ell$ & below $\ell_0$ (\%) & window (\%) & exact, full & exact, window &
+bf16, window & E4M3, window & pred./meas. \\
+\midrule
+L0 down & $4.34\cdot10^{-3}$ & 22 & 5.9 & 0.401 & 0.0145 & 0.0172 & 0.197 & 3.22 \\
+L0 up & $1.12\cdot10^{-3}$ & 60 & 2.6 & 0.833 & 0.0145 & 0.0178 & 0.184 & 3.12 \\
+L0 $q$ & $4.45\cdot10^{-10}$ & 93 & 1.9 & 1 & 0.0144 & 0.0164 & 0.127 & 2.19 \\
+L6 down & $5.83\cdot10^{-3}$ & 11 & 5.8 & 0.249 & 0.0145 & 0.0169 & 0.174 & 3.29 \\
+L6 up & $1.85\cdot10^{-7}$ & 55 & 2.7 & 1 & 0.0145 & 0.0179 & 0.200 & 3.11 \\
+L6 $q$ & $1.14\cdot10^{-6}$ & 73 & 2.7 & 1 & 0.0145 & 0.0177 & 0.212 & 2.03 \\
+L12 down & $3.96\cdot10^{-3}$ & 19 & 4.8 & 0.446 & 0.0145 & 0.0163 & 0.145 & 3.40 \\
+L12 up & $1.69\cdot10^{-3}$ & 53 & 3.0 & 0.75 & 0.0145 & 0.0168 & 0.188 & 3.31 \\
+L12 $q$ & $2.35\cdot10^{-7}$ & 75 & 2.9 & 1 & 0.0145 & 0.0164 & 0.181 & 2.19 \\
+L18 down & $4.70\cdot10^{-3}$ & 13 & 6.6 & 0.361 & 0.0145 & 0.0170 & 0.164 & 3.27 \\
+L18 up & $1.27\cdot10^{-3}$ & 48 & 3.7 & 0.81 & 0.0145 & 0.0166 & 0.187 & 3.34 \\
+L18 $q$ & $2.71\cdot10^{-6}$ & 67 & 3.3 & 1 & 0.0145 & 0.0174 & 0.196 & 2.07 \\
+L23 down & $2.62\cdot10^{-4}$ & 85 & 1.7 & 0.961 & 0.0145 & 0.0156 & 0.122 & 3.56 \\
+L23 up & $2.37\cdot10^{-8}$ & 83 & 1.7 & 1 & 0.0145 & 0.0174 & 0.161 & 3.20 \\
+L23 $q$ & $1.90\cdot10^{-7}$ & 78 & 4.1 & 1 & 0.0145 & 0.0199 & 0.185 & 1.81 \\
+\bottomrule
+\end{tabular}
+\caption{The kernel on fifteen real momentum matrices of Qwen2.5-0.5B ($K = 4$ at
+$\ell_0 = 10^{-2}$, $\Sbar = 77.3$). $\ell$ is $\sigma_{\min}/\sigma_{\max}$; ``below $\ell_0$''
+is the share of singular directions under the design's lower edge, ``window'' the share with
+$\sigma \ge 0.05\norm{M}_F$, the window of \S\ref{sec:protocol}. Errors are
+$\norm{\cdot - \polar(M)}_2$ over the full spectrum (exact arithmetic) and over the window (exact,
+bf16 $p = 9$, E4M3 $p = 5$, the design's own lower edge $0.02$). pred./meas.\ is
+$\bigl(E_{K} + c\,u\Sbar(1+\lambda)\bigr)$ over the bf16 window error.}
+\label{tab:llmmom}
+\end{table}
+
+\paragraph{Reading Table~\ref{tab:llmmom}.}
+Three things are visible. First, the spectrum is far wider than any surrogate in this paper:
+$\ell$ reaches $4.4\cdot10^{-10}$, 11--93\% of the singular directions lie below $\ell_0$, and the
+window of \S\ref{sec:protocol} holds 1.7--6.6\% of the spectrum. Second, at this width the exact
+iterate already misses the full-spectrum polar factor by $0.25$--$1.00$ (seven of fifteen at the
+cap $1$), so the update is truncation and no storage format changes it; that is the same reading
+as \S\ref{sec:transformer}, where the fifth step's extra roundings cost more than the truncation
+they remove. Third, in the design's window the exact error is $0.0145$ and bf16 adds only
+$0.006$--$0.014$ (in quadrature), while the law's floor term is $c\,u\Sbar(1+\lambda) = 0.041$:
+$3.0$--$7.3$ times the realized storage part, and the predicted/measured ratio is $1.8$--$3.6$
+(median 3.2), outside the factor-1.6 band on all fifteen matrices and on the conservative side.
+The implied constant, $(\mathrm{err}-E_K)/(u\Sbar(1+\lambda))$, is $0.02$--$0.05$ at bf16 and
+$0.03$--$0.05$ at E4M3: one value, 2.8 to 7 times below the published 0.142, describes both formats
+on this family. We read this as the boundary of \S\ref{sec:law} rather than as a failure of it: the floor
+constant was calibrated on spectra of a few decades, and a ten-decade spectrum at an LLM's shape
+sits outside that; the law leans high there, which is the safe direction for planning and the wrong
+direction for reporting an error budget from it.

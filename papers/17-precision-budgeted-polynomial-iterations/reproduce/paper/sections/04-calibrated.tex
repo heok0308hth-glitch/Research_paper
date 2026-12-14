@@ -20,10 +20,9 @@ $m\times n$ matrix with $m \ge n$,
 The constant was fitted on the square synthetic family of \S\ref{sec:protocol}. Across its 192
 conditions the predicted/measured ratio runs from 0.63 to 1.46: 191 of the 192 cells lie within a
 factor 1.6 of the measurement and the worst is 1.60, at the rounding boundary (median 1.01, 95\% CI
-[1.00, 1.02]). Past the stopping point, on a sweep of
-$\ell \in [10^{-4},10^{-1}]$ and $p \in [4,24]$ with 90 cells per dimension, the measurement lies
-within 0.76--1.46$\times$ of the prediction, at a median predicted/measured ratio of 1.11 (95\% CI
-[1.07, 1.14]) at $d = 64$ and 1.10 ([1.08, 1.13]) at $d = 128$. On the reference cell
+[1.00, 1.02]). Past the stopping point ($\ell \in [10^{-4},10^{-1}]$,
+$p \in [4,24]$, 90 cells per dimension) the measurement lies within 0.76--1.46$\times$ of the
+prediction, at a median 1.11 (95\% CI [1.07, 1.14]) at $d = 64$ and 1.10 ([1.08, 1.13]) at $d = 128$. On the reference cell
 ($\ell = 10^{-3}$, $d = 64$, $K = 6$; $E_6 = 1.623\times10^{-3}$, $\Sbar(6) = 609.6$) the ratio over
 $p = 6,\dots,24$ is 0.82--1.34 (Table~\ref{tab:reftable}); the reference step counts sit at the interior minimum of
 $J$, where the floor dominates for $p \le 8$ and the exact error for $p \ge 20$.
@@ -34,11 +33,11 @@ least squares in log space on four and evaluated on the fifth, the fitted consta
 $c = 0.1572 \pm 0.0008$ ([0.1565, 0.1585]) and the held-out fold is within a factor 1.6 in
 97.4--100\% of cells (mean 97.9\%, median predicted/measured 1.02--1.04). The published
 $c = 0.142$ is the relative-least-squares fit (0.1426) and does the same without refitting
-(97.4--100\%, median 1.00--1.03), so the residual factor 1.6 is not an artefact of one fitting set
---- while $c$ itself follows the objective: 0.1426 relative, 0.1572 in log space, and the
-cell-wise implied constant has median 0.113. What the split does not validate is the other
-shapes: out of family, and without the shape factor below, the law predicts a median 0.43 of the
-rectangular measurement, i.e.\ it is optimistic by a factor 2.3 there.
+(97.4--100\%, median 1.00--1.03), so the residual factor 1.6 is not an artefact of one fitting set;
+$c$ itself follows the objective (0.1426 relative, 0.1572 in log space, cell-wise implied median
+0.113). What the split does not validate is the other shapes: out of family and without the shape
+factor below, the law predicts a median 0.43 of the rectangular measurement, optimistic by 2.3
+there.
 
 \paragraph{Shape: one measured factor.}
 The law scalarizes the rounding into $u\Sbar(K)$, and that step is what fails on $m > n$. On 360
@@ -60,14 +59,27 @@ ratios 2 and 4) give implied constants of 0.319--0.367, within 11\% of the media
 \paragraph{What the law is not.}
 It is not a bound: the proved envelope of the same shape (Proposition~\ref{prop:envelope}) is two
 orders of magnitude larger, and the factor between them is a cancellation property of the data.
-Nor is $c$ a property of the design alone: across a 37-design family the implied
-$(\mathrm{err}-E_K)/(u\Sbar)$ ranges from $-0.08$ to $0.30$ (Appendix C), and three other kernel arithmetics (float32 accumulation, rounding after every
-product, stochastic rounding) keep the $u$-scaling and the $K$-dependence but move $c$ by up to
-2.2$\times$ (Appendix D). Within the reference design family $c$ is stable enough to use; across
-designs it is not, and we do not use the law for design comparison. A user of a different kernel
-should refit $c$: eight runs suffice to predict a held-out grid to 0.58--1.19$\times$ (median
-0.85). Nor does the law design: its argmin over the coefficients lies on the boundary of the search
-space and is 1.58$\times$ worse than the reference design at $p = 8$ (Appendix C).
+Nor is $c$ a property of the design alone: over a 37-design family the implied
+$(\mathrm{err}-E_K)/(u\Sbar)$ ranges from $-0.08$ to $0.30$, and three other kernel arithmetics keep
+the $u$-scaling and the $K$-dependence but move $c$ by up to 2.2$\times$ (Appendices C and D). Within
+the reference design family $c$ is stable enough to use, across designs it is not, and we do not use
+the law for design comparison; a user of a different kernel should refit it, for which eight runs
+suffice to predict a held-out grid to 0.58--1.19$\times$. The law does not design either: its argmin
+over the coefficients lies on the boundary of the search space and is 1.58$\times$ worse than the
+reference design at $p = 8$ (Appendix C).
+
+\paragraph{Eighty-four matrices of a 7B model.}
+Out of family and out of the synthetic grid, we replayed the kernel on the weight matrices of
+Qwen2.5-7B at their production shapes: 28 square $3584\times3584$ attention projections
+and 56 rectangular MLP matrices, each with a $K = 4$ design on its own window
+(Appendix~\ref{app:llm}). On the 56 rectangular matrices, whose $\ell$ is $1.1\times10^{-2}$ to
+$0.145$, the law predicts the measurement at a median 1.010, 53 of 56 within a factor 1.6 (the
+three outside are above it, worst 2.20), and at E4M3 with the clamp at 1.000 with 54 of 56; all 56
+lie inside the rescaled subspace bound. Over all 84 the median is 1.148 with 81 within 1.6. The 28
+attention matrices are not a test of the floor: their normalized $\sigma_{\min}$ spans
+$7.5\times10^{-8}$ to $6.8\times10^{-5}$, four steps leave $E_4 = 0.96$--$1.00$, and the measured
+error follows it to three digits; what they show is the format ladder, and there E4M3 reverses the
+polar factor in 27 of 28 without the clamp.
 
 \subsection{The size of the subspace floor}
 \label{sec:floor}
@@ -88,24 +100,19 @@ rectangular. On the 500 rectangular momentum matrices of \S\ref{sec:real-momenta
 A spectrum-only proxy explains most of the floor's size. For an exchangeable perturbation with
 entry rms $\hat{v} = \norm{\hat{M}}_F/\sqrt{3d}$ the first term of \eqref{eq:firstorder} has norm
 $2\sqrt{2}\,\hat{v}\norm{W}_F/\sqrt{d}$; divided by this proxy, the measured floor is a median
-$6.07\,u$ over 240 cells (95\% CI [5.98, 6.14]) and $6.04\,u$ on
-64 held-out cells (Table~\ref{tab:floorconst}). The constant factors as
-$6.07 = 1.471 \times 2\sqrt{2} \times 1.46$. The first factor is the cast rms relative to
-$u/\sqrt{3}$: for a log-uniform mantissa on $[\tfrac12,1)$, $\mathbb{E}[m^{-2}] = 3/(2\ln 2)$ and
-$\sqrt{3/(2\ln 2)} = 1.471$ reproduces it to 0.6\%; the second is the norm of the operator
-$T(e_{ij}) = (\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$ of Theorem~\ref{thm:firstorder} on an
-exchangeable perturbation; the third is $g(\rho)\,m$, where $g$ is a functional of the spectrum
-alone, the peak-to-mean ratio $\sqrt{\lambda_{\max}(T_\rho)/\langle T_\rho\rangle}$ of the
-pair-kernel operator, with two limits in closed form, the second up to the quadrature value of
-$\lambda(\infty)$: $g \to a^{-1/2}$
-at a corner of mass $a$ ($\sqrt2$ for two-plateau) and $g \approx 0.771\sqrt{\ln(1/\ell)}$ for a log-uniform spectrum, which
-reproduce the measured 1.66 and 2.03 within 0.2\% and 1.23 to 4.5\%. The residual $m$ (median
-1.11) is the non-commutation of the cast error, not a loop multiplicity: the same-rms Gaussian
-reproduces the cast's response to 1.00--1.37 across spectra (Appendix E). With
-$C(\rho) = 4.161\,g(\rho)\,m$ the ratio of the two families follows from $g$ alone: 1.17--1.26 for
-the two widths the T4 ran at $\ell = 10^{-2}$ and 1.43--1.52 at $\ell = 10^{-3}$ (quadrature to
-realized norm), on the realized norm it measures 1.36 on the matched cells and 1.50 on
-the pooled medians.
+$6.07\,u$ over 240 cells (95\% CI [5.98, 6.14]) and $6.04\,u$ on 64 held-out cells
+(Table~\ref{tab:floorconst}), and the constant factors without a free parameter as
+$6.07 = 1.471 \times 2\sqrt{2} \times 1.46$. The three factors are the cast rms relative to
+$u/\sqrt{3}$ (1.471 for a log-uniform mantissa), the norm of the pair operator
+$T(e_{ij}) = (\sigma_i+\sigma_j)^{-1}(e_{ij}-e_{ji})$, and $g(\rho)\,m$ with
+$g(\rho) = \sqrt{\lambda_{\max}(T_\rho)/\langle T_\rho\rangle}$ the peak-to-mean ratio of that
+operator. Both of its limits close in form --- $g \to a^{-1/2}$
+at a corner of mass $a$ and $g \approx 0.771\sqrt{\ln(1/\ell)}$ for a log-uniform spectrum --- and
+reproduce the measured 1.66 and 2.03 to 0.2\% and 4.5\%; the residual $m$ (median 1.11) is the
+non-commutation of the cast error, not a loop multiplicity (Appendix~\ref{app:constant}). With
+$C(\rho) = 4.161\,g(\rho)\,m$ the ratio of the two families the T4 ran follows from $g$ alone
+(1.17--1.26 at $\ell = 10^{-2}$, 1.43--1.52 at $10^{-3}$) and is measured at 1.36 on the matched
+cells and 1.50 on the pooled medians.
 
 \begin{figure}[t]
 \centering

@@ -13,25 +13,20 @@ constant is a property of the spectrum family (\S\ref{sec:law}).
 The CPU runs stop at 0.8M parameters and $3.1\times10^5$ tokens, the GPU runs at 14.36M
 parameters and $4.2\times10^6$ tokens: at those scales a flat loss is expected and is not evidence
 about scale, and the escape mechanism might behave differently in large models, whose momenta have
-different spectra.
+different spectra. The 7B and 0.5B checks of Appendix~\ref{app:llm} replay frozen pretrained weights
+and a gradient EMA on frozen weights: real spectra, but not momenta recorded mid-training.
 
 \paragraph{A protocol for the GPU reproduction.}
-The predictions are fixed in advance, so that the experiment can falsify them.
-\begin{enumerate}\itemsep0pt
-\item \emph{Kernel replay, no training.} Replay momentum matrices recorded from an fp32 run of a
-GPT-2-small-class model ($\approx1.2\times10^8$ parameters) through the storage emulation, bf16
-GEMMs, fp8 GEMMs with per-tensor scaling and block-scaled formats, and report the hardware error
-over the emulated error at the matching index. H1: with bf16 storage the hardware floor matches the
-emulated $p = 9$ floor within the variants' spread (0.45--1.70$\times$, Table~\ref{tab:variants}),
-not the 1.3--1.7$\times$ larger $p = 8$ floor. H2: the $u$-scaling and the saturation in $K$
-persist, and a refit $c$ lies within 2.2$\times$ of 0.142.
-\item \emph{The escape on hardware.} Run the window census of \S\ref{sec:transformer} with E5M2
-storage at $s = 1.01$ and $s = 1.035$, with and without the clamp. Prediction H3: escapes occur at
-$s = 1.01$, vanish with the clamp, and are lowered but not removed by $s = 1.035$.
-\item \emph{Training at scale.} Train models of about $1.2\times10^8$ and $3.5\times10^8$ parameters
-on about $10^9$ tokens, three seeds per condition, with bf16, E4M3 and E5M2 storage, the two safety
-factors and the clamp.
-\end{enumerate}
+The predictions are fixed in advance, so that the experiment can falsify them: H1, with bf16
+storage the hardware floor matches the emulated $p = 9$ floor within the variants' spread
+(0.45--1.70$\times$, Table~\ref{tab:variants}) and not the 1.3--1.7$\times$ larger $p = 8$ floor;
+H2, the $u$-scaling and the saturation in $K$ persist, and a refit $c$ lies within 2.2$\times$ of
+0.142; H3, escapes occur at $s = 1.01$, vanish with the clamp, and are lowered but not removed by
+$s = 1.035$. The three experiments behind them --- replay of momenta recorded from a
+GPT-2-small-class model ($\approx1.2\times10^{8}$ parameters) through the emulation and through the
+hardware casts, the window census on hardware, and training at $1.2\times10^{8}$ and
+$3.5\times10^{8}$ parameters on about $10^{9}$ tokens, three seeds per condition --- are itemized in
+Appendix~\ref{app:gpu}.
 
 \paragraph{What of the protocol has been run.}
 A run on a free T4 (Appendix~\ref{app:gpu}) executed the storage model at $d$ up to 4096 and in

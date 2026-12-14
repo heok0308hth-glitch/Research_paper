@@ -1,4 +1,3 @@
-% ---------------------------------------------------------------------------
 % Preprint of the TMLR submission, typeset on the official tmlr.sty with its
 % preprint option (no review header, the author named).  The anonymous
 % submission differs only in that option and in this block.
@@ -7,7 +6,6 @@
 % ../reproduce/results/, tied to it by numbers_ledger.json; verify_numbers.py
 % checks all of them and build.sh rebuilds the PDF and runs the page and
 % overfull checks.
-% ---------------------------------------------------------------------------
 \documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage[preprint]{style/tmlr}
@@ -30,7 +28,7 @@
 
 % Float spacing: the style file leaves \textfloatsep at the article default of 20pt,
 % which over six floats costs about a sixth of a page; the body has to fit in 12.
-\setlength{\textfloatsep}{8pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
 \setlength{\intextsep}{6pt plus 1pt minus 1pt}
 \setlength{\floatsep}{6pt plus 1pt minus 1pt}
 \renewcommand{\arraystretch}{0.96}
@@ -95,5 +93,6 @@ A Proven Subspace Floor and a Calibrated Sensitivity Law}
 \input{sections/98-appI-transformer}
 \input{sections/99-appJ-independent}
 \input{sections/99b-appK-gpu}
+\input{sections/100-appL-llm}
 
 \end{document}

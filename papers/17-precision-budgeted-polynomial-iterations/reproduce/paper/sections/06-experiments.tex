@@ -58,9 +58,9 @@ $p = 4$ a rounding moves a singular value by up to $2^{-4} = 6$\%, against the $
 window tolerates at $s = 1.01$, so the round that first passes its edge returns the iterate 14\%
 above it instead of below (1.96 against 1.71), and the quintic,
 whose gain beyond the edge is 2.2$\times$ at 1.5 times the edge and 9.3$\times$ at twice the edge,
-does the rest (Appendix F); the same trace appears in all four instrumented failures. A
-Hessian-based estimate of the loop gain stays below one on five of six trajectories (maximum
-0.83) and exceeds it once (7.3), so the usual training-dynamics explanation is not supported.
+does the rest (Appendix F); the same trace appears in all four instrumented failures. The loop gain of a
+Hessian-based estimate stays below one on five of six trajectories (0.83) and exceeds it once
+(7.3), so training dynamics do not explain it.
 
 \paragraph{Safety and clamping.}
 Rescaling the iterate into its window whenever an estimate of $\sigma_{\max}$ exceeds the round's
@@ -82,9 +82,9 @@ The MLPs are not sequence models and their matrices are small, so we trained a p
 decoder-only Transformer (four layers, $d_{\mathrm{model}} = 128$, four heads, SwiGLU, tied
 embeddings; 0.805M parameters) on character-level Tiny Shakespeare \citep{karpathy2015}, with
 Muon on all 28 body matrices and AdamW elsewhere, for 600 steps of 512 tokens (307,200 tokens),
-five seeds and sixteen conditions (Appendix I). The experiment is small on every axis
-(\S\ref{sec:limits}); it shows that the kernel-level phenomena survive in a sequence model whose
-momenta are mostly outside the design window.
+five seeds and sixteen conditions (Appendix I), small on every axis (\S\ref{sec:limits}): the
+kernel-level phenomena survive in a sequence model whose momenta are mostly outside the design
+window.
 
 \paragraph{The loss does not separate the precisions.}
 Fifteen of the sixteen conditions end with validation loss between 2.19 and 2.28; the reference
@@ -92,23 +92,19 @@ $p = 24$ kernel ends at $2.2197 \pm 0.023$, and no clamped run diverges
 (Table~\ref{tab:transformer}). Over the twelve conditions whose budget is a single integer below
 the reference and which do not diverge (all but the exact SVD, the $p = 24$ reference, the mixed
 allocation and the unclamped $p = 2$ arm), the rank correlation between budget and final loss is
-$+0.67$; over all fifteen budgeted conditions it is $+0.26$, so the ordering is not stable. Either
-way the cheaper kernels end nominally lower,
-with a seed spread of $\pm0.02$--$0.05$. This is a failure to detect a difference at this scale,
-not evidence of equivalence: five seeds, a paired spread the size of the largest difference
-between conditions, and a difference up to about 0.05 compatible with every condition we ran.
+$+0.67$; over all fifteen budgeted conditions it is $+0.26$, so the ordering is not stable. The cheaper kernels end nominally lower within a seed spread of
+$\pm0.02$--$0.05$: a failure to detect a difference at this scale, not evidence of equivalence,
+since a difference up to 0.05 is compatible with every condition we ran.
 
 \paragraph{The update error does.}
-Per sampled call we measure the precision-only error
-$\delta = \norm{X_{\mathrm{mode}} - X_{24}}_F/\norm{X_{24}}_F$ against the same design at
-$p = 24$. It is $7.3\times10^{-3}$ at $p = 11$, $5.8\times10^{-2}$ at $p = 8$, 0.27 at $p = 5$,
-0.49 at $p = 4$ and 0.98 at $p = 2$, in the order of $u$. With the design's $\Sbar = 76.9$, the
-value $c\,u\Sbar$ is within 0.72--1.36$\times$ of $\delta$ for the six format and step-count
-combinations from $p = 11$ to $p = 4$; it overestimates $\delta$ by 2.8$\times$ at $p = 2$, where
-$\delta$ saturates near one, and by 3.8$\times$ for the hybrid schedule, whose wider early slots
-the single-format prediction ignores. Since $\delta$ is a relative Frobenius error and
-\eqref{eq:law} was calibrated on the spectral error, this agreement is an observation, not a test
-of the law.
+Per sampled call the precision-only error $\delta = \norm{X_{\mathrm{mode}} -
+X_{24}}_F/\norm{X_{24}}_F$ against the same design at $p = 24$ is $7.3\times10^{-3}$ at $p = 11$,
+$5.8\times10^{-2}$ at $p = 8$, 0.27 at $p = 5$, 0.49 at $p = 4$ and 0.98 at $p = 2$, in the order of
+$u$; with the design's $\Sbar = 76.9$, $c\,u\Sbar$ is within 0.72--1.36$\times$ of $\delta$ for the
+six format and step-count combinations from $p = 11$ to $p = 4$, and overestimates it by 2.8$\times$
+at $p = 2$ where $\delta$ saturates, and by 3.8$\times$ for the hybrid schedule (Table~\ref{tab:transformer}).
+Since $\delta$ is a relative Frobenius error and \eqref{eq:law} was calibrated on the spectral
+error, the agreement is an observation, not a test of the law.
 
 \begin{table}[t]
 \centering
@@ -154,28 +150,33 @@ while 1,000 steps stays inside it.
 
 \paragraph{The window is a minority of the update.}
 The normalized momentum's $\ell$ ranges from $2.1\times10^{-9}$ (attention output) to
-$4.0\times10^{-4}$ (up and gate projections), far below the design's $\ell_0 = 10^{-2}$: 9--62\%
-of directions fall below $\ell_0$ and only 17--53\% lie inside the design window (Table~\ref{tab:spectra}). The
-law describes the part of the update that the polynomial keeps. Accordingly, an $\ell$-based
-allocation at matched budget does not beat uniform precision here, and $K = 5$ raises $\delta$ by
-1.1--1.2$\times$ over $K = 4$, because the truncation the fifth step removes
+$4.0\times10^{-4}$ (up and gate projections), far below $\ell_0 = 10^{-2}$: 9--62\% of directions fall
+below $\ell_0$ and only 17--53\% inside the design window (Table~\ref{tab:spectra}), the part of
+the update the law describes. Accordingly an $\ell$-based allocation at matched budget does not beat uniform
+precision here, and $K = 5$ raises $\delta$ by 1.1--1.2$\times$, because the truncation it removes
 ($E_4 = 1.5\times10^{-2}$ against $E_5 = 3.6\times10^{-6}$) is already below the floor.
+
+\paragraph{Fifteen momentum matrices of a 0.5B model.}
+With the weights of Qwen2.5-0.5B frozen, an EMA (0.95) of twelve minibatch gradients at five depths
+gives fifteen real momenta whose $\ell$ runs from $4.4\times10^{-10}$ to
+$5.8\times10^{-3}$; 11--93\% of the directions lie below $\ell_0$ and 1.7--6.6\% in the window of
+\S\ref{sec:synthetic} (Appendix~\ref{app:llm}). The exact $K = 4$ iterate misses the full-spectrum
+polar factor by $0.25$--$1.00$, seven of fifteen at the cap: here the update is truncation, not
+storage. In the design's window the storage part is $0.006$--$0.014$ at bf16 against the law's
+$0.041$, so the law is conservative (predicted/measured $1.8$--$3.6$, outside the 1.6 band on all
+fifteen matrices) and the implied constant is $0.02$--$0.05$ rather than $0.142$: on a ten-decade
+spectrum the law leans high, which is the safe direction for planning and the wrong one for quoting
+an error budget from it.
 
 \paragraph{Fourteen million parameters on a GPU.}
 The same kernel, on a free T4, in a 14.36M-parameter byte-level model on wikitext-103 (514 steps,
-4.21M tokens, Appendix~\ref{app:gpu}): twenty-three runs, six conditions, three to four seeds
-each. The exact-arithmetic reference is $2.4575 \pm 0.0027$ and bf16 at $K = 6$ ends $0.0053$ below
-it, inside its own seed spread ($0.012$). At
-$K = 4$ the two grids separate only through the clamp: without it E4M3 costs $+0.0150$ and E2M1
-diverges in all three seeds (steps 177, 255, 256); with it E4M3 costs $+0.0161$, the clamp moving the loss by
-$+0.0011$, while E2M1 costs $+0.0056$ and binds on 32\% of its calls against 0.07\% for E4M3. So
-the clamp does work only where the grid cannot stay in the window, and there it is the difference
-between a loss and no run at all. Its FLOP share is 2--4\% (Appendix~\ref{app:clamp}), yet the
-clamped E4M3 runs take 22\% longer than unclamped E4M3 and 46\% longer than bf16, because the estimate
-is a chain of matrix--vector products that leaves the tensor units idle: survival is bought with
-throughput, and only outside the window. The losses still do not rank the update error: the
-clamped E2M1 run has $\delta = 1.24$ against 0.35 for E4M3 at the same $K = 4$ and ends 0.0106
-\emph{lower}, 1.8 times the pooled seed s.d., which does not resolve the two formats.
+4.21M tokens, twenty-three runs, Appendix~\ref{app:gpu}): bf16 at $K = 6$ ends $0.0053$ below the
+exact-arithmetic reference ($2.4575 \pm 0.0027$), inside its seed spread; at $K = 4$ the two grids
+separate only through the clamp, without which E2M1 diverges in all three seeds while clamped E2M1
+costs $+0.0056$ and binds on 32\% of its calls against 0.07\% for E4M3. The clamp does work only
+where the grid cannot stay in the window, and there it is the difference between a loss and no run,
+bought with throughput (22\% and 46\% more wall clock than unclamped E4M3 and bf16) while costing
+2--4\% of the FLOPs. Its losses still do not rank the update error.
 
 \subsection{Step budget, fp8 exponent range, and mixed precision}
 \label{sec:exp-budget}

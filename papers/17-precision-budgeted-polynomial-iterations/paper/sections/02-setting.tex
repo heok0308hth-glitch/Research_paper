@@ -37,10 +37,9 @@ $A = XX^\top$, $B = q_p(bA + cA^2)$ and $X \leftarrow q_p(aX + BX)$, with produc
 accumulated in float64, after an input cast $X_0 \leftarrow q_p(X_0)$. A schedule
 $(p_0,\dots,p_K)$ assigns a precision to the cast and to each step, and its budget is
 $\sum_t p_t$. The exponent range is unlimited except in the fp8 experiments of
-\S\ref{sec:exp-budget}. Conditions are named by their index $p$, and Table~\ref{tab:index}
-records which index matches which hardware significand (checked pointwise, Appendix J);
-$p = 8$, used for most ``high-precision'' runs, has one significand bit fewer than bf16, and
-$p = 2$ is a grid of signed powers of two.
+\S\ref{sec:exp-budget}. Conditions are named by their index $p$; Table~\ref{tab:index}
+records which index matches which hardware significand (checked pointwise, Appendix J). $p = 8$ has
+one significand bit fewer than bf16 and $p = 2$ is a grid of signed powers of two.
 
 \begin{table}[t]
 \centering

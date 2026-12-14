@@ -28,6 +28,7 @@ Target-accuracy stopping rule & calibrated & error $\le 1.16\,\varepsilon$ in 62
 Max-form bit allocation & calibrated & median gain $3.06\times$ (synthetic), 1.000 (real momenta) \\
 Clamping prevents in-call escapes; safety 1.035 makes them rarer & measured & clamp: 0 failures in every run; 1.035: 25/25 to 17/25 on digits (two MLP tasks, 25 seeds, 1,200 steps) \\
 Validation loss does not resolve storage precision at this scale & measured & 0.8M and 14.4M parameters, $\le 4.2\times10^6$ tokens; a difference of 0.05 is compatible with every condition \\
+Law and bound on two real models' matrices & measured & 84 weight matrices of a 7B model: 53 of 56 rectangular within $1.6\times$ at bf16, 27 of 28 attention matrices reversed by E4M3 without the clamp; 15 momenta of a 0.5B model: the law is $1.8$--$3.6\times$ conservative and truncation sets the update (App.~\ref{app:llm}) \\
 GPU storage at 14M parameters; tensor cores, LLM scale & partly tested & Appendix~\ref{app:gpu}; protocol in \S\ref{sec:limits} \\
 \bottomrule
 \end{tabular}

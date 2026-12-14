@@ -22,6 +22,16 @@ run() {
         echo "   failed"; tail -5 "$(echo "$@" | cut -d' ' -f1 | sed 's/\.py//')_run.log"; exit 1; }
 }
 
+llm() {
+    # The real-model checks of Appendix L.  recompute_7b_v2 and llm_checks need only the recorded
+    # JSON (results/llm_7b_muon84.json, results/kernel_qwen05b.json); theory_checks recomputes the
+    # Remark 1 constants.  Collecting the momenta themselves (grab_momenta) and replaying them
+    # (run_kernel) need torch and transformers and a pretrained model, so they are not in this run.
+    run theory_checks theory_checks.py
+    python3 recompute_7b_v2.py ../results/llm_7b_muon84.json ../results/recompute_7b_v2.json
+    run llm_checks llm_checks.py ../results
+}
+
 addendum() {
     run pilot32_law_rectangular pilot32_law_rectangular.py
     run pilot32b_analyze pilot32b_analyze.py
@@ -120,9 +130,10 @@ training() {
 
 case "${1:-all}" in
     gpu-addendum) addendum ;;
+    llm)          llm ;;
     core)         core ;;
     all)          core; training; addendum ;;
-    *)            echo "usage: $0 [all|core|gpu-addendum]"; exit 2 ;;
+    *)            echo "usage: $0 [all|core|gpu-addendum|llm]"; exit 2 ;;
 esac
 
 run make_figure_data make_figure_data.py

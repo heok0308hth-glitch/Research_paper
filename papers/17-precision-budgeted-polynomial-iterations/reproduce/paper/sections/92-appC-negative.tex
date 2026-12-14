@@ -153,3 +153,12 @@ of $(\mathrm{err} - E_K)/(u\Sbar)$ over the cells of the row. The published law 
 factor; one factor $\lambda = 0.91$ brings all 123 cells within a factor 1.6.}
 \label{tab:shapes}
 \end{table}
+
+\paragraph{Online sensing.}
+Four matrix-free sensors (progress $\norm{X_t - X_{t-1}}_F$, injected noise, the defect
+$\norm{X_tX_t^\top - I}_F/\norm{X_tX_t^\top}_F$, and a two-iteration estimate of
+$\lambda_{\max}$) were run with an exit rule that widens a slot while progress exceeds its noise.
+Nothing changed: each run ended at the error of the format it started from. The plateau is set by
+$\ell = \sigma_{\min}/\sigma_{\max}$, and a few-vector estimate of its bottom has neither a bound
+nor a small variance (\S\ref{sec:stopping}). Every matrix is within $1.15\times$ of its best error
+at $K = 4$ or 5, so there is little to allocate per matrix either.

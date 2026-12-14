@@ -9,7 +9,7 @@
 | 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 11쪽(본문 8쪽) |
 | 2 | **값비싼 질문, 거짓말하는 대답** — 문항수 가격이 있는 q진 탐색의 정확 계산과 그 한계 | 조합 탐색 · 결정트리 · 그룹테스트 | 16쪽 |
 | 3 | **A new lower bound R(5,24) ≥ 565** — 두 블록 사이클로토믹 그래프 | 램지 이론 · 대수적 구성 | 4쪽 + 인증서 |
-| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 40쪽 |
+| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 42쪽 |
 | 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 42쪽 |
 | 19 | **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격** — 어댑터를 출력 헤드의 어느 쪽에 두느냐가 기울기의 값을 정하고, 어휘측 기울기는 역전파도 가중치 재읽기도 없이 정확하다 | 온디바이스 적응 · 저랭크 어댑터 · 저정밀 학습 | 18쪽 |
 | 20 | **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드** — KV 캐시 축출의 손상은 층이 아니라 밴드에 살고, 교차엔트로피와 회수는 서로 다른 압축률에서만 읽힌다 | KV 캐시 압축 · 층별 예산 · AI 실험 | 13쪽 |
@@ -122,9 +122,9 @@ $R(5,24)$는 서베이 표(DS1 rev. 18) 바로 밖의 값이고, 개선은 탐�
 
 ## 17. Muon의 저정밀 극분해 반복
 
-> *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-01 개정판; 이전 제목 *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors*)
+> *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-14 v3; 이전 제목 *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors*)
 
-📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 2장 · 표 39개 · 40쪽(본문 12쪽) · TMLR 양식
+📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 2장 · 표 45개 · 42쪽(본문 12쪽) · TMLR 양식
 
 ### 문제
 
@@ -136,6 +136,7 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 - **증명한 것.** 정확한 스텝은 극분해 인자를 바꾸지 않습니다. 그러므로 부분공간 오차는 반올림이 만들고, 입력 캐스트의 오차는 이후 어떤 스텝으로도 지워지지 않습니다. 1차 응답 공식은 이 오차를 정방 행렬에서 $\|E\|_2/\ell$, 직사각 행렬에서 $\sqrt2\,\|E\|_2/\ell$ 이하로 묶습니다. 정방 행렬용 상수가 직사각 행렬에서 깨지는 명시적 반례도 제시합니다.
 - **보정한 것.** $\mathrm{err}\approx E_K+c\,u\,\bar S(K)$, $c=0.142$는 합성 조건 192개 모두에서 측정값의 1.6배 안에 들지만, 커널 산술이 바뀌면 $c$가 최대 2.2배 움직이는 예측식입니다. 이 법칙에 기댄 정지 규칙은 62개 셀 전부에서 목표의 1.16배 안이었습니다.
 - **측정한 것(CPU 저장 에뮬레이션).** E5M2에서 안전 계수를 1.035로 올리면 호출당 발산 위험이 줄었고, 창 클램프를 쓰면 모든 런이 끝까지 돌았습니다. 스텝 수는 4–5면 충분합니다. 0.805M 파라미터 Transformer(600스텝, 약 30만 토큰)에서 손실은 정밀도를 구분하지 못했지만, $p=2$에서는 클램프가 생존을 갈랐습니다(2.20 대 3.41).
+- **실모델 검증(v3).** Qwen2.5-7B의 가중치 84개에서 법칙이 bf16으로 직사각 53/56을 1.6배 안에 예측하고(중앙 1.010), 부분공간 상한은 84/84가 지킵니다. Qwen2.5-0.5B의 실제 모멘텀 15개에서는 $\ell$이 $4.4\times10^{-10}$까지 내려가 절단오차(0.25–1.00)가 지배하고, 법칙은 1.8–3.6배 보수적으로 기웁니다 — **적용 경계**를 부록 L에 그대로 적었습니다.
 - **독립 재구현.** 원본 스크립트를 쓰지 않는 재구현으로 핵심 수치를 다시 확인했습니다($\bar S(6)=604$ 대 609.6). 그 과정에서 "bf16"으로 표기된 조건이 실제로는 bf16보다 유효숫자가 1비트 적은 $q(\cdot,8)$였음을 찾아, 모든 조건을 정밀도 지표 $p$로 다시 표기했습니다.
 
 ### 한계

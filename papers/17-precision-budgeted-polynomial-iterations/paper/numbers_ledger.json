@@ -134,15 +134,6 @@
    "tol": 0.002
   },
   {
-   "id": "3.1.1547",
-   "where": "3 (Rem 1)",
-   "claim": "numerical-search ratio",
-   "printed": "1.1547",
-   "file": "pilot10_results.json",
-   "token": "1.1547",
-   "kind": "token"
-  },
-  {
    "id": "3.16-1048",
    "where": "3, Table 1",
    "claim": "envelope looseness",
@@ -266,16 +257,6 @@
    "printed": "0.821",
    "file": "pilot32d_analysis.json",
    "pointer": "amended.all.median",
-   "kind": "value",
-   "tol": 0.001
-  },
-  {
-   "id": "4.amend.range",
-   "where": "4.1",
-   "claim": "amended law, range",
-   "printed": "0.669",
-   "file": "pilot32d_analysis.json",
-   "pointer": "amended.all.min",
    "kind": "value",
    "tol": 0.001
   },
@@ -450,16 +431,6 @@
    "percent": 100
   },
   {
-   "id": "4.in.max",
-   "where": "4.1",
-   "claim": "in-sample maximum",
-   "printed": "1.460",
-   "file": "pilot34_results.json",
-   "pointer": "in_sample_c_published.max",
-   "kind": "value",
-   "tol": 0.001
-  },
-  {
    "id": "4.in.median",
    "where": "4.1",
    "claim": "in-sample median with published c",
@@ -468,16 +439,6 @@
    "pointer": "in_sample_c_published.median",
    "kind": "value",
    "tol": 0.02
-  },
-  {
-   "id": "4.in.min",
-   "where": "4.1",
-   "claim": "in-sample minimum",
-   "printed": "0.625",
-   "file": "pilot34_results.json",
-   "pointer": "in_sample_c_published.min",
-   "kind": "value",
-   "tol": 0.001
   },
   {
    "id": "4.m",
@@ -1688,26 +1649,6 @@
    "tol": 0.0001
   },
   {
-   "id": "K.e1.r2",
-   "where": "App K",
-   "claim": "E1 bf16 seed 0 validation loss",
-   "printed": "2.4603",
-   "file": "gpu_results_transcribed.json",
-   "kind": "value",
-   "pointer": "e1.runs.2.val",
-   "tol": 0.0001
-  },
-  {
-   "id": "K.e1.tokens",
-   "where": "App K",
-   "claim": "tokens per E1 run",
-   "printed": "4210688",
-   "file": "gpu_results_transcribed.json",
-   "kind": "value",
-   "pointer": "e1.tokens_per_run",
-   "tol": 0
-  },
-  {
    "id": "K.e2.esc",
    "where": "App K",
    "claim": "E2 largest escape ratio",
@@ -2421,16 +2362,6 @@
    "tol": 0
   },
   {
-   "id": "K.2.4339",
-   "where": "App K",
-   "claim": "E1 bf16 validation loss, seed 3",
-   "printed": "2.4339",
-   "file": "gpu_e1_e1_summary.json",
-   "kind": "value",
-   "pointer": "by_mode.bf16.vals.3",
-   "tol": 5e-05
-  },
-  {
    "id": "K.2.4587",
    "where": "App K",
    "claim": "E1 fp32 validation loss, seed 3",
@@ -2541,16 +2472,6 @@
    "kind": "value",
    "pointer": "escape_decades.value",
    "tol": 0.2
-  },
-  {
-   "id": "I.1.68",
-   "where": "App I",
-   "claim": "clamp calls over the census horizon",
-   "printed": "1680000",
-   "file": "derived_checks.json",
-   "kind": "value",
-   "pointer": "horizon_clamp_calls.value",
-   "tol": 0
   },
   {
    "id": "K.t42.0",
@@ -2683,6 +2604,1258 @@
    "pattern": "8.049938099240613",
    "tol": 8.049938099240612e-06,
    "note": "pattern checked against the printed digit string below"
+  },
+  {
+   "id": "L.pm.bf16mlp",
+   "where": "4.1, App L T43",
+   "claim": "law pred./meas., bf16, rectangular MLP, median",
+   "printed": "1.010",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|mlp.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.w16.bf16mlp",
+   "where": "4.1, App L T43",
+   "claim": "matrices within 1.6x, bf16, MLP",
+   "printed": "53",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|mlp.within_1_6",
+   "percent": 56,
+   "tol": 0.1
+  },
+  {
+   "id": "L.hi.bf16mlp",
+   "where": "4.1, App L T43",
+   "claim": "worst pred./meas. of that group",
+   "printed": "2.20",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|mlp.hi",
+   "tol": 0.005
+  },
+  {
+   "id": "L.sb.bf16mlp",
+   "where": "App L T43",
+   "claim": "subspace error over the rescaled bound, median, bf16 MLP",
+   "printed": "0.35",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|mlp.suberr_over_scaled_bound_median",
+   "tol": 0.005
+  },
+  {
+   "id": "L.in.bf16mlp",
+   "where": "App L T43",
+   "claim": "matrices inside the rescaled bound, bf16 MLP",
+   "printed": "56",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|mlp.within_scaled_bound",
+   "percent": 56,
+   "tol": 0.1
+  },
+  {
+   "id": "L.pm.bf16attn",
+   "where": "App L T43",
+   "claim": "law pred./meas., bf16, square attention, median",
+   "printed": "1.166",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|attn.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.w16.bf16attn",
+   "where": "App L T43",
+   "claim": "matrices within 1.6x, bf16, attention",
+   "printed": "28",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|attn.within_1_6",
+   "percent": 28,
+   "tol": 0.1
+  },
+  {
+   "id": "L.sb.bf16attn",
+   "where": "App L T43",
+   "claim": "subspace error over the bound, median, bf16 attention",
+   "printed": "0.003",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|attn.suberr_over_scaled_bound_median",
+   "tol": 0.0006
+  },
+  {
+   "id": "L.pm.bf16all",
+   "where": "4.1, App L T43",
+   "claim": "law pred./meas., bf16, all 84, median",
+   "printed": "1.148",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|all.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.w16.bf16all",
+   "where": "4.1, App L T43",
+   "claim": "all-84 count within 1.6x",
+   "printed": "81",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "bf16|all.within_1_6",
+   "percent": 84,
+   "tol": 0.1
+  },
+  {
+   "id": "L.pm.e4m3mlp",
+   "where": "App L T43",
+   "claim": "law pred./meas., E4M3, MLP, median",
+   "printed": "0.985",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3|mlp.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.w16.e4m3mlp",
+   "where": "App L T43",
+   "claim": "matrices within 1.6x, E4M3 MLP",
+   "printed": "53",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3|mlp.within_1_6",
+   "percent": 56,
+   "tol": 0.1
+  },
+  {
+   "id": "L.pm.e4c.mlp",
+   "where": "4.1, App L T43",
+   "claim": "law pred./meas., E4M3+clamp, MLP, median",
+   "printed": "1.000",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3+clamp|mlp.median",
+   "tol": 0.0006
+  },
+  {
+   "id": "L.w16.e4c.mlp",
+   "where": "4.1, App L T43",
+   "claim": "matrices within 1.6x, E4M3+clamp MLP",
+   "printed": "54",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3+clamp|mlp.within_1_6",
+   "percent": 56,
+   "tol": 0.1
+  },
+  {
+   "id": "L.pm.e4c.attn",
+   "where": "App L T43",
+   "claim": "law pred./meas., E4M3+clamp, attention, median",
+   "printed": "3.045",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3+clamp|attn.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.lo.e4c.attn",
+   "where": "App L T43",
+   "claim": "range of that ratio, low",
+   "printed": "2.72",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3+clamp|attn.lo",
+   "tol": 0.005
+  },
+  {
+   "id": "L.hi.e4c.attn",
+   "where": "App L T43",
+   "claim": "range of that ratio, high",
+   "printed": "3.38",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3+clamp|attn.hi",
+   "tol": 0.005
+  },
+  {
+   "id": "L.sb.e4c.attn",
+   "where": "App L T43",
+   "claim": "subspace error over bound, E4M3+clamp attention",
+   "printed": "0.002",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.5.suberr_bound_median_exact",
+   "tol": 0.001
+  },
+  {
+   "id": "L.sat.e4m3attn",
+   "where": "4.1, App L T43",
+   "claim": "attention matrices whose polar factor reverses, E4M3",
+   "printed": "27",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e4m3|attn.saturated",
+   "tol": 0.1
+  },
+  {
+   "id": "L.blow.e2m1mlp",
+   "where": "App L T43",
+   "claim": "MLP matrices divergent, E2M1, no clamp",
+   "printed": "40",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1|mlp.blowup",
+   "tol": 0.1
+  },
+  {
+   "id": "L.sat.e2m1mlp",
+   "where": "App L T43",
+   "claim": "MLP matrices finite but above 1.9, E2M1",
+   "printed": "16",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1|mlp.saturated",
+   "tol": 0.1
+  },
+  {
+   "id": "L.blow.e2m1attn",
+   "where": "App L T43",
+   "claim": "attention matrices divergent, E2M1",
+   "printed": "28",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1|attn.blowup",
+   "tol": 0.1
+  },
+  {
+   "id": "L.pm.e2c.mlp",
+   "where": "App L T43",
+   "claim": "law pred./meas., E2M1+clamp, MLP, median",
+   "printed": "0.366",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1+clamp|mlp.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.w16.e2c.mlp",
+   "where": "App L T43",
+   "claim": "MLP matrices within 1.6x, E2M1+clamp",
+   "printed": "4",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1+clamp|mlp.within_1_6",
+   "percent": 56,
+   "tol": 0.1
+  },
+  {
+   "id": "L.in.e2c.mlp",
+   "where": "App L T43",
+   "claim": "MLP matrices inside the rescaled bound, E2M1+clamp",
+   "printed": "7",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1+clamp|mlp.within_scaled_bound",
+   "percent": 56,
+   "tol": 0.1
+  },
+  {
+   "id": "L.sb.e2c.mlp",
+   "where": "App L T43",
+   "claim": "subspace error over bound, median, E2M1+clamp MLP",
+   "printed": "3e8",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.8.suberr_bound_median_exact",
+   "tol": 35000000.0
+  },
+  {
+   "id": "L.pm.e2c.attn",
+   "where": "App L T43",
+   "claim": "law pred./meas., E2M1+clamp, attention, median",
+   "printed": "8.996",
+   "file": "recompute_7b_v2.json",
+   "kind": "value",
+   "pointer": "e2m1+clamp|attn.median",
+   "tol": 0.001
+  },
+  {
+   "id": "L.sb.e2c.attn",
+   "where": "App L T43",
+   "claim": "subspace error over bound, E2M1+clamp attention",
+   "printed": "0.0005",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.9.suberr_bound_median_exact",
+   "tol": 0.0001
+  },
+  {
+   "id": "L.ell.mlp.lo",
+   "where": "4.1, App L",
+   "claim": "normalized sigma_min of the rectangular MLP, lowest",
+   "printed": "1.1e-2",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.mlp.ell_lo",
+   "tol": 0.0002
+  },
+  {
+   "id": "L.ell.mlp.hi",
+   "where": "App L",
+   "claim": "normalized sigma_min of the MLP group, highest",
+   "printed": "0.145",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.mlp.ell_hi",
+   "tol": 0.001
+  },
+  {
+   "id": "L.ek.mlp.hi",
+   "where": "App L",
+   "claim": "E_4 of the MLP group, largest",
+   "printed": "1.1e-2",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.mlp.ek_hi",
+   "tol": 0.001
+  },
+  {
+   "id": "L.ell.attn.lo",
+   "where": "4.1, App L",
+   "claim": "normalized sigma_min of the attention group, lowest",
+   "printed": "7.5e-8",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.attn.ell_lo",
+   "tol": 1e-09
+  },
+  {
+   "id": "L.ell.attn.hi",
+   "where": "4.1, App L",
+   "claim": "normalized sigma_min of the attention group, highest",
+   "printed": "6.8e-5",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.attn.ell_hi",
+   "tol": 1e-06
+  },
+  {
+   "id": "L.ek.attn.lo",
+   "where": "4.1, App L",
+   "claim": "E_4 of the attention group, smallest",
+   "printed": "0.96",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.attn.ek_lo",
+   "tol": 0.005
+  },
+  {
+   "id": "L.ek.attn.hi",
+   "where": "4.1, App L",
+   "claim": "E_4 of the attention group, largest",
+   "printed": "1.00",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.attn.ek_hi",
+   "tol": 0.001
+  },
+  {
+   "id": "L.r.attn.lo",
+   "where": "App L",
+   "claim": "err/E_K of the attention group, smallest",
+   "printed": "0.998",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.attn.bf16_err_over_ek_lo",
+   "tol": 0.001
+  },
+  {
+   "id": "L.r.attn.hi",
+   "where": "App L",
+   "claim": "err/E_K of the attention group, largest",
+   "printed": "1.001",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.groups.attn.bf16_err_over_ek_hi",
+   "tol": 0.001
+  },
+  {
+   "id": "L.bnd.attn",
+   "where": "App L T43 caption",
+   "claim": "rescaled bound over the error, median, bf16 attention",
+   "printed": "380",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.1.bound_over_err_median",
+   "tol": 1.0
+  },
+  {
+   "id": "L.bnd.attn.max",
+   "where": "App L T43 caption",
+   "claim": "rescaled bound over the error, largest",
+   "printed": "7e4",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.1.bound_over_err_max",
+   "tol": 2000.0
+  },
+  {
+   "id": "L.err.0.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, bf16 MLP",
+   "printed": "5.6e-3",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.0.err_lo",
+   "tol": 0.0001
+  },
+  {
+   "id": "L.err.0.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, bf16 MLP",
+   "printed": "3.4e-2",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.0.err_hi",
+   "tol": 0.001
+  },
+  {
+   "id": "L.err.1.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, bf16 attention",
+   "printed": "0.96",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.1.err_lo",
+   "tol": 0.005
+  },
+  {
+   "id": "L.err.1.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, bf16 attention",
+   "printed": "1.00",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.1.err_hi",
+   "tol": 0.01
+  },
+  {
+   "id": "L.err.2.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, E4M3 MLP",
+   "printed": "0.092",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.2.err_lo",
+   "tol": 0.0005
+  },
+  {
+   "id": "L.err.2.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, E4M3 MLP",
+   "printed": "1.01",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.2.err_hi",
+   "tol": 0.01
+  },
+  {
+   "id": "L.err.3.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, E4M3 attention",
+   "printed": "1.4",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.3.err_lo",
+   "tol": 0.05
+  },
+  {
+   "id": "L.err.3.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, E4M3 attention",
+   "printed": "19",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.3.err_hi",
+   "tol": 0.3
+  },
+  {
+   "id": "L.err.4.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, E4M3+clamp MLP",
+   "printed": "0.090",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.4.err_lo",
+   "tol": 0.0005
+  },
+  {
+   "id": "L.err.4.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, E4M3+clamp MLP",
+   "printed": "0.42",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.4.err_hi",
+   "tol": 0.001
+  },
+  {
+   "id": "L.err.5.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, E4M3+clamp attention",
+   "printed": "1.07",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.5.err_lo",
+   "tol": 0.005
+  },
+  {
+   "id": "L.err.5.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, E4M3+clamp attention",
+   "printed": "1.33",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.5.err_hi",
+   "tol": 0.01
+  },
+  {
+   "id": "L.err.8.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, E2M1+clamp MLP",
+   "printed": "1.02",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.8.err_lo",
+   "tol": 0.005
+  },
+  {
+   "id": "L.err.8.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, E2M1+clamp MLP",
+   "printed": "1.37",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.8.err_hi",
+   "tol": 0.01
+  },
+  {
+   "id": "L.err.9.lo",
+   "where": "App L T43",
+   "claim": "measured error, low, E2M1+clamp attention",
+   "printed": "1.08",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.9.err_lo",
+   "tol": 0.005
+  },
+  {
+   "id": "L.err.9.hi",
+   "where": "App L T43",
+   "claim": "measured error, high, E2M1+clamp attention",
+   "printed": "1.76",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "seven_b.table.9.err_hi",
+   "tol": 0.01
+  },
+  {
+   "id": "M.Sbar",
+   "where": "App L T44 caption",
+   "claim": "prefix-maximal sensitivity of the K=4 design at ell0 = 1e-2",
+   "printed": "77.3",
+   "file": "kernel_qwen05b.json",
+   "kind": "value",
+   "pointer": "design.Sbar",
+   "tol": 0.05
+  },
+  {
+   "id": "M.ell.lo",
+   "where": "6.5, App L",
+   "claim": "lowest normalized sigma_min of the momenta",
+   "printed": "4.4e-10",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.ell_lo",
+   "tol": 1e-11
+  },
+  {
+   "id": "M.ell.hi",
+   "where": "6.5, App L",
+   "claim": "highest normalized sigma_min",
+   "printed": "5.8e-3",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.ell_hi",
+   "tol": 3e-05
+  },
+  {
+   "id": "M.below.lo",
+   "where": "6.5, App L",
+   "claim": "directions below ell_0, low end (%)",
+   "printed": "11",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.below_ell0_lo",
+   "percent": 100,
+   "tol": 0.5
+  },
+  {
+   "id": "M.below.hi",
+   "where": "6.5, App L",
+   "claim": "directions below ell_0, high end (%)",
+   "printed": "93",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.below_ell0_hi",
+   "percent": 100,
+   "tol": 0.5
+  },
+  {
+   "id": "M.win.lo",
+   "where": "6.5, App L",
+   "claim": "share inside the window (%)",
+   "printed": "1.7",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.in_window_lo",
+   "percent": 100,
+   "tol": 0.05
+  },
+  {
+   "id": "M.win.hi",
+   "where": "6.5, App L",
+   "claim": "share inside the window, high (%)",
+   "printed": "6.6",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.in_window_hi",
+   "percent": 100,
+   "tol": 0.05
+  },
+  {
+   "id": "M.exact.lo",
+   "where": "6.5, App L",
+   "claim": "exact full-spectrum error, low",
+   "printed": "0.25",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.exact_full_lo",
+   "tol": 0.005
+  },
+  {
+   "id": "M.exact.hi",
+   "where": "6.5, App L",
+   "claim": "exact full-spectrum error, high",
+   "printed": "1.00",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.exact_full_hi",
+   "tol": 0.005
+  },
+  {
+   "id": "M.cap",
+   "where": "6.5, App L",
+   "claim": "matrices whose exact full-spectrum error is at the cap",
+   "printed": "7",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.n_exact_full_at_cap",
+   "tol": 0.1
+  },
+  {
+   "id": "M.exwin",
+   "where": "App L",
+   "claim": "exact window error, largest",
+   "printed": "0.0145",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.exact_win_hi",
+   "tol": 0.0001
+  },
+  {
+   "id": "M.store.lo",
+   "where": "6.5, App L",
+   "claim": "storage part of the bf16 window error, low",
+   "printed": "0.006",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.store_bf16_lo",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.store.hi",
+   "where": "6.5, App L",
+   "claim": "storage part of the bf16 window error, high",
+   "printed": "0.014",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.store_bf16_hi",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.law",
+   "where": "6.5, App L",
+   "claim": "law floor term c u Sbar (1+lambda) at p = 9",
+   "printed": "0.041",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.law_floor_bf16",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.law.over.lo",
+   "where": "6.5, App L",
+   "claim": "law floor over the realized storage part, low",
+   "printed": "3.0",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.law_floor_over_store_bf16_lo",
+   "tol": 0.05
+  },
+  {
+   "id": "M.law.over.hi",
+   "where": "6.5, App L",
+   "claim": "law floor over the realized storage part, high",
+   "printed": "7.3",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.law_floor_over_store_bf16_hi",
+   "tol": 0.05
+  },
+  {
+   "id": "M.pm.lo",
+   "where": "6.5, App L",
+   "claim": "law pred./meas. on the window error, bf16, low",
+   "printed": "1.8",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.pred_over_meas_bf16_lo",
+   "tol": 0.05
+  },
+  {
+   "id": "M.pm.hi",
+   "where": "6.5, App L",
+   "claim": "law pred./meas. on the window error, bf16, high",
+   "printed": "3.6",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.pred_over_meas_bf16_hi",
+   "tol": 0.05
+  },
+  {
+   "id": "M.pm.med",
+   "where": "App L",
+   "claim": "law pred./meas. on the window error, bf16, median",
+   "printed": "3.2",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.pred_over_meas_bf16_median",
+   "tol": 0.05
+  },
+  {
+   "id": "M.c.lo",
+   "where": "6.5, App L",
+   "claim": "implied constant at bf16, low",
+   "printed": "0.02",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.implied_c_bf16_lo",
+   "tol": 0.002
+  },
+  {
+   "id": "M.c.hi",
+   "where": "6.5, App L",
+   "claim": "implied constant at bf16, high",
+   "printed": "0.05",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.implied_c_bf16_hi",
+   "tol": 0.004
+  },
+  {
+   "id": "M.c.e4.lo",
+   "where": "App L",
+   "claim": "implied constant at E4M3, low",
+   "printed": "0.03",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.implied_c_e4m3_lo",
+   "tol": 0.004
+  },
+  {
+   "id": "M.c.e4.hi",
+   "where": "App L",
+   "claim": "implied constant at E4M3, high",
+   "printed": "0.05",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.implied_c_e4m3_hi",
+   "tol": 0.006
+  },
+  {
+   "id": "M.outside",
+   "where": "6.5, App L",
+   "claim": "matrices outside the factor-1.6 band, bf16",
+   "printed": "15",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.n_bf16_outside_1_6",
+   "tol": 0.1
+  },
+  {
+   "id": "M.t44.0.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 0",
+   "printed": "3.22",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.0.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.0.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 0",
+   "printed": "0.0172",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.0.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.0.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 0",
+   "printed": "0.401",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.0.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.1.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 1",
+   "printed": "3.12",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.1.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.1.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 1",
+   "printed": "0.0178",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.1.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.1.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 1",
+   "printed": "0.833",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.1.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.2.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 2",
+   "printed": "2.19",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.2.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.2.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 2",
+   "printed": "0.0164",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.2.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.2.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 2",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.2.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.3.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 3",
+   "printed": "3.29",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.3.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.3.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 3",
+   "printed": "0.0169",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.3.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.3.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 3",
+   "printed": "0.249",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.3.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.4.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 4",
+   "printed": "3.11",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.4.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.4.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 4",
+   "printed": "0.0179",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.4.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.4.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 4",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.4.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.5.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 5",
+   "printed": "2.03",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.5.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.5.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 5",
+   "printed": "0.0177",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.5.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.5.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 5",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.5.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.6.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 6",
+   "printed": "3.40",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.6.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.6.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 6",
+   "printed": "0.0163",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.6.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.6.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 6",
+   "printed": "0.446",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.6.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.7.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 7",
+   "printed": "3.31",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.7.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.7.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 7",
+   "printed": "0.0168",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.7.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.7.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 7",
+   "printed": "0.750",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.7.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.8.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 8",
+   "printed": "2.19",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.8.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.8.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 8",
+   "printed": "0.0164",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.8.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.8.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 8",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.8.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.9.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 9",
+   "printed": "3.27",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.9.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.9.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 9",
+   "printed": "0.0170",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.9.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.9.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 9",
+   "printed": "0.361",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.9.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.10.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 10",
+   "printed": "3.34",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.10.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.10.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 10",
+   "printed": "0.0166",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.10.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.10.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 10",
+   "printed": "0.810",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.10.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.11.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 11",
+   "printed": "2.07",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.11.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.11.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 11",
+   "printed": "0.0174",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.11.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.11.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 11",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.11.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.12.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 12",
+   "printed": "3.56",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.12.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.12.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 12",
+   "printed": "0.0156",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.12.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.12.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 12",
+   "printed": "0.961",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.12.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.13.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 13",
+   "printed": "3.20",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.13.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.13.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 13",
+   "printed": "0.0174",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.13.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.13.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 13",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.13.exact_full",
+   "tol": 0.0005
+  },
+  {
+   "id": "M.t44.14.pm",
+   "where": "App L T44",
+   "claim": "pred./meas., row 14",
+   "printed": "1.81",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.14.pred_meas",
+   "tol": 0.006
+  },
+  {
+   "id": "M.t44.14.bf",
+   "where": "App L T44",
+   "claim": "bf16 window error, row 14",
+   "printed": "0.0199",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.14.bf16_win",
+   "tol": 5e-05
+  },
+  {
+   "id": "M.t44.14.ex",
+   "where": "App L T44",
+   "claim": "exact full-spectrum error, row 14",
+   "printed": "1.000",
+   "file": "llm_checks_summary.json",
+   "kind": "value",
+   "pointer": "momentum.table.14.exact_full",
+   "tol": 0.0005
   }
  ]
 }

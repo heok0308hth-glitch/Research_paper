@@ -16,7 +16,7 @@ rest for the sweeps.
 | `results/*_results.json` | what those scripts wrote. Every number in the paper is a field of one of these files, or a value derived from one by `scripts/derived_checks.py` |
 | `logs/*_run.log` | the printed report of the scripts that print one |
 | `pilot11_momentum.npz`, `pilot21_momenta.npz` | the measured momentum matrices: 500 from the Muon loop of §6.3, 80 from the five-layer digits run of §6.6 |
-| `paper/` | the manuscript's sources (TMLR style, sections, appendix A–K, figures, bibliography) with the number ledger and `verify_numbers.py`, `build.sh` — see `paper/README.md` |
+| `paper/` | the manuscript's sources (TMLR style, sections, appendix A–L, figures, bibliography) with the number ledger and `verify_numbers.py`, `build.sh` — see `paper/README.md` |
 | `independent/` | the re-implementation of Appendix J: three scripts, the library they share, and their JSON. Reuses no code from `scripts/` — see `independent/README.md` |
 | `colab_gpu_scaleup.ipynb` | the GPU replication of Appendix K: the storage model at $d = 1024$–4096, the orbit in real CUDA dtypes, and a 14.36M-parameter training loop. Written for a free Colab T4 runtime |
 | `colab_gpu_e1_remaining7.ipynb` | the seven training runs of that stage the first session did not reach, built from the original notebook's cells by `scripts/build_e1_remaining.py`; `colab_gpu_e1_remaining7.executed.ipynb` is the executed copy, its output included |
@@ -30,6 +30,11 @@ rest for the sweeps.
 | `scripts/spectral_factor_check.py`, `results/spectral_factor_results.json` | $g(\rho)$ as a functional of the spectrum: the operator form, the two closed limits, the quadrature and the error's own profile. Appendix E quotes this file |
 | `scripts/derived_checks.py` | recomputes the aggregates the text quotes as arithmetic or as a function of several stored cells (the constant's movement across kernels, the target rule's worst cell, the first-slot premium, the clamp's call count and FLOP share, the Transformer's $\Sbar$ and its $\ell$ range) and writes `results/derived_checks.json` |
 | `scripts/gpu_dtype_law.py`, `results/gpu_dtype_law.json` | Appendix K, Table 42: the GPU orbit in real CUDA dtypes against $E_K + c\,u\Sbar$ at each format's kernel index ($u = 2^{-p}$), which is what the table and the text quote |
+| `scripts/recompute_7b_v2.py`, `results/recompute_7b_v2.json` | Appendix L, Table 44: the law of §4.1 with $c = 0.142$, $\lambda = 0.91$ and the kernel index of Table 2 applied to 84 weight matrices of a 7B model, with the subspace bound rescaled by $2^{9-p}$ | 
+| `results/llm_7b_muon84.json` | the recorded cells of that check: per matrix, the five formats' error and subspace error, $E_K$, $\Sbar$, $\ell$ and the bf16 cast's bound. `recompute_7b_v2.py` reads it |
+| `scripts/grab_momenta.py`, `scripts/design.py`, `scripts/run_kernel.py`, `results/kernel_qwen05b.json` | Appendix L, Table 45: the EMA (0.95) of twelve minibatch gradients of a 0.5B model, and the $K = 4$ design at $\ell_0 = 10^{-2}$ replayed on fifteen of those momenta. Needs torch and transformers for the first script, numpy for the other two |
+| `scripts/llm_checks.py`, `results/llm_checks_summary.json` | every aggregate of Appendix L: the two tables' cells, the ranges quoted in the text, and the implied constants. It recomputes the shipped `recompute_7b_v2.json` and refuses to run if the two disagree |
+| `scripts/theory_checks.py`, `results/theory_checks.json` | the Remark 1 constants of §3: the finite-$t$ ratios, the first-order limit $\sqrt5/2$ and the numerical search against $2/\sqrt3$ |
 | `MANIFEST.sha256` | the checksum of every file above (scripts, results, logs, independent, notebook) |
 | `MANIFEST-paper.sha256` | the checksum of the manuscript's sources |
 | `run_all.sh` | runs every script in the order the tables were produced, then the checks |
@@ -58,7 +63,8 @@ cd paper && ./build.sh            # compile and check the manuscript
 ```
 
 `run_all.sh` accepts a subset of stages as arguments, so a single table can be reproduced
-without the five-hour sequence; `python3 scripts/pilot30_long_horizon_census.py --resummarize`
+without the five-hour sequence (`./run_all.sh llm` runs the Appendix L checks, which need only the
+recorded JSON and numpy); `python3 scripts/pilot30_long_horizon_census.py --resummarize`
 rebuilds a summary from the stored per-call ratios without retraining.
 
 ## Determinism

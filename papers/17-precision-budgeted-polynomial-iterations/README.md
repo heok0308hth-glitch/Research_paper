@@ -1,10 +1,10 @@
 # Muon의 저정밀 극분해 반복 — 증명된 부분공간 바닥과 보정된 감도 법칙
 
-> *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-13, TMLR 투고본 v2)
+> *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-14, TMLR 투고본 v3)
 >
 > 이전 제목: *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-30)
 
-📄 [`paper.pdf`](paper.pdf) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 2장 · 표 43개 · 40쪽(본문 정확히 12.00쪽 + 부록 A–K) · TMLR 양식(프리프린트 옵션, 단독저자)
+📄 [`paper.pdf`](paper.pdf) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 2장 · 표 45개 · 42쪽(본문 정확히 12.00쪽 + 부록 A–L) · TMLR 양식(프리프린트 옵션, 단독저자)
 
 ## 한 줄 요약
 
@@ -41,6 +41,16 @@ Muon은 매 스텝 모멘텀 행렬의 극분해 인자 $UV^\top$를 몇 번의 
 - 초록·본문·표 사이의 수치 불일치와 그림 캡션 오기를 고쳤고, 학습 실험의 기준 커널 표기(MLP는 float64, Transformer는 float32)를 코드와 맞췄습니다. 참고문헌 서지 정보를 교정하고 Muon 원전 등 빠진 문헌을 추가했습니다.
 - 원본 스크립트를 쓰지 않는 독립 재구현을 추가했습니다(`paper/checks/`, 부록 J). 그 결과 $\bar S(6)=604$(원본 609.6)이고, 창 경계는 소수 둘째 자리까지 같으며, 실제 bf16 반올림의 바닥은 $q_9$와 비트 단위로 같았습니다.
 
+## TMLR v3 (2026-12-14)에서 바뀐 것
+
+외부 감사 보충자료(7B 재계산·실모멘텀 커널·Remark 1 재검증)를 반영했습니다. 새 실험은 전부 **새 부록 L**에 표 두 개로 들어갔고, 본문에는 §4.1과 §6.5에 문단 하나씩만 넣었습니다.
+
+- **7B 실모델 검증 (부록 L, Table 44).** Qwen2.5-7B의 가중치 84개 — $q$-projection 28개(정방 $3584^2$)와 MLP 56개(직사각 $3584\times18944$) — 를 행렬마다 그 행렬의 $\ell$로 만든 $K=4$ 설계와 표 2의 포맷 지수로 재생했습니다. bf16에서 법칙의 pred./meas. 중앙값이 1.010이고 직사각 53/56이 1.6배 이내(최악 2.20, 보수적 방향), 56/56이 $2^{9-p}$로 스케일한 부분공간 상한 안(중앙 0.35)입니다. E4M3+clamp MLP는 1.000(54/56). 정방 attention 행렬은 $\ell$이 $7.5\times10^{-8}$까지 내려가 $E_4=0.96$–$1.00$으로 **절단 지배**여서 법칙의 바닥을 검정하지 않는다는 점을 표와 문단에 명시했습니다(그 셀에서 E4M3는 clamp 없이 27/28이 극분해 인자를 뒤집습니다).
+- **0.5B 실모멘텀 검증 (부록 L, Table 45).** Qwen2.5-0.5B의 가중치를 고정하고 12개 미니배치 그래디언트의 EMA(0.95)로 만든 모멘텀 15개($\ell=4.4\times10^{-10}$–$5.8\times10^{-3}$)를 $\ell_0=10^{-2}$의 $K=4$ 설계로 재생했습니다. 전 스펙트럼 절단오차가 0.25–1.00(7/15이 상한)이라 이 규모에서는 **정밀도가 아니라 절단**이 업데이트를 정합니다. 창 안 저장 성분은 bf16에서 0.006–0.014인데 법칙의 바닥항은 0.041로 3.0–7.3배 크고, pred./meas.가 1.8–3.6(중앙 3.2)으로 15개 전부 1.6 밴드 밖(보수적 방향), 함축 상수는 0.02–0.05입니다. **법칙의 적용 경계**를 정직하게 적었습니다.
+- **Remark 1 상수 재검증.** 유한 $t$ 비율 1.0934/1.1153/1.1178, 1계 극한 1.118034 $=\sqrt5/2$, 수치 탐색 최대 1.1535(4×2)·1.1520(6×3)이 $2/\sqrt3=1.154701$의 0.10%/0.23% 아래 — 원고 표기와 불일치가 없음을 확인했습니다(`reproduce/scripts/theory_checks.py`).
+- **본문 12.00쪽 유지.** §5.2의 online-sensing 문단과 §8의 프로토콜 목록을 각각 부록 C와 부록 K로 옮기고, §4.1·§4.2·§6.5의 중복 서술을 압축했습니다. 옮긴 내용은 전부 부록에 남아 있습니다.
+- **수치 대장 386항목**(신규 124항목: 부록 L 두 표의 셀, 7B·0.5B 집계, Remark 1 상수). Overfull 0, 미정의 참조·인용 0, 익명성 스캔 통과.
+
 ## TMLR v2 (2026-12-13)에서 바뀐 것
 
 외부 검토(OPUS 5.5, 128줄)의 지적을 전수 반영했습니다.
@@ -58,7 +68,7 @@ Muon은 매 스텝 모멘텀 행렬의 극분해 인자 $UV^\top$를 몇 번의 
 ## 빌드
 
     cd paper && ./build.sh                 # tectonic, TMLR 양식 preprint 옵션(저자명 표기)
-    cd paper && python3 verify_numbers.py  # 본문 수치 270항목을 결과 JSON과 대조
+    cd paper && python3 verify_numbers.py  # 본문 수치 386항목을 결과 JSON과 대조
     cd paper && python3 qa_text.py         # 기계 결함·참조 검사
 
 부록 J의 독립 재구현을 다시 돌리려면 다음을 실행합니다(한 코어로 몇 분).

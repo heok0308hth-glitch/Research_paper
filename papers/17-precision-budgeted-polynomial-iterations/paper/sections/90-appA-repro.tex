@@ -77,6 +77,8 @@ script & what it measures & used in \\
 \texttt{colab\_gpu\_e1\_remaining7} & the seven training runs of that stage the first session did not reach & App.~\ref{app:gpu} \\
 \texttt{colab\_gpu\_e1\_e4m3\_clamp} & the fourth arm (E4M3 with the clamp) and seeds 2--3 of every condition & App.~\ref{app:gpu} \\
 \texttt{colab\_gpu\_e1\_4runs} & the four runs that completed the seed count: E2M1+clamp s3, bf16 s3, fp32 s3, E2M1 s2 & App.~\ref{app:gpu} \\
+\texttt{recompute\_7b\_v2} & the law and the rescaled bound on 84 weight matrices of a 7B model & \S\ref{sec:calibrated}, Table~\ref{tab:llm7b} \\
+\texttt{grab\_momenta}, \texttt{design}, \texttt{run\_kernel}, \texttt{llm\_checks} & fifteen EMA momenta of a 0.5B model through the $K = 4$ kernel, and their summary & \S\ref{sec:transformer}, Table~\ref{tab:llmmom} \\
 \texttt{independent/*} & re-implementation of the design, the kernel and the checks & App.~\ref{app:independent} \\
 \bottomrule
 \end{tabular}

@@ -13,6 +13,18 @@ before it wrote its JSON has its finished runs transcribed from the notebook out
 per-run records, with validation curves and the window histograms, are stored per condition and
 seed in the supplementary JSON.
 
+\paragraph{The protocol and its predictions.}
+The three experiments of \S\ref{sec:limits} are, in full: (i) \emph{kernel replay, no training} ---
+replay momentum matrices recorded from an fp32 run of a GPT-2-small-class model
+($\approx1.2\times10^{8}$ parameters) through the storage emulation, through bf16 GEMMs and through
+fp8 GEMMs with per-tensor scaling and block-scaled formats, and report the hardware error over the
+emulated error at the matching index; (ii) \emph{the escape on hardware} --- the window census of
+\S\ref{sec:transformer} with E5M2 storage at $s = 1.01$ and $s = 1.035$, with and without the
+clamp; (iii) \emph{training at scale} --- models of about $1.2\times10^{8}$ and
+$3.5\times10^{8}$ parameters on about $10^{9}$ tokens, three seeds per condition, with bf16, E4M3
+and E5M2 storage, the two safety factors and the clamp. The predictions H1--H3 are stated in
+\S\ref{sec:limits}.
+
 \paragraph{The constant at $d$ up to 4096.}
 The dimension-normalized floor constant of \S\ref{sec:floor} was measured on 64 cells with
 $d \in \{1024, 2048, 4096\}$, square and rectangular, two spectra and two precisions, two seeds.
