@@ -332,7 +332,8 @@ tail = jl(os.path.join(RES, "pilot02_bio.json"))["E14"]["rows"][1]
 chk("patchTailX", round(tail["max_norm"] / tail["med_norm"], 2), macro("patchTailX"), 0.005)
 
 print("== the built paper")
-pdf = os.path.join(PAPER, "paper_v9.pdf")
+pdf = next((os.path.join(PAPER, n) for n in ("paper_v9.pdf", "paper.pdf")
+            if os.path.exists(os.path.join(PAPER, n))), os.path.join(PAPER, "paper_v9.pdf"))
 if os.path.exists(pdf):
     import pymupdf
     doc = pymupdf.open(pdf)
@@ -346,6 +347,8 @@ if os.path.exists(pdf):
     txt = " ".join(p.get_text() for p in doc)
     chk("undefined references in the PDF", txt.count("??"), 0, 0)
     log = os.path.join(PAPER, "paper_v9.log")
+    if not os.path.exists(log):
+        log = os.path.join(PAPER, "paper.log")
     if os.path.exists(log):
         over = open(log, encoding="utf-8", errors="ignore").read().count("Overfull")
         chk("Overfull boxes in the log", over, 0, 0)
