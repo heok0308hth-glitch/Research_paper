@@ -33,6 +33,13 @@ values in `results_review.json`).
 | `exp14_audio_diag.py` | §5.7 and Table 11: the speaker warp's geometry ($\|S^{-1}\|_2=5.29$), the MMSE ceiling, rank and capacity sweeps, the overfitting check → `results_audio_diag.json` |
 | `exp15_moe_prefetch.py`, `exp15_driver.py` | §5.14 and Tables 18–19: the synthetic top-2 MoE, per-expert sockets, prefetch coverage and routing invariance (Proposition 5) → `results_moe.json`, `moe_model.npz` |
 | `verify_numbers.py` | cross-checks every number in the manuscript against the JSON above |
+| `exp2b_cost.py`, `exp2c_gate.py` | the corrected cost accounting of §2.5 and the sampling gate of §2.6 (Tables 6–7) → `results_cost2.json`, `results_gate2.json` |
+| `exp3_redteam.py` | the red-team census of §6: bias/variance against the exact gradient over $\epsilon$, $k$ and dimension, bit-identity of the served answer, late vs mid tap, guard and gate → `results_redteam.json`, `results_earlytap.json`, `results_eps_train.json` |
+| `exp4_multiseed.py` | the seven-seed summary of the main table (Tables 1–2): mean, sample sd and the 95% $t$ interval → `results_summary.json` |
+| `exp7_ood.py` | the in-distribution vs out-of-distribution frontier under weight decay and a norm cap (§5.5) → `results_ood.json` |
+| `exp8_profile.py` | measured wall time and memory of one piggybacked step (§5.7): `tracemalloc` peak, `perf_counter` per request, marginal cost of one extra tail row → `results_profile.json` |
+| `make_figs2.py` | Figures 1–3 (`figures/curves.png`, `vision_sweep.png`, `pareto.png`) |
+| `03_paper18_7b_ipzoa.py` | the Kaggle script of the 7B run (§5.10, Tables 7–8), run as kernel `taehyeokheo/q7b-paper18-ipzoa` v3 on two T4 GPUs → `03_paper18_ipzoa_v2.json` |
 | `make_paper_tex.py` | typesets `paper.tex` from `paper.md`; it also asserts that the display equations are numbered 1–13 in order |
 | `preamble.tex`, `references.tex`, `algorithm.txt` | the pieces `make_paper_tex.py` splices into `paper.tex` (the ASCII listing of Algorithm 1 is `algorithm.txt`) |
 | `exp17_mezo_review.py` | MeZO at its own setting for Table 1 (ZO-SGD with the perturbation restored, learning-rate grid containing 0, development seeds) and through the shared Adam grid -> `results_mezo_review.json` |
@@ -60,11 +67,15 @@ python3 reproduce/verify_numbers.py
 
 ## The full experiment set
 
-The scripts of the remaining earlier experiments (the four-domain training runs beyond
-`exp1_learn.py`, the tap and OOD sweeps, the cost and gate arithmetic, the profiler and the
-red-team census) are listed in Appendix A of the paper. They are not in this archive; everything
-they produced is, in the `results_*.json` files, and the numbers quoted in the paper are checked
-against those files. `exp5_vision.py bias` trains its own $P=16$ speech socket and needs no cache;
+Every script the paper names is in this folder: `exp2b_cost.py` / `exp2c_gate.py` (the corrected cost
+model and the gate, §2.5–2.6, Tables 6–7), `exp3_redteam.py` (the red-team census, §6.1–6.3, Table 9),
+`exp4_multiseed.py` (the seven-seed summary of Tables 1–2), `exp7_ood.py` (the out-of-distribution
+frontier, §5.5), `exp8_profile.py` (measured wall time and memory, §5.7), `make_figs2.py` (Figures 1–3)
+and `03_paper18_7b_ipzoa.py`, the Kaggle script of the 7B run (§5.10) that writes
+`03_paper18_ipzoa_v2.json`. The four backbones that `exp1`–`exp4`, `exp9`–`exp11` and `exp17` load are
+rebuildable by `prep_models.py` rather than shipped as weight files; everything those experiments
+produced is in the `results_*.json` files, and the numbers quoted in the paper are checked against
+them. `exp5_vision.py bias` trains its own $P=16$ speech socket and needs no cache;
 its other two modes, like `exp9`–`exp11`, need the four backbones that `prep_models.py` rebuilds,
 the one input this archive does not carry.
 

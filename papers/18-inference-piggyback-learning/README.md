@@ -4,7 +4,7 @@
 
 📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 A1·B1–B4 포함) · 42쪽
 
-**JAIR 투고본(v3, 2026-12-14)**: [`jair/`](jair/README.md) — JAIR 공식 양식 25쪽 압축본 · [`paper18-jair-v3.pdf`](jair/paper18-jair-v3.pdf) · [`paper18-jair-v3.tex`](jair/paper18-jair-v3.tex). 7B(Qwen2.5-7B) 실측이 §5.10으로 들어갔고, 표 11개·그림 1장으로 압축했습니다.
+**JAIR 투고본(v5, 2026-12-15)**: [`jair/`](jair/README.md) — JAIR 공식 양식 27쪽 · [`paper18-jair-v5.pdf`](jair/paper18-jair-v5.pdf) · [`paper18-jair-v5.tex`](jair/paper18-jair-v5.tex). 부록 C에 JAIR 재현성 체크리스트 전문을 넣은 재투고본입니다(v4는 같은 폴더에 기록용으로 남겨 두었습니다).
 
 ## 한 줄 요약
 
