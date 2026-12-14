@@ -18,9 +18,9 @@ layers & damage & $\Delta\mathrm{CE}$ & $\itop(256)$ & top-$k$ & proj & white & 
 \end{tabular}
 \caption{Three models, whole-model damage on every matrix and the embedding (single
 run, 8 windows), the MLP output projection healed at $k=256$ with an int8 certificate.
-top-$k$ is the subspace swap of Eq.~\eqref{eq:subspace} (what v6 reported); proj
-replaces the certified block (Eq.~\ref{eq:proj}); white does the same in
-healthy-activation-whitened coordinates. ``patch'' is the rank-8 readout patch on the
-same 8-window evaluation, unchanged from v6.}
+top-$k$ is the subspace swap of Eq.~\eqref{eq:subspace}; proj replaces the certified
+block (Eq.~\ref{eq:proj}); white does the same in healthy-activation-whitened
+coordinates. ``patch'' is the rank-8 readout patch on the same 8-window evaluation,
+from the pilot runs and not re-fitted with the 12-window budget.}
 \label{tab:ops}
 \end{table}

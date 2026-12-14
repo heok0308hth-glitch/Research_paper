@@ -20,8 +20,11 @@ mlp.f2 & gain $k{=}4$ & 3.639 & 1.000 & 1.000 & 0.812 & 1.019 & 0.605 \\
 \bottomrule
 \end{tabular}
 \caption{Held-out wounds (6-layer model) under the three operators, $\Rec$ at $k=256$.
-A pure gain wound is recovered exactly by the subspace swap; the saturating window is
-recovered best in the whitened basis; a broadband 4-bit or INT3 wound is not, and on
-some parts the swap is worse than nothing.}
+The pure gain wounds are small here (\HeldGainLo--\HeldGainHi{} nats), so their ratios
+are noisy and overshoot (\HeldGainRecLo--\HeldGainRecHi{} across the three operators);
+the saturating window is recovered best in the whitened basis on \HeldSatWhiteBest{} of
+the \HeldSatN{} parts (and within 0.04 of the best on the third); INT3 (wounds of a few hundredths of a nat) is not addressed:
+\HeldIntThreeNeg{} of its \HeldIntThreeN{} ratios are negative, between
+\HeldIntThreeLo{} and \HeldIntThreeHi.}
 \label{tab:heldout}
 \end{table}

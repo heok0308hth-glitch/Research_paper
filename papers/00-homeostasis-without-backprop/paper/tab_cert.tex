@@ -1,0 +1,43 @@
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+layers & damage & operator & int8 & fp32 & int8$-$fp32 \\
+\midrule
+6 & $W_4$ & topk & $-0.022$ & $+0.030$ & $-0.052$ \\
+6 & $W_4$ & proj & $-0.038$ & $-0.020$ & $-0.018$ \\
+6 & $W_4$ & white & $-0.114$ & $-0.115$ & $+0.002$ \\
+6 & INT3 g32 & topk & $+0.041$ & $+0.148$ & $-0.107$ \\
+6 & INT3 g32 & proj & $+0.016$ & $+0.018$ & $-0.001$ \\
+6 & INT3 g32 & white & $+0.103$ & $+0.111$ & $-0.007$ \\
+6 & W4A4 & topk & $+0.058$ & $+0.017$ & $+0.041$ \\
+6 & W4A4 & proj & $-0.020$ & $+0.000$ & $-0.020$ \\
+6 & W4A4 & white & $-0.089$ & $+0.006$ & $-0.095$ \\
+12 & $W_4$ & topk & $-0.177$ & $-0.041$ & $-0.136$ \\
+12 & $W_4$ & proj & $+0.006$ & $-0.011$ & $+0.017$ \\
+12 & $W_4$ & white & $-0.092$ & $-0.074$ & $-0.018$ \\
+12 & INT3 g32 & topk & $-0.270$ & $-0.117$ & $-0.153$ \\
+12 & INT3 g32 & proj & $+0.017$ & $+0.008$ & $+0.009$ \\
+12 & INT3 g32 & white & $-0.003$ & $+0.017$ & $-0.020$ \\
+12 & W4A4 & topk & $+0.015$ & $+0.020$ & $-0.005$ \\
+12 & W4A4 & proj & $-0.010$ & $-0.028$ & $+0.018$ \\
+12 & W4A4 & white & $+0.018$ & $+0.024$ & $-0.006$ \\
+30 & $W_4$ & topk & $-0.860$ & $-0.825$ & $-0.034$ \\
+30 & $W_4$ & proj & $-0.007$ & $-0.012$ & $+0.005$ \\
+30 & $W_4$ & white & $-0.010$ & $-0.018$ & $+0.008$ \\
+30 & INT3 g32 & topk & $-0.475$ & $-0.439$ & $-0.036$ \\
+30 & INT3 g32 & proj & $-0.025$ & $-0.026$ & $+0.001$ \\
+30 & INT3 g32 & white & $+0.012$ & $+0.002$ & $+0.011$ \\
+30 & W4A4 & topk & $-0.163$ & $-0.114$ & $-0.049$ \\
+30 & W4A4 & proj & $+0.023$ & $+0.004$ & $+0.019$ \\
+30 & W4A4 & white & $+0.097$ & $+0.053$ & $+0.045$ \\
+\bottomrule
+\end{tabular}
+\caption{The same certificate stored in int8 (per-vector scales) and in fp32, all three
+operators, $k=256$, $\Rec$ from a fresh evaluation of every arm. Sigma is fp16 in both
+formats. The encoding moves the recovery by at most \CertDiffAllMax{} nats over the
+\CertArmsN{} arms; the largest single shift is on the 12-layer INT3 swap, where both
+numbers are worth little.}
+\label{tab:cert}
+\end{table}
