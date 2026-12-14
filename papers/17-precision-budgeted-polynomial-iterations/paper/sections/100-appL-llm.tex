@@ -7,8 +7,8 @@ Both checks below read a pretrained model's tensors as they stand. No model is t
 this appendix, so the spectra are those of real models while the momenta are a gradient EMA on
 frozen weights, not a record taken mid-training; \S\ref{sec:limits} says what that leaves open.
 
-\emph{7B weights.} Eighty-four weight matrices of a 28-layer pretrained model at their production
-shapes are replayed one tensor at a time through the kernel of \S\ref{sec:setting} at $K = 4$:
+\emph{7B weights.} Eighty-four weight matrices of Qwen2.5-7B at their production shapes are
+replayed one tensor at a time through the kernel of \S\ref{sec:setting} at $K = 4$:
 twenty-eight square $q$-projections, $3584\times3584$, and fifty-six rectangular MLP matrices,
 $3584\times18944$ and its transpose. Each cell builds its own design on that matrix's normalized
 $\sigma_{\min}$ (cushion 0.02, safety 1.01), so the cell asks whether the law predicts a design's
@@ -39,7 +39,7 @@ E2M1+clamp & MLP, rectangular & 56 & 0.366 & 4 & $3\cdot10^{8}$ & 7 & $1.02$--$1
 E2M1+clamp & attention, square & 28 & 8.996 & 0 & 0.0005 & 28 & $1.08$--$1.76$ \\
 \bottomrule
 \end{tabular}
-\caption{The law and the subspace bound on 84 weight matrices of a pretrained 7B model
+\caption{The law and the subspace bound on 84 weight matrices of Qwen2.5-7B
 ($K = 4$, a design per matrix on its own $\ell$). pred./meas.\ is the median of
 $\bigl(E_K + c\,u\Sbar(1+\lambda\ind{m>n})\bigr)/\mathrm{err}$ over the matrices of the row, with
 $c = 0.142$, $\lambda = 0.91$ and $u = 2^{-p}$; ``within $1.6\times$'' counts the matrices inside
@@ -72,13 +72,12 @@ without the clamp; with it every matrix finishes, but on the MLP matrices the er
 of 3, where one rounding moves a value by up to $2^{-2}$, the first-order reading of the floor is
 spent; we report the cell and do not fit it.
 
-\emph{0.5B momentum.} Fifteen momentum matrices come from a 0.5B pretrained model whose weights are
-frozen: the momentum is an EMA ($\beta = 0.95$) of twelve minibatch gradients, batch $4\times128$
-tokens of running text, taken at five depths for the $q$-, up- and down-projections
-(the MLP matrices are $4864\times896$ in the analysed orientation and the $q$-projections $896\times896$). They are
-replayed through the reference $K = 4$ design at $\ell_0 = 10^{-2}$
-($\Sbar = 77.3$, cushion 0.02, safety 1.01), with the input cast and both in-loop roundings at
-$p = 9$ and at $p = 5$.
+\emph{0.5B momentum.} Fifteen momentum matrices come from Qwen2.5-0.5B, whose weights are frozen:
+the momentum is an EMA ($\beta = 0.95$) of twelve minibatch gradients, batch $4\times128$ tokens of
+running text, taken at five depths for the $q$-, up- and down-projections (the MLP matrices are
+$4864\times896$ in the analysed orientation and the $q$-projections $896\times896$). They are
+replayed through the reference $K = 4$ design at $\ell_0 = 10^{-2}$ ($\Sbar = 77.3$, cushion 0.02,
+safety 1.01), with the input cast and both in-loop roundings at $p = 9$ and at $p = 5$.
 
 \begin{table}[htbp]
 \centering
@@ -106,7 +105,7 @@ L23 up & $2.37\cdot10^{-8}$ & 83 & 1.7 & 1 & 0.0145 & 0.0174 & 0.161 & 3.20 \\
 L23 $q$ & $1.90\cdot10^{-7}$ & 78 & 4.1 & 1 & 0.0145 & 0.0199 & 0.185 & 1.81 \\
 \bottomrule
 \end{tabular}
-\caption{The kernel on fifteen real momentum matrices of a 0.5B model ($K = 4$ at
+\caption{The kernel on fifteen real momentum matrices of Qwen2.5-0.5B ($K = 4$ at
 $\ell_0 = 10^{-2}$, $\Sbar = 77.3$). $\ell$ is $\sigma_{\min}/\sigma_{\max}$; ``below $\ell_0$''
 is the share of singular directions under the design's lower edge, ``window'' the share with
 $\sigma \ge 0.05\norm{M}_F$, the window of \S\ref{sec:protocol}. Errors are

@@ -14,9 +14,9 @@ rectangular matrices. Calibrated: a matrix-free indicator, the prefix maximum $\
 coefficients' orbit sensitivity, enters the empirical law
 $\mathrm{err} \approx E_K + c\,u\,\Sbar(K)(1+\lambda\ind{m>n})$ with one fitted constant,
 $c = 0.142$, and one measured shape factor, $\lambda = 0.91$; it stays within a factor 1.6 of
-the measured error on 191 of the 192 square conditions of the design family on all 123
+the measured error on 191 of the 192 square conditions of the design family, on all 123
 floor-dominated cells (43 square, 80 rectangular) and on 53 of 56 rectangular matrices of a
-pretrained 7B model, and other kernel arithmetics shift $c$ by up to 2.2$\times$. The CPU experiments emulate storage rounding; on a T4,
+pretrained 7B model, while other kernel arithmetics shift $c$ by up to 2.2$\times$. The CPU experiments emulate storage rounding; on a T4,
 twenty-three training runs at 14M parameters use the hardware casts. Within that setting three rules are supported, each by a
 different measurement rather than by the law alone: raise the safety factor from 1.01 to 1.035 at
 $p = 4$, where the escape census is the evidence; stop after four or five steps, where the measured

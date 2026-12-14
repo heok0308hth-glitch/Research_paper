@@ -160,7 +160,7 @@ precision here, and $K = 5$ raises $\delta$ by 1.1--1.2$\times$, because the tru
 With the weights of Qwen2.5-0.5B frozen, an EMA (0.95) of twelve minibatch gradients at five depths
 gives fifteen real momenta whose $\ell$ runs from $4.4\times10^{-10}$ to
 $5.8\times10^{-3}$; 11--93\% of the directions lie below $\ell_0$ and 1.7--6.6\% in the window of
-\S\ref{sec:synthetic} (Appendix~\ref{app:llm}). The exact $K = 4$ iterate misses the full-spectrum
+\S\ref{sec:protocol} (Appendix~\ref{app:llm}). The exact $K = 4$ iterate misses the full-spectrum
 polar factor by $0.25$--$1.00$, seven of fifteen at the cap: here the update is truncation, not
 storage. In the design's window the storage part is $0.006$--$0.014$ at bf16 against the law's
 $0.041$, so the law is conservative (predicted/measured $1.8$--$3.6$, outside the 1.6 band on all
