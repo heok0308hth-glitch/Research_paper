@@ -1,0 +1,1619 @@
+{
+ "what": "Galaxy S26 (SM-S942N) single-thread ARM64 benchmark of the paper's three head-stage kernels, three runs of the same APK",
+ "app": "paper18-s26-bench ver 2",
+ "kernel": "dot=neon_fma_4x4;exp=libm expf;clock=CLOCK_MONOTONIC;threads=1;cc=clang-O3",
+ "protocol": "per shape: 1 warm-up pass per kernel, then interleaved rounds (inf,fd,jvp); power: idle 3 s + 9 s per kernel, 200 ms sampling",
+ "device": {
+  "mfr": "samsung",
+  "brand": "samsung",
+  "model": "SM-S942N",
+  "device": "m1s",
+  "android": "17",
+  "sdk": 37,
+  "soc": "s5e9965",
+  "cores": 10,
+  "abi": "arm64-v8a",
+  "battery_pct": 83,
+  "cpu_max_khz": [
+   2764000,
+   3264000,
+   3801000
+  ],
+  "mem_total_mb": 11631,
+  "mem_avail_mb": 3280,
+  "charging": false
+ },
+ "units_note": "power.<kernel>.mj_step is mw*dur_ms/steps, i.e. microjoules per step (732860.22 = 0.733 J); mw is |i_ua|*v_mv/1e6, i.e. milliwatts",
+ "runs": [
+  {
+   "run": 1,
+   "utc": "2026-12-15T04:41:43Z",
+   "tz": "Asia/Seoul",
+   "eps": 0.01,
+   "protocol": "per shape: 1 warm-up pass per kernel, then interleaved rounds (inf,fd,jvp); power: idle 3 s + 9 s per kernel, 200 ms sampling",
+   "kernel": "dot=neon_fma_4x4;exp=libm expf;clock=CLOCK_MONOTONIC;threads=1;cc=clang-O3",
+   "device": {
+    "mfr": "samsung",
+    "brand": "samsung",
+    "model": "SM-S942N",
+    "device": "m1s",
+    "android": "17",
+    "sdk": 37,
+    "soc": "s5e9965",
+    "cores": 10,
+    "abi": "arm64-v8a",
+    "battery_pct": 83,
+    "cpu_max_khz": [
+     2764000,
+     3264000,
+     3801000
+    ],
+    "mem_total_mb": 11631,
+    "mem_avail_mb": 3280,
+    "charging": false
+   },
+   "shapes": [
+    {
+     "d": 896,
+     "V": 32000,
+     "T": 64,
+     "k": 32,
+     "setup_ms": 376,
+     "bytes_mb": 109.8,
+     "warm_ms": {
+      "inf": 105,
+      "fd": 717,
+      "jvp": 227
+     },
+     "reps": 7,
+     "ms": {
+      "inf": {
+       "min": 111.2,
+       "med": 134.4,
+       "mean": 128,
+       "sd": 11.47,
+       "max": 135.5,
+       "cv_pct": 9,
+       "n": 7
+      },
+      "fd": {
+       "min": 730.4,
+       "med": 932.2,
+       "mean": 898.7,
+       "sd": 75.5,
+       "max": 935,
+       "cv_pct": 8.4,
+       "n": 7
+      },
+      "jvp": {
+       "min": 231.2,
+       "med": 275.2,
+       "mean": 269.3,
+       "sd": 16.84,
+       "max": 278.2,
+       "cv_pct": 6.3,
+       "n": 7
+      }
+     },
+     "raw_ms": [
+      [
+       111.2,
+       111.2,
+       134.4,
+       134.8,
+       135.5,
+       134.9,
+       133.8
+      ],
+      [
+       730.4,
+       896.4,
+       931.6,
+       932.4,
+       935,
+       933.3,
+       932.2
+      ],
+      [
+       231.2,
+       274.9,
+       275.2,
+       275.6,
+       278.2,
+       275.8,
+       274
+      ]
+     ],
+     "fd_over_inf_min": 6.569,
+     "jvp_over_inf_min": 2.079,
+     "fd_over_inf_med": 6.935,
+     "jvp_over_inf_med": 2.047,
+     "fd_over_inf_mean": 7.022,
+     "jvp_over_inf_mean": 2.104,
+     "rel_diff_jvp_vs_fd": 0.00298,
+     "max_abs_D": 0.0134,
+     "loss_inf": 10.384742,
+     "loss_jvp": 10.384742,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 33.06,
+      "fd": 5.74,
+      "jvp": 32.88
+     },
+     "status": "ok"
+    },
+    {
+     "d": 896,
+     "V": 32000,
+     "T": 256,
+     "k": 32,
+     "setup_ms": 446,
+     "bytes_mb": 110.6,
+     "warm_ms": {
+      "inf": 526,
+      "fd": 3343,
+      "jvp": 713
+     },
+     "reps": 5,
+     "ms": {
+      "inf": {
+       "min": 521.1,
+       "med": 521.5,
+       "mean": 522.5,
+       "sd": 1.56,
+       "max": 524.3,
+       "cv_pct": 0.3,
+       "n": 5
+      },
+      "fd": {
+       "min": 3339.2,
+       "med": 3346.6,
+       "mean": 3345.6,
+       "sd": 3.63,
+       "max": 3347.9,
+       "cv_pct": 0.1,
+       "n": 5
+      },
+      "jvp": {
+       "min": 702.9,
+       "med": 703.6,
+       "mean": 703.9,
+       "sd": 0.97,
+       "max": 705,
+       "cv_pct": 0.1,
+       "n": 5
+      }
+     },
+     "raw_ms": [
+      [
+       524.3,
+       521.4,
+       524,
+       521.1,
+       521.5
+      ],
+      [
+       3346.5,
+       3347.7,
+       3347.9,
+       3346.6,
+       3339.2
+      ],
+      [
+       704.8,
+       703.1,
+       705,
+       703.6,
+       702.9
+      ]
+     ],
+     "fd_over_inf_min": 6.408,
+     "jvp_over_inf_min": 1.349,
+     "fd_over_inf_med": 6.418,
+     "jvp_over_inf_med": 1.349,
+     "fd_over_inf_mean": 6.404,
+     "jvp_over_inf_mean": 1.347,
+     "rel_diff_jvp_vs_fd": 0.00653,
+     "max_abs_D": 0.00592,
+     "loss_inf": 10.592274,
+     "loss_jvp": 10.592274,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 28.22,
+      "fd": 1.73,
+      "jvp": 27.6
+     },
+     "status": "ok"
+    },
+    {
+     "d": 896,
+     "V": 151936,
+     "T": 64,
+     "k": 32,
+     "setup_ms": 805,
+     "bytes_mb": 519.8,
+     "warm_ms": {
+      "inf": 640,
+      "fd": 4419,
+      "jvp": 1312
+     },
+     "reps": 5,
+     "ms": {
+      "inf": {
+       "min": 634.5,
+       "med": 636.2,
+       "mean": 636.9,
+       "sd": 1.93,
+       "max": 639.6,
+       "cv_pct": 0.3,
+       "n": 5
+      },
+      "fd": {
+       "min": 4427.1,
+       "med": 4430.2,
+       "mean": 4430.5,
+       "sd": 2.86,
+       "max": 4434.6,
+       "cv_pct": 0.1,
+       "n": 5
+      },
+      "jvp": {
+       "min": 1304.3,
+       "med": 1306.3,
+       "mean": 1306.8,
+       "sd": 2.26,
+       "max": 1310.4,
+       "cv_pct": 0.2,
+       "n": 5
+      }
+     },
+     "raw_ms": [
+      [
+       639.6,
+       636.2,
+       638,
+       636.2,
+       634.5
+      ],
+      [
+       4434.6,
+       4427.1,
+       4430.2,
+       4429,
+       4431.7
+      ],
+      [
+       1306.2,
+       1306.8,
+       1304.3,
+       1310.4,
+       1306.3
+      ]
+     ],
+     "fd_over_inf_min": 6.977,
+     "jvp_over_inf_min": 2.055,
+     "fd_over_inf_med": 6.963,
+     "jvp_over_inf_med": 2.053,
+     "fd_over_inf_mean": 6.956,
+     "jvp_over_inf_mean": 2.052,
+     "rel_diff_jvp_vs_fd": 0.002,
+     "max_abs_D": 0.0132,
+     "loss_inf": 12.251833,
+     "loss_jvp": 12.251833,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 27.51,
+      "fd": 4.5,
+      "jvp": 27.67
+     },
+     "status": "ok"
+    }
+   ],
+   "power": {
+    "shape": {
+     "d": 896,
+     "V": 32000,
+     "T": 64,
+     "k": 32
+    },
+    "idle": {
+     "n": 15,
+     "dur_ms": 3002,
+     "mw": 819.8,
+     "i_ua": -198541,
+     "v_mv": 4129,
+     "batt_c": 29.4,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 985600,
+     "cpu_khz_min": 768000,
+     "thermal_status": "none"
+    },
+    "inf": {
+     "n": 46,
+     "dur_ms": 9136,
+     "mw": 5455.1,
+     "i_ua": -1321178,
+     "v_mv": 4129,
+     "batt_c": 29.4,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2690087,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 68,
+     "loop_ms": 9135.3,
+     "sps": 7.444,
+     "mj_step": 732860.22,
+     "step_med_ms": 134.16,
+     "step_p10_ms": 133.67,
+     "step_p90_ms": 134.92,
+     "step_sd_ms": 1.06,
+     "first_third_ms": 134.51,
+     "last_third_ms": 134.43,
+     "throttle_ratio": 0.999
+    },
+    "fd": {
+     "n": 47,
+     "dur_ms": 9321,
+     "mw": 5319,
+     "i_ua": -1288214,
+     "v_mv": 4129,
+     "batt_c": 30.1,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2689617,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 10,
+     "loop_ms": 9321.9,
+     "sps": 1.073,
+     "mj_step": 4958328.38,
+     "step_med_ms": 931.78,
+     "step_p10_ms": 929.23,
+     "step_p90_ms": 934.77,
+     "step_sd_ms": 2.7,
+     "first_third_ms": 932.48,
+     "last_third_ms": 933.43,
+     "throttle_ratio": 1.001
+    },
+    "jvp": {
+     "n": 45,
+     "dur_ms": 9114,
+     "mw": 6222.2,
+     "i_ua": -1506944,
+     "v_mv": 4129,
+     "batt_c": 30.9,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2688000,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 33,
+     "loop_ms": 9114.4,
+     "sps": 3.621,
+     "mj_step": 1718517.49,
+     "step_med_ms": 275.67,
+     "step_p10_ms": 275.37,
+     "step_p90_ms": 278,
+     "step_sd_ms": 1.18,
+     "first_third_ms": 276.21,
+     "last_third_ms": 276.32,
+     "throttle_ratio": 1
+    },
+    "source": "current=bm batt_temp=intent cpu=cur_freq",
+    "note": "P = |I| x V over the whole phone; net = section - idle; throttle_ratio = first-third step ms / last-third step ms (>1 means it slowed down)",
+    "idle_mw": 819.8,
+    "net": [
+     {
+      "k": "inf",
+      "net_mw": 4635.4,
+      "mj_step": 732860.22,
+      "mj_step_net": 622728.94,
+      "sps": 7.444
+     },
+     {
+      "k": "fd",
+      "net_mw": 4499.3,
+      "mj_step": 4958328.38,
+      "mj_step_net": 4194144.14,
+      "sps": 1.073
+     },
+     {
+      "k": "jvp",
+      "net_mw": 5402.4,
+      "mj_step": 1718517.49,
+      "mj_step_net": 1492101.17,
+      "sps": 3.621
+     }
+    ]
+   },
+   "thermal": {
+    "start_c": null,
+    "max_c": null,
+    "delta_c": null,
+    "batt_max_c": 30.9,
+    "status_idle": "none",
+    "status_end": "none",
+    "source": "battery temp + /sys/class/thermal + PowerManager thermal status"
+   },
+   "t_total_s": 108.5,
+   "uj_per_step": {
+    "inf": 732860.2,
+    "fd": 4958328.4,
+    "jvp": 1718517.5
+   },
+   "uj_per_step_net": {
+    "inf": 622728.9,
+    "fd": 4194144.1,
+    "jvp": 1492101.2
+   },
+   "j_per_step": {
+    "inf": 0.733,
+    "fd": 4.958,
+    "jvp": 1.719
+   },
+   "j_per_step_net": {
+    "inf": 0.623,
+    "fd": 4.194,
+    "jvp": 1.492
+   }
+  },
+  {
+   "run": 2,
+   "utc": "2026-12-15T04:43:49Z",
+   "tz": "Asia/Seoul",
+   "eps": 0.01,
+   "protocol": "per shape: 1 warm-up pass per kernel, then interleaved rounds (inf,fd,jvp); power: idle 3 s + 9 s per kernel, 200 ms sampling",
+   "kernel": "dot=neon_fma_4x4;exp=libm expf;clock=CLOCK_MONOTONIC;threads=1;cc=clang-O3",
+   "device": {
+    "mfr": "samsung",
+    "brand": "samsung",
+    "model": "SM-S942N",
+    "device": "m1s",
+    "android": "17",
+    "sdk": 37,
+    "soc": "s5e9965",
+    "cores": 10,
+    "abi": "arm64-v8a",
+    "battery_pct": 82,
+    "cpu_max_khz": [
+     2764000,
+     3264000,
+     3801000
+    ],
+    "mem_total_mb": 11631,
+    "mem_avail_mb": 3597,
+    "charging": false
+   },
+   "shapes": [
+    {
+     "d": 896,
+     "V": 32000,
+     "T": 64,
+     "k": 32,
+     "setup_ms": 673,
+     "bytes_mb": 109.8,
+     "warm_ms": {
+      "inf": 230,
+      "fd": 1409,
+      "jvp": 273
+     },
+     "reps": 7,
+     "ms": {
+      "inf": {
+       "min": 133.4,
+       "med": 133.7,
+       "mean": 134,
+       "sd": 0.77,
+       "max": 135.2,
+       "cv_pct": 0.6,
+       "n": 7
+      },
+      "fd": {
+       "min": 929.8,
+       "med": 930.1,
+       "mean": 930.6,
+       "sd": 0.98,
+       "max": 932.7,
+       "cv_pct": 0.1,
+       "n": 7
+      },
+      "jvp": {
+       "min": 271.5,
+       "med": 272.2,
+       "mean": 272.4,
+       "sd": 0.8,
+       "max": 273.9,
+       "cv_pct": 0.3,
+       "n": 7
+      }
+     },
+     "raw_ms": [
+      [
+       135.2,
+       133.9,
+       133.7,
+       133.4,
+       133.6,
+       133.4,
+       135.1
+      ],
+      [
+       930.8,
+       930,
+       930.4,
+       929.8,
+       930.1,
+       932.7,
+       930.1
+      ],
+      [
+       273,
+       272.2,
+       271.8,
+       271.5,
+       272.4,
+       272.1,
+       273.9
+      ]
+     ],
+     "fd_over_inf_min": 6.969,
+     "jvp_over_inf_min": 2.035,
+     "fd_over_inf_med": 6.957,
+     "jvp_over_inf_med": 2.036,
+     "fd_over_inf_mean": 6.942,
+     "jvp_over_inf_mean": 2.032,
+     "rel_diff_jvp_vs_fd": 0.00273,
+     "max_abs_D": 0.0146,
+     "loss_inf": 10.561873,
+     "loss_jvp": 10.561873,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 27.55,
+      "fd": 4.51,
+      "jvp": 28
+     },
+     "status": "ok"
+    },
+    {
+     "d": 896,
+     "V": 32000,
+     "T": 256,
+     "k": 32,
+     "setup_ms": 452,
+     "bytes_mb": 110.6,
+     "warm_ms": {
+      "inf": 530,
+      "fd": 3348,
+      "jvp": 703
+     },
+     "reps": 5,
+     "ms": {
+      "inf": {
+       "min": 521.5,
+       "med": 524.6,
+       "mean": 524.2,
+       "sd": 1.61,
+       "max": 525.9,
+       "cv_pct": 0.3,
+       "n": 5
+      },
+      "fd": {
+       "min": 3349.6,
+       "med": 3353.5,
+       "mean": 3354.6,
+       "sd": 4.78,
+       "max": 3362.4,
+       "cv_pct": 0.1,
+       "n": 5
+      },
+      "jvp": {
+       "min": 698.3,
+       "med": 702,
+       "mean": 702.3,
+       "sd": 4.3,
+       "max": 709,
+       "cv_pct": 0.6,
+       "n": 5
+      }
+     },
+     "raw_ms": [
+      [
+       524.6,
+       524.7,
+       521.5,
+       525.9,
+       524.4
+      ],
+      [
+       3349.6,
+       3352.6,
+       3353.5,
+       3362.4,
+       3354.6
+      ],
+      [
+       698.9,
+       702,
+       709,
+       703.3,
+       698.3
+      ]
+     ],
+     "fd_over_inf_min": 6.423,
+     "jvp_over_inf_min": 1.339,
+     "fd_over_inf_med": 6.393,
+     "jvp_over_inf_med": 1.338,
+     "fd_over_inf_mean": 6.399,
+     "jvp_over_inf_mean": 1.34,
+     "rel_diff_jvp_vs_fd": 0.00627,
+     "max_abs_D": 0.00537,
+     "loss_inf": 10.610699,
+     "loss_jvp": 10.610699,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 28.19,
+      "fd": 1.72,
+      "jvp": 27.78
+     },
+     "status": "ok"
+    },
+    {
+     "d": 896,
+     "V": 151936,
+     "T": 64,
+     "k": 32,
+     "setup_ms": 813,
+     "bytes_mb": 519.8,
+     "warm_ms": {
+      "inf": 640,
+      "fd": 4439,
+      "jvp": 1297
+     },
+     "reps": 5,
+     "ms": {
+      "inf": {
+       "min": 634.2,
+       "med": 636.3,
+       "mean": 636.9,
+       "sd": 2.43,
+       "max": 640.5,
+       "cv_pct": 0.4,
+       "n": 5
+      },
+      "fd": {
+       "min": 4418.9,
+       "med": 4431,
+       "mean": 4427.4,
+       "sd": 6.44,
+       "max": 4433.6,
+       "cv_pct": 0.1,
+       "n": 5
+      },
+      "jvp": {
+       "min": 1290.2,
+       "med": 1295.8,
+       "mean": 1294.9,
+       "sd": 2.93,
+       "max": 1297.7,
+       "cv_pct": 0.2,
+       "n": 5
+      }
+     },
+     "raw_ms": [
+      [
+       640.5,
+       636.3,
+       635.6,
+       634.2,
+       637.8
+      ],
+      [
+       4422.2,
+       4431.3,
+       4418.9,
+       4431,
+       4433.6
+      ],
+      [
+       1297.7,
+       1294.1,
+       1295.8,
+       1290.2,
+       1296.7
+      ]
+     ],
+     "fd_over_inf_min": 6.968,
+     "jvp_over_inf_min": 2.035,
+     "fd_over_inf_med": 6.963,
+     "jvp_over_inf_med": 2.036,
+     "fd_over_inf_mean": 6.951,
+     "jvp_over_inf_mean": 2.033,
+     "rel_diff_jvp_vs_fd": 0.00241,
+     "max_abs_D": 0.0116,
+     "loss_inf": 12.173714,
+     "loss_jvp": 12.173714,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 27.52,
+      "fd": 4.51,
+      "jvp": 27.98
+     },
+     "status": "ok"
+    }
+   ],
+   "power": {
+    "shape": {
+     "d": 896,
+     "V": 32000,
+     "T": 64,
+     "k": 32
+    },
+    "idle": {
+     "n": 15,
+     "dur_ms": 3002,
+     "mw": 855.9,
+     "i_ua": -207291,
+     "v_mv": 4129,
+     "batt_c": 30.9,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 896000,
+     "cpu_khz_min": 768000,
+     "thermal_status": "none"
+    },
+    "inf": {
+     "n": 46,
+     "dur_ms": 9130,
+     "mw": 5588.9,
+     "i_ua": -1353566,
+     "v_mv": 4129,
+     "batt_c": 30.9,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2646260.9,
+     "cpu_khz_min": 768000,
+     "thermal_status": "none",
+     "steps": 68,
+     "loop_ms": 9130.4,
+     "sps": 7.448,
+     "mj_step": 750424.47,
+     "step_med_ms": 133.96,
+     "step_p10_ms": 133.48,
+     "step_p90_ms": 134.92,
+     "step_sd_ms": 1.95,
+     "first_third_ms": 134.72,
+     "last_third_ms": 134.08,
+     "throttle_ratio": 0.995
+    },
+    "fd": {
+     "n": 47,
+     "dur_ms": 9330,
+     "mw": 5339.8,
+     "i_ua": -1296409,
+     "v_mv": 4118.9,
+     "batt_c": 32.4,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2688000,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 10,
+     "loop_ms": 9329.6,
+     "sps": 1.072,
+     "mj_step": 4981858.56,
+     "step_med_ms": 932.81,
+     "step_p10_ms": 929.71,
+     "step_p90_ms": 934.48,
+     "step_sd_ms": 1.46,
+     "first_third_ms": 933.39,
+     "last_third_ms": 931.89,
+     "throttle_ratio": 0.998
+    },
+    "jvp": {
+     "n": 45,
+     "dur_ms": 9028,
+     "mw": 6255,
+     "i_ua": -1518941,
+     "v_mv": 4118,
+     "batt_c": 32.5,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2690133.3,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 33,
+     "loop_ms": 9027.8,
+     "sps": 3.655,
+     "mj_step": 1711170.67,
+     "step_med_ms": 273.45,
+     "step_p10_ms": 272.61,
+     "step_p90_ms": 275.19,
+     "step_sd_ms": 1.51,
+     "first_third_ms": 274,
+     "last_third_ms": 272.7,
+     "throttle_ratio": 0.995
+    },
+    "source": "current=bm batt_temp=intent cpu=cur_freq",
+    "note": "P = |I| x V over the whole phone; net = section - idle; throttle_ratio = first-third step ms / last-third step ms (>1 means it slowed down)",
+    "idle_mw": 855.9,
+    "net": [
+     {
+      "k": "inf",
+      "net_mw": 4733,
+      "mj_step": 750424.47,
+      "mj_step_net": 635501.14,
+      "sps": 7.448
+     },
+     {
+      "k": "fd",
+      "net_mw": 4483.9,
+      "mj_step": 4981858.56,
+      "mj_step_net": 4183332.94,
+      "sps": 1.072
+     },
+     {
+      "k": "jvp",
+      "net_mw": 5399.1,
+      "mj_step": 1711170.67,
+      "mj_step_net": 1477021.94,
+      "sps": 3.655
+     }
+    ]
+   },
+   "thermal": {
+    "start_c": null,
+    "max_c": null,
+    "delta_c": null,
+    "batt_max_c": 32.5,
+    "status_idle": "none",
+    "status_end": "none",
+    "source": "battery temp + /sys/class/thermal + PowerManager thermal status"
+   },
+   "t_total_s": 109.9,
+   "uj_per_step": {
+    "inf": 750424.5,
+    "fd": 4981858.6,
+    "jvp": 1711170.7
+   },
+   "uj_per_step_net": {
+    "inf": 635501.1,
+    "fd": 4183332.9,
+    "jvp": 1477021.9
+   },
+   "j_per_step": {
+    "inf": 0.75,
+    "fd": 4.982,
+    "jvp": 1.711
+   },
+   "j_per_step_net": {
+    "inf": 0.636,
+    "fd": 4.183,
+    "jvp": 1.477
+   }
+  },
+  {
+   "run": 3,
+   "utc": "2026-12-15T04:45:57Z",
+   "tz": "Asia/Seoul",
+   "eps": 0.01,
+   "protocol": "per shape: 1 warm-up pass per kernel, then interleaved rounds (inf,fd,jvp); power: idle 3 s + 9 s per kernel, 200 ms sampling",
+   "kernel": "dot=neon_fma_4x4;exp=libm expf;clock=CLOCK_MONOTONIC;threads=1;cc=clang-O3",
+   "device": {
+    "mfr": "samsung",
+    "brand": "samsung",
+    "model": "SM-S942N",
+    "device": "m1s",
+    "android": "17",
+    "sdk": 37,
+    "soc": "s5e9965",
+    "cores": 10,
+    "abi": "arm64-v8a",
+    "battery_pct": 81,
+    "cpu_max_khz": [
+     2764000,
+     3264000,
+     3801000
+    ],
+    "mem_total_mb": 11631,
+    "mem_avail_mb": 3678,
+    "charging": false
+   },
+   "shapes": [
+    {
+     "d": 896,
+     "V": 32000,
+     "T": 64,
+     "k": 32,
+     "setup_ms": 670,
+     "bytes_mb": 109.8,
+     "warm_ms": {
+      "inf": 174,
+      "fd": 933,
+      "jvp": 273
+     },
+     "reps": 7,
+     "ms": {
+      "inf": {
+       "min": 133.3,
+       "med": 133.7,
+       "mean": 133.9,
+       "sd": 0.83,
+       "max": 135.8,
+       "cv_pct": 0.6,
+       "n": 7
+      },
+      "fd": {
+       "min": 931.2,
+       "med": 933.5,
+       "mean": 933.5,
+       "sd": 1.39,
+       "max": 935.6,
+       "cv_pct": 0.1,
+       "n": 7
+      },
+      "jvp": {
+       "min": 271.8,
+       "med": 272.3,
+       "mean": 272.7,
+       "sd": 0.92,
+       "max": 274,
+       "cv_pct": 0.3,
+       "n": 7
+      }
+     },
+     "raw_ms": [
+      [
+       135.8,
+       133.7,
+       133.8,
+       133.7,
+       133.3,
+       133.6,
+       133.5
+      ],
+      [
+       934.3,
+       932.7,
+       932.9,
+       933.5,
+       935.6,
+       931.2,
+       934.1
+      ],
+      [
+       272.6,
+       274,
+       272.2,
+       271.8,
+       274,
+       272.3,
+       272
+      ]
+     ],
+     "fd_over_inf_min": 6.984,
+     "jvp_over_inf_min": 2.038,
+     "fd_over_inf_med": 6.983,
+     "jvp_over_inf_med": 2.037,
+     "fd_over_inf_mean": 6.971,
+     "jvp_over_inf_mean": 2.036,
+     "rel_diff_jvp_vs_fd": 0.00352,
+     "max_abs_D": 0.0128,
+     "loss_inf": 10.608416,
+     "loss_jvp": 10.608416,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 27.57,
+      "fd": 4.5,
+      "jvp": 27.97
+     },
+     "status": "ok"
+    },
+    {
+     "d": 896,
+     "V": 32000,
+     "T": 256,
+     "k": 32,
+     "setup_ms": 453,
+     "bytes_mb": 110.6,
+     "warm_ms": {
+      "inf": 524,
+      "fd": 3347,
+      "jvp": 709
+     },
+     "reps": 5,
+     "ms": {
+      "inf": {
+       "min": 524.5,
+       "med": 528.1,
+       "mean": 527.5,
+       "sd": 2.17,
+       "max": 530.1,
+       "cv_pct": 0.4,
+       "n": 5
+      },
+      "fd": {
+       "min": 3349.2,
+       "med": 3350.2,
+       "mean": 3350.4,
+       "sd": 1.17,
+       "max": 3352,
+       "cv_pct": 0,
+       "n": 5
+      },
+      "jvp": {
+       "min": 705.6,
+       "med": 707.6,
+       "mean": 708.4,
+       "sd": 3.15,
+       "max": 713.2,
+       "cv_pct": 0.4,
+       "n": 5
+      }
+     },
+     "raw_ms": [
+      [
+       528.1,
+       528.6,
+       524.5,
+       530.1,
+       526.2
+      ],
+      [
+       3349.2,
+       3349.5,
+       3351.1,
+       3350.2,
+       3352
+      ],
+      [
+       713.2,
+       709.8,
+       706,
+       707.6,
+       705.6
+      ]
+     ],
+     "fd_over_inf_min": 6.385,
+     "jvp_over_inf_min": 1.345,
+     "fd_over_inf_med": 6.344,
+     "jvp_over_inf_med": 1.34,
+     "fd_over_inf_mean": 6.351,
+     "jvp_over_inf_mean": 1.343,
+     "rel_diff_jvp_vs_fd": 0.00962,
+     "max_abs_D": 0.00476,
+     "loss_inf": 10.550519,
+     "loss_jvp": 10.550519,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 28.03,
+      "fd": 1.72,
+      "jvp": 27.49
+     },
+     "status": "ok"
+    },
+    {
+     "d": 896,
+     "V": 151936,
+     "T": 64,
+     "k": 32,
+     "setup_ms": 807,
+     "bytes_mb": 519.8,
+     "warm_ms": {
+      "inf": 642,
+      "fd": 4440,
+      "jvp": 1302
+     },
+     "reps": 5,
+     "ms": {
+      "inf": {
+       "min": 635.6,
+       "med": 640.5,
+       "mean": 639.7,
+       "sd": 2.44,
+       "max": 641.8,
+       "cv_pct": 0.4,
+       "n": 5
+      },
+      "fd": {
+       "min": 4434.3,
+       "med": 4435,
+       "mean": 4440.4,
+       "sd": 8.81,
+       "max": 4454.5,
+       "cv_pct": 0.2,
+       "n": 5
+      },
+      "jvp": {
+       "min": 1298,
+       "med": 1300.9,
+       "mean": 1302.7,
+       "sd": 5.1,
+       "max": 1310.7,
+       "cv_pct": 0.4,
+       "n": 5
+      }
+     },
+     "raw_ms": [
+      [
+       641.8,
+       635.6,
+       641,
+       639.3,
+       640.5
+      ],
+      [
+       4434.3,
+       4443.7,
+       4435,
+       4434.7,
+       4454.5
+      ],
+      [
+       1298,
+       1300.9,
+       1304.6,
+       1299.3,
+       1310.7
+      ]
+     ],
+     "fd_over_inf_min": 6.976,
+     "jvp_over_inf_min": 2.042,
+     "fd_over_inf_med": 6.924,
+     "jvp_over_inf_med": 2.031,
+     "fd_over_inf_mean": 6.942,
+     "jvp_over_inf_mean": 2.037,
+     "rel_diff_jvp_vs_fd": 0.00295,
+     "max_abs_D": 0.00859,
+     "loss_inf": 12.000713,
+     "loss_jvp": 12.000713,
+     "loss_gap": 0,
+     "gflops_min": {
+      "inf": 27.46,
+      "fd": 4.49,
+      "jvp": 27.81
+     },
+     "status": "ok"
+    }
+   ],
+   "power": {
+    "shape": {
+     "d": 896,
+     "V": 32000,
+     "T": 64,
+     "k": 32
+    },
+    "idle": {
+     "n": 15,
+     "dur_ms": 3002,
+     "mw": 335.2,
+     "i_ua": -81406,
+     "v_mv": 4118,
+     "batt_c": 32.5,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 768000,
+     "cpu_khz_min": 768000,
+     "thermal_status": "none"
+    },
+    "inf": {
+     "n": 45,
+     "dur_ms": 9128,
+     "mw": 5627.7,
+     "i_ua": -1368732,
+     "v_mv": 4111.8,
+     "batt_c": 32.8,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2688000,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 68,
+     "loop_ms": 9127.4,
+     "sps": 7.45,
+     "mj_step": 755382.75,
+     "step_med_ms": 134.05,
+     "step_p10_ms": 133.54,
+     "step_p90_ms": 134.65,
+     "step_sd_ms": 1.47,
+     "first_third_ms": 134.42,
+     "last_third_ms": 134.1,
+     "throttle_ratio": 0.998
+    },
+    "fd": {
+     "n": 47,
+     "dur_ms": 9293,
+     "mw": 5298.2,
+     "i_ua": -1290990,
+     "v_mv": 4104,
+     "batt_c": 33.1,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2688000,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 10,
+     "loop_ms": 9293.2,
+     "sps": 1.076,
+     "mj_step": 4923741.93,
+     "step_med_ms": 929.47,
+     "step_p10_ms": 928.14,
+     "step_p90_ms": 929.67,
+     "step_sd_ms": 0.51,
+     "first_third_ms": 929.01,
+     "last_third_ms": 929.3,
+     "throttle_ratio": 1
+    },
+    "jvp": {
+     "n": 46,
+     "dur_ms": 9260,
+     "mw": 6301.4,
+     "i_ua": -1535428,
+     "v_mv": 4104,
+     "batt_c": 33.1,
+     "tz_c": null,
+     "tz_max_c": null,
+     "cpu_khz_mean": 2688000,
+     "cpu_khz_min": 2688000,
+     "thermal_status": "none",
+     "steps": 34,
+     "loop_ms": 9259.3,
+     "sps": 3.672,
+     "mj_step": 1716080.9,
+     "step_med_ms": 272.35,
+     "step_p10_ms": 272.05,
+     "step_p90_ms": 272.55,
+     "step_sd_ms": 0.24,
+     "first_third_ms": 272.35,
+     "last_third_ms": 272.41,
+     "throttle_ratio": 1
+    },
+    "source": "current=bm batt_temp=intent cpu=cur_freq",
+    "note": "P = |I| x V over the whole phone; net = section - idle; throttle_ratio = first-third step ms / last-third step ms (>1 means it slowed down)",
+    "idle_mw": 335.2,
+    "net": [
+     {
+      "k": "inf",
+      "net_mw": 5292.5,
+      "mj_step": 755382.75,
+      "mj_step_net": 710386.15,
+      "sps": 7.45
+     },
+     {
+      "k": "fd",
+      "net_mw": 4963,
+      "mj_step": 4923741.93,
+      "mj_step_net": 4612206.56,
+      "sps": 1.076
+     },
+     {
+      "k": "jvp",
+      "net_mw": 5966.2,
+      "mj_step": 1716080.9,
+      "mj_step_net": 1624786.65,
+      "sps": 3.672
+     }
+    ]
+   },
+   "thermal": {
+    "start_c": null,
+    "max_c": null,
+    "delta_c": null,
+    "batt_max_c": 33.1,
+    "status_idle": "none",
+    "status_end": "none",
+    "source": "battery temp + /sys/class/thermal + PowerManager thermal status"
+   },
+   "t_total_s": 109.7,
+   "uj_per_step": {
+    "inf": 755382.8,
+    "fd": 4923741.9,
+    "jvp": 1716080.9
+   },
+   "uj_per_step_net": {
+    "inf": 710386.2,
+    "fd": 4612206.6,
+    "jvp": 1624786.6
+   },
+   "j_per_step": {
+    "inf": 0.755,
+    "fd": 4.924,
+    "jvp": 1.716
+   },
+   "j_per_step_net": {
+    "inf": 0.71,
+    "fd": 4.612,
+    "jvp": 1.625
+   }
+  }
+ ],
+ "summary_by_shape": [
+  {
+   "T": 64,
+   "V": 32000,
+   "runs": 3,
+   "head_bytes_mb": 109.8,
+   "med_ms": {
+    "inf": [
+     133.7,
+     134.4
+    ],
+    "fd": [
+     930.1,
+     933.5
+    ],
+    "jvp": [
+     272.2,
+     275.2
+    ]
+   },
+   "min_ms": {
+    "inf": [
+     111.2,
+     133.4
+    ],
+    "fd": [
+     730.4,
+     931.2
+    ],
+    "jvp": [
+     231.2,
+     271.8
+    ]
+   },
+   "ratio_med": {
+    "fd": [
+     6.935,
+     6.983
+    ],
+    "jvp": [
+     2.036,
+     2.047
+    ]
+   },
+   "ratio_min": {
+    "fd": [
+     6.569,
+     6.984
+    ],
+    "jvp": [
+     2.035,
+     2.079
+    ]
+   },
+   "rel_diff_jvp_vs_fd": [
+    0.00298,
+    0.00273,
+    0.00352
+   ],
+   "max_abs_D": [
+    0.0134,
+    0.0146,
+    0.0128
+   ],
+   "loss_gap": [
+    0,
+    0,
+    0
+   ],
+   "gflops_min_inf": [
+    33.06,
+    27.55,
+    27.57
+   ]
+  },
+  {
+   "T": 64,
+   "V": 151936,
+   "runs": 3,
+   "head_bytes_mb": 519.8,
+   "med_ms": {
+    "inf": [
+     636.2,
+     640.5
+    ],
+    "fd": [
+     4430.2,
+     4435
+    ],
+    "jvp": [
+     1295.8,
+     1306.3
+    ]
+   },
+   "min_ms": {
+    "inf": [
+     634.2,
+     635.6
+    ],
+    "fd": [
+     4418.9,
+     4434.3
+    ],
+    "jvp": [
+     1290.2,
+     1304.3
+    ]
+   },
+   "ratio_med": {
+    "fd": [
+     6.924,
+     6.963
+    ],
+    "jvp": [
+     2.031,
+     2.053
+    ]
+   },
+   "ratio_min": {
+    "fd": [
+     6.968,
+     6.977
+    ],
+    "jvp": [
+     2.035,
+     2.055
+    ]
+   },
+   "rel_diff_jvp_vs_fd": [
+    0.002,
+    0.00241,
+    0.00295
+   ],
+   "max_abs_D": [
+    0.0132,
+    0.0116,
+    0.00859
+   ],
+   "loss_gap": [
+    0,
+    0,
+    0
+   ],
+   "gflops_min_inf": [
+    27.51,
+    27.52,
+    27.46
+   ]
+  },
+  {
+   "T": 256,
+   "V": 32000,
+   "runs": 3,
+   "head_bytes_mb": 110.6,
+   "med_ms": {
+    "inf": [
+     521.5,
+     528.1
+    ],
+    "fd": [
+     3346.6,
+     3353.5
+    ],
+    "jvp": [
+     702,
+     707.6
+    ]
+   },
+   "min_ms": {
+    "inf": [
+     521.1,
+     524.5
+    ],
+    "fd": [
+     3339.2,
+     3349.6
+    ],
+    "jvp": [
+     698.3,
+     705.6
+    ]
+   },
+   "ratio_med": {
+    "fd": [
+     6.344,
+     6.418
+    ],
+    "jvp": [
+     1.338,
+     1.349
+    ]
+   },
+   "ratio_min": {
+    "fd": [
+     6.385,
+     6.423
+    ],
+    "jvp": [
+     1.339,
+     1.349
+    ]
+   },
+   "rel_diff_jvp_vs_fd": [
+    0.00653,
+    0.00627,
+    0.00962
+   ],
+   "max_abs_D": [
+    0.00592,
+    0.00537,
+    0.00476
+   ],
+   "loss_gap": [
+    0,
+    0,
+    0
+   ],
+   "gflops_min_inf": [
+    28.22,
+    28.19,
+    28.03
+   ]
+  }
+ ],
+ "thermal_all_runs": {
+  "batt_c_start": 29.4,
+  "batt_c_max": 33.1,
+  "throttle_ratio": [
+   0.999,
+   0.995,
+   0.998
+  ],
+  "thermal_status": [
+   "none"
+  ],
+  "throttle_ratio_max": 1.001
+ },
+ "power_mw_abs": {
+  "inf": [
+   5455.1,
+   5588.9,
+   5627.7
+  ],
+  "fd": [
+   5319,
+   5339.8,
+   5298.2
+  ],
+  "jvp": [
+   6222.2,
+   6255,
+   6301.4
+  ]
+ },
+ "power_net_mw": {
+  "inf": [
+   4635.4,
+   4733,
+   5292.5
+  ],
+  "fd": [
+   4499.3,
+   4483.9,
+   4963
+  ],
+  "jvp": [
+   5402.4,
+   5399.1,
+   5966.2
+  ]
+ },
+ "j_per_step_by_run": {
+  "inf": [
+   0.733,
+   0.75,
+   0.755
+  ],
+  "fd": [
+   4.958,
+   4.982,
+   4.924
+  ],
+  "jvp": [
+   1.719,
+   1.711,
+   1.716
+  ]
+ }
+}

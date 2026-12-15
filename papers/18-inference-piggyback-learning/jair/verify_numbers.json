@@ -1,0 +1,11 @@
+{
+ "manuscript": "/workspace/work/papers-repo/papers/18-inference-piggyback-learning/jair/paper18-jair-v7.pdf",
+ "pages": 35,
+ "checks": 140,
+ "passed": 140,
+ "failed": [],
+ "residual": 538,
+ "from_records": 535,
+ "declared": 3,
+ "unresolved": []
+}

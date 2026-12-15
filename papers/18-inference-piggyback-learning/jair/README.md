@@ -1,54 +1,55 @@
-# JAIR 투고본 v6 (33쪽)
+# JAIR 투고본 v7 (35쪽)
 
-*Inference-Piggybacked Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-15 (v6)
+*Inference-Piggybacked Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-15 (v7)
 
-📄 [`paper18-jair-v6.pdf`](paper18-jair-v6.pdf) · [`paper18-jair-v6.tex`](paper18-jair-v6.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
+📄 [`paper18-jair-v7.pdf`](paper18-jair-v7.pdf) · [`paper18-jair-v7.tex`](paper18-jair-v7.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
 
-JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit)으로 조판한 투고본입니다. v2는 48쪽, v3는 25쪽, v4는 25쪽, v5는 27쪽, v6는 **33쪽**.
+JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit)으로 조판한 투고본입니다. v2는 48쪽, v3는 25쪽, v4는 25쪽, v5는 27쪽, v6는 33쪽, v7은 **35쪽**.
 
-## 이번(v6)에서 달라진 것
+## 이번(v7)에서 달라진 것
 
-- **7B 재실행**: 240개 고유 창(P2) vs 48창 복원추출(P1), 학습률은 개발 분할에서만. §5.10·Table 9·Table 10·초록·결론 반영.
-- **JVP(forward-mode) 유령**: Proposition 4, Table 4·5의 JVP 행, §5.7 커널 측정.
-- **서빙 기준 오버헤드**(Table overhead), **코사인 법칙**(Proposition 2′ + Table coslaw), distilgpt2 회계 84%/243%, Table 9 중앙값, 선행연구 9건 추가.
-- **제목**: `Inference-Piggybacked Adaptation with Fused Head Streaming` (부제: zeroth-order probes, forward-mode ghosts and the exact gradient). IP-ZOA 약칭은 서론에서 유래를 밝힘.
-- **저자**: Taehyeok Heo, Namsung Middle School, heotaehyeok0308hth@gmail.com, ORCID 0009-0006-4952-4085.
+1. **삼성 Galaxy S26 실기기 실측 추가.** 논문의 세 커널(`fused_bench.c`, `jvp_bench.c`)을 안드로이드 앱(`paper18-s26-bench`, 같은 커널을 JNI로 호출)으로 묶어 `SM-S942N`(Exynos `s5e9965`, Android 17, arm64-v8a)에서 **3회** 측정했습니다. 세 형상 × 세 커널의 중앙값·배율, 9초 지속 부하에서의 전력·스텝당 에너지, 배터리 온도·스로틀 지표를 §5.7 표 8과 산문에, 조건은 부록 B에 넣었습니다.
+   - 두점 유령 6.34–6.98× 대비 순방향 유령 1.34–2.05×(x86에서는 2.55× 대 1.28×)
+   - 헤드 한 번의 추론 **0.73–0.76 J**, 두점 학습 스텝 **4.92–4.98 J**, 순방향 스텝 **1.71–1.72 J**(스마트폰 전체 배터리 전류×전압, 유휴 평균 차감 기준 생값/순값 모두 기재)
+   - 3런 모두 스로틀 없음(0.995–1.001), 배터리 29.4→33.1 °C
+   - 한계 절 4번을 "기기 측정 없음"에서 "CPU 코어 하나·NPU 없음·외부 계량기 없음"으로 다시 씀
+2. **인용 키 9개 복구.** `nesterov2017`, `duchi2015`, `sanh2019`, `radford2019`, `qwen2024`, `xu2024fwdllm`, `chen2025lozo`, `song2025mebp`, `geyko2026`을 bib에 추가해 본문에 `[chen2025lozo]`처럼 날것으로 찍히던 14곳을 없앴습니다. LOZO+ 권·쪽, TIDE를 arXiv 프리프린트로, EMNLP Industry 쪽수·DOI도 함께 정리했습니다.
+3. **7B 수치를 시드별로 정정.** P2 최종 CE는 평균 1.1973이 아니라 시드별 **1.2007 / 1.1939**(+0.0063, −0.0005)이고, 표 7의 "Best CE" 열은 시드 0·1을 따로 적습니다(1.1940(20)/1.1967(40), 1.1922(80)/1.1914(200)). 20스텝 체크포인트 일치도는 P2 **4×10⁻⁴**, P1 **1.0×10⁻³**으로 실제 최대차를 적었고, P2 궤적 최대 이탈도 0.0063 nats로 고쳤습니다.
+4. **표현 범위 정정.** JVP–두점 짝지은 차(−0.00004, 확산은 10⁻¹⁶ 미만), 같은 유령 행 비교(밀집/랭크-1 구분), "200요청에서 97%"(정확도 기준/이득 기준 병기), 42 °C 문턱(LLM 한정), 코사인 6회 평균(생성 4도메인 한정), "단조 증가"→"작은 굴곡과 함께 상승", fp64 비교 문장 삭제, SPSA 1시드 명시.
+5. **버전 이력 문구 중립화.** "earlier versions", "v5 sentence was half right", "this revision's main change" 같은 문장을 지우고, 가드 v1–v6은 "가드 설계 라벨"로만 정의했습니다.
+6. **명제 4의 위치 명시(§2.5).** "새 추정기가 아니라 Baydin et al.(2022)의 forward gradient를 소켓·랭크-1로 제한한 것이고, 새로운 것은 서빙 헤드 패스 안에서 계산하는 위치"라는 문단을 넣었습니다.
 
 ## 빌드
 
 ```sh
-PATH=<biber 2.17>:$PATH tectonic -X compile paper18-jair-v6.tex   # jair.cls, acmart.cls, biblatex 3.17 + biber 2.17
+PATH=<biber 2.17>:$PATH tectonic -X compile paper18-jair-v7.tex   # jair.cls, acmart.cls, biblatex 3.17 + biber 2.17
 ```
 
-컴파일 오류 0, Overfull 0, Underfull 0, 미정의 참조·인용 0. 결과 33쪽, 0.55 MB. `python3 verify_numbers.py` → 135 checks, 0 fail, 0 unresolved.
+컴파일 오류 0, Overfull 0, Underfull 0, 미정의 참조·인용 0(`??` 0개, bib 없는 날것 키 0개). 결과 **35쪽**. `python3 verify_numbers.py` → **140 checks, 0 fail, 0 unresolved** (S26 3런 원자료 `reproduce/review/s26_real_device_3runs.json` 포함).
+
+## v6에서 달라진 것 (요약)
+
+- 7B 재실행: 240개 고유 창(P2) vs 48창 복원추출(P1), 학습률은 개발 분할에서만 → §5.10·표 7·표 9.
+- JVP(forward-mode) 유령: Proposition 4, 표 2·3의 JVP 행, §5.7 커널 측정.
+- 서빙 기준 오버헤드 표, 코사인 법칙(Proposition 2′ + 표), distilgpt2 회계 84%/243%, 선행연구 9건.
 
 ## v5에서 달라진 것 (JAIR 재현성 체크리스트)
 
-v4(#26488)는 JAIR 사전심사에서 **재현성 체크리스트 미첨부**로 데스크 리젝되었습니다. v5는 JAIR LaTeX 템플릿(501번째 줄, `JAIR_Example_Template.pdf` 부록 C)의 체크리스트를 **원문 항목 문구와 선택지 그대로** 옮겨 부록 C(27쪽 중 24–27쪽)로 넣고, 항목마다 답을 굵게 표시했습니다.
-
-1. **체크리스트 전문 반영.** "All articles" 5항목, 이론 기여 6항목, 계산 실험 15항목, 데이터셋 7항목과 세 개의 예/아니오 질문 전부에 답했습니다. 답이 명확하지 않은 세 항목은 정직하게 `Partially`로 적고 이유를 설명 절에 적었습니다 — (a) 실험 환경에 OS 이미지·CPU 모델이 기록되지 않은 점, (b) 하이퍼파라미터 격자 탐색 결과가 셀 단위로 남아 있지 않은 점, (c) 비용·열 게이트 결과가 명제 번호 없이 산문으로 유도된 점.
-2. **코드 공개 범위를 실제와 일치시켰습니다.** 이전 부록 A에 이름만 있고 `reproduce/` 에 없던 스크립트 8개(`exp2b_cost.py`, `exp2c_gate.py`, `exp3_redteam.py`, `exp4_multiseed.py`, `exp7_ood.py`, `exp8_profile.py`, `make_figs2.py`, `03_paper18_7b_ipzoa.py`)를 저장소에 실제로 올렸습니다. 이제 부록 A가 부르는 이름이 전부 폴더에 있습니다.
-3. **재현 안내 문장 추가.** §1.2 끝에 코드·원자료·검증기·부록 C 체크리스트를 가리키는 Reproducibility 문단을 넣었습니다.
-4. **숫자 감사 그대로 통과.** `verify_numbers.py` 138/138, 미선언 소수값 0. 본문·표·그림 수치는 v4와 동일합니다.
-
-## v4에서 달라진 것
-
-1. **7B 절을 실제로 돌린 것과 일치시켰습니다.** 7B의 `ip_zoa` 팔은 영차 프로브가 아니라 Eq. (8)의 해석적 정확 기울기를 W 재읽기로 계산한 경로이고, 융합도 되어 있지 않습니다. 초록·§1.2·§5.10·표 7·표 8·§8·§9·§10에서 "정확 기울기 경로"로 적고, "0 extra bytes"·"fused"·"0.74× trunk backward" 주장을 지웠습니다. 대신 더 강한 논거(프로브는 d→V, Eq. (8)은 V→d 방향이라 포워드 전용 패킹 레이아웃이 노출하지 못한다)를 §5.11에 넣었습니다.
-2. **표 8 행 배치 교정.** 114.1 ms/step은 `exact_bp`(헤드 autograd) 팔의 값이므로 `head_bp` 행으로 옮기고 `trunk_bp`는 "—"로 두었습니다.
-3. **숫자 감사기 전면 교체.** `verify_numbers_v3.py`는 코퍼스에 이전 원고를 넣고 아무 값이나 상대오차 3e-4로 맞으면 통과시켜 사실상 무력했습니다. 새 [`verify_numbers.py`](verify_numbers.py)는 원자료 JSON만 코퍼스로 쓰고, 숫자마다 키 경로·파생식과 위치 앵커를 붙이며, 표는 행 전체를 순서대로 대조합니다. **138개 검사 전부 통과**, 미선언 소수값 0.
-4. **수치 9건·참고문헌 5건 정리.** distilgpt2 84%→**82%**, 표 2 표준편차를 표본 sd로 통일(MeZO vision **0.033**), MoE 기저 유지율 **0.594 ± 0.033**·**0.410 ± 0.038**, §6.3 mid-tap 설정(1시드·1,500/2,000스텝·lr 3e-3) 기재, 표 4 작업집합 **MiB** 통일, v6 입력 감시기 상태 크기(~50 KB/10 KB), GRZO DOI `v1/`, AR1-ZO NeurIPS 2026, WikiText 인용 추가 등.
-5. **감사 중 추가로 잡힌 값 3건.** dense 작업집합 59.9 MB→**58.5 MiB**, mid-tap 재읽기 131 MB→**73 MiB**, vision 30초 발열 2.74→**2.7 mK**.
+v4(#26488)는 JAIR 사전심사에서 **재현성 체크리스트 미첨부**로 데스크 리젝되었습니다. v5는 JAIR LaTeX 템플릿의 체크리스트를 원문 항목 문구와 선택지 그대로 옮겨 부록 C로 넣고 항목마다 답을 굵게 표시했습니다. 답이 명확하지 않은 세 항목은 `Partially`로 적고 이유를 부록에 적었습니다.
 
 ## 이 폴더의 파일
 
 | 파일 | 설명 |
 |---|---|
-| `paper18-jair-v5.tex` | 최신 투고본 LaTeX 전문 (preamble 포함, 자립 빌드) |
-| `paper18-jair-v5.pdf` | 27쪽 투고본 (부록 C = 재현성 체크리스트) |
-| `paper18-jair-v4.tex`/`.pdf` | #26488로 제출했던 25쪽 이전본 (체크리스트 미첨부로 데스크 리젝, 기록용) |
-| `references.bib` | biblatex `acmauthoryear` 서지 (38항목) |
-| `verify_numbers.py` | 숫자 감사기 (원자료 키 경로 + 위치 앵커) |
+| `paper18-jair-v7.tex` / `.pdf` | 최신 투고본 (35쪽, 부록 C = 재현성 체크리스트) |
+| `paper18-jair-v6.tex` / `.pdf` | 직전 33쪽본 (기록용) |
+| `paper18-jair-v5.tex` / `.pdf` | 27쪽본 (기록용) |
+| `paper18-jair-v4.tex` / `.pdf` | #26488로 제출했던 25쪽본 (체크리스트 미첨부로 데스크 리젝, 기록용) |
+| `references.bib` | biblatex `acmauthoryear` 서지 (v7: 47항목) |
+| `verify_numbers.py` | 숫자 감사기 (원자료 키 경로 + 위치 앵커, v7 기본) |
 | `jair.cls`, `acmart.cls`, `acmauthoryear.*`, `acmdatamodel.dbx`, `libertinusmath-regular.otf` | JAIR Author Kit 조판 파일 |
 | `figures/curves.png` | Figure 1 (네 도메인 학습 곡선) |
 
-원자료는 상위 폴더의 `reproduce/results_*.json`, 7B 실행은 `reproduce/03_paper18_ipzoa_v2.json`(2026-12-13, Kaggle 커널 `taehyeokheo/q7b-paper18-ipzoa` v3)입니다.
+원자료는 상위 폴더의 `reproduce/results_*.json`, 7B 실행은 `reproduce/03_paper18_ipzoa_v6.json`(2026-12-15, Kaggle 커널 `taehyeokheo/q7b-paper18-ipzoa-v6`), S26 실기기는 `reproduce/review/s26_real_device_3runs.json`(APK `reproduce/review/paper18-s26-bench.apk`, 파서 `reproduce/review/s26_bench_parse.py`)입니다.
+
+**JAIR 초안 #26510 최종 제출(`Finish Submission`)은 아직 누르지 않았습니다.**

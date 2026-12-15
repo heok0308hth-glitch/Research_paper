@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict number audit for the JAIR v6 manuscript (paper18-jair-v6.pdf).
+"""Strict number audit for the JAIR v7 manuscript (paper18-jair-v7.pdf).
 
 What changed from the v4 audit, and why
 ---------------------------------------
@@ -34,6 +34,17 @@ percentages through); the bibliography is cut before the audit because it holds 
 volumes, arXiv ids and page ranges, not measurements; running page headers, footers and line
 numbers are removed before any check runs.
 
+What v7 adds
+------------
+* the four 7B statements the v6->v7 review found wrong are checked against the per-seed
+  records rather than against the two-seed means: the best-CE column gives each seed with its
+  own step, and the checkpoint agreement quotes the worse of the two seeds (P2 4e-4, P1 1e-3);
+* the Galaxy S26 runs of Section 5.7 and Table 8 are checked from
+  `review/s26_real_device_3runs.json` -- the medians and ratios over the three runs, the
+  energy per step and the thermal record.  The app's `power.<kernel>.mj_step` is
+  mw*dur_ms/steps, i.e. microjoules per step despite its name (732860.22 = 0.733 J); the
+  record stores both the raw field and `j_per_step`, and the checks read the latter.
+
 usage: python verify_numbers.py [--pdf PATH] [--tex PATH] [--json OUT] [-v]
 exit 0 only when every check passes and no token is unresolved.
 """
@@ -47,8 +58,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("PAPER18_REPO",
                       "/workspace/work/papers-repo/papers/18-inference-piggyback-learning")
-DEFAULT_PDF = os.path.join(HERE, "paper18-jair-v6.pdf")
-DEFAULT_TEX = os.path.join(HERE, "paper18-jair-v6.tex")
+DEFAULT_PDF = os.path.join(HERE, "paper18-jair-v7.pdf")
+DEFAULT_TEX = os.path.join(HERE, "paper18-jair-v7.tex")
 RUN7B = os.path.join(REPO, "reproduce", "03_paper18_ipzoa_v2.json")
 RUN7B_V6 = os.path.join(REPO, "reproduce", "03_paper18_ipzoa_v6.json")
 REC = os.path.join(REPO, "reproduce")
@@ -61,6 +72,8 @@ B7V6 = json.load(open(RUN7B_V6)) if os.path.exists(RUN7B_V6) else None
 # the v6 review experiments: the raw records the new tables and sections cite
 RV = {n: json.load(open(os.path.join(REV, n))) for n in sorted(os.listdir(REV))
       if n.endswith(".json")} if os.path.isdir(REV) else {}
+S26 = (json.load(open(os.path.join(REC, "review", "s26_real_device_3runs.json")))
+       if os.path.exists(os.path.join(REC, "review", "s26_real_device_3runs.json")) else {})
 TS = RV.get("toys_summary.json", {})
 E5 = RV.get("e5_reanalysis.json", {})
 E6P = RV.get("e6_probe_summary.json", {})
@@ -180,6 +193,9 @@ def mean(v):
 # -------------------------------------------------------------------- corpus
 def norm(s):
     s = s.replace("\u00ad", "")
+    # a range broken across a line keeps its en dash and loses the space, so a table
+    # cell such as "1.34--2.05" still matches once the dash is folded below
+    s = re.sub("\u2013\\s+(?=\\d)", "\u2013", s)
     for a, b in [("−", "-"), ("–", "-"), ("—", "-"), ("\u00a0", " ")]:
         s = s.replace(a, b)
     s = re.sub(r"\s+", " ", s)
@@ -458,23 +474,40 @@ def sgn(x):
     return ("+" if x >= 0 else "") + f(x, 4)
 
 
+def seed_best(proto, arm, step=True):
+    """The best-CE column of Table 7 as v7 prints it: one value per seed, '---' where absent.
+
+    v6 printed the mean of the two seeds' best values with seed 0's step; the review found
+    that this made the column look like a single run, so it now gives each seed separately.
+    """
+    out = []
+    for sd in (0, 1):
+        r = R6.get("%s_%s_s%d" % (proto, arm, sd))
+        if r is None:
+            out.append("-")   # the PDF prints an em dash, which norm folds to "-"
+        elif step:
+            out.append("%s (%d)" % (f(r["best_code"], 4), r["best_step"]))
+        else:
+            out.append(f(r["best_code"], 4))
+    return out
+
+
 T7 = []
 for proto, lab in [("P1", "P1 (48 windows, resampled)"), ("P2", "P2 (240 distinct windows)")]:
     T7 += [lab, "frozen (socket identity)", f(r6(proto, "frozen", "code"), 4),
-           f(r6(proto, "frozen", "wiki"), 4), "%s (20)" % f(r6(proto, "frozen", "best_code"), 4),
-           "-", "-", "0"]
+           f(r6(proto, "frozen", "wiki"), 4)] + seed_best(proto, "frozen", step=False) + \
+          ["-", "-", "0"]
     for arm, nm in [("ip_zoa", "streamed exact"), ("exact_bp", "exact_bp")]:
-        T7 += [nm, f(r6(proto, arm, "code"), 4), f(r6(proto, arm, "wiki"), 4),
-               "%s (%d)" % (f(r6(proto, arm, "best_code"), 4),
-                            R6["%s_%s_s0" % (proto, arm)]["best_step"]),
-               sgn(r6(proto, arm, "delta_vs_frozen")),
+        T7 += [nm, f(r6(proto, arm, "code"), 4), f(r6(proto, arm, "wiki"), 4)]
+        T7 += seed_best(proto, arm)
+        T7 += [sgn(r6(proto, arm, "delta_vs_frozen")),
                (f(C6["ip_mean"]["joint"], 6) + " [" + f(C6["ip_mean"]["joint_min"], 6) + "]")
                if arm == "ip_zoa" else "1.0",
                "0"]
     if (proto, "spsa") in r7:
-        T7 += ["SPSA on the socket", f(r6(proto, "spsa", "code"), 4), f(r6(proto, "spsa", "wiki"), 4),
-               "%s (240)" % f(r6(proto, "spsa", "best_code"), 4),
-               sgn(r6(proto, "spsa", "delta_vs_frozen")),
+        T7 += ["SPSA on the socket", f(r6(proto, "spsa", "code"), 4), f(r6(proto, "spsa", "wiki"), 4)]
+        T7 += seed_best(proto, "spsa")
+        T7 += [sgn(r6(proto, "spsa", "delta_vs_frozen")),
                f(C6["spsa"]["abs_cos_mean"], 4), f(C6["spsa"]["abs_cos_se"], 4),
                "480"]
 chk("T7 Qwen2.5-7B protocol x arm",
@@ -726,10 +759,28 @@ chk("§5.10 trajectory", "03_paper18_ipzoa_v6.json/summary/rows[P2|P1, ip_zoa|ex
     [f(r6("P2", "ip_zoa", "code"), 4), f(r6("P2", "exact_bp", "code"), 4),
      f(r6("P1", "ip_zoa", "code"), 4), f(r6("P1", "exact_bp", "code"), 4)],
     window=260, order=True)
+def trace_gap(proto):
+    """Largest |CE difference| between the streamed-exact and autograd arms at a checkpoint,
+    over both seeds: v7 quotes the seed that is worse rather than seed 0 alone."""
+    out = []
+    for sd in (0, 1):
+        a = R6["%s_ip_zoa_s%d" % (proto, sd)]["dev_trace"]
+        b = R6["%s_exact_bp_s%d" % (proto, sd)]["dev_trace"]
+        out.append(max(abs(x[1]["code"] - y[1]["code"]) for x, y in zip(a, b)))
+    return max(out)
+
+
+def up1(x):
+    """x raised to one significant digit: an upper bound the manuscript can quote."""
+    e = int(math.floor(math.log10(abs(x))))
+    return ("%.0f×10%d" % (math.ceil(x / 10 ** e), e))
+
+
 chk("§5.10 checkpoint agreement",
-    "03_paper18_ipzoa_v6.json/runs/P2_{ip_zoa,exact_bp}_s0/dev_trace (max |difference|)",
+    "03_paper18_ipzoa_v6.json/runs/P{1,2}_{ip_zoa,exact_bp}_s{0,1}/dev_trace (max |difference|)",
     "agree at every 20-step checkpoint",
-    ["3×10-4"], window=60, order=False)
+    [[up1(trace_gap("P2")), sig(trace_gap("P2"), 2)],
+     [up1(trace_gap("P1")), sig(trace_gap("P1"), 2)]], window=90, order=True)
 chk("§5.10 price", "03_paper18_ipzoa_v6.json/cost/{window_s,overhead_pct,peak_vram,delta_gb}",
     "A prefill window costs",
     [f(CST["window_s"]["frozen"], 4) + " s", f(CST["window_s"]["ip_zoa"], 4) + " s",
@@ -751,12 +802,23 @@ chk("§5.10 CE change", "03_paper18_ipzoa_v6.json/summary/rows[P2|spsa|frozen].c
     "change the target CE by", ["0.0000 nats", f(r6("P2", "spsa", "code"), 4),
                                 f(r6("P2", "frozen", "code"), 4)], window=140, order=True)
 chk("§5.10 P1 overfit", "03_paper18_ipzoa_v6.json/summary/rows[P1|ip_zoa].code + runs train_loss_last",
-    "the target CE rises monotonically after step 40",
+    "the target CE rises after step 40, with small dips",
     ["1.2993", "1.3112", "+0.1108", "1.125", "0.819"], window=260, order=True)
-chk("§5.10 P2 neutral", "03_paper18_ipzoa_v6.json/summary/rows[P2|ip_zoa].{code,best_code,delta_vs_frozen}",
+P2S = [R6["P2_ip_zoa_s%d" % sd] for sd in (0, 1)]
+chk("§5.10 P2 neutral", "03_paper18_ipzoa_v6.json/runs/P2_ip_zoa_s{0,1}.dev_ce + summary/rows[P2|ip_zoa]",
     "In P2 the socket is",
-    ["1.1973", "1.1939", f(r6("P2", "frozen", "code"), 4), "+0.0029", "1.1918", "1.1914"],
-    window=420, order=True)
+    [f(P2S[0]["dev_ce"]["code"], 4), f(P2S[1]["dev_ce"]["code"], 4),
+     f(r6("P2", "frozen", "code"), 4),
+     sgn(P2S[0]["dev_ce"]["code"] - r6("P2", "frozen", "code")),
+     sgn(P2S[1]["dev_ce"]["code"] - r6("P2", "frozen", "code")),
+     "+%.4f" % r6("P2", "ip_zoa", "delta_vs_frozen"),
+     "%.4f" % max(x[1]["code"] - r6("P2", "frozen", "code")
+                  for x in max((R6["P2_ip_zoa_s%d" % sd]["dev_trace"] for sd in (0, 1)),
+                               key=lambda t: max(y[1]["code"] for y in t))),
+     f(P2S[0]["best_code"], 4), f(P2S[1]["best_code"], 4),
+     "%.3f" % (r6("P2", "frozen", "code") - P2S[0]["best_code"]),
+     "%.3f" % (r6("P2", "frozen", "code") - P2S[1]["best_code"])],
+    window=560, order=True)
 MO = R["results_moe.json"]
 gl = [r["target_acc"] for r in MO["global"] if abs(r["lr"] - 0.003) < 1e-12]
 chk("§5.11 global", "results_moe.json/global[lr=0.003].target_acc", "a global socket takes",
@@ -865,6 +927,82 @@ chk("§5.7 excess", "results_bench.json/summary/{min,median,max}_measured_over_m
 chk("§5.7 err", "results_bench.json/summary/{max_err,n_points}",
     "checked against a double-precision evaluation", [sig(key(BEN, "summary.max_err"), 2), "30 grid points"],
     window=100, order=True)
+
+# ============================================ Table 8 (S26): the same kernels on a phone
+# Every cell here comes from review/s26_real_device_3runs.json, which review/s26_bench_parse.py
+# builds from the three reports of review/paper18-s26-bench.apk.  Units: the app's
+# power.<kernel>.mj_step is mw*dur_ms/steps, i.e. microjoules per step (732860.22 = 0.733 J),
+# which is why the energy cells below read j_per_step, not mj_step.
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def h(x, d):
+    """Round half up, the way the manuscript rounds: 6.935 -> 6.94, not 6.93."""
+    q = Decimal(1).scaleb(-d)
+    return str(Decimal(repr(round(x, 9))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+def hn(x, d):
+    """Same, with the thousands separator the manuscript uses for vocabulary sizes."""
+    q = Decimal(1).scaleb(-d)
+    return format(Decimal(repr(round(x, 9))).quantize(q, rounding=ROUND_HALF_UP), ",f")
+
+
+SH = {("%d, %s" % (r["T"], format(r["V"], ","))): r for r in S26["summary_by_shape"]}
+T8S = []
+for lab in ["64, 32,000", "256, 32,000", "64, 151,936"]:
+    r = SH[lab]
+    T8S += ["(%s)" % lab, h(r["head_bytes_mb"], 1),
+            "%s-%s" % (h(r["med_ms"]["inf"][0], 1), h(r["med_ms"]["inf"][1], 1)),
+            "%s-%s" % (h(r["med_ms"]["fd"][0], 1), h(r["med_ms"]["fd"][1], 1)),
+            "%s-%s" % (h(r["med_ms"]["jvp"][0], 1), h(r["med_ms"]["jvp"][1], 1)),
+            "%s-%s×" % (h(r["ratio_med"]["fd"][0], 2), h(r["ratio_med"]["fd"][1], 2)),
+            "%s-%s×" % (h(r["ratio_med"]["jvp"][0], 2), h(r["ratio_med"]["jvp"][1], 2))]
+chk("T8 S26 head stage", "s26_real_device_3runs.json/summary_by_shape[].{med_ms,ratio_med,head_bytes_mb}",
+    "Head stage on one ARM64 core", T8S, window=1500, order=True)
+
+
+def span(vals, d=1):
+    return "%s-%s" % (h(min(vals), d), h(max(vals), d))
+
+
+JR = {("%d, %s" % (r["T"], format(r["V"], ","))): r["ratio_med"]["jvp"]
+      for r in S26["summary_by_shape"]}
+FR = [x for r in S26["summary_by_shape"] for x in r["ratio_med"]["fd"]]
+JRA = [x for r in S26["summary_by_shape"] for x in r["ratio_med"]["jvp"]]
+RD = [x for r in S26["summary_by_shape"] for x in r["rel_diff_jvp_vs_fd"]]
+GF = [x for r in S26["summary_by_shape"] for x in r["gflops_min_inf"]]
+chk("§5.7 S26 what the phone changes",
+    "s26_real_device_3runs.json/summary_by_shape[].{ratio_med,rel_diff_jvp_vs_fd,gflops_min_inf}",
+    "What the phone changes and what it does not",
+    [span(JRA, 2), span(FR, 2), span([100 * x for x in RD], 2) + "%",
+     "2.55", "1.98", span(GF, 1),
+     "(256, 32,000)", span(JR["256, 32,000"], 2),
+     "(64, 32,000)", span(JR["64, 32,000"], 2),
+     "(64, 151,936)", span(JR["64, 151,936"], 2)], window=1600, order=True)
+JS = {k: [r["j_per_step"][k] for r in S26["runs"]] for k in ("inf", "fd", "jvp")}
+JN = {k: [r["j_per_step_net"][k] for r in S26["runs"]] for k in ("inf", "fd", "jvp")}
+PN = [x for k in ("inf", "fd", "jvp") for x in S26["power_net_mw"][k]]
+TH = S26["thermal_all_runs"]
+chk("§5.7 S26 energy", "s26_real_device_3runs.json/{runs[].j_per_step[_net],power_net_mw,thermal_all_runs}",
+    "Energy on the phone",
+    [span([x / 1000 for x in PN], 1) + " W",
+     span(JS["inf"], 2) + " J", span(JS["fd"], 2) + " J", span(JS["jvp"], 2) + " J",
+     span(JN["inf"], 2) + " J", span(JN["fd"], 2) + " J", span(JN["jvp"], 2) + " J",
+     "%d%%" % round(100 * mean(JS["jvp"]) / mean(JS["fd"])),
+     span(TH["throttle_ratio"] + [TH["throttle_ratio_max"]], 3),
+     f(TH["batt_c_start"], 1), f(TH["batt_c_max"], 1)], window=1000, order=True)
+chk("§5.7 S26 appendix conditions", "s26_real_device_3runs.json/device + runs[].{kernel,protocol}",
+    "The phone run (Section 5.7)",
+    [S26["device"]["model"], S26["device"]["soc"],
+     "%s, %s and %s" % tuple(f(x / 1e6, 3) for x in S26["device"]["cpu_max_khz"]),
+     f(JS["inf"][0], 3) + " J",
+     "%s, %s and %s s" % tuple(f(r["t_total_s"], 1) for r in S26["runs"])], window=900, order=True)
+chk("abstract S26", "s26_real_device_3runs.json/summary_by_shape[].ratio_med + runs[].j_per_step",
+    "on x86 and from",
+    [span(FR, 2), span(JRA, 2),
+     span(JS["inf"], 2) + " J", span(JS["fd"], 2) + " J", span(JS["jvp"], 2) + " J"],
+    window=420, order=True)
 NFL = R["results_nfuse.json"]["direction"]
 chk("§5.8 direction error", "results_nfuse.json/direction/{llm,vision}/rows[eps=0.1]",
     "the one-sided cosine falling to", [f(NFL["llm"]["rows"][-1]["cos_one"], 3),
@@ -1214,7 +1352,7 @@ def main():
     ok, fails = evaluate(text, a.verbose)
     left = leftovers(text)
     data, declared, unresolved = classify([t for t, _ in left])
-    L = ["paper18-jair-v6 number audit",
+    L = ["paper18-jair-v7 number audit",
          "corpus: %d records under reproduce/ + %d under reproduce/review/results/ + the two 7B runs"
          % (len(R), len(RV)),
          "manuscript: %s%s" % (a.pdf, "" if pages is None else " (%d pages)" % pages),
