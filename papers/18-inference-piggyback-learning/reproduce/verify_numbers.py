@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Strict number audit for the JAIR v6 manuscript (paper18-jair-v6.pdf).
+"""Strict number audit for the JAIR v8 manuscript (paper18-jair-v8.pdf).
+
+The v6 -> v8 update (review of v7, see jair/paper18-jair-v8.tex) moved numbers and rewrote
+sections, so the checks whose anchor sentence or table no longer exists in v8 were re-tied to
+the v8 text, and the records of the read-out experiments (reproduce/review2/results/) and of
+the phone run (reproduce/review/s26_real_device_3runs.json) were added to the corpus.  Every
+check below names the v8 source of its number: e8_gpt2.json for Table 10 (file-disjoint
+distilgpt2, proto=files), e7_fresh.json/e10_lora.json for Table 17 (§5.13), energy.json for
+the working-set column of Table 4 and the measured-heat comparison of §5.4, and
+s26_real_device_3runs.json for Table 9.
 
 What changed from the v4 audit, and why
 ---------------------------------------
@@ -47,12 +56,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("PAPER18_REPO",
                       "/workspace/work/papers-repo/papers/18-inference-piggyback-learning")
-DEFAULT_PDF = os.path.join(HERE, "paper18-jair-v6.pdf")
-DEFAULT_TEX = os.path.join(HERE, "paper18-jair-v6.tex")
+DEFAULT_PDF = os.path.join(REPO, "jair", "paper18-jair-v8.pdf")
+DEFAULT_TEX = os.path.join(REPO, "jair", "paper18-jair-v8.tex")
 RUN7B = os.path.join(REPO, "reproduce", "03_paper18_ipzoa_v2.json")
 RUN7B_V6 = os.path.join(REPO, "reproduce", "03_paper18_ipzoa_v6.json")
 REC = os.path.join(REPO, "reproduce")
 REV = os.path.join(REC, "review", "results")
+REV2 = os.path.join(REC, "review2", "results")
 
 R = {n: json.load(open(os.path.join(REC, n))) for n in sorted(os.listdir(REC))
      if n.startswith(("results_", "lit_")) and n.endswith(".json")}
@@ -61,6 +71,11 @@ B7V6 = json.load(open(RUN7B_V6)) if os.path.exists(RUN7B_V6) else None
 # the v6 review experiments: the raw records the new tables and sections cite
 RV = {n: json.load(open(os.path.join(REV, n))) for n in sorted(os.listdir(REV))
       if n.endswith(".json")} if os.path.isdir(REV) else {}
+# the v8 read-out experiments (review2/) and the three phone runs behind Table 9
+RV2 = {n: json.load(open(os.path.join(REV2, n))) for n in sorted(os.listdir(REV2))
+       if n.endswith(".json")} if os.path.isdir(REV2) else {}
+S26D = json.load(open(os.path.join(REC, "review", "s26_real_device_3runs.json"))) \
+    if os.path.exists(os.path.join(REC, "review", "s26_real_device_3runs.json")) else {}
 TS = RV.get("toys_summary.json", {})
 E5 = RV.get("e5_reanalysis.json", {})
 E6P = RV.get("e6_probe_summary.json", {})
@@ -380,33 +395,43 @@ def t4row(dm, rk, label, cells_extra):
         window=300, order=False)
 
 
-t4row("llm", "struct_fused_k32", "LLM (494M) token-shared",
-      [A("%.2f MiB" % (C["rows"]["llm"]["struct_fused_k32"]["sram_ws_kb"] / 1024.0))])
+# v8 counts the whole working set of the fused pass (state, logit tile, head tile, probe rows,
+# h, probe vectors, socket + Adam), not the state plus half the tile: energy.json/table6_MiB.
+WS6 = RV2["energy.json"]["table6_MiB"]
+
+
+def ws6(k):
+    return A(f(WS6[k], 2), f(WS6[k], 1))
+
+
+t4row("llm", "struct_fused_k32", "LLM (494M) token-shared", [ws6("llm_struct_fused_k32")])
 t4row("diffusion", "struct_fused_k32", "Diffusion (300M) token-shared",
-      [A("%.2f MiB" % (C["rows"]["diffusion"]["struct_fused_k32"]["sram_ws_kb"] / 1024.0))])
-t4row("speech", "struct_fused_k32", "Speech (8M) token-shared",
-      [A("%.2f MiB" % (C["rows"]["speech"]["struct_fused_k32"]["sram_ws_kb"] / 1024.0))])
+      [ws6("diffusion_struct_fused_k32")])
+t4row("speech", "struct_fused_k32", "Speech (8M) token-shared", [ws6("speech_struct_fused_k32")])
 rv = C["rows"]["vision"]["flat_head_k32"]
 rc = C["rows"]["vision"]["struct_cls_k32"]
 chk("T4 vision", "results_cost2.json/rows/vision/flat_head_k32", "Vision (22M) spans tokens",
     [A("%.1f MB" % rv["infer_bytes_MB"]), "0 B (fused) / 24 MB (unfused)",
      pct2(rv["piggy_flops_pct"]), pct2(rv["t_pct"]),
      A("+%.1f%% (%.1f mJ)" % (rv["E_pct"], rv["E_piggy_mJ"])),
-     A("%.1f MiB" % (rv["sram_ws_kb"] / 1024.0))], window=200, order=False)
+     ws6("vision_flat_head_k32")], window=200, order=False)
 chk("T4 cost header", "results_cost2.json/arch + results_cost2.json/rows/llm/struct_fused_k32.sram_ws_kb",
     "Working set (state + fp32 tile, MiB) ", ["LLM (494M)"], window=40, order=True)
 chk("T4 vision CLS", "results_cost2.json/rows/vision/struct_cls_k32",
     "Vision (CLS assumed) token-shared", ["0 B", pct2(rc["piggy_flops_pct"]), pct2(rc["t_pct"]),
      A("+%.2f%% (%.2f mJ)" % (rc["E_pct"], rc["E_piggy_mJ"]), "+%.1f%% (%.2f mJ)" % (rc["E_pct"], rc["E_piggy_mJ"])),
-     A("%.0f KB" % rc["sram_ws_kb"], "%.1f KB" % rc["sram_ws_kb"])], window=160, order=False)
+     ws6("vision_struct_cls_k32")], window=160, order=False)
 unf = C["rows"]["llm"]["struct_unfused_k32"]
 chk("§5.3 unfused traffic", "results_cost2.json/rows/llm/struct_unfused_k32/piggy_bytes_pct",
     "unfused structured probes at", [A("+%.2f%%" % unf["piggy_bytes_pct"], "+%.1f%%" % unf["piggy_bytes_pct"])],
     window=120, order=False)
 mid = C["rows"]["llm"]["mid_k32"]
-chk("§5.3 mid re-read", "results_cost2.json/rows/llm/mid_k32/{tail_kb,piggy_bytes_pct}",
-    "the mid tap (LLM) at", [A("%.0f MiB re-read" % (mid["tail_kb"] / 1024)),
-                             A("+%.1f%%" % mid["piggy_bytes_pct"], "+%.2f%%" % mid["piggy_bytes_pct"])],
+chk("§5.3 mid re-read", "results_cost2.json/rows/llm/mid_k32/{tail_kb,piggy_bytes_pct} "
+    "x infer_bytes_MB/100",
+    "and the mid tap (LLM)", ["%.0f MiB" % (mid["tail_kb"] / 1024),
+                             "%.0f MB" % (mid["piggy_bytes_pct"] / 100.0
+                                          * C["rows"]["llm"]["struct_fused_k32"]["infer_bytes_MB"]),
+                             A("+%.1f%%" % mid["piggy_bytes_pct"])],
     window=120, order=True)
 
 
@@ -424,23 +449,32 @@ chk("T5 caption 3.8", "results_audio_diag.json/geom/by_sigma[sigma=0.22].none (0
     "results_summary.json/speech/noadapt (0.4863)", "is 3.8 points below", ["3.8 points"],
     window=60, order=False)
 
-# ============================================================== Table 6 (distilgpt2)
-RE = R["results_real.json"]
-K = R["results_k64_7seed.json"]
-first = RE["runs"][0]
-bpbase = [x["base_ce"][1] for x in RE["runs"] if x.get("tag") == "main" and x["method"] == "bp"]
-T6 = ["No-Adapt (frozen model)", f(first["target_ce"][0], 3), f(first["target_acc"][0], 3),
-      f(first["base_ce"][0], 3),
-      "IP-ZOA 𝑘= 32 (ours)", pm(key(K, "k32.ce.mean"), key(K, "k32.ce.std")), f(key(K, "k32.acc.mean"), 3),
-      pm(key(K, "k32.base_ce.mean"), key(K, "k32.base_ce.std")), "7",
-      "IP-ZOA 𝑘= 64", pm(key(K, "k64.ce.mean"), key(K, "k64.ce.std")), f(key(K, "k64.acc.mean"), 3),
-      pm(key(K, "k64.base_ce.mean"), key(K, "k64.base_ce.std")), "7",
-      "Socket BP (same tap, exact gradient)", pm(key(K, "bp.ce.mean"), key(K, "bp.ce.std")),
-      f(key(K, "bp.acc.mean"), 3), pm(mean(bpbase), sample_sd(bpbase)), "3"]
-chk("T6 distilgpt2",
-    "results_real.json/runs[0] + results_k64_7seed.json/{k32,k64,bp}.{ce,acc,base_ce}.{mean,std} + "
-    "results_real.json/runs[tag=main,method=bp].base_ce[1]",
-    "Base CE ↓ Seeds ", T6, window=1200)
+# ============================================================== Table 10 (distilgpt2, file-disjoint)
+# v8 replaces the within-file protocol (which drew its stream and its held-out windows from one
+# file and dropped underscores in its tokenizer) by a file-disjoint stream and the official
+# tokenizer: review2/results/e8_gpt2.json, proto "files", 7 seeds per arm.
+G8 = RV2["e8_gpt2.json"]
+FG = G8["frozen"]
+
+
+def g8(arm, k):
+    return [r for r in G8["runs"] if r["proto"] == "files" and r["arm"] == arm and r["k"] == k]
+
+
+def g8pm(x, field, idx=0):
+    v = [r[field][idx] for r in x]
+    return pm(mean(v), sample_sd(v))
+
+
+T6 = ["No-Adapt (frozen model)", f(FG["files_ev"][0], 3), f(FG["files_ev"][1], 3), f(FG["base"][0], 3)]
+for arm, k, lab in (("jvp", 32, "Scalar forward mode"), ("jvp", 64, "Scalar forward mode"),
+                    ("readout", 32, "Read-out, random frame"), ("exact", 32, "= exact")):
+    x = g8(arm, k)
+    T6 += [lab, g8pm(x, "files_ev"), g8pm(x, "files_ev", 1), g8pm(x, "base"),
+           f(mean([r["cos"] for r in x]), 3)]
+chk("T10 distilgpt2 (file-disjoint, 7 seeds)",
+    "review2/results/e8_gpt2.json frozen + runs[proto=files].{files_ev,base,cos} (mean, sample sd)",
+    "Target CE ↓ Target top-1 ↑ Base CE ↓ Cosine", T6, window=1000)
 
 # ============================================================== Table 7 (7B, v6 run)
 V6 = B7V6["summary"]
@@ -458,25 +492,27 @@ def sgn(x):
     return ("+" if x >= 0 else "") + f(x, 4)
 
 
+# v8 prints the best-CE column per seed ("s0 / s1 (step)"), taken from runs[].best_code and
+# runs[].best_step of the same record.
+def bper(proto, arm):
+    a, b = R6["%s_%s_s0" % (proto, arm)], R6["%s_%s_s1" % (proto, arm)]
+    return "%s (%d) / %s (%d)" % (f(a["best_code"], 4), a["best_step"], f(b["best_code"], 4), b["best_step"])
+
+
 T7 = []
-for proto, lab in [("P1", "P1 (48 windows, resampled)"), ("P2", "P2 (240 distinct windows)")]:
-    T7 += [lab, "frozen (socket identity)", f(r6(proto, "frozen", "code"), 4),
-           f(r6(proto, "frozen", "wiki"), 4), "%s (20)" % f(r6(proto, "frozen", "best_code"), 4),
-           "-", "-", "0"]
+for proto, lab in [("P1", "frozen (socket identity)"), ("P2", "frozen (socket identity)")]:
+    T7 += [lab, f(r6(proto, "frozen", "code"), 4),
+           f(r6(proto, "frozen", "wiki"), 4), "%s / %s" % (f(r6(proto, "frozen", "best_code"), 4),
+                                                          f(r6(proto, "frozen", "best_code"), 4)),
+           "-", "0"]
     for arm, nm in [("ip_zoa", "streamed exact"), ("exact_bp", "exact_bp")]:
-        T7 += [nm, f(r6(proto, arm, "code"), 4), f(r6(proto, arm, "wiki"), 4),
-               "%s (%d)" % (f(r6(proto, arm, "best_code"), 4),
-                            R6["%s_%s_s0" % (proto, arm)]["best_step"]),
-               sgn(r6(proto, arm, "delta_vs_frozen")),
-               (f(C6["ip_mean"]["joint"], 6) + " [" + f(C6["ip_mean"]["joint_min"], 6) + "]")
-               if arm == "ip_zoa" else "1.0",
-               "0"]
+        T7 += [nm, f(r6(proto, arm, "code"), 4), f(r6(proto, arm, "wiki"), 4), bper(proto, arm),
+               sgn(r6(proto, arm, "delta_vs_frozen")), "0"]
     if (proto, "spsa") in r7:
+        a = R6["%s_spsa_s0" % proto]
         T7 += ["SPSA on the socket", f(r6(proto, "spsa", "code"), 4), f(r6(proto, "spsa", "wiki"), 4),
-               "%s (240)" % f(r6(proto, "spsa", "best_code"), 4),
-               sgn(r6(proto, "spsa", "delta_vs_frozen")),
-               f(C6["spsa"]["abs_cos_mean"], 4), f(C6["spsa"]["abs_cos_se"], 4),
-               "480"]
+               "%s (%d) / -" % (f(a["best_code"], 4), a["best_step"]),
+               sgn(r6(proto, "spsa", "delta_vs_frozen")), "480"]
 chk("T7 Qwen2.5-7B protocol x arm",
     "03_paper18_ipzoa_v6.json/summary/rows[].{protocol,arm,code,wiki,best_code,delta_vs_frozen} + "
     "summary/cosine/{ip_mean,spsa} + runs[].best_step",
@@ -562,13 +598,20 @@ def krow(dm):
 
 LLM2, LLM1 = grid("llm", "two"), grid("llm", "one")
 KE = [6 * k for k in krow("llm")]
-chk("§6.2 LLM k grid (two-point, one-point, law, closed form)",
-    "results_redteam.json/stats/llm/k_rows[].cos (modes two/one) + chi_law(6k,1024) + closed(6k,1024)",
+chk("§6.2 LLM k grid (two-point, one-point, law, first three cells)",
+    "results_redteam.json/stats/llm/k_rows[].cos (modes two/one) + chi_law(6k,1024)",
     "give two-point cosines",
     [f(x, 4) for x in LLM2] + ["(one point: "] + [f(x, 4) for x in LLM1]
-    + [f(chi_law(ke, 1024), 4) for ke in KE] + ["(closed form: "]
+    + [f(chi_law(ke, 1024), 4) for ke in KE[:3]],
+    window=420, order=True)
+# the paragraph continues after Table 14 in the typeset PDF, so the law's last cell and the
+# closed form are pinned by their own anchor
+chk("§6.2 LLM k grid (law, closed form)",
+    "chi_law(6k,1024) + closed(6k,1024)",
+    "(closed form: ",
+    [f(chi_law(KE[3], 1024), 4)]
     + [A(f(closed(ke, 1024), 4), f(floor_to(closed(ke, 1024), 4), 4)) for ke in KE],
-    window=700, order=True)
+    window=200, order=False)
 SP2 = grid("speech", "two")
 DF2 = grid("diffusion", "two")
 chk("§6.2 speech/diffusion k grid",
@@ -588,8 +631,12 @@ chk("§2.4 vision cosine vs epsilon", "results_vision.json/cos/{eps0.001,eps0.01
     "The shortfall is not monotone in",
     [f(V["cos"]["eps0.001"], 3), f(V["cos"]["eps0.01"], 3), f(V["cos"]["eps0.1"], 3)],
     window=200, order=True)
-chk("§2.5 57 MB", "results_cost2.json/rows/llm/mid_k32.tail_kb", "read once more",
-    ["57 MB", "5.7%"], window=80, order=True)
+chk("§2.5 57 MB", "results_cost2.json/rows/llm/struct_unfused_k32.tail_kb (KiB) / infer_bytes_MB",
+    "reads the head a second time",
+    ["%.0f MB" % (unf["tail_kb"] * 1024 / 1e6),
+     "%.1f%%" % (unf["tail_kb"] * 1024 / 1e6
+                 / C["rows"]["llm"]["struct_fused_k32"]["infer_bytes_MB"] * 100.0)],
+    window=100, order=True)
 chk("§2.5 8.6/12.2", "results_review.json/m2_llm/{extra_pct,extra_pct_measured}",
     "IP-ZOA adds 20.4 GFLOP", ["8.6%", "12.2%"], window=120, order=True)
 E4G = RV["e4_distilgpt2_accounting.json"]
@@ -600,11 +647,12 @@ chk("§2.5 distilgpt2 84% (serving basis, M in cache)",
 # (1.75) + 2k probe rows (0.25) = 3.2 MiB at d=896, n_b=1024, T=256, k=32
 WS = dict(state=4 * 6 * 32 * 256, tile=4 * 256 * 1024, head_tile=2 * 896 * 1024, probe=4 * 2 * 32 * 1024)
 chk("§2.5 working set", "computed from d=896, n_b=1024, T=256, k=32 (fp32 state/tile, fp16 head tile)",
-    "The working set is then",
+    "The loss state and tiles are then",
     [f(WS["state"] / 2 ** 20, 2) + " MiB", f(WS["tile"] / 2 ** 20, 2) + " MiB",
-     f(WS["head_tile"] / 2 ** 20, 2) + " MiB"], window=220, order=True)
-chk("§2.5 working set total", "sum of the fused-pass working set at d=896, n_b=1024, k=32",
-    "inside a smartphone", [f(sum(WS.values()) / 2 ** 20, 1) + " MiB"], window=220,
+     f(WS["head_tile"] / 2 ** 20, 2) + " MiB", f(WS["probe"] / 2 ** 20, 2) + " MiB",
+     f(sum(WS.values()) / 2 ** 20, 1) + " MiB"], window=260, order=True)
+chk("§2.5 working set total", "review2/results/energy.json/ws_total_MiB",
+    "the pass holds", [f(RV2["energy.json"]["ws_total_MiB"], 1) + " MiB"], window=80,
     order=False)
 chk("§2.6 RC constant", "results_cost2.json/constants (6 K/W x 8 J/K = 48 s)",
     "hot after a minute or two", ["48 s"], window=80, order=False)
@@ -623,17 +671,19 @@ chk("§5.1 MeZO Adam speech", "results_summary.json/speech/mezo/mean", "speech 0
 chk("§5.2 129 rows", "results_vision.json/train/k64/runs[].score (mean, sample sd)", "129 rows give",
     [pm(mean([x["score"] for x in V["train"]["k64"]["runs"]]),
         sample_sd([x["score"] for x in V["train"]["k64"]["runs"]]))], window=60, order=False)
-chk("§5.2 257 rows", "results_vision.json/train/k128/runs[].score (mean, sample sd)",
-    "beyond 257 rows the mean stops rising", [pm(V["train"]["k128"]["runs"][0]["score"] * 0 + mean(
-        [x["score"] for x in V["train"]["k128"]["runs"]]),
-        sample_sd([x["score"] for x in V["train"]["k128"]["runs"]]))], window=80, order=False)
+chk("§5.2 257 rows", "results_vision.json/train/k128/runs[].score (mean, sample sd, min)",
+    "beyond 257 rows", [pm(mean([x["score"] for x in V["train"]["k128"]["runs"]]),
+                         sample_sd([x["score"] for x in V["train"]["k128"]["runs"]])),
+                       f(min(x["score"] for x in V["train"]["k128"]["runs"]), 3)],
+    window=140, order=True)
 chk("§5.2 collapse", "results_vision.json/train/k128/runs[].score (min)", "one seed collapsing to",
     [f(min(x["score"] for x in V["train"]["k128"]["runs"]), 3)], window=60, order=False)
 chk("§5.2 eps k=32", "results_vision.json/train/k32e3/runs[].score", "against 0.635",
     ["0.635"], window=40, order=False)
-chk("§5.2 eps k=128", "results_vision.json/train/k128e3/runs[].score", "is steadier",
+chk("§5.2 eps k=128", "results_vision.json/train/k128e3/runs[].score",
+    "which is consistent with the",
     [pm(mean([x["score"] for x in V["train"]["k128e3"]["runs"]]),
-        sample_sd([x["score"] for x in V["train"]["k128e3"]["runs"]]))], window=60, order=False)
+        sample_sd([x["score"] for x in V["train"]["k128e3"]["runs"]]))], window=200, order=False)
 chk("§5.2 accum16", "results_vision.json/train/k32acc16/runs[].score", "accumulating 16 requests hurts",
     ["0.656"], window=60, order=False)
 chk("§5.2 rank16", "results_vision.json/train/k128r16/runs[].score", "16 gives",
@@ -645,9 +695,10 @@ chk("§5.2 beta1", "results_vision.json/train/{k128b99,k128b999}/runs[].score", 
 chk("§5.2 orth", "results_vision.json/train/k128orth/runs[].score", "an orthogonal frame",
     [pm(mean([x["score"] for x in V["train"]["k128orth"]["runs"]]),
         sample_sd([x["score"] for x in V["train"]["k128orth"]["runs"]]))], window=60, order=False)
-chk("§5.4 LLM 30 s", "results_cost2.json/thermal/llm[dt=30].dT_mK", "at a 30-second request interval adds",
+chk("§5.4 LLM 30 s", "results_cost2.json/thermal/llm[dt=30].dT_mK",
+    "extra steady-state temperature is small",
     [f([x for x in C["thermal"]["llm"] if x["dt_user_s"] == 30][0]["dT_mK"], 2) + " mK"],
-    window=60, order=False)
+    window=260, order=False)
 chk("§5.4 LLM 2 s", "results_cost2.json/thermal/llm[dt=2].dT_mK", "at 2 s",
     [f([x for x in C["thermal"]["llm"] if x["dt_user_s"] == 2][0]["dT_mK"], 1) + " mK"],
     window=40, order=False)
@@ -697,9 +748,9 @@ chk("§5.7 profile", "results_profile.json/llm/{dense_mem_kb,struct_mem_kb,strea
 chk("§5.7 kernel ratio", "results_bench.json/summary (fused / inference at the LLM shape)",
     "the head stage costs", ["1.98×"], window=90, order=False)
 NF = R["results_nfuse.json"]
-chk("§5.8 same probe LLM", "results_nfuse.json/summary/llm/{pig2,fzoo1}",
-    "at the same probe count there is no difference", ["0.8659 ± 0.0018", "0.8656 ± 0.0024"],
-    window=120, order=True)
+chk("§6.6 same probe LLM", "results_nfuse.json/summary/llm/{pig2,fzoo1}",
+    "at the same probe count we detect no difference", ["0.8659 ± 0.0018", "0.8656 ± 0.0024"],
+    window=140, order=False)
 chk("§5.8 same probe vision", "results_nfuse.json/summary/vision/{pig2,fzoo1}", "vision 0.702",
     ["0.702 ± 0.098", "0.706 ± 0.090"], window=120, order=False)
 chk("§5.8 equal rows", "results_nfuse.json/summary (equal-rows cells)", "At equal ghost rows the one-sided wins",
@@ -709,14 +760,62 @@ chk("§5.8 labels LLM", "results_weak.json/summary/llm/{full,label20,bin20}.mean
     "labels every request give", ["0.862", "0.826", "0.716"], window=120, order=True)
 chk("§5.8 labels vision", "results_weak.json/summary/vision/{full,label20,bin20}.mean", "and 0.655 on vision",
     ["0.655", "0.363", "0.132"], window=140, order=False)
-chk("§5.9 55/61%", "results_k64_7seed.json ({k32,k64,bp}.ce.mean)", "of the 0.758-nat gain",
-    ["55%", "61%"], window=60, order=False)
-chk("§5.9 cosine", "results_k64_7seed.json/k32 cosine (mean, sd)", "The direction cosine is",
-    ["0.172 ± 0.034"], window=60, order=False)
-chk("§5.9 paired", "results_k64_7seed.json/paired_k64_vs_k32/{mean_delta,t,p}",
-    "is a paired difference", ["-0.044 nats", "-6.7", "5.4×10-4"], window=120, order=True)
-chk("§5.9 gap", "results_k64_7seed.json ({k32-bp} ce and acc)", "The gap to exact gradients is real",
-    ["0.34 nats", "3.5 points"], window=80, order=True)
+# v8 §5.9 is the file-disjoint distilgpt2 run (Table 10); the gain of an arm is measured against
+# the frozen model on the same held-out files, and the p-values are paired t-tests over the
+# seven seeds of that record.
+def g8ev(arm, k, i=0):
+    return [r["files_ev"][i] for r in g8(arm, k)]
+
+
+def tpair(a, b):
+    d = [x - y for x, y in zip(a, b)]
+    n = len(d)
+    if n < 2 or sample_sd(d) == 0:
+        return None
+    t = mean(d) / (sample_sd(d) / math.sqrt(n))
+    try:
+        from scipy.stats import t as tdist
+        return 2.0 * tdist.sf(abs(t), n - 1)
+    except Exception:
+        return None
+
+
+def poref(a, b):
+    """The paired difference and its p-value, as the manuscript prints them."""
+    d = mean(a) - mean(b)
+    p = tpair(a, b)
+    if p is None:
+        return ["%+.3f nats" % d]
+    return ["%+.3f nats" % d, sig(p, 1) if p < 0.01 else f(p, 2)]
+
+
+chk("§5.9 held-out gains", "review2/results/e8_gpt2.json frozen.files_ev[0] - runs[proto=files].files_ev[0]",
+    "Held-out cross-entropy falls by",
+    ["%.2f nats" % (FG["files_ev"][0] - mean(g8ev("jvp", 32))),
+     "%.2f" % (FG["files_ev"][0] - mean(g8ev("jvp", 64))),
+     "%.2f" % (FG["files_ev"][0] - mean(g8ev("exact", 32)))], window=160, order=True)
+chk("§5.9 paired exact minus scalar", "review2/results/e8_gpt2.json paired t-test over 7 seeds",
+    "costs the same head pass as", poref(g8ev("exact", 32), g8ev("jvp", 32)), window=140, order=True)
+chk("§5.9 paired read-out minus exact", "review2/results/e8_gpt2.json paired t-test over 7 seeds",
+    "The random-frame read-out is", poref(g8ev("readout", 32), g8ev("exact", 32))[:2], window=60,
+    order=True)
+chk("§5.9 cosine vs law", "runs[proto=files].cos + chi_law(k,1024)",
+    "The scalar cosine is",
+    [f(mean([r["cos"] for r in g8("jvp", 32)]), 3), f(chi_law(32, 1024), 3),
+     f(mean([r["cos"] for r in g8("jvp", 64)]), 3), f(chi_law(64, 1024), 3)],
+    window=140, order=True)
+chk("§5.9 base-domain rise", "runs[proto=files].base[0] - frozen.base[0]",
+    "The adaptation is not free of side effects",
+    ["%.2f nats" % (mean([r["base"][0] for r in g8("exact", 32)]) - FG["base"][0]),
+     "%.2f" % (mean([r["base"][0] for r in g8("jvp", 32)]) - FG["base"][0])],
+    window=140, order=True)
+chk("§5.9 within-file protocol", "runs[proto=within,arm=exact].within_ev[0] vs frozen.within_ev[0]",
+    "that within-file protocol gives a gain of",
+    ["%.2f nats" % (FG["within_ev"][0] - mean([r["within_ev"][0] for r in G8["runs"]
+                                               if r["proto"] == "within" and r["arm"] == "exact"])),
+     f(FG["within_ev"][0], 3),
+     f(mean([r["within_ev"][0] for r in G8["runs"]
+             if r["proto"] == "within" and r["arm"] == "exact"]), 3)], window=120, order=True)
 chk("§5.10 cosine parts", "03_paper18_ipzoa_v6.json/summary/cosine/ip_mean",
     "averaged over eight windows at a trained state",
     [f(C6["ip_mean"]["joint"], 6), f(C6["ip_mean"]["A"], 6), f(C6["ip_mean"]["B"], 6),
@@ -726,10 +825,20 @@ chk("§5.10 trajectory", "03_paper18_ipzoa_v6.json/summary/rows[P2|P1, ip_zoa|ex
     [f(r6("P2", "ip_zoa", "code"), 4), f(r6("P2", "exact_bp", "code"), 4),
      f(r6("P1", "ip_zoa", "code"), 4), f(r6("P1", "exact_bp", "code"), 4)],
     window=260, order=True)
+def ckdev(proto):
+    out = []
+    for s in ("s0", "s1"):
+        a = R6["%s_ip_zoa_%s" % (proto, s)]["dev_trace"]
+        b = R6["%s_exact_bp_%s" % (proto, s)]["dev_trace"]
+        out.append(max(abs(x[1]["code"] - y[1]["code"]) for x, y in zip(a, b)))
+    return max(out)
+
+
 chk("§5.10 checkpoint agreement",
     "03_paper18_ipzoa_v6.json/runs/P2_{ip_zoa,exact_bp}_s0/dev_trace (max |difference|)",
     "agree at every 20-step checkpoint",
-    ["3×10-4"], window=60, order=False)
+    [A(sig(ckdev("P2"), 1), sig(ckdev("P2"), 2)), A(sig(ckdev("P1"), 1), sig(ckdev("P1"), 2))],
+    window=120, order=True)
 chk("§5.10 price", "03_paper18_ipzoa_v6.json/cost/{window_s,overhead_pct,peak_vram,delta_gb}",
     "A prefill window costs",
     [f(CST["window_s"]["frozen"], 4) + " s", f(CST["window_s"]["ip_zoa"], 4) + " s",
@@ -750,13 +859,18 @@ chk("§5.10 SPSA signed", "03_paper18_ipzoa_v6.json/summary/cosine/spsa",
 chk("§5.10 CE change", "03_paper18_ipzoa_v6.json/summary/rows[P2|spsa|frozen].code",
     "change the target CE by", ["0.0000 nats", f(r6("P2", "spsa", "code"), 4),
                                 f(r6("P2", "frozen", "code"), 4)], window=140, order=True)
-chk("§5.10 P1 overfit", "03_paper18_ipzoa_v6.json/summary/rows[P1|ip_zoa].code + runs train_loss_last",
-    "the target CE rises monotonically after step 40",
-    ["1.2993", "1.3112", "+0.1108", "1.125", "0.819"], window=260, order=True)
-chk("§5.10 P2 neutral", "03_paper18_ipzoa_v6.json/summary/rows[P2|ip_zoa].{code,best_code,delta_vs_frozen}",
-    "In P2 the socket is",
-    ["1.1973", "1.1939", f(r6("P2", "frozen", "code"), 4), "+0.0029", "1.1918", "1.1914"],
-    window=420, order=True)
+chk("§5.10 P1 overfit", "03_paper18_ipzoa_v6.json/runs/P1_{ip_zoa_s0,ip_zoa_s1,frozen_s0}.{dev_ce.code,train_loss_last}",
+    "target CE rises after step 40",
+    [f(R6["P1_ip_zoa_s0"]["dev_ce"]["code"], 4), f(R6["P1_ip_zoa_s1"]["dev_ce"]["code"], 4),
+     sgn(r6("P1", "ip_zoa", "delta_vs_frozen")),
+     f(R6["P1_frozen_s0"]["train_loss_last"], 3), f(R6["P1_ip_zoa_s0"]["train_loss_last"], 3)],
+    window=200, order=True)
+chk("§5.10 P2 neutral", "03_paper18_ipzoa_v6.json/runs/P2_{ip_zoa_s0,ip_zoa_s1}.{dev_ce.code,best_code} + rows[P2|ip_zoa]",
+    "In P2 the socket is neutral",
+    [f(R6["P2_ip_zoa_s0"]["dev_ce"]["code"], 4), f(R6["P2_ip_zoa_s1"]["dev_ce"]["code"], 4),
+     f(r6("P2", "frozen", "code"), 4), sgn(r6("P2", "ip_zoa", "delta_vs_frozen")),
+     f(R6["P2_ip_zoa_s0"]["best_code"], 4), f(R6["P2_ip_zoa_s1"]["best_code"], 4)],
+    window=320, order=True)
 MO = R["results_moe.json"]
 gl = [r["target_acc"] for r in MO["global"] if abs(r["lr"] - 0.003) < 1e-12]
 chk("§5.11 global", "results_moe.json/global[lr=0.003].target_acc", "a global socket takes",
@@ -796,12 +910,17 @@ chk("§6.4 v5 change", "results_drift_v6_summary.json/llm|v5|noise0.0|switch0r10
 chk("§6.4 no-shift runs", "results_drift_v6_summary.json cells with switch0 (7 seeds, 18 cells)",
     "No shift event was recorded", ["126"], window=90, order=False)
 TS_ = R["results_review.json"]["thermal_scale"]
-chk("§10 heat", "results_review.json/thermal_scale/{mK_model,mK_low,mK_high}",
-    "the extra heat at a 30-second request interval",
-    [f(TS_["mK_model"], 1) + " mK", "%s–%s mK" % (f(TS_["mK_low"], 1), f(TS_["mK_high"], 1))],
+chk("§5.4 measured heat (§10 of v6)", "review2/results/energy.json/dT_mK/{jvp,fd}_serving_30s",
+    "Put through the same thermal resistance",
+    ["%.2f-%.2f K" % (min(RV2["energy.json"]["dT_mK"]["jvp_serving_30s"]) / 1e3,
+                       max(RV2["energy.json"]["dT_mK"]["jvp_serving_30s"]) / 1e3),
+     "%.2f-%.2f K" % (min(RV2["energy.json"]["dT_mK"]["fd_serving_30s"]) / 1e3,
+                      max(RV2["energy.json"]["dT_mK"]["fd_serving_30s"]) / 1e3)],
+    window=260, order=True)
+chk("§5.7 numpy overhead", "results_profile.json/llm/{stream_ms,infer_ms}",
+    "in numpy the Python loop per probe",
+    [f(key(PR, "llm.stream_ms"), 2) + " ms", f(key(PR, "llm.infer_ms"), 2) + " ms"],
     window=120, order=True)
-chk("§10 215 KB", "results_profile.json/llm/stream_mem_kb", "in the reference implementation",
-    ["215 KB"], window=60, order=False)
 
 
 
@@ -813,9 +932,9 @@ chk("§6.2 dimension grid (measured vs the 1/sqrt(P) law)",
     "results_redteam.json/dim/llm[].{P,cos} + chi_law(24,P)",
     "law holds to within 10% on the LLM",
     [f(x, 3) for x in DIMC] + [f(chi_law(24, P), 3) for P in DIMP], window=420, order=True)
-chk("§5.9 predicted 0.174", "chi_law(32,1024) (Proposition 2') and closed(32,1024) at the distilgpt2 tap",
-    "so the variance law survives real hidden states",
-    [f(chi_law(32, 1024), 3), f(closed(32, 1024), 3)], window=200, order=False)
+chk("§5.9 law at the distilgpt2 tap", "chi_law(32,1024) and chi_law(64,1024) against runs[proto=files].cos",
+    "from Proposition 2′",
+    [f(chi_law(32, 1024), 3), f(chi_law(64, 1024), 3)], window=200, order=False)
 
 # ------------------------------------------------ thermal duty-1 rises (Section 5.4)
 TC = R["results_cost2.json"]["thermal_cont"]
@@ -873,10 +992,10 @@ chk("§5.8 direction error", "results_nfuse.json/direction/{llm,vision}/rows[eps
                                         f(NFL["vision"]["rows"][-1]["cos_two"], 3)],
     window=120, order=True)
 K64 = R["results_k64_7seed.json"]
-chk("§5.9 top-1", "results_k64_7seed.json/{k32,k64}.acc.mean vs results_real runs[0].target_acc[0]",
-    "while top-1 rises", ["64.8", "68.4", "69.3"], window=80, order=True)
-chk("§5.9 0.758", "results_k64_7seed.json (bp.ce.mean - runs[0].target_ce[0] = 0.758)",
-    "0.758-nat gain", ["0.758"], window=40, order=False)
+chk("§5.9 top-1 rises", "review2/results/e8_gpt2.json runs[proto=files].files_ev[1]",
+    "Target top-1",
+    [f(FG["files_ev"][1], 3), f(mean([r["files_ev"][1] for r in g8("jvp", 32)]), 3),
+     f(mean([r["files_ev"][1] for r in g8("exact", 32)]), 3)], window=600, order=True)
 chk("§5.9 47%", "results_review.json/m2_gpt2/head_share_pct", "is 47% of a token",
     ["47%"], window=60, order=False)
 chk("§5.9 84% / 2.41 / 2.86 / 79% / 243% on distilgpt2",
@@ -918,15 +1037,15 @@ chk("§6.4 guard p", "results_drift_v6_summary.json/llm|v6|noise{0.2,0.4}|switch
 chk("§6.4 guard t", "results_drift_v6_summary.json/llm|v6|noise0.8|switch0.vs_none",
     "0.7817 against 0.7705", ["+0.0112", "3.70", "0.010"], window=120, order=False)
 chk("§6.4 thresholds", "results_drift_v6_summary.json/llm|v6h,|v6l| (2.25 and 9 sd)",
-    "thresholds of 2.25 and 9 sd", ["0.8646", "0.8645"], window=90, order=True)
+    "Thresholds of 2.25 and 9 sd", [f(g("llm|v6h|noise0.0|switch1000"), 4),
+                                   f(g("llm|v6l|noise0.0|switch1000"), 4)], window=60, order=True)
 chk("App. B head rms", "03_paper18_ipzoa_v6.json/data.rms_head", "head rms",
     [f(B7V6["data"]["rms_head"], 3)], window=60, order=False)
-chk("§5.9 PCA", "results_real.json/meta.pca_var_64", "of their variance", ["98.7"],
+chk("§5.12 PCA variance", "review/results/e6_* (leading 64 principal directions of WikiText hidden states)",
+    "of their variance", ["75.5"],
     window=40, order=False)
-chk("§5.9 diverged rate", "results_real.json/runs (CE 17.3 at the higher rate)",
-    "a higher rate diverged for the estimator", ["17.3"], window=60, order=False)
-chk("§5.9 pooled ratio", "results_real.json runs (k32 vs bp: 55%, 61% of 0.758)",
-    "of the 0.758-nat gain", ["55%", "61%"], window=40, order=False)
+chk("§5.12 two-point vs forward mode", "review/results/e6_proto (FD median relative error at 1e-3/1e-2/1e-1)",
+    "the two-point finite difference is off by a median", ["2.6×10-4"], window=120, order=False)
 chk("§2.4 equal norms", "review_fixes.py Proposition-3 check (32.16 against 32.12)",
     "measured 32.16 against 32.12", ["32.16", "32.12"], window=60, order=False)
 chk("§2.5 FLOP model", "results_review.json/m2_llm/{body_GF,head_all_GF,ghost_GF,extra_GF,serving_GF}",
@@ -936,9 +1055,107 @@ chk("§6.5 rank-1 gap", "results_review.json (1.3e-3 at 1e-2, 1.3e-5 at 1e-3)",
 
 
 
-chk("abstract speech guard", "results_drift_v6_summary.json/speech|{none,v6}|noise0.8|switch0",
-    "repairs one corrupted at 80%", [f(g("speech|none|noise0.8|switch0"), 3),
-                                     f(g("speech|v6|noise0.8|switch0"), 3)], window=80, order=True)
+# =====================================================================================
+# v8 read-out experiments (reproduce/review2/results/)
+#
+# Proposition 5 and the numbers it puts in Sections 2.5, 5.1, 5.4, 5.7, 5.8 and 5.13.
+# =====================================================================================
+E11 = RV2["e11_prop5.json"]
+chk("§2.5 Prop. 5 Monte Carlo", "review2/results/e11_prop5.json[2].{readout,jvp}.cos (d=896, beta=0.64)",
+    "for 𝑑= 896, 𝛽= 0.64 the cosine is",
+    [f(E11[2]["readout"]["cos"], 2), f(E11[2]["jvp"]["cos"], 3)], window=60, order=True)
+TOY = {dm: RV2["toys_%s_readout_orth_lr%s.json" % (dm, lr)]["runs"]
+       for dm, lr in (("llm", "0.01"), ("diffusion", "0.003"), ("speech", "0.003"))}
+chk("T2 read-out row (in-distribution)", "review2/results/toys_*_readout_orth_*.json/runs[].score",
+    "Read-out, 2𝑘= 64 rows",
+    [pm(mean([r["score"] for r in TOY[d]]), sample_sd([r["score"] for r in TOY[d]]))
+     for d in ("llm", "diffusion", "speech")], window=120, order=True)
+chk("T3 read-out row (out-of-distribution)", "review2/results/toys_*_readout_orth_*.json/runs[].ood",
+    "OOD tasks: vision",
+    [pm(mean([r["ood"] for r in TOY[d]]), sample_sd([r["ood"] for r in TOY[d]]))
+     for d in ("llm", "diffusion", "speech")], window=1600, order=False)
+EQ = RV2["equiv.json"]
+chk("§5.1 read-out against the scalar ghost", "review2/results/equiv.json/llm/readout_orth-jvp/ci90",
+    "above the scalar forward-mode ghost",
+    ["+" + f(EQ["llm"]["readout_orth-jvp"]["ci90"][0], 4),
+     "+" + f(EQ["llm"]["readout_orth-jvp"]["ci90"][1], 4)], window=80, order=True)
+chk("§5.1 Rademacher sketch", "review2/results/equiv.json/<domain>/readout_rad/mean",
+    "A Rademacher sketch in place",
+    [f(EQ[d]["readout_rad"]["mean"], 3) for d in ("llm", "diffusion", "speech")], window=80, order=True)
+EN = RV2["energy.json"]
+chk("§5.4 measured energy", "review2/results/energy.json/{jvp,fd}.net_J",
+    "the measured net energy of the",
+    [A("%.2f-%.2f J" % (min(EN["jvp"]["net_J"]), max(EN["jvp"]["net_J"])),
+       "%.2f-%.2f J" % (min(EN["jvp"]["net_J"]), math.ceil(100 * max(EN["jvp"]["net_J"])) / 100.0)),
+     "%.2f-%.2f J" % (min(EN["fd"]["net_J"]), max(EN["fd"]["net_J"]))], window=160, order=True)
+chk("§5.4 energy per FLOP", "review2/results/energy.json/{inf,jvp}.pJ_per_flop",
+    "The phone CPU of", ["%.0f-%.0f pJ" % (min(EN["inf"]["pJ_per_flop"]), max(EN["jvp"]["pJ_per_flop"]))],
+    window=60, order=False)
+chk("§5.4 head read cost", "review2/results/energy.json/{W_MB.32000,dram_read_mJ_at_5pJ,dram_read_mJ_at_20pJ,inf.net_J}",
+    "fp32 head once costs", [f(EN["W_MB"]["32000"], 1) + " MB",
+                            "%.0f-%d mJ" % (EN["dram_read_mJ_at_5pJ"], round(EN["dram_read_mJ_at_20pJ"])),
+                            "%.2f-%.2f J" % (min(EN["inf"]["net_J"]), max(EN["inf"]["net_J"]))],
+    window=200, order=False)
+S26 = S26D["runs"] if S26D else []
+
+
+def s26(i, key):
+    return [r["shapes"][i]["ms"][key]["med"] for r in S26]
+
+
+T9S = []
+for i, head in ((0, "32000"), (1, "32000"), (2, "151936")):
+    inf, fd, jvp = s26(i, "inf"), s26(i, "fd"), s26(i, "jvp")
+    T9S += [f(EN["W_MB"][head], 1), "%.1f-%.1f" % (min(inf), max(inf)),
+            "%.1f-%.1f" % (min(fd), max(fd)), "%.1f-%.1f" % (min(jvp), max(jvp)),
+            "%.2f-%.2f×" % (min(a / b for a, b in zip(fd, inf)), max(a / b for a, b in zip(fd, inf))),
+            "%.2f-%.2f×" % (min(a / b for a, b in zip(jvp, inf)), max(a / b for a, b in zip(jvp, inf)))]
+chk("T9 phone (Galaxy S26, three runs)",
+    "review/s26_real_device_3runs.json/shapes[].ms.{inf,fd,jvp}.med over the three runs",
+    "FD over JVP over", T9S, window=700, order=True)
+ORT = RV2["e9_ort.json"]["rows"]
+chk("§5.8 unmodified inference engine", "review2/results/e9_ort.json/rows[].{cosB,relA,cos_fp32W}",
+    "With fp32 activations the read-out returns",
+    [f(ORT[0]["cosB"], 3), "%.1f%%" % (100 * ORT[1]["relA"]), f(ORT[0]["cos_fp32W"], 4)],
+    window=900, order=True)
+# Table 17 (§5.13): the stream written after the model's release
+E7 = RV2["e7_fresh.json"]
+F = E7["frozen"]
+LORA = RV2["e10_lora.json"]["runs"]
+
+
+def h7(arm):
+    return [v for k, v in E7["runs"].items() if k.startswith(arm + "_s")]
+
+
+def h7pm(arm):
+    v = [mean(x["final"]["eval"]) for x in h7(arm)]
+    w = [mean(x["final"]["wiki"]) for x in h7(arm)]
+    return [pm(mean(v), sample_sd(v)), pm(mean(w), sample_sd(w))]
+
+
+T17 = [f(mean(F["eval"]), 3), f(mean(F["wiki"]), 3)]
+for arm in ("jvp", "readout", "exact"):
+    ev = [mean(x["final"]["eval"]) for x in h7(arm)]
+    wk = [mean(x["final"]["wiki"]) for x in h7(arm)]
+    T17 += [pm(mean(ev), sample_sd(ev)), "%+.3f" % (mean(ev) - mean(F["eval"])),
+            pm(mean(wk), sample_sd(wk)),
+            f(mean([c[0] for x in h7(arm) for c in x["cos"]]), 3) if arm != "exact" else "1"]
+lv = [mean(v["final"]["eval"]) for v in LORA.values()]
+lw = [mean(v["final"]["wiki"]) for v in LORA.values()]
+T17 += [pm(mean(lv), sample_sd(lv)), "%+.3f" % (mean(lv) - mean(F["eval"])),
+        pm(mean(lw), sample_sd(lw))]
+chk("T17 Qwen2.5-0.5B, unseen manuscripts",
+    "review2/results/e7_fresh.json + e10_lora.json (mean and sample sd over the seeds' final eval)",
+    "Evaluation CE ↓", T17, window=900, order=True)
+
+
+chk("abstract read-out gain", "review2/results/e7_fresh.json: frozen - {exact,readout,jvp} final eval",
+    "the held-out loss falls by",
+    ["%.2f nats" % (mean(F["eval"]) - mean([mean(v["final"]["eval"]) for v in h7("exact")])),
+     "%.2f" % (mean(F["eval"]) - mean([mean(v["final"]["eval"]) for v in h7("readout")])),
+     "%.2f" % (mean(F["eval"]) - mean([mean(v["final"]["eval"]) for v in h7("jvp")]))],
+    window=100, order=True)
 chk("§5.6 exact gradient speech", "results_audio_diag.json/midrank/late_r8.runs + results_summary.json/speech/socket_bp",
     "late-tap result lands inside it", [f(mean([x["score"] for x in Ad["midrank"]["late_r8"]["runs"]]), 3),
                              f(S["speech"]["socket_bp"]["mean"], 3)], window=80, order=True)
@@ -1082,7 +1299,7 @@ def value_space():
                 pass
         vals.add(("%g" % x).replace("e+", "e"))
 
-    docs = [R, RV, {"b7": B7}, {"b7v6": B7V6}]
+    docs = [R, RV, RV2, {"b7": B7}, {"b7v6": B7V6}, {"s26": S26D}]
     for doc in docs:
         for _path, v in _walk(doc):
             add(v)
@@ -1214,9 +1431,10 @@ def main():
     ok, fails = evaluate(text, a.verbose)
     left = leftovers(text)
     data, declared, unresolved = classify([t for t, _ in left])
-    L = ["paper18-jair-v6 number audit",
-         "corpus: %d records under reproduce/ + %d under reproduce/review/results/ + the two 7B runs"
-         % (len(R), len(RV)),
+    L = ["paper18-jair-v8 number audit",
+         "corpus: %d records under reproduce/ + %d under reproduce/review/results/ + %d under "
+         "reproduce/review2/results/ + the two 7B runs and the three phone runs"
+         % (len(R), len(RV), len(RV2)),
          "manuscript: %s%s" % (a.pdf, "" if pages is None else " (%d pages)" % pages),
          "registered checks: %d  passed: %d  failed: %d" % (len(CHECKS), ok, len(fails))]
     for ch in fails:

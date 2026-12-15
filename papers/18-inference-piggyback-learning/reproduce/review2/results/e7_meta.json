@@ -1,0 +1,48 @@
+{
+ "files": {
+  "train": [
+   "00-homeostasis-without-backprop/paper/paper.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/00-abstract.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/01-introduction.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/02-setting.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/03-proved.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/04-calibrated.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/05-rules.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/06-experiments.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/07-related.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/08-limitations.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/09-conclusion.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/10-broader.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/100-appL-llm.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/90-appA-repro.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/91-appB-proofs.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/92-appC-negative.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/93-appD-kernel.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/94-appE-floor.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/95-appF-escape.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/96-appG-clamp.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/97-appH-tables.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/98-appI-transformer.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/99-appJ-independent.tex",
+   "17-precision-budgeted-polynomial-iterations/paper/sections/99b-appK-gpu.tex",
+   "20-kv-budget-dual-diagnosis/paper.tex"
+  ],
+  "dev": [
+   "18-inference-piggyback-learning/paper.md"
+  ],
+  "eval": [
+   "19-halo-softmax-gradient/paper.tex"
+  ]
+ },
+ "T": 128,
+ "n": [
+  240,
+  24,
+  48,
+  24
+ ],
+ "V": 151936,
+ "d": 896,
+ "model": "Qwen/Qwen2.5-0.5B",
+ "torch": "2.15.0+cpu"
+}

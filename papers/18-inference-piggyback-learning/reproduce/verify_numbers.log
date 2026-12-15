@@ -1,0 +1,8 @@
+paper18-jair-v8 number audit
+corpus: 32 records under reproduce/ + 29 under reproduce/review/results/ + 18 under reproduce/review2/results/ + the two 7B runs and the three phone runs
+manuscript: /workspace/work/papers-repo/papers/18-inference-piggyback-learning/jair/paper18-jair-v8.pdf (40 pages)
+registered checks: 147  passed: 147  failed: 0
+numeric tokens outside a registered check: 856
+  reproduced from the records (value space of every JSON): 853
+  declared non-measurement constants / references: 3
+  UNRESOLVED: 0
