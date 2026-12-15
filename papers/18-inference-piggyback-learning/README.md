@@ -1,10 +1,19 @@
-# 추론 무임승차 제로차 적응 — 평범한 추론 1회를 학습 1스텝으로
+# 추론 무임승차 적응 — 평범한 추론 1회를 학습 1스텝으로
 
-*Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-13 (v2)
+*Inference-Piggybacked Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step — zeroth-order probes, forward-mode ghosts and the exact gradient* — Taehyeok Heo, 2026-12-15 (v6)
 
-📄 [`paper.md`](paper.md) · [`paper.tex`](paper.tex) · [`paper.pdf`](paper.pdf) · [`reproduce/`](reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 A1·B1–B4 포함) · 42쪽
+📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`references.bib`](references.bib) · [`reproduce/`](reproduce/README.md) · 그림 5장
 
-**JAIR 투고본(v5, 2026-12-15)**: [`jair/`](jair/README.md) — JAIR 공식 양식 27쪽 · [`paper18-jair-v5.pdf`](jair/paper18-jair-v5.pdf) · [`paper18-jair-v5.tex`](jair/paper18-jair-v5.tex). 부록 C에 JAIR 재현성 체크리스트 전문을 넣은 재투고본입니다(v4는 같은 폴더에 기록용으로 남겨 두었습니다).
+**JAIR 투고본 v6 (33쪽)**: [`jair/`](jair/README.md) — `paper18-jair-v6.pdf` · `paper18-jair-v6.tex` · `verify_numbers.py` (v4·v5는 같은 폴더에 기록용). v6는 JAIR 리뷰(클로드 OPUS 5.5 의견서)의 13개 major 항목에 대한 실험·본문 보완과 **7B 재실행**을 담았습니다.
+
+## v6에서 달라진 것
+
+1. **7B를 다시 돌렸다 (v6 프로토콜).** Qwen2.5-7B에서 ①v5 방식(48창 복원추출 240스텝, P1)과 ②**240개 고유 창 1회 통과**(P2)를 같은 파일·같은 소켓으로 나란히 돌리고, 학습률은 학습·평가와 겹치지 않는 **개발 분할**(difflib/random/textwrap/shutil)에서만 골랐다. 결과: P1은 1.1944 → 1.3052(+0.111, 학습 CE 1.125→0.819로 과적합), P2는 1.1973/1.1939(+0.003, 최고 1.1918로 동결보다 0.003 낮음). 같은 조건의 exact-gradient 쌍둥이는 3×10⁻⁴ 이내로 같은 곡선 → **추정량이 아니라 프로토콜이 v5의 손실을 만들었다**는 것을 7B 자체에서 보였다(§5.10).
+2. **forward-mode(JVP) 유령 분기**를 Proposition 4로 추가하고 표에 넣었다. 헤드 단계 2.55×→1.28×, 정확도는 FD와 구분 불가(p≥0.36).
+3. **서빙 기준 오버헤드** 표(Table overhead)와 **코사인 법칙(Proposition 2′ + Table coslaw)**, distilgpt2 회계(84%/243%), Table 9 중앙값, 선행연구(FwdLLM·LOZO·Zheng 2026 등 9건) 반영.
+4. **제목 확정**: JVP가 헤드라인 기여가 된 이상 "Zeroth-Order"를 제목에서 빼고 `Inference-Piggybacked Adaptation with Fused Head Streaming`으로. 약칭 IP-ZOA는 서론에서 이름의 유래를 밝혀 유지.
+5. **저자 정보**: `Taehyeok Heo`, `Namsung Middle School`, `heotaehyeok0308hth@gmail.com`, ORCID `0009-0006-4952-4085`.
+6. **재현성 보강**: `exp2_cost.py` 복원(원자료 전 필드 재현), `e5_reanalysis.py` χ² 법칙 언더플로우 수정(k_eff=384 → 0.5220), `verify_numbers.py`를 위치 고정 체크 135개 + 레코드 값 공간 + 비측정 상수 선언의 3단 구조로 교체(문자열 리터럴·측정값 화이트리스트 제거, 0 fail / 0 unresolved).
 
 ## 한 줄 요약
 

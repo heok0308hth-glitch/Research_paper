@@ -1,0 +1,42 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B",
+ "d": 896,
+ "V": 151936,
+ "T": 128,
+ "ce_check_full_model": 2.520474910736084,
+ "ce_check_cached": 2.520475387573242,
+ "tokens": {
+  "train": 30960,
+  "dev": 2064,
+  "eval": 2064,
+  "wiki": 2064,
+  "pca": 3096
+ },
+ "files": {
+  "train": [
+   "argparse.py",
+   "difflib.py",
+   "json/encoder.py",
+   "random.py",
+   "textwrap.py",
+   "typing.py",
+   "inspect.py",
+   "dataclasses.py",
+   "functools.py",
+   "enum.py",
+   "subprocess.py",
+   "shutil.py"
+  ],
+  "dev": [
+   "tarfile.py",
+   "configparser.py"
+  ],
+  "eval": [
+   "zipfile/__init__.py",
+   "logging/__init__.py",
+   "pickle.py"
+  ]
+ },
+ "python_stdlib": "/usr/local/lib/python3.13",
+ "torch": "2.15.0+cpu"
+}

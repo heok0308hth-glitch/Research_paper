@@ -1,8 +1,10 @@
-# Reproduction archive — Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming
+# Reproduction archive — Inference-Piggybacked Adaptation with Fused Head Streaming
 
 Experiment scripts, raw JSON, the literature scan and the typesetting pipeline of the paper
-*Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step*
-(single author).
+*Inference-Piggybacked Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step:
+zeroth-order probes, forward-mode ghosts and the exact gradient* (single author).  The framework keeps the
+name IP-ZOA (Inference-Piggybacked Zeroth-Order Adaptation) from the version in which the finite-difference
+probe was its only estimator.
 
 Every number in `paper.md` and `paper.tex` is a field of one of the JSON files here, and
 `verify_numbers.py` checks that in both files (795 checks, including the derived
@@ -32,7 +34,10 @@ values in `results_review.json`).
 | `exp16_drift_v6.py` | §6.4 and Table 24b: drift guard v6, a label-free monitor of the input distribution (bigram total variation for token inputs, mean-shift Hotelling $T^2$ for continuous features) that separates damaged feedback from a genuine change of task, with the release/re-anchoring state machine and the ablation variants → `results_drift_v6.json`, `results_drift_v6_summary.json` |
 | `exp14_audio_diag.py` | §5.7 and Table 11: the speaker warp's geometry ($\|S^{-1}\|_2=5.29$), the MMSE ceiling, rank and capacity sweeps, the overfitting check → `results_audio_diag.json` |
 | `exp15_moe_prefetch.py`, `exp15_driver.py` | §5.14 and Tables 18–19: the synthetic top-2 MoE, per-expert sockets, prefetch coverage and routing invariance (Proposition 5) → `results_moe.json`, `moe_model.npz` |
-| `verify_numbers.py` | cross-checks every number in the manuscript against the JSON above |
+| `verify_numbers.py` | the v6 number audit: 136 location-tied checks built from record keys, plus a value space generated from every JSON here (and in `review/`) that every remaining numeric token must belong to, plus declared non-measurement constants.  No measured value and no string literal is accepted as a constant (see the module docstring) |
+| `exp2_cost.py` | the original cost model of Section 5.3 (v1, kept for the record and for the constants `exp2b_cost.py` imports: `ARCH`, `E_BIT`, `E_FLOP`, `BW`, `TFLOPS`, `SLC`, `INEFF`, `THERM`) → `results_cost.json`.  Its two accounting errors are superseded by `exp2b_cost.py`; re-running it reproduces every modelled field exactly and only the wall-clock `measured.*` entries differ by host |
+| `03_paper18_7b_ipzoa_v6.py` | the v6 7B rerun (Kaggle kernel `taehyeokheo/q7b-paper18-ipzoa-v6`, two T4 GPUs): 240 **distinct** windows taken once (P2) against the v5 48-window resample (P1), every learning rate chosen on a development split of separate files, plus the SPSA `|cos|` diagnostic → `03_paper18_ipzoa_v6.json` |
+| `review/` | the v6 review experiments (JVP ghost, toy re-runs with rank-1/JVP arms, the cosine law Monte Carlo, the serving-basis overhead, the 7B re-analysis and the Qwen2.5-0.5B protocol study): scripts, `results/` and a README with the exact commands |
 | `exp2b_cost.py`, `exp2c_gate.py` | the corrected cost accounting of §2.5 and the sampling gate of §2.6 (Tables 6–7) → `results_cost2.json`, `results_gate2.json` |
 | `exp3_redteam.py` | the red-team census of §6: bias/variance against the exact gradient over $\epsilon$, $k$ and dimension, bit-identity of the served answer, late vs mid tap, guard and gate → `results_redteam.json`, `results_earlytap.json`, `results_eps_train.json` |
 | `exp4_multiseed.py` | the seven-seed summary of the main table (Tables 1–2): mean, sample sd and the 95% $t$ interval → `results_summary.json` |

@@ -1,18 +1,26 @@
-# JAIR 투고본 v5 (27쪽)
+# JAIR 투고본 v6 (33쪽)
 
-*Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-15 (v5)
+*Inference-Piggybacked Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-15 (v6)
 
-📄 [`paper18-jair-v5.pdf`](paper18-jair-v5.pdf) · [`paper18-jair-v5.tex`](paper18-jair-v5.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
+📄 [`paper18-jair-v6.pdf`](paper18-jair-v6.pdf) · [`paper18-jair-v6.tex`](paper18-jair-v6.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
 
-JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit)으로 조판한 투고본입니다. 저장소의 `paper.md`·`paper.pdf`(preprint)와 내용은 같고, 투고 규정에 맞춘 형식의 압축본입니다. v2는 48쪽, v3는 25쪽, v4는 25쪽입니다.
+JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit)으로 조판한 투고본입니다. v2는 48쪽, v3는 25쪽, v4는 25쪽, v5는 27쪽, v6는 **33쪽**.
+
+## 이번(v6)에서 달라진 것
+
+- **7B 재실행**: 240개 고유 창(P2) vs 48창 복원추출(P1), 학습률은 개발 분할에서만. §5.10·Table 9·Table 10·초록·결론 반영.
+- **JVP(forward-mode) 유령**: Proposition 4, Table 4·5의 JVP 행, §5.7 커널 측정.
+- **서빙 기준 오버헤드**(Table overhead), **코사인 법칙**(Proposition 2′ + Table coslaw), distilgpt2 회계 84%/243%, Table 9 중앙값, 선행연구 9건 추가.
+- **제목**: `Inference-Piggybacked Adaptation with Fused Head Streaming` (부제: zeroth-order probes, forward-mode ghosts and the exact gradient). IP-ZOA 약칭은 서론에서 유래를 밝힘.
+- **저자**: Taehyeok Heo, Namsung Middle School, heotaehyeok0308hth@gmail.com, ORCID 0009-0006-4952-4085.
 
 ## 빌드
 
 ```sh
-PATH=<biber 2.17>:$PATH tectonic -X compile paper18-jair-v5.tex   # jair.cls, acmart.cls, biblatex 3.17 + biber 2.17
+PATH=<biber 2.17>:$PATH tectonic -X compile paper18-jair-v6.tex   # jair.cls, acmart.cls, biblatex 3.17 + biber 2.17
 ```
 
-컴파일 오류 0, Overfull 0, Underfull 0, 미정의 참조·인용 0. 결과 27쪽, 0.5 MB.
+컴파일 오류 0, Overfull 0, Underfull 0, 미정의 참조·인용 0. 결과 33쪽, 0.55 MB. `python3 verify_numbers.py` → 135 checks, 0 fail, 0 unresolved.
 
 ## v5에서 달라진 것 (JAIR 재현성 체크리스트)
 
