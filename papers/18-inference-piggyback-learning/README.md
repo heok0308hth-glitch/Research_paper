@@ -6,7 +6,7 @@
 
 📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`references.bib`](references.bib) · [`reproduce/`](reproduce/README.md) · 그림 5장
 
-**JAIR 투고본 v6 (33쪽)**: [`jair/`](jair/README.md) — `paper18-jair-v6.pdf` · `paper18-jair-v6.tex` · `verify_numbers.py` (v4·v5는 같은 폴더에 기록용). v6는 JAIR 리뷰(클로드 OPUS 5.5 의견서)의 13개 major 항목에 대한 실험·본문 보완과 **7B 재실행**을 담았습니다.
+**JAIR 투고본 v8 (40쪽)**: [`jair/`](jair/README.md) — `paper18-jair-v8.pdf` · `paper18-jair-v8.tex` · `verify_numbers.py` (v4·v5·v6·v7은 같은 폴더에 기록용). v6는 외부 검토 의견서의 13개 major 항목에 대한 실험·본문 보완과 **7B 재실행**을, v7은 Galaxy S26 실기기 측정을, v8은 행렬 판독과 파일 분할 distilgpt2 실행을 담았습니다.
 
 ## v6에서 달라진 것
 
@@ -14,7 +14,7 @@
 2. **forward-mode(JVP) 유령 분기**를 Proposition 4로 추가하고 표에 넣었다. 헤드 단계 2.55×→1.28×, 정확도는 FD와 구분 불가(p≥0.36).
 3. **서빙 기준 오버헤드** 표(Table overhead)와 **코사인 법칙(Proposition 2′ + Table coslaw)**, distilgpt2 회계(84%/243%), Table 9 중앙값, 선행연구(FwdLLM·LOZO·Zheng 2026 등 9건) 반영.
 4. **제목 확정**: JVP가 헤드라인 기여가 된 이상 "Zeroth-Order"를 제목에서 빼고 `Inference-Piggybacked Adaptation with Fused Head Streaming`으로. 약칭 IP-ZOA는 서론에서 이름의 유래를 밝혀 유지.
-5. **저자 정보**: `Taehyeok Heo`, `Namsung Middle School`, `heotaehyeok0308hth@gmail.com`, ORCID `0009-0006-4952-4085`.
+5. **저자 정보**: `Taehyeok Heo`, ORCID `0009-0006-4952-4085`.
 6. **재현성 보강**: `exp2_cost.py` 복원(원자료 전 필드 재현), `e5_reanalysis.py` χ² 법칙 언더플로우 수정(k_eff=384 → 0.5220), `verify_numbers.py`를 위치 고정 체크 135개 + 레코드 값 공간 + 비측정 상수 선언의 3단 구조로 교체(문자열 리터럴·측정값 화이트리스트 제거, 0 fail / 0 unresolved).
 
 ## 한 줄 요약

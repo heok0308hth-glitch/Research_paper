@@ -6,10 +6,10 @@
 
 | # | 논문 | 분야 | 조판본 | DOI |
 |---|------|------|--------|-----|
-| 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 11쪽(본문 8쪽) | [10.5281/zenodo.25317041](https://doi.org/10.5281/zenodo.25317041) |
+| 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 12쪽(본문 8쪽) | [10.5281/zenodo.25317041](https://doi.org/10.5281/zenodo.25317041) |
 | 3 | **A new lower bound R(5,24) ≥ 565** — 두 블록 사이클로토믹 그래프 | 램지 이론 · 대수적 구성 | 4쪽 + 인증서 | [10.5281/zenodo.25317446](https://doi.org/10.5281/zenodo.25317446) |
 | 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 42쪽 | — |
-| 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 42쪽 | [10.5281/zenodo.25318204](https://doi.org/10.5281/zenodo.25318204) |
+| 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 34쪽 (JAIR v8 40쪽) | [10.5281/zenodo.25318204](https://doi.org/10.5281/zenodo.25318204) |
 | 19 | **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격** — 어댑터를 출력 헤드의 어느 쪽에 두느냐가 기울기의 값을 정하고, 어휘측 기울기는 역전파도 가중치 재읽기도 없이 정확하다 | 온디바이스 적응 · 저랭크 어댑터 · 저정밀 학습 | 18쪽 | [10.5281/zenodo.25317376](https://doi.org/10.5281/zenodo.25317376) |
 | 20 | **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드** — KV 캐시 축출의 손상은 층이 아니라 밴드에 살고, 교차엔트로피와 회수는 서로 다른 압축률에서만 읽힌다 | KV 캐시 압축 · 층별 예산 · AI 실험 | 13쪽 | [10.5281/zenodo.25317297](https://doi.org/10.5281/zenodo.25317297) |
 
@@ -123,7 +123,7 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318204.svg)](https://doi.org/10.5281/zenodo.25318204) · Zenodo 프리프린트 v8 (2026-12-17, 40쪽 — 저장소의 `jair/paper18-jair-v8.pdf`와 같은 판)
 
-📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 포함) · 42쪽
+📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 포함) · 34쪽
 
 ### 문제
 
@@ -217,7 +217,7 @@ KV 캐시를 줄이는 모든 방법은 두 가지를 가정합니다. 축출(ev
 
 ### 논문 18의 조판과 재현
 
-`papers/18-inference-piggyback-learning/jair/` 에는 JAIR 양식 25쪽 투고본(v4, `paper18-jair-v4.pdf`·`.tex`)과 그 숫자 감사기 `verify_numbers.py`가 있습니다 — 원자료 JSON만 코퍼스로 쓰고, 숫자마다 키 경로·파생식과 위치 앵커를 붙여 138개 검사를 통과합니다. `paper.tex` 는 그 폴더 안에서 `tectonic paper.tex` 한 줄로 빌드되는 자립 LaTeX 파일입니다(입력은 `figures/*.png` 뿐, 42쪽). `paper.md` 가 본문·숫자의 원본이고 `reproduce/make_paper_tex.py` 가 `paper.tex` 를 다시 만들며(수식 태그가 순서대로인지 확인합니다), `reproduce/verify_numbers.py` 가 표 번호가 등장 순서대로인지와 본문·표의 795개 숫자를 `results_*.json` 원자료와 대조합니다. `reproduce/` 에는 명제 1의 전수 검증(`exp5_vision.py`)과 exp9–12 스크립트, 공통 추정기, C 커널(`fused_bench.c`), 문헌 수집·태깅, 그림 4–5 작성 스크립트, 원자료 JSON, 그리고 `lit_analysis.json`(9,878편)이 들어 있습니다. exp12(`exp12_real_gpt2.py`)는 distilgpt2 ONNX 모델과 `data_real/` 의 공개 텍스트를 쓰며, `prep` 이 모델·말뭉치·은닉 상태 캐시를 준비합니다.
+`papers/18-inference-piggyback-learning/jair/` 에는 JAIR 양식 40쪽 투고본(v8, `paper18-jair-v8.pdf`·`.tex`)과 그 숫자 감사기 `verify_numbers.py`가 있습니다 — 원자료 JSON만 코퍼스로 쓰고, 숫자마다 키 경로·파생식과 위치 앵커를 붙여 138개 검사를 통과합니다. `paper.tex` 는 그 폴더 안에서 `tectonic paper.tex` 한 줄로 빌드되는 자립 LaTeX 파일입니다(입력은 `figures/*.png` 뿐, 34쪽). `paper.md` 가 본문·숫자의 원본이고 `reproduce/make_paper_tex.py` 가 `paper.tex` 를 다시 만들며(수식 태그가 순서대로인지 확인합니다), `reproduce/verify_numbers.py` 가 표 번호가 등장 순서대로인지와 본문·표의 795개 숫자를 `results_*.json` 원자료와 대조합니다. `reproduce/` 에는 명제 1의 전수 검증(`exp5_vision.py`)과 exp9–12 스크립트, 공통 추정기, C 커널(`fused_bench.c`), 문헌 수집·태깅, 그림 4–5 작성 스크립트, 원자료 JSON, 그리고 `lit_analysis.json`(9,878편)이 들어 있습니다. exp12(`exp12_real_gpt2.py`)는 distilgpt2 ONNX 모델과 `data_real/` 의 공개 텍스트를 쓰며, `prep` 이 모델·말뭉치·은닉 상태 캐시를 준비합니다.
 
 ### 논문 19의 조판과 재현
 

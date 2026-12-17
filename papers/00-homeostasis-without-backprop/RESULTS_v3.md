@@ -1,6 +1,6 @@
 # Paper 0 v3 — 재실험 결과 요약 (make_assets.py가 원자료에서 직접 출력)
 
-검토 v1의 `피클에게 넘길 것` 1~7번에 대한 처리 결과. 모든 수치는 `results/*.json`과
+검토 v1의 지적 1~7번에 대한 처리 결과. 모든 수치는 `results/*.json`과
 `results/v3/*.json`에서 생성되며 `verify_numbers.py`가 0 mismatch로 재검증한다.
 
 ## 1. 원자료·불명확 수치 추적 (v1 항목 2)

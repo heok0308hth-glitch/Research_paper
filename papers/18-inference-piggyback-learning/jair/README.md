@@ -1,10 +1,19 @@
-# JAIR 투고본 v7 (35쪽)
+# JAIR 투고본 v8 (40쪽)
 
-*Inference-Piggybacked Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-15 (v7)
+*Inference-Piggybacked Adaptation with Fused Head Streaming* — Taehyeok Heo, 2026-12-17 (v8)
 
-📄 [`paper18-jair-v7.pdf`](paper18-jair-v7.pdf) · [`paper18-jair-v7.tex`](paper18-jair-v7.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
+📄 [`paper18-jair-v8.pdf`](paper18-jair-v8.pdf) · [`paper18-jair-v8.tex`](paper18-jair-v8.tex) · [`references.bib`](references.bib) · [`verify_numbers.py`](verify_numbers.py)
 
-JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit)으로 조판한 투고본입니다. v2는 48쪽, v3는 25쪽, v4는 25쪽, v5는 27쪽, v6는 33쪽, v7은 **35쪽**.
+JAIR 공식 양식(`jair.cls` + `acmart.cls`, Author Kit)으로 조판한 투고본입니다. v2는 48쪽, v3는 25쪽, v4는 25쪽, v5는 27쪽, v6는 34쪽, v7은 35쪽, v8은 **40쪽**.
+
+## v8에서 달라진 것
+
+1. **행렬 읽기(Proposition 5).** 순방향 유령이 헤드에 밀어 넣는 $2k$개 행을 스칼라 $k$개로 줄이지 않고 행렬로 읽으면, 같은 헤드 비용에서 코사인이 커지고 분산이 줄어듭니다. LLM 토이 0.866 → 0.871(정확 기울기와 동률), distilgpt2 평가 −0.28 → −0.44 낫(정확 −0.45), Qwen2.5-0.5B −0.017 → −0.056(정확 −0.106)입니다.
+2. **파일 분할 distilgpt2 실행.** 학습 5개·평가 3개 모듈을 파일 단위로 겹치지 않게 다시 나눠 7시드로 재실행했습니다.
+3. **비용 경계(Corollary 3).** $T<2kd/(d-2k)$ 구간에서는 정확 기울기가 어떤 순방향 전용 추정기보다도 저렴합니다.
+4. **숫자 감사 147건(147 passed, 0 failed, 0 unresolved).**
+
+## v7에서 달라진 것
 
 ## 이번(v7)에서 달라진 것
 
@@ -41,8 +50,9 @@ v4(#26488)는 JAIR 사전심사에서 **재현성 체크리스트 미첨부**로
 
 | 파일 | 설명 |
 |---|---|
-| `paper18-jair-v7.tex` / `.pdf` | 최신 투고본 (35쪽, 부록 C = 재현성 체크리스트) |
-| `paper18-jair-v6.tex` / `.pdf` | 직전 33쪽본 (기록용) |
+| `paper18-jair-v8.tex` / `.pdf` | 최신 투고본 (40쪽, 행렬 읽기·파일 분할 distilgpt2) |
+| `paper18-jair-v7.tex` / `.pdf` | 35쪽본 (S26 실기기 측정, 기록용) |
+| `paper18-jair-v6.tex` / `.pdf` | 34쪽본 (기록용) |
 | `paper18-jair-v5.tex` / `.pdf` | 27쪽본 (기록용) |
 | `paper18-jair-v4.tex` / `.pdf` | #26488로 제출했던 25쪽본 (체크리스트 미첨부로 데스크 리젝, 기록용) |
 | `references.bib` | biblatex `acmauthoryear` 서지 (v7: 47항목) |
