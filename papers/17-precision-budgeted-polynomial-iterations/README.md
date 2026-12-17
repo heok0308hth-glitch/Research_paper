@@ -4,6 +4,8 @@
 >
 > 이전 제목: *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors* (2026-11-30)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25323166.svg)](https://doi.org/10.5281/zenodo.25323166) · Zenodo 프리프린트: [10.5281/zenodo.25323166](https://doi.org/10.5281/zenodo.25323166) (2026-12-17)
+
 📄 [`paper.pdf`](paper.pdf) · [`paper/`](paper/main.tex) · [`reproduce/`](reproduce/README.md) · 그림 2장 · 표 45개 · 42쪽(본문 정확히 12.00쪽 + 부록 A–L) · TMLR 양식(프리프린트 옵션, 단독저자)
 
 ## 한 줄 요약

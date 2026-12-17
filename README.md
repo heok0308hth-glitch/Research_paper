@@ -8,12 +8,12 @@
 |---|------|------|--------|-----|
 | 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 12쪽(본문 8쪽) | [10.5281/zenodo.25317041](https://doi.org/10.5281/zenodo.25317041) |
 | 3 | **A new lower bound R(5,24) ≥ 565** — 두 블록 사이클로토믹 그래프 | 램지 이론 · 대수적 구성 | 4쪽 + 인증서 | [10.5281/zenodo.25317446](https://doi.org/10.5281/zenodo.25317446) |
-| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 42쪽 | — |
+| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 42쪽 | [10.5281/zenodo.25323166](https://doi.org/10.5281/zenodo.25323166) |
 | 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 34쪽 (JAIR v8 40쪽) | [10.5281/zenodo.25318204](https://doi.org/10.5281/zenodo.25318204) |
 | 19 | **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격** — 어댑터를 출력 헤드의 어느 쪽에 두느냐가 기울기의 값을 정하고, 어휘측 기울기는 역전파도 가중치 재읽기도 없이 정확하다 | 온디바이스 적응 · 저랭크 어댑터 · 저정밀 학습 | 18쪽 | [10.5281/zenodo.25317376](https://doi.org/10.5281/zenodo.25317376) |
 | 20 | **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드** — KV 캐시 축출의 손상은 층이 아니라 밴드에 살고, 교차엔트로피와 회수는 서로 다른 압축률에서만 읽힌다 | KV 캐시 압축 · 층별 예산 · AI 실험 | 13쪽 | [10.5281/zenodo.25317297](https://doi.org/10.5281/zenodo.25317297) |
 
-표의 번호는 작업 순번을 따릅니다. DOI 열의 값은 Zenodo 프리프린트의 버전 DOI이고, 모두 `https://doi.org/…`로 바로 열립니다(개념 DOI는 각 레코드가 갖고 있습니다). 17번(Muon)은 아직 Zenodo 레코드가 없습니다.
+표의 번호는 작업 순번을 따릅니다. DOI 열의 값은 Zenodo 프리프린트의 버전 DOI이고, 모두 `https://doi.org/…`로 바로 열립니다(개념 DOI는 각 레코드가 갖고 있습니다). 여섯 편 모두 Zenodo 레코드가 있고, 17번(Muon)만 2026-12-17에 마지막으로 발행됐습니다.
 
 번호를 쓰지 않는 별도 원고 **HT: A Globally Shared 16-Entry Vector Codebook for Lookup-Based Low-Bit Decoding on Smartphone CPUs**는 Zenodo에만 공개돼 있습니다 — [10.5281/zenodo.25318081](https://doi.org/10.5281/zenodo.25318081), 29쪽. 이 저장소에는 아직 들어 있지 않습니다.
 
@@ -95,6 +95,8 @@ $R(5,24)$는 서베이 표(DS1 rev. 18) 바로 밖의 값이고, 개선은 탐�
 ## 17. Muon의 저정밀 극분해 반복
 
 > *Low-Precision Polar Iterations for Muon: A Proven Subspace Floor and a Calibrated Sensitivity Law* (2026-12-14 v3; 이전 제목 *Precision-Budgeted Polynomial Iterations: Sensitivity Certificates and Subspace Error Floors*)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25323166.svg)](https://doi.org/10.5281/zenodo.25323166) · Zenodo 프리프린트 (2026-12-17)
 
 📄 [`papers/17-precision-budgeted-polynomial-iterations/paper.pdf`](papers/17-precision-budgeted-polynomial-iterations/paper.pdf) · [`paper/`](papers/17-precision-budgeted-polynomial-iterations/paper/main.tex) · [`reproduce/`](papers/17-precision-budgeted-polynomial-iterations/reproduce/README.md) · 그림 2장 · 표 45개 · 42쪽(본문 12쪽) · TMLR 양식
 
