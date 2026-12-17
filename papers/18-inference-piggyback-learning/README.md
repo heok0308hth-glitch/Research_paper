@@ -2,6 +2,8 @@
 
 *Inference-Piggybacked Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step — zeroth-order probes, forward-mode ghosts and the exact gradient* — Taehyeok Heo, 2026-12-15 (v6)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318204.svg)](https://doi.org/10.5281/zenodo.25318204) · Zenodo 프리프린트 v8: [10.5281/zenodo.25318204](https://doi.org/10.5281/zenodo.25318204) (2026-12-17, 40쪽 — [`jair/paper18-jair-v8.pdf`](jair/paper18-jair-v8.pdf)와 같은 판)
+
 📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`references.bib`](references.bib) · [`reproduce/`](reproduce/README.md) · 그림 5장
 
 **JAIR 투고본 v6 (33쪽)**: [`jair/`](jair/README.md) — `paper18-jair-v6.pdf` · `paper18-jair-v6.tex` · `verify_numbers.py` (v4·v5는 같은 폴더에 기록용). v6는 JAIR 리뷰(클로드 OPUS 5.5 의견서)의 13개 major 항목에 대한 실험·본문 보완과 **7B 재실행**을 담았습니다.

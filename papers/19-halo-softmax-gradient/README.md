@@ -1,5 +1,6 @@
 **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격**
 *The Softmax Is the Gradient: Two Sockets and Two Prices on Either Side of the Head* — Taehyeok Heo, 2026-12-13
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317376.svg)](https://doi.org/10.5281/zenodo.25317376) · Zenodo 프리프린트: [10.5281/zenodo.25317376](https://doi.org/10.5281/zenodo.25317376) (2026-12-17)
 (저자 표기를 되돌린 프리프린트 판이며, 본문 수치는 2026-12-12 조판본과 같다)
 
 📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`numbers.tex`](numbers.tex) · [`figures/`](figures) · 18쪽(본문 8쪽) · 그림 3장 · 표 23개

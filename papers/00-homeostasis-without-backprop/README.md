@@ -1,6 +1,8 @@
 **백프롭 없는 항상성: 자가 치유 언어 모델을 위한 상처 원장**
 *Homeostasis Without Backprop: A Wound Ledger for Self-Healing Language Models* — Taehyeok Heo, 2026-12-14 (v9)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317041.svg)](https://doi.org/10.5281/zenodo.25317041) · Zenodo 프리프린트: [10.5281/zenodo.25317041](https://doi.org/10.5281/zenodo.25317041) (2026-12-17)
+
 (v9, 2026-12-14: 단위 교정 — (1) int8 대 fp32의 27개 팔에서 **회복률** 차이(최대 0.15)와 **CE** 차이(최대 0.18낫)를 구분해 적었다. v8은 회복률 차이를 "0.15낫"으로 쓴 곳이 3곳 있었고(5.8절·반증 목록·표 8 설명), 이제 회복률은 비율로, CE는 낫으로 따로 적는다. (2) 표 4 설명을 표의 수치에 맞춰 다시 썼다. INT3 상처는 0.02–0.12낫으로 작고 회복률이 −0.73에서 0.97까지 흩어지며(9개 중 5개 음수), 0.1낫을 넘는 유일한 상처(mlp.f2)에서는 어느 연산자도 0.07 넘게 회복하지 못한다. (3) 한국어판은 v8 교정에서 빠졌던 5건(가중치 상처 회복 범위 0.15–0.31, 6창 학습 손실 문구, 7B 원장 원인 서술 등)을 되살리고 머리말의 검토자 언급을 숨겼다. 본문 8쪽·Overfull 0·벡터 그림)
 
 📄 [`paper.pdf`](paper.pdf) · [`paper/paper.tex`](paper/paper.tex) · [`paper/numbers.tex`](paper/numbers.tex) · [`paper/figures/`](paper/figures) · 12쪽(본문 8쪽) · 그림 2장 · 매크로 998개

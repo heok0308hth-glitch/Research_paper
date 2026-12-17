@@ -1,5 +1,6 @@
 **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드**
 *Where the Damage Lives: Two Axes, Two Rates, and a Band* — Taehyeok Heo, 2026-12-13
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317297.svg)](https://doi.org/10.5281/zenodo.25317297) · Zenodo 프리프린트: [10.5281/zenodo.25317297](https://doi.org/10.5281/zenodo.25317297) (2026-12-17)
 (v6, 2026-12-13: 4대 약점 보완과 3시드 복제 — 7B 4× 칸, 3B/7B 원인 규명, 규칙 소거, 실제 긴문서 QA, 문항 시드 3회)
 
 📄 [`paper.pdf`](paper.pdf) · [`paper.tex`](paper.tex) · [`numbers.tex`](numbers.tex) · [`figures/`](figures) · 13쪽(본문 8쪽) · 그림 3장 · 표 10개

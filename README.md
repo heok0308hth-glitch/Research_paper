@@ -4,16 +4,18 @@
 여섯 편 모두 **허태혁 (Taehyeok Heo) 단독 저자**이며, 각 논문은 조판본(PDF)을, 해당되는 경우
 본문(Markdown)·LaTeX 원본과 재현용 인증서를 함께 담고 있습니다(논문 3은 조판본과 인증서만 있습니다).
 
-| # | 논문 | 분야 | 조판본 |
-|---|------|------|--------|
-| 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 11쪽(본문 8쪽) |
-| 3 | **A new lower bound R(5,24) ≥ 565** — 두 블록 사이클로토믹 그래프 | 램지 이론 · 대수적 구성 | 4쪽 + 인증서 |
-| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 42쪽 |
-| 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 42쪽 |
-| 19 | **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격** — 어댑터를 출력 헤드의 어느 쪽에 두느냐가 기울기의 값을 정하고, 어휘측 기울기는 역전파도 가중치 재읽기도 없이 정확하다 | 온디바이스 적응 · 저랭크 어댑터 · 저정밀 학습 | 18쪽 |
-| 20 | **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드** — KV 캐시 축출의 손상은 층이 아니라 밴드에 살고, 교차엔트로피와 회수는 서로 다른 압축률에서만 읽힌다 | KV 캐시 압축 · 층별 예산 · AI 실험 | 13쪽 |
+| # | 논문 | 분야 | 조판본 | DOI |
+|---|------|------|--------|-----|
+| 0 | **백프롭 없는 항상성** — 상처 원장: 재학습도 원본 가중치도 라벨도 없이 배포 뒤 망가진 모델을 고칠 때 무엇이 남는가 | 모델 수리 · 양자화 견고성 · 테스트 시점 적응 | 11쪽(본문 8쪽) | [10.5281/zenodo.25317041](https://doi.org/10.5281/zenodo.25317041) |
+| 3 | **A new lower bound R(5,24) ≥ 565** — 두 블록 사이클로토믹 그래프 | 램지 이론 · 대수적 구성 | 4쪽 + 인증서 | [10.5281/zenodo.25317446](https://doi.org/10.5281/zenodo.25317446) |
+| 17 | **Muon의 저정밀 극분해 반복** — 증명된 부분공간 바닥과 보정된 감도 법칙 | 수치 선형대수 · 저정밀 연산 · AI 훈련 | 42쪽 | — |
+| 18 | **추론 무임승차 제로차 적응 — 헤드 스트리밍 융합** — 평범한 추론 1회를 학습 1스텝으로 겸용하는 온디바이스 적응 프레임워크 IP-ZOA | 온디바이스 학습 · 영차 최적화 · 열 관리 | 42쪽 | [10.5281/zenodo.25318204](https://doi.org/10.5281/zenodo.25318204) |
+| 19 | **소프트맥스가 곧 기울기다: 머리 양쪽의 두 소켓과 두 가격** — 어댑터를 출력 헤드의 어느 쪽에 두느냐가 기울기의 값을 정하고, 어휘측 기울기는 역전파도 가중치 재읽기도 없이 정확하다 | 온디바이스 적응 · 저랭크 어댑터 · 저정밀 학습 | 18쪽 | [10.5281/zenodo.25317376](https://doi.org/10.5281/zenodo.25317376) |
+| 20 | **손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드** — KV 캐시 축출의 손상은 층이 아니라 밴드에 살고, 교차엔트로피와 회수는 서로 다른 압축률에서만 읽힌다 | KV 캐시 압축 · 층별 예산 · AI 실험 | 13쪽 | [10.5281/zenodo.25317297](https://doi.org/10.5281/zenodo.25317297) |
 
-표의 번호는 작업 순번을 따릅니다.
+표의 번호는 작업 순번을 따릅니다. DOI 열의 값은 Zenodo 프리프린트의 버전 DOI이고, 모두 `https://doi.org/…`로 바로 열립니다(개념 DOI는 각 레코드가 갖고 있습니다). 17번(Muon)은 아직 Zenodo 레코드가 없습니다.
+
+번호를 쓰지 않는 별도 원고 **HT: A Globally Shared 16-Entry Vector Codebook for Lookup-Based Low-Bit Decoding on Smartphone CPUs**는 Zenodo에만 공개돼 있습니다 — [10.5281/zenodo.25318081](https://doi.org/10.5281/zenodo.25318081), 29쪽. 이 저장소에는 아직 들어 있지 않습니다.
 
 여섯 편의 공통된 방법론은 같습니다. **작은 규모에서 정확히 계산하고, 그 최적해마다 정의를 그대로 따르는 별도 검증기로 재확인하는 인증서를 붙이며, 계산이 뒤집은 주장은 스스로 철회해 기록한다.** 각 논문의 "한계"와 "철회한 주장" 절은 이 원칙의 결과물입니다.
 
@@ -22,6 +24,8 @@
 ## 0. 백프롭 없는 항상성
 
 > *Homeostasis Without Backprop: A Wound Ledger for Self-Healing Language Models* (v9, 2026-12-14)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317041.svg)](https://doi.org/10.5281/zenodo.25317041) · Zenodo 프리프린트 (2026-12-17)
 
 📄 [`papers/00-homeostasis-without-backprop/paper.pdf`](papers/00-homeostasis-without-backprop/paper.pdf) · [`paper/`](papers/00-homeostasis-without-backprop/paper/paper.tex) · 그림 2장 · 매크로 998개 · 12쪽(본문 8쪽)
 
@@ -50,6 +54,8 @@
 ## 3. R(5,24) ≥ 565 — 두 블록 사이클로토믹 그래프
 
 > *A new lower bound R(5,24) ≥ 565 from two-block cyclotomic graphs* (draft, 2026-11-13)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317446.svg)](https://doi.org/10.5281/zenodo.25317446) · Zenodo 프리프린트 (2026-12-17, 인증서 동봉)
 
 📄 [`papers/03-ramsey-R5-24/R5_24_paper.pdf`](papers/03-ramsey-R5-24/R5_24_paper.pdf) · 🔐 [`R5_24_certificate.zip`](papers/03-ramsey-R5-24/R5_24_certificate.zip)
 
@@ -113,7 +119,9 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 ## 18. 추론 무임승차 제로차 적응 — 헤드 스트리밍 융합
 
-> *Inference-Piggybacked Zeroth-Order Adaptation with Fused Head Streaming: One ordinary inference pass as one learning step* (2026-12-06)
+> *Inference-Piggybacked Adaptation with Fused Head Streaming: One Ordinary Inference Pass as One Learning Step* (2026-12-06)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318204.svg)](https://doi.org/10.5281/zenodo.25318204) · Zenodo 프리프린트 v8 (2026-12-17, 40쪽 — 저장소의 `jair/paper18-jair-v8.pdf`와 같은 판)
 
 📄 [`papers/18-inference-piggyback-learning/paper.pdf`](papers/18-inference-piggyback-learning/paper.pdf) · [`paper.md`](papers/18-inference-piggyback-learning/paper.md) · [`paper.tex`](papers/18-inference-piggyback-learning/paper.tex) · [`reproduce/`](papers/18-inference-piggyback-learning/reproduce/README.md) · 그림 5장 · 표 34개(14b·19b·24b·24c, 부록 포함) · 42쪽
 
@@ -146,6 +154,8 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 
 > *The Softmax Is the Gradient: Two Sockets and Two Prices on Either Side of the Head* (2026-12-13)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317376.svg)](https://doi.org/10.5281/zenodo.25317376) · Zenodo 프리프린트 (2026-12-17)
+
 📄 [`papers/19-halo-softmax-gradient/paper.pdf`](papers/19-halo-softmax-gradient/paper.pdf) · [`paper.tex`](papers/19-halo-softmax-gradient/paper.tex) · [`numbers.tex`](papers/19-halo-softmax-gradient/numbers.tex) · 그림 3장 · 표 23개 · 18쪽(본문 8쪽)
 
 ### 문제
@@ -171,6 +181,8 @@ Muon 계열 최적화기는 매 스텝 모멘텀 행렬의 극분해 인자 $UV^
 ## 20. 손상은 어디에 사는가: 두 축, 두 압축률, 그리고 하나의 밴드
 
 > *Where the Damage Lives: Two Axes, Two Rates, and a Band* (2026-12-13)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317297.svg)](https://doi.org/10.5281/zenodo.25317297) · Zenodo 프리프린트 (2026-12-17)
 
 📄 [`papers/20-kv-budget-dual-diagnosis/paper.pdf`](papers/20-kv-budget-dual-diagnosis/paper.pdf) · [`paper.tex`](papers/20-kv-budget-dual-diagnosis/paper.tex) · [`numbers.tex`](papers/20-kv-budget-dual-diagnosis/numbers.tex) · 그림 3장 · 13쪽(본문 8쪽)
 
